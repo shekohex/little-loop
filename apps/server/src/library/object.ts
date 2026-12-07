@@ -1,10 +1,18 @@
 import * as Workerd from "@alchemy.run/workerd";
 import { SqliteClient } from "@effect/sql-sqlite-do";
-import type { ChildProfile } from "@littleloop/shared";
+import type {
+  AlbumInput,
+  ChildProfile,
+  ContentLanguage,
+  MediaFailure,
+  VideoDetails,
+} from "@littleloop/shared";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import type { SqlClient } from "effect/sql";
+import * as Albums from "./albums.ts";
 import * as Repository from "./repository.ts";
+import * as Videos from "./videos.ts";
 
 /** One household's library metadata. Addressed by household id. */
 export class HouseholdLibrary extends Workerd.DurableObject<HouseholdLibrary>()(
@@ -23,9 +31,38 @@ export class HouseholdLibrary extends Workerd.DurableObject<HouseholdLibrary>()(
         household: (householdId: string) => run(Repository.household(householdId)),
         saveChild: (householdId: string, profile: ChildProfile | null) =>
           run(Repository.saveChild(householdId, profile)),
-        albums: () => run(Repository.albums()),
-        findMedia: (id: string) => run(Repository.findMedia(id)),
-        putMedia: (media: Repository.MediaRecord) => run(Repository.putMedia(media)),
+
+        videos: () => run(Videos.listVideos()),
+        video: (id: string) => run(Videos.findVideo(id)),
+        createVideo: (input: Parameters<typeof Videos.createVideo>[0]) =>
+          run(Videos.createVideo(input)),
+        upload: (id: string) => run(Videos.findUpload(id)),
+        recordPart: (id: string, partNumber: number, etag: string, size: number) =>
+          run(Videos.recordPart(id, partNumber, etag, size)),
+        startProcessing: (id: string) => run(Videos.startProcessing(id)),
+        finishProcessing: (id: string, media: Videos.ProcessedMedia) =>
+          run(Videos.finishProcessing(id, media)),
+        failProcessing: (id: string, failure: MediaFailure) =>
+          run(Videos.failProcessing(id, failure)),
+        updateVideo: (id: string, details: VideoDetails) => run(Videos.updateVideo(id, details)),
+        publishVideo: (id: string, keys: ReadonlyArray<string>, language: ContentLanguage) =>
+          run(Videos.publishVideo(id, keys, language)),
+        unpublishVideo: (id: string) => run(Videos.unpublishVideo(id)),
+        hideVideo: (id: string) => run(Videos.hideVideo(id)),
+        removeVideo: (id: string) => run(Videos.removeVideo(id)),
+        overview: () => run(Videos.overview()),
+        childFeed: () => run(Videos.childFeed()),
+        playable: (id: string) => run(Videos.playable(id)),
+        setThumbnail: (id: string, bytes: number) => run(Videos.setThumbnail(id, bytes)),
+
+        albums: () => run(Albums.listAlbums()),
+        album: (key: string) => run(Albums.albumDetail(key)),
+        createAlbum: (input: AlbumInput) => run(Albums.createAlbum(input)),
+        updateAlbum: (key: string, input: AlbumInput) => run(Albums.updateAlbum(key, input)),
+        reorderAlbum: (key: string, videoIds: ReadonlyArray<string>) =>
+          run(Albums.reorderAlbum(key, videoIds)),
+        removeFromAlbum: (key: string, videoId: string) =>
+          run(Albums.removeFromAlbum(key, videoId)),
       };
     });
   }),

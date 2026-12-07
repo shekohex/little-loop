@@ -1,13 +1,6 @@
-import type { Album, ChildProfile, Household } from "@littleloop/shared";
+import type { ChildProfile, Household } from "@littleloop/shared";
 import * as Effect from "effect/Effect";
 import { SqlClient } from "effect/sql";
-
-export interface MediaRecord {
-  readonly id: string;
-  /** Key in the Media bucket. */
-  readonly storageKey: string;
-  readonly contentType: string;
-}
 
 /** MVP households have one child profile. */
 const childId = "child";
@@ -52,43 +45,4 @@ export const saveChild = Effect.fn("library.saveChild")(function* (
     update household set child_setup_at = coalesce(child_setup_at, ${Date.now()})
     where id = ${householdId}`;
   return yield* household(householdId);
-});
-
-export const albums = Effect.fn("library.albums")(function* () {
-  const sql = yield* SqlClient.SqlClient;
-  const rows = yield* sql<{
-    id: string;
-    artwork: Album["artwork"];
-    label_ar: string | null;
-    label_en: string | null;
-  }>`select id, artwork, label_ar, label_en from album order by position, created_at`;
-  return rows.map(
-    (row): Album => ({
-      key: row.id,
-      artwork: row.artwork,
-      labels: { "ar-EG": row.label_ar ?? undefined, en: row.label_en ?? undefined },
-    }),
-  );
-});
-
-export const findMedia = Effect.fn("library.findMedia")(function* (id: string) {
-  const sql = yield* SqlClient.SqlClient;
-  const [row] = yield* sql<{ id: string; storage_key: string; content_type: string }>`
-    select id, storage_key, content_type from media where id = ${id}`;
-  return row === undefined
-    ? null
-    : ({
-        id: row.id,
-        storageKey: row.storage_key,
-        contentType: row.content_type,
-      } satisfies MediaRecord);
-});
-
-export const putMedia = Effect.fn("library.putMedia")(function* (media: MediaRecord) {
-  const sql = yield* SqlClient.SqlClient;
-  yield* sql`
-    insert into media (id, storage_key, content_type, created_at)
-    values (${media.id}, ${media.storageKey}, ${media.contentType}, ${Date.now()})
-    on conflict (id) do update set
-      storage_key = excluded.storage_key, content_type = excluded.content_type`;
 });

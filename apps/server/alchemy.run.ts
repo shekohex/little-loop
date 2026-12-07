@@ -1,8 +1,8 @@
 /**
  * Everything LittleLoop runs on. `pnpm deploy` from the repository root.
  *
- * Every stage gets a workerd node and its store on the local Docker swarm.
- * Only `prod` also gets the Cloudflare Tunnel, its DNS record and the
+ * Every stage gets a workerd node, its store and a media processor on the local
+ * Docker swarm. Only `prod` also gets the Cloudflare Tunnel, its DNS record and the
  * connector, so no other stage can take over the public hostname.
  */
 import * as Cloudflare from "@alchemy.run/cloudflare";
@@ -14,6 +14,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { EdgeNetwork } from "./src/cluster.ts";
 import { publicOrigin } from "./src/config.ts";
+import { ProcessorToken } from "./src/media/token.ts";
 import Server from "./src/worker.ts";
 
 const zoneName = "0iq.xyz";
@@ -27,6 +28,25 @@ export default Alchemy.Stack(
   },
   Effect.gen(function* () {
     const server = yield* Server;
+    const network = yield* EdgeNetwork;
+
+    // Decoding untrusted files is kept out of the public request path. The
+    // processor publishes no port: it asks the server for work.
+    const processorImage = yield* Docker.Image("MediaProcessorImage", {
+      build: { context: `${import.meta.dirname}/../media-processor` },
+      skipPush: true,
+    });
+    const token = yield* ProcessorToken;
+    yield* Docker.Service("MediaProcessor", {
+      image: processorImage,
+      environment: {
+        SERVER_URL: Output.interpolate`http://${server.pool}:${server.port}`,
+        PROCESSOR_TOKEN: token.text,
+      },
+      networks: [{ name: network.name as unknown as string }],
+      replicas: 1,
+    });
+
     if ((yield* Alchemy.Stage) !== "prod") return { url: server.url };
 
     const origin = yield* publicOrigin;
@@ -46,7 +66,6 @@ export default Alchemy.Stack(
       content: Output.interpolate`${tunnel.tunnelId}.cfargotunnel.com`,
       proxied: true,
     });
-    const network = yield* EdgeNetwork;
     yield* Docker.Service("Connector", {
       image: cloudflaredImage,
       args: ["tunnel", "--no-autoupdate", "run"],

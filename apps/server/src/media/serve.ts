@@ -1,0 +1,89 @@
+/**
+ * The only way private media leaves the server: a session, then a lookup in the
+ * caller's own household, then the bytes. Under `/api/child` only published
+ * videos exist at all.
+ */
+import type { Member } from "@littleloop/shared";
+import * as Effect from "effect/Effect";
+import { HttpServerRequest, HttpServerResponse } from "effect/http";
+import type { MediaBackend } from "./backend.ts";
+import { mediaKeys } from "./keys.ts";
+import { resolveRange } from "./range.ts";
+
+export interface MediaPath {
+  readonly audience: "parent" | "child";
+  readonly videoId: string;
+  readonly thumbnail: boolean;
+}
+
+export const mediaPath = (pathname: string): MediaPath | null => {
+  const match = /^\/api\/(child\/)?media\/([A-Za-z0-9_-]+)(\/thumbnail)?$/.exec(pathname);
+  return match?.[2]
+    ? {
+        audience: match[1] ? "child" : "parent",
+        videoId: match[2],
+        thumbnail: match[3] !== undefined,
+      }
+    : null;
+};
+
+const problem = (status: number, headers: Record<string, string> = {}) =>
+  HttpServerResponse.empty({ status, headers: { "Cache-Control": "no-store", ...headers } });
+
+export const makeMediaRoute = (
+  backend: MediaBackend,
+  member: Effect.Effect<Member | null, never, HttpServerRequest.HttpServerRequest>,
+) => {
+  const { bucket, library } = backend;
+
+  return (path: MediaPath) =>
+    Effect.gen(function* () {
+      const request = yield* HttpServerRequest.HttpServerRequest;
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return problem(405, { Allow: "GET, HEAD" });
+      }
+
+      const caller = yield* member;
+      if (!caller) return problem(401);
+      const { householdId } = caller;
+      if (!householdId) return problem(403);
+
+      // Another household's media is indistinguishable from media that never existed.
+      const video = yield* library(householdId).playable(path.videoId);
+      if (!video || (path.audience === "child" && !video.published)) return problem(404);
+
+      const keys = mediaKeys(householdId, path.videoId);
+      const key = !path.thumbnail
+        ? keys.video
+        : video.customThumbnail
+          ? keys.customThumbnail
+          : keys.thumbnail;
+      const head = yield* bucket.head(key).pipe(Effect.orDie);
+      if (!head) return problem(404);
+
+      const range = resolveRange(request.headers.range ?? null, head.size);
+      if (range.type === "unsatisfiable") {
+        return problem(416, { "Content-Range": `bytes */${head.size}` });
+      }
+
+      const partial = range.type === "partial";
+      const length = partial ? range.end - range.start + 1 : head.size;
+      const headers: Record<string, string> = {
+        "Accept-Ranges": "bytes",
+        // Never let a shared cache, Cloudflare's included, keep private media.
+        "Cache-Control": "private, no-store",
+        "Content-Type": path.thumbnail ? "image/jpeg" : "video/mp4",
+        "Content-Length": String(length),
+        "X-Content-Type-Options": "nosniff",
+        ...(partial ? { "Content-Range": `bytes ${range.start}-${range.end}/${head.size}` } : {}),
+      };
+      const status = partial ? 206 : 200;
+      if (request.method === "HEAD") return HttpServerResponse.empty({ status, headers });
+
+      const object = yield* bucket
+        .get(key, partial ? { range: { offset: range.start, length } } : undefined)
+        .pipe(Effect.orDie);
+      if (!object?.readable) return problem(404);
+      return HttpServerResponse.raw(new Response(object.readable, { status, headers }));
+    });
+};
