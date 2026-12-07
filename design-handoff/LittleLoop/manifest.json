@@ -1,0 +1,1905 @@
+{
+  "project": "LittleLoop",
+  "formatVersion": 1,
+  "artifactType": "design-handoff",
+  "startHere": "README.md",
+  "prd": "PRD.md",
+  "tokens": "tokens.json",
+  "screenIndex": "design/SCREEN-INDEX.md",
+  "counts": {
+    "screens": 30,
+    "originalScreens": 20,
+    "newScreens": 10,
+    "svgUiIcons": 53,
+    "illustrations": 12,
+    "fontFamilies": 3
+  },
+  "screens": [
+    {
+      "id": "01",
+      "name": "welcome",
+      "surface": "onboarding",
+      "path": "design/screens/01-welcome.png",
+      "sourceBoard": "design/boards/LittleLoop-01-Onboarding.png",
+      "crop": {
+        "x": 14,
+        "y": 69,
+        "width": 372,
+        "height": 852
+      },
+      "provenance": "original-reviewed-board-exact-pixel-crop",
+      "summary": "Google-only welcome and language switch"
+    },
+    {
+      "id": "02",
+      "name": "child-profile",
+      "surface": "onboarding",
+      "path": "design/screens/02-child-profile.png",
+      "sourceBoard": "design/boards/LittleLoop-01-Onboarding.png",
+      "crop": {
+        "x": 394,
+        "y": 69,
+        "width": 373,
+        "height": 850
+      },
+      "provenance": "original-reviewed-board-exact-pixel-crop",
+      "summary": "Optional name and avatar selection"
+    },
+    {
+      "id": "03",
+      "name": "set-parent-pin",
+      "surface": "onboarding",
+      "path": "design/screens/03-set-parent-pin.png",
+      "sourceBoard": "design/boards/LittleLoop-01-Onboarding.png",
+      "crop": {
+        "x": 772,
+        "y": 69,
+        "width": 375,
+        "height": 849
+      },
+      "provenance": "original-reviewed-board-exact-pixel-crop",
+      "summary": "Set the local parent PIN"
+    },
+    {
+      "id": "04",
+      "name": "first-library",
+      "surface": "onboarding",
+      "path": "design/screens/04-first-library.png",
+      "sourceBoard": "design/boards/LittleLoop-01-Onboarding.png",
+      "crop": {
+        "x": 1150,
+        "y": 67,
+        "width": 373,
+        "height": 850
+      },
+      "provenance": "original-reviewed-board-exact-pixel-crop",
+      "summary": "Empty library, add video or album"
+    },
+    {
+      "id": "05",
+      "name": "album-picker",
+      "surface": "child",
+      "path": "design/screens/05-album-picker.png",
+      "sourceBoard": "design/boards/LittleLoop-02-Child-Feed.png",
+      "crop": {
+        "x": 24,
+        "y": 188,
+        "width": 360,
+        "height": 736
+      },
+      "provenance": "original-reviewed-board-exact-pixel-crop",
+      "summary": "Choose All Videos or an approved album"
+    },
+    {
+      "id": "06",
+      "name": "vertical-video-player",
+      "surface": "child",
+      "path": "design/screens/06-vertical-video-player.png",
+      "sourceBoard": "design/boards/LittleLoop-02-Child-Feed.png",
+      "crop": {
+        "x": 403,
+        "y": 188,
+        "width": 361,
+        "height": 736
+      },
+      "provenance": "original-reviewed-board-exact-pixel-crop",
+      "summary": "Reels-style single-video swipe"
+    },
+    {
+      "id": "07",
+      "name": "offline-library",
+      "surface": "child",
+      "path": "design/screens/07-offline-library.png",
+      "sourceBoard": "design/boards/LittleLoop-02-Child-Feed.png",
+      "crop": {
+        "x": 777,
+        "y": 188,
+        "width": 363,
+        "height": 738
+      },
+      "provenance": "original-reviewed-board-exact-pixel-crop",
+      "summary": "Offline message and downloaded content"
+    },
+    {
+      "id": "08",
+      "name": "session-ended",
+      "surface": "child",
+      "path": "design/screens/08-session-ended.png",
+      "sourceBoard": "design/boards/LittleLoop-02-Child-Feed.png",
+      "crop": {
+        "x": 1151,
+        "y": 189,
+        "width": 362,
+        "height": 735
+      },
+      "provenance": "original-reviewed-board-exact-pixel-crop",
+      "summary": "Time up and parent gate"
+    },
+    {
+      "id": "09",
+      "name": "parent-home",
+      "surface": "parent",
+      "path": "design/screens/09-parent-home.png",
+      "sourceBoard": "design/boards/LittleLoop-03-Parent-Library-and-Import.png",
+      "crop": {
+        "x": 23,
+        "y": 156,
+        "width": 335,
+        "height": 657
+      },
+      "provenance": "original-reviewed-board-exact-pixel-crop",
+      "summary": "Parent overview and quick actions"
+    },
+    {
+      "id": "10",
+      "name": "library",
+      "surface": "parent",
+      "path": "design/screens/10-library.png",
+      "sourceBoard": "design/boards/LittleLoop-03-Parent-Library-and-Import.png",
+      "crop": {
+        "x": 371,
+        "y": 156,
+        "width": 337,
+        "height": 657
+      },
+      "provenance": "original-reviewed-board-exact-pixel-crop",
+      "summary": "Video library and album filter"
+    },
+    {
+      "id": "11",
+      "name": "shared-link-preview",
+      "surface": "parent",
+      "path": "design/screens/11-shared-link-preview.png",
+      "sourceBoard": "design/boards/LittleLoop-03-Parent-Library-and-Import.png",
+      "crop": {
+        "x": 719,
+        "y": 156,
+        "width": 336,
+        "height": 657
+      },
+      "provenance": "original-reviewed-board-exact-pixel-crop",
+      "summary": "Inspect a shared URL and explicitly import"
+    },
+    {
+      "id": "12",
+      "name": "import-history",
+      "surface": "parent",
+      "path": "design/screens/12-import-history.png",
+      "sourceBoard": "design/boards/LittleLoop-03-Parent-Library-and-Import.png",
+      "crop": {
+        "x": 1067,
+        "y": 156,
+        "width": 337,
+        "height": 657
+      },
+      "provenance": "original-reviewed-board-exact-pixel-crop",
+      "summary": "Draft success and readable failure"
+    },
+    {
+      "id": "13",
+      "name": "settings-overview",
+      "surface": "parent",
+      "path": "design/screens/13-settings-overview.png",
+      "sourceBoard": "design/boards/LittleLoop-03-Parent-Library-and-Import.png",
+      "crop": {
+        "x": 1416,
+        "y": 156,
+        "width": 335,
+        "height": 657
+      },
+      "provenance": "original-reviewed-board-exact-pixel-crop",
+      "summary": "Settings, offline and endpoint entry points"
+    },
+    {
+      "id": "14",
+      "name": "admin-overview",
+      "surface": "admin",
+      "path": "design/screens/14-admin-overview.png",
+      "sourceBoard": "design/boards/LittleLoop-04-Web-Admin.png",
+      "crop": {
+        "x": 7,
+        "y": 15,
+        "width": 754,
+        "height": 487
+      },
+      "provenance": "original-reviewed-board-exact-pixel-crop",
+      "summary": "Illustrative operational stats"
+    },
+    {
+      "id": "15",
+      "name": "admin-users",
+      "surface": "admin",
+      "path": "design/screens/15-admin-users.png",
+      "sourceBoard": "design/boards/LittleLoop-04-Web-Admin.png",
+      "crop": {
+        "x": 775,
+        "y": 15,
+        "width": 753,
+        "height": 487
+      },
+      "provenance": "original-reviewed-board-exact-pixel-crop",
+      "summary": "Google allowlist and account states"
+    },
+    {
+      "id": "16",
+      "name": "admin-libraries",
+      "surface": "admin",
+      "path": "design/screens/16-admin-libraries.png",
+      "sourceBoard": "design/boards/LittleLoop-04-Web-Admin.png",
+      "crop": {
+        "x": 6,
+        "y": 525,
+        "width": 756,
+        "height": 489
+      },
+      "provenance": "original-reviewed-board-exact-pixel-crop",
+      "summary": "Household libraries and deletion confirmation"
+    },
+    {
+      "id": "17",
+      "name": "admin-imports-and-storage",
+      "surface": "admin",
+      "path": "design/screens/17-admin-imports-and-storage.png",
+      "sourceBoard": "design/boards/LittleLoop-04-Web-Admin.png",
+      "crop": {
+        "x": 775,
+        "y": 525,
+        "width": 756,
+        "height": 489
+      },
+      "provenance": "original-reviewed-board-exact-pixel-crop",
+      "summary": "Import failures, retries and server disk"
+    },
+    {
+      "id": "18",
+      "name": "tablet-rtl-album-picker",
+      "surface": "child",
+      "path": "design/screens/18-tablet-rtl-album-picker.png",
+      "sourceBoard": "design/boards/LittleLoop-05-Arabic-and-Tablet.png",
+      "crop": {
+        "x": 15,
+        "y": 111,
+        "width": 943,
+        "height": 715
+      },
+      "provenance": "original-reviewed-board-exact-pixel-crop",
+      "summary": "Landscape tablet albums in Egyptian Arabic"
+    },
+    {
+      "id": "19",
+      "name": "add-video",
+      "surface": "parent",
+      "path": "design/screens/19-add-video.png",
+      "sourceBoard": "design/boards/LittleLoop-05-Arabic-and-Tablet.png",
+      "crop": {
+        "x": 978,
+        "y": 61,
+        "width": 355,
+        "height": 768
+      },
+      "provenance": "original-reviewed-board-exact-pixel-crop",
+      "summary": "Upload and save an Arabic video draft"
+    },
+    {
+      "id": "20",
+      "name": "review-and-publish",
+      "surface": "parent",
+      "path": "design/screens/20-review-and-publish.png",
+      "sourceBoard": "design/boards/LittleLoop-05-Arabic-and-Tablet.png",
+      "crop": {
+        "x": 1362,
+        "y": 61,
+        "width": 356,
+        "height": 768
+      },
+      "provenance": "original-reviewed-board-exact-pixel-crop",
+      "summary": "Review language and album, then publish"
+    },
+    {
+      "id": "21",
+      "name": "parent-unlock",
+      "surface": "parent",
+      "path": "design/screens/21-parent-unlock.png",
+      "sourceBoard": "design/boards/LittleLoop-06-Settings-Detail.png",
+      "crop": {
+        "x": 11,
+        "y": 53,
+        "width": 346,
+        "height": 729
+      },
+      "provenance": "new-imagegen-board-exact-pixel-crop",
+      "summary": "Re-enter PIN to leave child mode or continue a parent-only action"
+    },
+    {
+      "id": "22",
+      "name": "viewing-time",
+      "surface": "parent",
+      "path": "design/screens/22-viewing-time.png",
+      "sourceBoard": "design/boards/LittleLoop-06-Settings-Detail.png",
+      "crop": {
+        "x": 363,
+        "y": 53,
+        "width": 345,
+        "height": 728
+      },
+      "provenance": "new-imagegen-board-exact-pixel-crop",
+      "summary": "Set a 10- or 15-minute viewing session"
+    },
+    {
+      "id": "23",
+      "name": "offline-downloads-and-cache",
+      "surface": "parent",
+      "path": "design/screens/23-offline-downloads-and-cache.png",
+      "sourceBoard": "design/boards/LittleLoop-06-Settings-Detail.png",
+      "crop": {
+        "x": 715,
+        "y": 53,
+        "width": 344,
+        "height": 728
+      },
+      "provenance": "new-imagegen-board-exact-pixel-crop",
+      "summary": "Review device usage and remove downloads or clear temporary cache separately"
+    },
+    {
+      "id": "24",
+      "name": "app-language",
+      "surface": "parent",
+      "path": "design/screens/24-app-language.png",
+      "sourceBoard": "design/boards/LittleLoop-06-Settings-Detail.png",
+      "crop": {
+        "x": 1065,
+        "y": 53,
+        "width": 344,
+        "height": 728
+      },
+      "provenance": "new-imagegen-board-exact-pixel-crop",
+      "summary": "Select Egyptian Arabic or English for the interface"
+    },
+    {
+      "id": "25",
+      "name": "advanced-server-endpoint",
+      "surface": "parent",
+      "path": "design/screens/25-advanced-server-endpoint.png",
+      "sourceBoard": "design/boards/LittleLoop-06-Settings-Detail.png",
+      "crop": {
+        "x": 1417,
+        "y": 53,
+        "width": 347,
+        "height": 729
+      },
+      "provenance": "new-imagegen-board-exact-pixel-crop",
+      "summary": "Validate or reset the origin and reauthenticate on switch"
+    },
+    {
+      "id": "26",
+      "name": "create-album",
+      "surface": "parent",
+      "path": "design/screens/26-create-album.png",
+      "sourceBoard": "design/boards/LittleLoop-07-Library-and-Devices.png",
+      "crop": {
+        "x": 19,
+        "y": 59,
+        "width": 340,
+        "height": 739
+      },
+      "provenance": "new-imagegen-board-exact-pixel-crop",
+      "summary": "Create an album with artwork and localized titles"
+    },
+    {
+      "id": "27",
+      "name": "arrange-album",
+      "surface": "parent",
+      "path": "design/screens/27-arrange-album.png",
+      "sourceBoard": "design/boards/LittleLoop-07-Library-and-Devices.png",
+      "crop": {
+        "x": 368,
+        "y": 59,
+        "width": 340,
+        "height": 739
+      },
+      "provenance": "new-imagegen-board-exact-pixel-crop",
+      "summary": "Reorder videos or remove one from the album"
+    },
+    {
+      "id": "28",
+      "name": "publish-settings",
+      "surface": "parent",
+      "path": "design/screens/28-publish-settings.png",
+      "sourceBoard": "design/boards/LittleLoop-07-Library-and-Devices.png",
+      "crop": {
+        "x": 716,
+        "y": 59,
+        "width": 341,
+        "height": 739
+      },
+      "provenance": "new-imagegen-board-exact-pixel-crop",
+      "summary": "Review draft, approve albums and verify content language"
+    },
+    {
+      "id": "29",
+      "name": "import-failure",
+      "surface": "parent",
+      "path": "design/screens/29-import-failure.png",
+      "sourceBoard": "design/boards/LittleLoop-07-Library-and-Devices.png",
+      "crop": {
+        "x": 1065,
+        "y": 59,
+        "width": 341,
+        "height": 739
+      },
+      "provenance": "new-imagegen-board-exact-pixel-crop",
+      "summary": "Show provider reason and a direct upload fallback"
+    },
+    {
+      "id": "30",
+      "name": "paired-devices",
+      "surface": "parent",
+      "path": "design/screens/30-paired-devices.png",
+      "sourceBoard": "design/boards/LittleLoop-07-Library-and-Devices.png",
+      "crop": {
+        "x": 1413,
+        "y": 59,
+        "width": 341,
+        "height": 739
+      },
+      "provenance": "new-imagegen-board-exact-pixel-crop",
+      "summary": "Manage paired readers and revoke online access"
+    }
+  ],
+  "assets": {
+    "brand": [
+      {
+        "id": "approved-icon-reference",
+        "path": "assets/brand/littleloop-option-04-approved-reference.png",
+        "usage": "Exact cropped reference; use to compare the editable export"
+      },
+      {
+        "id": "approved-wordmark-reference",
+        "path": "assets/brand/littleloop-wordmark-reference.png",
+        "usage": "Exact cropped reference; typeset the production wordmark in Nunito 800"
+      },
+      {
+        "id": "imagegen-launcher-master",
+        "path": "assets/brand/littleloop-launcher-master-original.png",
+        "usage": "Unresized standalone concept output"
+      },
+      {
+        "id": "app-icon",
+        "path": "assets/brand/littleloop-app-icon-1024.png",
+        "usage": "1024-square opaque Expo PNG"
+      },
+      {
+        "id": "logo-vector",
+        "path": "assets/brand/littleloop-logo-traced.svg",
+        "usage": "Flat three-color SVG with actual editable paths, traced from standalone launcher, not a raster wrapper"
+      },
+      {
+        "id": "android-adaptive-foreground",
+        "path": "assets/brand/littleloop-adaptive-foreground.png",
+        "usage": "Transparent centered foreground with launcher safety padding"
+      },
+      {
+        "id": "android-adaptive-background",
+        "path": "assets/brand/littleloop-adaptive-background.png",
+        "usage": "Solid plum Android adaptive background, or use the brandPlum token"
+      },
+      {
+        "id": "pwa-192",
+        "path": "assets/brand/littleloop-pwa-192.png",
+        "usage": "PWA manifest purpose any, 192 by 192"
+      },
+      {
+        "id": "pwa-512",
+        "path": "assets/brand/littleloop-pwa-512.png",
+        "usage": "PWA manifest purpose any, 512 by 512"
+      },
+      {
+        "id": "pwa-maskable-512",
+        "path": "assets/brand/littleloop-pwa-maskable-512.png",
+        "usage": "PWA manifest purpose maskable, 512 by 512; verify against real device masks"
+      }
+    ],
+    "illustrations": [
+      {
+        "id": "awake-elephant",
+        "path": "assets/illustrations/awake-elephant.png",
+        "sourceBoard": "design/boards/LittleLoop-Illustration-Atlas.png",
+        "cell": {
+          "column": 1,
+          "row": 1
+        },
+        "alt": "Awake elephant mascot with bird-shaped Play symbol"
+      },
+      {
+        "id": "bird-play",
+        "path": "assets/illustrations/bird-play.png",
+        "sourceBoard": "design/boards/LittleLoop-Illustration-Atlas.png",
+        "cell": {
+          "column": 2,
+          "row": 1
+        },
+        "alt": "Standalone yellow bird-shaped Play mark"
+      },
+      {
+        "id": "sleeping-elephant",
+        "path": "assets/illustrations/sleeping-elephant.png",
+        "sourceBoard": "design/boards/LittleLoop-Illustration-Atlas.png",
+        "cell": {
+          "column": 3,
+          "row": 1
+        },
+        "alt": "Sleeping elephant for session ended"
+      },
+      {
+        "id": "all-videos-cards",
+        "path": "assets/illustrations/all-videos-cards.png",
+        "sourceBoard": "design/boards/LittleLoop-Illustration-Atlas.png",
+        "cell": {
+          "column": 4,
+          "row": 1
+        },
+        "alt": "Stacked cards for All Videos"
+      },
+      {
+        "id": "animals-collection",
+        "path": "assets/illustrations/animals-collection.png",
+        "sourceBoard": "design/boards/LittleLoop-Illustration-Atlas.png",
+        "cell": {
+          "column": 1,
+          "row": 2
+        },
+        "alt": "Elephant, lion and giraffe for Animals"
+      },
+      {
+        "id": "numbers-collection",
+        "path": "assets/illustrations/numbers-collection.png",
+        "sourceBoard": "design/boards/LittleLoop-Illustration-Atlas.png",
+        "cell": {
+          "column": 2,
+          "row": 2
+        },
+        "alt": "Playful 1, 2 and 3 for Numbers"
+      },
+      {
+        "id": "songs-collection",
+        "path": "assets/illustrations/songs-collection.png",
+        "sourceBoard": "design/boards/LittleLoop-Illustration-Atlas.png",
+        "cell": {
+          "column": 3,
+          "row": 2
+        },
+        "alt": "Chick and notes for Learning Songs"
+      },
+      {
+        "id": "chick-and-ball",
+        "path": "assets/illustrations/chick-and-ball.png",
+        "sourceBoard": "design/boards/LittleLoop-Illustration-Atlas.png",
+        "cell": {
+          "column": 4,
+          "row": 2
+        },
+        "alt": "Chick and ball educational-video thumbnail artwork"
+      },
+      {
+        "id": "first-library-books",
+        "path": "assets/illustrations/first-library-books.png",
+        "sourceBoard": "design/boards/LittleLoop-Illustration-Atlas.png",
+        "cell": {
+          "column": 1,
+          "row": 3
+        },
+        "alt": "Books and leaves for an empty library"
+      },
+      {
+        "id": "avatar-rabbit",
+        "path": "assets/illustrations/avatar-rabbit.png",
+        "sourceBoard": "design/boards/LittleLoop-Illustration-Atlas.png",
+        "cell": {
+          "column": 2,
+          "row": 3
+        },
+        "alt": "Rabbit profile artwork"
+      },
+      {
+        "id": "avatar-fox",
+        "path": "assets/illustrations/avatar-fox.png",
+        "sourceBoard": "design/boards/LittleLoop-Illustration-Atlas.png",
+        "cell": {
+          "column": 3,
+          "row": 3
+        },
+        "alt": "Fox profile artwork"
+      },
+      {
+        "id": "avatar-lion",
+        "path": "assets/illustrations/avatar-lion.png",
+        "sourceBoard": "design/boards/LittleLoop-Illustration-Atlas.png",
+        "cell": {
+          "column": 4,
+          "row": 3
+        },
+        "alt": "Lion profile artwork"
+      }
+    ],
+    "demoThumbnails": [
+      {
+        "id": "growing-plant",
+        "path": "assets/demo-thumbnails/growing-plant.png",
+        "sourceBoard": "design/boards/LittleLoop-03-Parent-Library-and-Import.png",
+        "crop": "75x57+401+347",
+        "usage": "mock or fixture only"
+      },
+      {
+        "id": "solar-system",
+        "path": "assets/demo-thumbnails/solar-system.png",
+        "sourceBoard": "design/boards/LittleLoop-03-Parent-Library-and-Import.png",
+        "crop": "75x57+403+425",
+        "usage": "mock or fixture only"
+      },
+      {
+        "id": "learning-shapes",
+        "path": "assets/demo-thumbnails/learning-shapes.png",
+        "sourceBoard": "design/boards/LittleLoop-03-Parent-Library-and-Import.png",
+        "crop": "76x57+402+504",
+        "usage": "mock or fixture only"
+      },
+      {
+        "id": "dinosaur",
+        "path": "assets/demo-thumbnails/dinosaur.png",
+        "sourceBoard": "design/boards/LittleLoop-03-Parent-Library-and-Import.png",
+        "crop": "76x57+402+582",
+        "usage": "mock or fixture only"
+      },
+      {
+        "id": "moon-and-telescope",
+        "path": "assets/demo-thumbnails/moon-and-telescope.png",
+        "sourceBoard": "design/boards/LittleLoop-07-Library-and-Devices.png",
+        "crop": "296x147+739+176",
+        "usage": "mock or fixture only"
+      },
+      {
+        "id": "numbers-and-ducks",
+        "path": "assets/demo-thumbnails/numbers-and-ducks.png",
+        "sourceBoard": "design/boards/LittleLoop-05-Arabic-and-Tablet.png",
+        "crop": "308x190+1378+226",
+        "usage": "mock or fixture only"
+      }
+    ],
+    "uiIcons": [
+      {
+        "id": "arrow-left",
+        "path": "assets/icons/arrow-left.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "arrow-right",
+        "path": "assets/icons/arrow-right.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "check",
+        "path": "assets/icons/check.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "chevron-down",
+        "path": "assets/icons/chevron-down.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "chevron-left",
+        "path": "assets/icons/chevron-left.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "chevron-right",
+        "path": "assets/icons/chevron-right.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "chevron-up",
+        "path": "assets/icons/chevron-up.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "circle-alert",
+        "path": "assets/icons/circle-alert.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "circle-check",
+        "path": "assets/icons/circle-check.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "clock",
+        "path": "assets/icons/clock.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "cloud-off",
+        "path": "assets/icons/cloud-off.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "download",
+        "path": "assets/icons/download.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "ellipsis",
+        "path": "assets/icons/ellipsis.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "eye-off",
+        "path": "assets/icons/eye-off.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "eye",
+        "path": "assets/icons/eye.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "film",
+        "path": "assets/icons/film.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "folder-open",
+        "path": "assets/icons/folder-open.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "folders",
+        "path": "assets/icons/folders.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "globe",
+        "path": "assets/icons/globe.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "grip-vertical",
+        "path": "assets/icons/grip-vertical.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "hard-drive",
+        "path": "assets/icons/hard-drive.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "house",
+        "path": "assets/icons/house.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "image",
+        "path": "assets/icons/image.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "inbox",
+        "path": "assets/icons/inbox.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "library",
+        "path": "assets/icons/library.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "link",
+        "path": "assets/icons/link.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "list-video",
+        "path": "assets/icons/list-video.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "lock-keyhole",
+        "path": "assets/icons/lock-keyhole.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "log-out",
+        "path": "assets/icons/log-out.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "monitor",
+        "path": "assets/icons/monitor.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "music",
+        "path": "assets/icons/music.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "panel-left",
+        "path": "assets/icons/panel-left.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "pause",
+        "path": "assets/icons/pause.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "pencil",
+        "path": "assets/icons/pencil.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "play",
+        "path": "assets/icons/play.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "plus",
+        "path": "assets/icons/plus.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "refresh-cw",
+        "path": "assets/icons/refresh-cw.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "search",
+        "path": "assets/icons/search.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "server",
+        "path": "assets/icons/server.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "settings",
+        "path": "assets/icons/settings.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "shield-check",
+        "path": "assets/icons/shield-check.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "smartphone",
+        "path": "assets/icons/smartphone.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "tablet",
+        "path": "assets/icons/tablet.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "timer",
+        "path": "assets/icons/timer.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "trash-2",
+        "path": "assets/icons/trash-2.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "upload",
+        "path": "assets/icons/upload.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "user-plus",
+        "path": "assets/icons/user-plus.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "user-round",
+        "path": "assets/icons/user-round.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "users",
+        "path": "assets/icons/users.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "volume-2",
+        "path": "assets/icons/volume-2.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "volume-x",
+        "path": "assets/icons/volume-x.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "wifi-off",
+        "path": "assets/icons/wifi-off.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      },
+      {
+        "id": "x",
+        "path": "assets/icons/x.svg",
+        "source": "Lucide Static 0.544.0",
+        "license": "assets/icons/LICENSE-Lucide.txt"
+      }
+    ],
+    "fonts": [
+      {
+        "family": "Nunito",
+        "path": "assets/fonts/Nunito-Variable.ttf",
+        "license": "assets/fonts/Nunito-OFL.txt",
+        "source": "https://github.com/google/fonts/tree/main/ofl/nunito"
+      },
+      {
+        "family": "Rubik",
+        "path": "assets/fonts/Rubik-Variable.ttf",
+        "license": "assets/fonts/Rubik-OFL.txt",
+        "source": "https://github.com/google/fonts/tree/main/ofl/rubik"
+      },
+      {
+        "family": "Baloo Bhaijaan 2",
+        "path": "assets/fonts/Baloo-Bhaijaan-2-Variable.ttf",
+        "license": "assets/fonts/Baloo-Bhaijaan-2-OFL.txt",
+        "source": "https://github.com/google/fonts/tree/main/ofl/baloobhaijaan2"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "PRD.md",
+      "bytes": 22160,
+      "sha256": "d2207251b284007ab4afda28e6e7847a42c259cdd4b5f5703e54451c8cf6284c"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2746,
+      "sha256": "803cb2245fc98ee0a2e6d35e7f2a1c4457c1470b75188a0765521de6738eb542"
+    },
+    {
+      "path": "assets/brand/littleloop-adaptive-background.png",
+      "bytes": 451,
+      "sha256": "a3dd01bca6bf5cd482c6ad1caed0e3f45d7cdc1e5174bdcbd6343b482858bab9",
+      "width": 1024,
+      "height": 1024,
+      "hasAlpha": false
+    },
+    {
+      "path": "assets/brand/littleloop-adaptive-foreground.png",
+      "bytes": 56842,
+      "sha256": "24e8e54751dc8fd0c957e45a95dee8ad74f1be0206f21ebed4e2e0a39e3c685d",
+      "width": 1024,
+      "height": 1024,
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/brand/littleloop-app-icon-1024.png",
+      "bytes": 810590,
+      "sha256": "31d814d665606d7fdcc9b0a03aee062ffe4df1a75ffd3b49ec687aab394ff90c",
+      "width": 1024,
+      "height": 1024,
+      "hasAlpha": false
+    },
+    {
+      "path": "assets/brand/littleloop-launcher-master-original.png",
+      "bytes": 1270634,
+      "sha256": "d4cc9a796ba99eec314a9ff0c3ee0f99e5aee7f5f025268770bffec3aea5408a",
+      "width": 1254,
+      "height": 1254,
+      "hasAlpha": false
+    },
+    {
+      "path": "assets/brand/littleloop-logo-traced.svg",
+      "bytes": 6364,
+      "sha256": "84c460c0b918d341115dda4fd73de7f37ff5af28dce69ee5504dbeedd102f542"
+    },
+    {
+      "path": "assets/brand/littleloop-option-04-approved-reference.png",
+      "bytes": 144922,
+      "sha256": "5d02c527776f0d4f5847af658ffed81e31aafcc611cd688cccc3699b7fcdfb23",
+      "width": 433,
+      "height": 424,
+      "hasAlpha": false
+    },
+    {
+      "path": "assets/brand/littleloop-pwa-192.png",
+      "bytes": 32616,
+      "sha256": "4bef4e5ebee7115cef6695f6bdbe4f966bbcc4953d785fcf326089bb63ac4b61",
+      "width": 192,
+      "height": 192,
+      "hasAlpha": false
+    },
+    {
+      "path": "assets/brand/littleloop-pwa-512.png",
+      "bytes": 220917,
+      "sha256": "256c7c2d33dfdaa6dbcf290464ab5f6931c597f6c1006caaa6989a1c2a115bc8",
+      "width": 512,
+      "height": 512,
+      "hasAlpha": false
+    },
+    {
+      "path": "assets/brand/littleloop-pwa-maskable-512.png",
+      "bytes": 27940,
+      "sha256": "8c2d6428b604e4a7bb1b57b2c5d65d2d9b94602af45c70f415da6f6fa4580879",
+      "width": 512,
+      "height": 512,
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/brand/littleloop-wordmark-reference.png",
+      "bytes": 56336,
+      "sha256": "d9d32ef74f1def5a1e9f4865fd80558e6b1b413bb10ffa86f28daaf403ca7a96",
+      "width": 523,
+      "height": 117,
+      "hasAlpha": false
+    },
+    {
+      "path": "assets/demo-thumbnails/dinosaur.png",
+      "bytes": 7243,
+      "sha256": "96a5d421c3141f7f20abd1ac19f958222551c6d405ceed8b6c40bb956646f910",
+      "width": 76,
+      "height": 57,
+      "hasAlpha": false
+    },
+    {
+      "path": "assets/demo-thumbnails/growing-plant.png",
+      "bytes": 7293,
+      "sha256": "feb7ee544748dc1bfb7e276c7d7b168a443bc571959c9ce9c5fa1bf8ed0b712c",
+      "width": 75,
+      "height": 57,
+      "hasAlpha": false
+    },
+    {
+      "path": "assets/demo-thumbnails/learning-shapes.png",
+      "bytes": 6519,
+      "sha256": "7700a78e25c6f9a32db1350f0d60f7c75bc1e15fea77f758fd20029e4e63279a",
+      "width": 76,
+      "height": 57,
+      "hasAlpha": false
+    },
+    {
+      "path": "assets/demo-thumbnails/moon-and-telescope.png",
+      "bytes": 51993,
+      "sha256": "0e60e8acc82eae980374781419ca9a4d13cf19838e7239fcd106d1b08381e97e",
+      "width": 296,
+      "height": 147,
+      "hasAlpha": false
+    },
+    {
+      "path": "assets/demo-thumbnails/numbers-and-ducks.png",
+      "bytes": 71374,
+      "sha256": "d7530a1786838494c00f5a5ca737e0b9e13a955c0b6727493685aaf43d5c5e26",
+      "width": 308,
+      "height": 190,
+      "hasAlpha": false
+    },
+    {
+      "path": "assets/demo-thumbnails/solar-system.png",
+      "bytes": 8137,
+      "sha256": "5314f90eb9267772ba03a3a1525711a00fc949acbb668907ce83af78491cfe50",
+      "width": 75,
+      "height": 57,
+      "hasAlpha": false
+    },
+    {
+      "path": "assets/fonts/Baloo-Bhaijaan-2-OFL.txt",
+      "bytes": 4384,
+      "sha256": "ad09b05dc8bc678c9daf7c4c5f7ef1f55e5726127f4330b2e98e40b9dffcb860"
+    },
+    {
+      "path": "assets/fonts/Baloo-Bhaijaan-2-Variable.ttf",
+      "bytes": 285508,
+      "sha256": "3e9f07fbc796c0ddcb3e6e0aa26f9c86741d9f5b7f5cb72f4ed3c06e55a19336"
+    },
+    {
+      "path": "assets/fonts/Nunito-OFL.txt",
+      "bytes": 4385,
+      "sha256": "580df76c95a1ec5ab878ceb25bb3d85c6a076804e9c970c8c6972aea775fdf65"
+    },
+    {
+      "path": "assets/fonts/Nunito-Variable.ttf",
+      "bytes": 276932,
+      "sha256": "bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207"
+    },
+    {
+      "path": "assets/fonts/Rubik-OFL.txt",
+      "bytes": 4384,
+      "sha256": "472cbe7c25441df63e9c7864b43eb3c0f4b3df950c66a76224e6cfe1eae843fb"
+    },
+    {
+      "path": "assets/fonts/Rubik-Variable.ttf",
+      "bytes": 359804,
+      "sha256": "1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88"
+    },
+    {
+      "path": "assets/icons/LICENSE-Lucide.txt",
+      "bytes": 2004,
+      "sha256": "3c57143f22dac950efebf84002e360bba5458c7b90fe583b0667aaaef1a7256e"
+    },
+    {
+      "path": "assets/icons/arrow-left.svg",
+      "bytes": 344,
+      "sha256": "454b22aee0b0a985e930c47dc8eeab9e1cbad3d5cd2ca152c38a7b9db26ffadb"
+    },
+    {
+      "path": "assets/icons/arrow-right.svg",
+      "bytes": 344,
+      "sha256": "404292fdcf5bedf1d0a3baaf5df2ab410e3a839f39a5dc4e8425adcb7537b3f3"
+    },
+    {
+      "path": "assets/icons/check.svg",
+      "bytes": 316,
+      "sha256": "97816437666b61551da387c16b11bf56fada3795730e669fc334016f7fa8dda0"
+    },
+    {
+      "path": "assets/icons/chevron-down.svg",
+      "bytes": 320,
+      "sha256": "547c967aba14e42e708e9635cac3cd98282b513e89ac18d87d0c07db3e2748da"
+    },
+    {
+      "path": "assets/icons/chevron-left.svg",
+      "bytes": 322,
+      "sha256": "6fc26fd4db56434056f6efc13bb94957d471573f00269dac56e17e4f90e3bb4d"
+    },
+    {
+      "path": "assets/icons/chevron-right.svg",
+      "bytes": 322,
+      "sha256": "58b42ca43d73defcac20ffdcb0d84bcc09b84a5c50d11521ad4d2b5ac34c1c99"
+    },
+    {
+      "path": "assets/icons/chevron-up.svg",
+      "bytes": 320,
+      "sha256": "b1a9e6f1e76b9c511f5700ac7d9f8e52aeb8846e212f4e02a60f9a475fd4dd44"
+    },
+    {
+      "path": "assets/icons/circle-alert.svg",
+      "bytes": 416,
+      "sha256": "69733ada4747cb5f8d9d020262b8e1508cc46aed13c33c9554d30cc6ecca42ca"
+    },
+    {
+      "path": "assets/icons/circle-check.svg",
+      "bytes": 357,
+      "sha256": "3a955b09dd68594d4fbdcc6594ff4628a93d2c721da476e474180e29bc5b82ad"
+    },
+    {
+      "path": "assets/icons/clock.svg",
+      "bytes": 348,
+      "sha256": "f1491c97f204074bf3125ccf533b180ffa71f1e58c365282ff2afbe40efce398"
+    },
+    {
+      "path": "assets/icons/cloud-off.svg",
+      "bytes": 469,
+      "sha256": "464f7a7bc41ba3b7183aa7d08cd958e20de19206ee61bd46cfbe2097bd9a5a1f"
+    },
+    {
+      "path": "assets/icons/download.svg",
+      "bytes": 398,
+      "sha256": "ea8ead3e4645684a894ab9b789965b0e4b31888b567660df26c1c2f80999f152"
+    },
+    {
+      "path": "assets/icons/ellipsis.svg",
+      "bytes": 392,
+      "sha256": "f3aa9609a4a2754cbda45695a373780b5f457d18db37e629de61604d3dba2069"
+    },
+    {
+      "path": "assets/icons/eye-off.svg",
+      "bytes": 583,
+      "sha256": "a247d3c98c52a28bd30982393ba1e1be9e7e3e029e3095fad1a5308b15f23b2c"
+    },
+    {
+      "path": "assets/icons/eye.svg",
+      "bytes": 435,
+      "sha256": "21cff564cf6f0e997cfb3532086b5f11e2273872604766f1a84d5baa617fdd1d"
+    },
+    {
+      "path": "assets/icons/film.svg",
+      "bytes": 508,
+      "sha256": "9345a0673e3121ddc722d0500d04a3cdf0ab359f344c4be4da2ecf3edafc2339"
+    },
+    {
+      "path": "assets/icons/folder-open.svg",
+      "bytes": 484,
+      "sha256": "c887d9ac354d819cdeec6f92e890d0e11160a8932818124e7f1e89608b646195"
+    },
+    {
+      "path": "assets/icons/folders.svg",
+      "bytes": 500,
+      "sha256": "e5823b4410d3a501d6e7d02b1ac349bc36c8a8b8956f07ffb57a5b7f8c86ab86"
+    },
+    {
+      "path": "assets/icons/globe.svg",
+      "bytes": 408,
+      "sha256": "c0569f0731931535ab54370efb69804355718470a25b426e94cf9c99eb07e784"
+    },
+    {
+      "path": "assets/icons/grip-vertical.svg",
+      "bytes": 498,
+      "sha256": "81ef738bc288443e5c55eecc3cfc6de8e8e4f0b3c835e494c70fbbcc7bb955da"
+    },
+    {
+      "path": "assets/icons/hard-drive.svg",
+      "bytes": 544,
+      "sha256": "d7113921ba1dbd0d0c1d7d21caa68fdbb12aaaffdccbf1107286a0bef10f0c13"
+    },
+    {
+      "path": "assets/icons/house.svg",
+      "bytes": 460,
+      "sha256": "132bc34a5e7721333ee87c757b338f2c97c169a60efb005c35338f88211798d3"
+    },
+    {
+      "path": "assets/icons/image.svg",
+      "bytes": 435,
+      "sha256": "bf1a5256435ae3664c16d08b08ba8186d2b6fb69b46ffa4976800dc7e737538b"
+    },
+    {
+      "path": "assets/icons/inbox.svg",
+      "bytes": 465,
+      "sha256": "179d40949292a73c14efe1cec35740cdc2a2ea2a237d29600a44c1a81d95e312"
+    },
+    {
+      "path": "assets/icons/library.svg",
+      "bytes": 383,
+      "sha256": "d8bcbdbbbf65e3e32f5580715cba521ed558fe0b724c2c299ba7ca8563ec4dc0"
+    },
+    {
+      "path": "assets/icons/link.svg",
+      "bytes": 435,
+      "sha256": "b3c6bc1d14a17859472df9c61e4f3e9d0d121c003a451ef7971b7062a69de3a4"
+    },
+    {
+      "path": "assets/icons/list-video.svg",
+      "bytes": 472,
+      "sha256": "dfab94fdda73bc87658f6d358b6c6394e054b7aca0ce3863fbb75906fa287c0d"
+    },
+    {
+      "path": "assets/icons/lock-keyhole.svg",
+      "bytes": 421,
+      "sha256": "6f9f29eb35f34123b9a338863515b03cc1500d562dec60e3c304099da762035b"
+    },
+    {
+      "path": "assets/icons/log-out.svg",
+      "bytes": 396,
+      "sha256": "9f0c328fc73dfd2d35f4741355fe3a5fcee0467e44fd0ffbe4988dbdc7e32da1"
+    },
+    {
+      "path": "assets/icons/monitor.svg",
+      "bytes": 425,
+      "sha256": "ef8afbb71892cf33c5f2d34ab8969a5b67a491a93fc69b0041c524edd0200cf7"
+    },
+    {
+      "path": "assets/icons/music.svg",
+      "bytes": 385,
+      "sha256": "7ae5dc3844e6d27b0a33d2a575d3b833a6519d917606c39340eee90f6bcd6ef2"
+    },
+    {
+      "path": "assets/icons/panel-left.svg",
+      "bytes": 366,
+      "sha256": "d604e2dcab21ca3e91d110d9eb3466ba5f68879c54271d25d7f989eed05022c3"
+    },
+    {
+      "path": "assets/icons/pause.svg",
+      "bytes": 390,
+      "sha256": "39af9596e8daf1fb1a7939418e339e870862aa37ab90e9507fb2e1c0db36c954"
+    },
+    {
+      "path": "assets/icons/pencil.svg",
+      "bytes": 455,
+      "sha256": "c6b512edfd6533caeaaea6ad053851b58980037b7fd89c340ba8fd2021aed2ff"
+    },
+    {
+      "path": "assets/icons/play.svg",
+      "bytes": 382,
+      "sha256": "126edce709b1a1ad81416131bbdccd83fcdbf4d6953e6f55a61a67e95c82d0e0"
+    },
+    {
+      "path": "assets/icons/plus.svg",
+      "bytes": 332,
+      "sha256": "f2da943140abedbee9fd2f7ba518dbeaffef49402763c51329714d7e5c062aa4"
+    },
+    {
+      "path": "assets/icons/refresh-cw.svg",
+      "bytes": 474,
+      "sha256": "8cdad7681f888253ddab84213ad0ec100e0a0843929db3dd665f9aa38630eaed"
+    },
+    {
+      "path": "assets/icons/search.svg",
+      "bytes": 353,
+      "sha256": "5beab52044a04d78bed3cb299bd2aa6e9a136df06f8589ebb53becf2234393f5"
+    },
+    {
+      "path": "assets/icons/server.svg",
+      "bytes": 491,
+      "sha256": "7d0ed62c39fb0fcc71921bcdfa214f676cf8770e6acc221a6f94894a44d99a4a"
+    },
+    {
+      "path": "assets/icons/settings.svg",
+      "bytes": 666,
+      "sha256": "d02f4bf0d708a46212086c682d58c15e94869c8d5deb7d827bf32a2295994eee"
+    },
+    {
+      "path": "assets/icons/shield-check.svg",
+      "bytes": 499,
+      "sha256": "16d66dced63da69bca0e5e78b72d91288cebd29533c0efe9598907a878644397"
+    },
+    {
+      "path": "assets/icons/smartphone.svg",
+      "bytes": 376,
+      "sha256": "37c7342d1f425eea78938ad8a8936c41a2c559fb59ce01f2db08fea4117e6fbc"
+    },
+    {
+      "path": "assets/icons/tablet.svg",
+      "bytes": 392,
+      "sha256": "1cf569793b3f16c0c0c96a7f120b2e2ecad8af697d853b8548d5ba946efd6cbe"
+    },
+    {
+      "path": "assets/icons/timer.svg",
+      "bytes": 404,
+      "sha256": "e022842065574f2c5b58bc66e642105d5a79a66b8a960b3e3a38303d3e0bf12d"
+    },
+    {
+      "path": "assets/icons/trash-2.svg",
+      "bytes": 468,
+      "sha256": "21abf719dff2a9ee0aef424da60fb298e2c78a15b5fafe03bb9b483bff63fc5c"
+    },
+    {
+      "path": "assets/icons/upload.svg",
+      "bytes": 396,
+      "sha256": "088e766ee2724e119025e73d09d2298dac37bc703c7aa55b265fb7cff48c3a55"
+    },
+    {
+      "path": "assets/icons/user-plus.svg",
+      "bytes": 464,
+      "sha256": "49de48c0bd00e6cc6fe81b5706d6b2cde4bfd163797ee88adb0d9198fc1bcb39"
+    },
+    {
+      "path": "assets/icons/user-round.svg",
+      "bytes": 361,
+      "sha256": "a8227b939b9388f1aadcf5157d26d6c0abcd4d7a517d56d204cd3557c54a3748"
+    },
+    {
+      "path": "assets/icons/users.svg",
+      "bytes": 460,
+      "sha256": "1932c38b799bb4afcbecebc36d033cd2f276eb85468d8159f4a294609973798b"
+    },
+    {
+      "path": "assets/icons/volume-2.svg",
+      "bytes": 556,
+      "sha256": "0af54aeabf0f3eb6798f1a88959d83588f0d97ad60064efc4236dd312c80daa0"
+    },
+    {
+      "path": "assets/icons/volume-x.svg",
+      "bytes": 556,
+      "sha256": "d1e187c9ead96b2a8c505df2316754ea9cf8b8968ef663b193b5d7965d8b1c7c"
+    },
+    {
+      "path": "assets/icons/wifi-off.svg",
+      "bytes": 574,
+      "sha256": "73c30009d296f58606d274a28c0c5545eaa59c8854e68f8215d2eadc1c71db1a"
+    },
+    {
+      "path": "assets/icons/x.svg",
+      "bytes": 333,
+      "sha256": "45ea43661bfef58627a972b265f0f2feea2c66886e01c38dc22a585504ff4eba"
+    },
+    {
+      "path": "assets/illustrations/all-videos-cards.png",
+      "bytes": 122679,
+      "sha256": "39b7fc81b7bfd5de09d1d685a205b013004f133629250f29a3465e9fcd442d43",
+      "width": 384,
+      "height": 342,
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/illustrations/animals-collection.png",
+      "bytes": 142767,
+      "sha256": "dc00839a645e3f5391a453089f2bd3162ca8667a9cc5725e56426dac07c72e71",
+      "width": 384,
+      "height": 342,
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/illustrations/avatar-fox.png",
+      "bytes": 127785,
+      "sha256": "89491653316329c58047961bf4aeffc76ed263f8e333eb5b54ac68b8a90f1ea6",
+      "width": 384,
+      "height": 340,
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/illustrations/avatar-lion.png",
+      "bytes": 128158,
+      "sha256": "7193429d6587ec6a189b6e6b56709f23269d27424ea903b2d71302ce5a010d0c",
+      "width": 384,
+      "height": 340,
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/illustrations/avatar-rabbit.png",
+      "bytes": 126429,
+      "sha256": "30fe7ab473e54ebdb99e09dfebdddd4f222dfa308a3420bd039de07757ee8f75",
+      "width": 384,
+      "height": 340,
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/illustrations/awake-elephant.png",
+      "bytes": 129653,
+      "sha256": "b30c04864afd0a88a123f334de5f14666cda6905c4c55596ace2a73ceb67f2cb",
+      "width": 384,
+      "height": 342,
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/illustrations/bird-play.png",
+      "bytes": 116832,
+      "sha256": "ac60b5bcf93579cbeb006f374227ff3f6695efd68ec24c084ac230102dc232af",
+      "width": 384,
+      "height": 342,
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/illustrations/chick-and-ball.png",
+      "bytes": 138581,
+      "sha256": "cbcccc5dfa142aa2004caab0a683e2a88e7ad0b8f3128377142c829d657a379e",
+      "width": 384,
+      "height": 342,
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/illustrations/first-library-books.png",
+      "bytes": 119069,
+      "sha256": "90812896dd85e1b65be30149c495c6746e49cfe6fa87a60e6e264d91b6a3521e",
+      "width": 384,
+      "height": 340,
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/illustrations/numbers-collection.png",
+      "bytes": 132807,
+      "sha256": "c24e962c6e7988b3ddf2034198ffe3e00b3df07fc5cb564e9db4273dec30f6ed",
+      "width": 384,
+      "height": 342,
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/illustrations/sleeping-elephant.png",
+      "bytes": 124991,
+      "sha256": "b2b82bcd3756c508c5568694b465e6c6745ebd1513c7ebf75fff94ebc44c7545",
+      "width": 384,
+      "height": 342,
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/illustrations/songs-collection.png",
+      "bytes": 135557,
+      "sha256": "4316347c3f97e321e5302926bc874fdc298c49b621ecf710a64daa01e7528435",
+      "width": 384,
+      "height": 342,
+      "hasAlpha": true
+    },
+    {
+      "path": "design/SCREEN-INDEX.md",
+      "bytes": 5248,
+      "sha256": "725c99b3cf17b237f65679f1d062439e5c86fb63c86327f676532548623111b7"
+    },
+    {
+      "path": "design/boards/LittleLoop-01-Onboarding.png",
+      "bytes": 1566022,
+      "sha256": "f1cb9580c527ccc8086fcce96c1816b3abbf0490bde11d3c734e320526cccbbf",
+      "width": 1536,
+      "height": 1024,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/boards/LittleLoop-02-Child-Feed.png",
+      "bytes": 1466007,
+      "sha256": "bd4ddb67ce89db82582754ab67f599b1c3c668d4f65289a276fa8c05ed49b644",
+      "width": 1536,
+      "height": 1024,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/boards/LittleLoop-03-Parent-Library-and-Import.png",
+      "bytes": 1715247,
+      "sha256": "89dcaa30aca16b5503e1d56011ee9e01f88d39521d3aef7e76f8470f9486b944",
+      "width": 1774,
+      "height": 887,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/boards/LittleLoop-04-Web-Admin.png",
+      "bytes": 1662718,
+      "sha256": "eba244dfd50dcb0517c12e96211a221e728455ae601a3699f6475c51082e705e",
+      "width": 1536,
+      "height": 1024,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/boards/LittleLoop-05-Arabic-and-Tablet.png",
+      "bytes": 1499370,
+      "sha256": "96d71c482637f0ca0e855878dd8e0c6b67d48385df51549839650f72367781ed",
+      "width": 1752,
+      "height": 897,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/boards/LittleLoop-06-Settings-Detail.png",
+      "bytes": 1596226,
+      "sha256": "5079d586ef8f61ee287d4b5506a7842ebbba3092e26afe95481a242bd838a75b",
+      "width": 1774,
+      "height": 887,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/boards/LittleLoop-07-Library-and-Devices.png",
+      "bytes": 1704132,
+      "sha256": "05a6261ee767afdd9c876125147610c513094e0bcfe174ed941ac09c7552ae66",
+      "width": 1774,
+      "height": 887,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/boards/LittleLoop-Illustration-Atlas.png",
+      "bytes": 1591841,
+      "sha256": "919970fbf0f6a85d8a4640b0b65dce749a196050e790e1512d6dc3ae2775ded2",
+      "width": 1536,
+      "height": 1024,
+      "hasAlpha": true
+    },
+    {
+      "path": "design/reference/LittleLoop-Arabic-Font-Comparison.png",
+      "bytes": 142933,
+      "sha256": "a2d345f492d186cdfdac7a4ac8a596249ad70da6d4cdb9c70003f1a2b0be04df",
+      "width": 1600,
+      "height": 1080,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/reference/LittleLoop-Icon-Concepts.png",
+      "bytes": 1355534,
+      "sha256": "897397077971715492db5a11f129130e49ca5a29c9442104038985bc5d06baaf",
+      "width": 1536,
+      "height": 1024,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/reference/LittleLoop-Icon-Refinements.png",
+      "bytes": 1216654,
+      "sha256": "35c5bffd864078e454c5e9ff1ea947ecdf506430b4617cc2daa234b29ec5d29c",
+      "width": 1536,
+      "height": 1024,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/01-welcome.png",
+      "bytes": 287465,
+      "sha256": "2dc456760fe6a2e9a3f89cddc5b7c254d3132e62f4260e0d45ce208386c7a29b",
+      "width": 372,
+      "height": 852,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/02-child-profile.png",
+      "bytes": 289503,
+      "sha256": "273dc06d59b2d5a90056b62550fdcd58dab7c41361ca9be01e6c4f5ab9a7cd99",
+      "width": 373,
+      "height": 850,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/03-set-parent-pin.png",
+      "bytes": 261164,
+      "sha256": "54c11b3430cb500810b41b6e57bcf38d63dd3c2e26e03a548908f1e80786def8",
+      "width": 375,
+      "height": 849,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/04-first-library.png",
+      "bytes": 292676,
+      "sha256": "fee11ce804e5e721bb0c007892ccb22dfc80f8a218ea0029646a7bd33137b208",
+      "width": 373,
+      "height": 850,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/05-album-picker.png",
+      "bytes": 251494,
+      "sha256": "ebb450b40997a47cde16dfa7f883ef2bc647a89473b25a98fbbc63c8d09554e8",
+      "width": 360,
+      "height": 736,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/06-vertical-video-player.png",
+      "bytes": 215171,
+      "sha256": "5497ff132f1662ad73ce9ae27c48bddb77e67e195afa2906bd3e26adebf783b8",
+      "width": 361,
+      "height": 736,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/07-offline-library.png",
+      "bytes": 229847,
+      "sha256": "070a78057525ff2f9af4c21281f6adf1db27f6d828212a88b35093c09fe6bc8e",
+      "width": 363,
+      "height": 738,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/08-session-ended.png",
+      "bytes": 214829,
+      "sha256": "4c4ebcc2304811fa4438c311c365fdc28471533346b100b3814098def4b950cd",
+      "width": 362,
+      "height": 735,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/09-parent-home.png",
+      "bytes": 236792,
+      "sha256": "d76b1988e05d92b2a7ee503d22fc4d82d78eda65ed8e42c56ee855bfb3b9524b",
+      "width": 335,
+      "height": 657,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/10-library.png",
+      "bytes": 244265,
+      "sha256": "f661fd0175c8b2038e4cff39c076c3a3428a0e25f051171f964f1573fb310ca0",
+      "width": 337,
+      "height": 657,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/11-shared-link-preview.png",
+      "bytes": 221178,
+      "sha256": "26c8c1923e341c0762133eb5e31384ac376f53f61384ebe9d47bf4798c134532",
+      "width": 336,
+      "height": 657,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/12-import-history.png",
+      "bytes": 238658,
+      "sha256": "787f807ff3498b22b40723f443d9629dc492ac1ed1c58d900efea7d9a5fca72d",
+      "width": 337,
+      "height": 657,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/13-settings-overview.png",
+      "bytes": 226461,
+      "sha256": "763c4ef3735bcf6ae39abb5866bef7d62bddb4a99d0480d75b3f3e383137fe16",
+      "width": 335,
+      "height": 657,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/14-admin-overview.png",
+      "bytes": 336667,
+      "sha256": "0504ac4072e4b85da183b829d0939cbdadaec1b98ccd8467c14b30843f476d5f",
+      "width": 754,
+      "height": 487,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/15-admin-users.png",
+      "bytes": 342901,
+      "sha256": "d5ea52df91969d24493d716c9136eb17d92224eddb3ea6b31e941176c4fecf42",
+      "width": 753,
+      "height": 487,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/16-admin-libraries.png",
+      "bytes": 364624,
+      "sha256": "0ea8bfb47d643e9d859851e206ee173d7dff8e1fdf0d3826be42fe4479b7f0d3",
+      "width": 756,
+      "height": 489,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/17-admin-imports-and-storage.png",
+      "bytes": 371350,
+      "sha256": "58525867d4a067c22371f52a9555f2fd4c4ac5230397db06118552232831854a",
+      "width": 756,
+      "height": 489,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/18-tablet-rtl-album-picker.png",
+      "bytes": 601304,
+      "sha256": "ea70059f0c5cbf63fa44dda1328ed1790e80e486afb7f15da840fea50b358c90",
+      "width": 943,
+      "height": 715,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/19-add-video.png",
+      "bytes": 236252,
+      "sha256": "d8c3ca42f7dc695954330d496e207c8b7ad9631864e7ae39ac5f4f2cde190e90",
+      "width": 355,
+      "height": 768,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/20-review-and-publish.png",
+      "bytes": 267052,
+      "sha256": "465d807b1fa4614fcc7f0136d528a8dd139a7b850d0b2f103d0d8e6986947313",
+      "width": 356,
+      "height": 768,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/21-parent-unlock.png",
+      "bytes": 221282,
+      "sha256": "46f872316451c6e80b45d034ff05aec54703bfe68246d8002c4b0068754a3da7",
+      "width": 346,
+      "height": 729,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/22-viewing-time.png",
+      "bytes": 248119,
+      "sha256": "cfeb535c7e7676783b2e9b2a19f8838f83b3e9797dfd9bd9416d3800063860b9",
+      "width": 345,
+      "height": 728,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/23-offline-downloads-and-cache.png",
+      "bytes": 240258,
+      "sha256": "987254ba8f17cdcca0e1a92d39ccf6e0560a12766a5ceb856a21a5a5fdfffddc",
+      "width": 344,
+      "height": 728,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/24-app-language.png",
+      "bytes": 243114,
+      "sha256": "5d006437c3cd31f9a4deb47a2410955ccacf873ed91a7879d962cc919d23f9f0",
+      "width": 344,
+      "height": 728,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/25-advanced-server-endpoint.png",
+      "bytes": 245722,
+      "sha256": "ae0a03e4a8c755e8f1cde62fc8ca1fbaa3609ba884a60ae9ffc58d16cc48d340",
+      "width": 347,
+      "height": 729,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/26-create-album.png",
+      "bytes": 258086,
+      "sha256": "fac87ccdd3a6e12a97df150231c45d475d4885b61fb20b930fb6a12c66d88cf6",
+      "width": 340,
+      "height": 739,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/27-arrange-album.png",
+      "bytes": 256777,
+      "sha256": "66f19a6a050cca8700c15301314b7f076a9222a1e2f1f4c4b581ed9162f8d87b",
+      "width": 340,
+      "height": 739,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/28-publish-settings.png",
+      "bytes": 268114,
+      "sha256": "3e3fd1f456b16fe9e2b56f31d7fc8ec01b70f81bb1b711887db69b6381dd8c24",
+      "width": 341,
+      "height": 739,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/29-import-failure.png",
+      "bytes": 254879,
+      "sha256": "1f248f9029ecc7264ad7593513c483c5cf2fd2b731dccbad4cadc0ec77d4d460",
+      "width": 341,
+      "height": 739,
+      "hasAlpha": false
+    },
+    {
+      "path": "design/screens/30-paired-devices.png",
+      "bytes": 258602,
+      "sha256": "3f93b4b249616ac9e1bcc33ca7dc9810af686f4e7ff1d484623702836f31baae",
+      "width": 341,
+      "height": 739,
+      "hasAlpha": false
+    },
+    {
+      "path": "tokens.json",
+      "bytes": 1692,
+      "sha256": "df0727db023c08c490a4c9748e56b2c3bcfb8ae23c087bcf7b9efc491aa9cff0"
+    }
+  ],
+  "notes": [
+    "manifest.json does not hash itself",
+    "Generated images and visual references are not actual product screens or video files.",
+    "Illustration exports are standalone matched designs, not recreated pixel-identical vectors of art within the boards."
+  ]
+}
