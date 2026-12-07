@@ -36,6 +36,9 @@ Alchemy documents these clusters as experimental. Known costs:
 - On OrbStack, after every container dies at once or the Docker engine restarts,
   swarm took 3 to 8 minutes to start the services again. A single crashed node
   was back in about 23 seconds. Not yet measured on the production host.
+- While the host sleeps the site is down. On waking, the node finds its lease
+  lapsed, exits and is restarted. Seen on 2026-12-07 with `prod` on the Mac; it
+  was serving again within seconds.
 
 ## Auth: Better Auth on a SQLite Durable Object
 
