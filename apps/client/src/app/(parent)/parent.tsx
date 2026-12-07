@@ -139,6 +139,12 @@ export default function ParentHome() {
           onPress={() => router.push("/create-album")}
         />
         <Button
+          look="outline"
+          label={<Trans>Viewing time</Trans>}
+          icon={(color) => <Icon name="clock" color={color} />}
+          onPress={() => router.push("/viewing-time")}
+        />
+        <Button
           look="mint"
           label={<Trans>Enter child mode</Trans>}
           icon={(color) => <Icon name="play" color={color} />}

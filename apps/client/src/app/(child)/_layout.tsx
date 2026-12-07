@@ -2,6 +2,8 @@ import { Slot, useFocusEffect } from "expo-router";
 import { useCallback } from "react";
 import { useAccount } from "../../account/AccountProvider.tsx";
 import { Guard } from "../../account/Guard.tsx";
+import { KeepStateArt } from "../../components/KeepStateArt.tsx";
+import { ViewingTimeGate } from "../../viewing/ViewingTime.tsx";
 
 /** Locks parent controls every time child mode comes into view. */
 function LockParentControls() {
@@ -11,7 +13,14 @@ function LockParentControls() {
       void enterChildMode();
     }, [enterChildMode]),
   );
-  return <Slot />;
+  return (
+    <>
+      <KeepStateArt />
+      <ViewingTimeGate>
+        <Slot />
+      </ViewingTimeGate>
+    </>
+  );
 }
 
 /** Child-facing routes: only for a device that is signed in and set up. */
