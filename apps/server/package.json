@@ -1,0 +1,32 @@
+{
+  "name": "@littleloop/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "DO_NOT_TRACK=1 PUBLIC_ORIGIN=http://localhost:8081 alchemy dev --stage dev --env-file ../../.env",
+    "stack:plan": "DO_NOT_TRACK=1 alchemy plan --stage prod --env-file ../../.env",
+    "stack:up": "DO_NOT_TRACK=1 alchemy deploy --stage prod --env-file ../../.env",
+    "stack:down": "DO_NOT_TRACK=1 alchemy destroy --stage prod --env-file ../../.env",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@alchemy.run/better-auth": "https://pkg.alchemy.run/@alchemy.run/better-auth/-/6665a86228c013ece63d48cab9a052b269eb85226051198d3afbaca27df875c5.tgz",
+    "@alchemy.run/cloudflare": "https://pkg.alchemy.run/@alchemy.run/cloudflare/-/374cb88fc0d8daec15eee07e578f5891e14ddf54cbe7774bc0ec59774c0c94cc.tgz",
+    "@alchemy.run/docker": "https://pkg.alchemy.run/@alchemy.run/docker/-/39b36b073ceebc6176c74932fdb8af4395557400d83cc3fb0ce26d3923d1e7e0.tgz",
+    "@alchemy.run/workerd": "https://pkg.alchemy.run/@alchemy.run/workerd/-/aadbc5e709decfa44bcbd29704574c87908f15729d7ee440a721684c03707a25.tgz",
+    "@better-auth/expo": "1.7.30",
+    "@effect/platform-node": "4.2.1",
+    "@effect/sql-sqlite-do": "4.2.1",
+    "@littleloop/shared": "workspace:*",
+    "alchemy": "https://pkg.alchemy.run/alchemy/-/89aa1890d07653497252de88385dbca0435baa2562feec267b7ee26e866a547f.tgz",
+    "better-auth": "1.7.30",
+    "effect": "4.2.1",
+    "kysely": "0.29.9"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261203.1",
+    "@types/node": "24.19.4",
+    "typescript": "6.0.3"
+  }
+}
