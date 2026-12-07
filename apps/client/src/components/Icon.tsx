@@ -3,6 +3,26 @@ import Svg, { Circle, Path, Rect } from "react-native-svg";
 
 // Lucide 0.544.0 (ISC, see LICENSE-Lucide.txt).
 const shapes = {
+  check: <Path d="M20 6 9 17l-5-5" />,
+  backspace: (
+    <>
+      <Path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z" />
+      <Path d="m12 9 6 6" />
+      <Path d="m18 9-6 6" />
+    </>
+  ),
+  folderOpen: (
+    <Path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />
+  ),
+  plus: (
+    <>
+      <Path d="M5 12h14" />
+      <Path d="M12 5v14" />
+    </>
+  ),
+  play: (
+    <Path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+  ),
   chevronLeft: <Path d="m15 18-6-6 6-6" />,
   chevronRight: <Path d="m9 18 6-6-6-6" />,
   house: (

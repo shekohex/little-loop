@@ -7,6 +7,31 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#: ../../apps/client/src/app/unlock.tsx
+msgid "{attemptsLeft, plural, one {# try left.} other {# tries left.}}"
+msgstr "{attemptsLeft, plural, one {# try left.} other {# tries left.}}"
+
+#: ../../apps/client/src/components/PinPad.tsx
+msgid "{entered} of {total} digits entered"
+msgstr "{entered} of {total} digits entered"
+
+#: ../../apps/client/src/app/unlock.tsx
+msgid "{wait, plural, one {Too many wrong tries. Wait # second.} other {Too many wrong tries. Wait # seconds.}}"
+msgstr "{wait, plural, one {Too many wrong tries. Wait # second.} other {Too many wrong tries. Wait # seconds.}}"
+
+#: ../../apps/client/src/app/(parent)/add-video.tsx
+#: ../../apps/client/src/app/(parent)/parent.tsx
+msgid "Add a video"
+msgstr "Add a video"
+
+#: ../../apps/client/src/app/(parent)/parent.tsx
+msgid "Add private, educational short videos for your child to explore."
+msgstr "Add private, educational short videos for your child to explore."
+
+#: ../../apps/client/src/app/setup/child.tsx
+msgid "Add your child"
+msgstr "Add your child"
+
 #: ../../apps/client/src/app/(child)/albums.tsx
 msgid "Adult gate"
 msgstr "Adult gate"
@@ -15,13 +40,113 @@ msgstr "Adult gate"
 msgid "Albums"
 msgstr "Albums"
 
+#: ../../apps/client/src/app/(child)/albums.tsx
+msgid "Ask a grown-up to add some."
+msgstr "Ask a grown-up to add some."
+
+#: ../../apps/client/src/app/(child)/albums.tsx
+msgid "Ask a grown-up to check the internet."
+msgstr "Ask a grown-up to check the internet."
+
+#: ../../apps/client/src/components/Page.tsx
+msgid "Back"
+msgstr "Back"
+
 #: ../../apps/client/src/components/Placeholder.tsx
-msgid "Back to albums"
-msgstr "Back to albums"
+msgid "Back to library"
+msgstr "Back to library"
+
+#: ../../apps/client/src/app/(child)/albums.tsx
+msgid "Can't open the videos"
+msgstr "Can't open the videos"
+
+#: ../../apps/client/src/app/reset-pin.tsx
+msgid "Cancel"
+msgstr "Cancel"
+
+#: ../../apps/client/src/app/(parent)/parent.tsx
+msgid "Change PIN"
+msgstr "Change PIN"
+
+#: ../../apps/client/src/app/setup/child.tsx
+msgid "Child name (optional)"
+msgstr "Child name (optional)"
+
+#: ../../apps/client/src/app/setup/child.tsx
+msgid "Choose an avatar"
+msgstr "Choose an avatar"
+
+#: ../../apps/client/src/app/setup/pin.tsx
+msgid "Confirm it's you"
+msgstr "Confirm it's you"
+
+#: ../../apps/client/src/app/setup/child.tsx
+#: ../../apps/client/src/app/setup/pin.tsx
+msgid "Continue"
+msgstr "Continue"
 
 #: ../../apps/client/src/app/index.tsx
+#: ../../apps/client/src/app/reset-pin.tsx
+#: ../../apps/client/src/app/setup/pin.tsx
 msgid "Continue with Google"
 msgstr "Continue with Google"
+
+#: ../../apps/client/src/app/setup/pin.tsx
+msgid "Couldn't save the PIN on this device. Try again."
+msgstr "Couldn't save the PIN on this device. Try again."
+
+#: ../../apps/client/src/app/setup/household.tsx
+msgid "Create a private video library for your family. You'll be one of its parents."
+msgstr "Create a private video library for your family. You'll be one of its parents."
+
+#: ../../apps/client/src/app/(parent)/create-album.tsx
+#: ../../apps/client/src/app/(parent)/parent.tsx
+msgid "Create an album"
+msgstr "Create an album"
+
+#: ../../apps/client/src/app/setup/household.tsx
+msgid "Create household"
+msgstr "Create household"
+
+#: ../../apps/client/src/components/PinPad.tsx
+msgid "Delete"
+msgstr "Delete"
+
+#: ../../apps/client/src/app/setup/household.tsx
+msgid "Did another parent already set one up? Ask the server owner to add you to it instead."
+msgstr "Did another parent already set one up? Ask the server owner to add you to it instead."
+
+#: ../../apps/client/src/components/Avatar.tsx
+msgid "Elephant"
+msgstr "Elephant"
+
+#: ../../apps/client/src/app/(parent)/parent.tsx
+msgid "Enter child mode"
+msgstr "Enter child mode"
+
+#: ../../apps/client/src/app/setup/pin.tsx
+msgid "Enter the PIN again"
+msgstr "Enter the PIN again"
+
+#: ../../apps/client/src/app/unlock.tsx
+msgid "Enter your parent PIN"
+msgstr "Enter your parent PIN"
+
+#: ../../apps/client/src/components/GrownUpsBadge.tsx
+msgid "For grown-ups"
+msgstr "For grown-ups"
+
+#: ../../apps/client/src/app/unlock.tsx
+msgid "Forgot PIN?"
+msgstr "Forgot PIN?"
+
+#: ../../apps/client/src/components/Avatar.tsx
+msgid "Fox"
+msgstr "Fox"
+
+#: ../../apps/client/src/components/Status.tsx
+msgid "Go back"
+msgstr "Go back"
 
 #: ../../apps/client/src/components/TabBar.tsx
 msgid "Home"
@@ -35,33 +160,93 @@ msgstr "Kids"
 msgid "Language"
 msgstr "Language"
 
-#: ../../apps/client/src/app/index.tsx
-msgid "Open albums"
-msgstr "Open albums"
+#: ../../apps/client/src/components/Avatar.tsx
+msgid "Lion"
+msgstr "Lion"
 
-#: ../../apps/client/src/app/(parent)/parent.tsx
-msgid "Parent area"
-msgstr "Parent area"
+#: ../../apps/client/src/app/(child)/albums.tsx
+#: ../../apps/client/src/components/Status.tsx
+msgid "Loading"
+msgstr "Loading"
+
+#: ../../apps/client/src/app/setup/child.tsx
+msgid "Make a profile for your child. No email or birth date needed."
+msgstr "Make a profile for your child. No email or birth date needed."
+
+#: ../../apps/client/src/app/(child)/albums.tsx
+msgid "No videos yet"
+msgstr "No videos yet"
+
+#: ../../apps/client/src/app/unlock.tsx
+msgid "Parent unlock"
+msgstr "Parent unlock"
 
 #: ../../apps/client/src/app/index.tsx
 msgid "Private, parent-curated educational short videos for your child."
 msgstr "Private, parent-curated educational short videos for your child."
 
+#: ../../apps/client/src/components/Avatar.tsx
+msgid "Rabbit"
+msgstr "Rabbit"
+
+#: ../../apps/client/src/app/reset-pin.tsx
+msgid "Reset parent PIN"
+msgstr "Reset parent PIN"
+
 #: ../../apps/client/src/app/(admin)/admin.tsx
+#: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Server admin"
 msgstr "Server admin"
 
+#: ../../apps/client/src/app/setup/pin.tsx
+msgid "Set a parent PIN"
+msgstr "Set a parent PIN"
+
+#: ../../apps/client/src/app/setup/child.tsx
+#: ../../apps/client/src/app/setup/household.tsx
+msgid "Set up your household"
+msgstr "Set up your household"
+
+#: ../../apps/client/src/app/setup/pin.tsx
+msgid "Sign in with Google again before setting a PIN on this device."
+msgstr "Sign in with Google again before setting a PIN on this device."
+
+#: ../../apps/client/src/app/(parent)/parent.tsx
 #: ../../apps/client/src/app/index.tsx
+#: ../../apps/client/src/app/setup/household.tsx
+#: ../../apps/client/src/app/setup/pin.tsx
 msgid "Sign out"
 msgstr "Sign out"
 
 #: ../../apps/client/src/app/index.tsx
+#: ../../apps/client/src/app/reset-pin.tsx
 msgid "Sign-in didn't finish. Please try again."
 msgstr "Sign-in didn't finish. Please try again."
 
+#: ../../apps/client/src/app/(parent)/parent.tsx
 #: ../../apps/client/src/app/index.tsx
 msgid "Signed in as {email}"
 msgstr "Signed in as {email}"
+
+#: ../../apps/client/src/app/setup/child.tsx
+msgid "Skip for now"
+msgstr "Skip for now"
+
+#: ../../apps/client/src/components/Page.tsx
+msgid "Step {step} of {total}"
+msgstr "Step {step} of {total}"
+
+#: ../../apps/client/src/app/unlock.tsx
+msgid "That PIN isn't right."
+msgstr "That PIN isn't right."
+
+#: ../../apps/client/src/app/setup/pin.tsx
+msgid "The PINs don't match. Start again."
+msgstr "The PINs don't match. Start again."
+
+#: ../../apps/client/src/components/Status.tsx
+msgid "The server dashboard is only for the server administrator."
+msgstr "The server dashboard is only for the server administrator."
 
 #: ../../apps/client/src/app/index.tsx
 msgid "This Google account isn't approved for this server. Ask its owner to add you."
@@ -71,10 +256,40 @@ msgstr "This Google account isn't approved for this server. Ask its owner to add
 msgid "This part of LittleLoop is not built yet."
 msgstr "This part of LittleLoop is not built yet."
 
+#: ../../apps/client/src/app/reset-pin.tsx
+msgid "To set a new PIN, sign in with Google again as the owner of this account."
+msgstr "To set a new PIN, sign in with Google again as the owner of this account."
+
+#: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/index.tsx
+#: ../../apps/client/src/components/Status.tsx
+msgid "Try again"
+msgstr "Try again"
+
+#: ../../apps/client/src/app/setup/pin.tsx
+msgid "Use a PIN to keep your child in their safe space."
+msgstr "Use a PIN to keep your child in their safe space."
+
+#: ../../apps/client/src/app/index.tsx
+#: ../../apps/client/src/app/reset-pin.tsx
+#: ../../apps/client/src/app/setup/child.tsx
+#: ../../apps/client/src/app/setup/household.tsx
+#: ../../apps/client/src/components/Status.tsx
 msgid "We couldn't reach the server. Check your connection and try again."
 msgstr "We couldn't reach the server. Check your connection and try again."
 
 #: ../../apps/client/src/app/(child)/albums.tsx
 msgid "What shall we watch?"
 msgstr "What shall we watch?"
+
+#: ../../apps/client/src/components/Status.tsx
+msgid "You can't open this page"
+msgstr "You can't open this page"
+
+#: ../../apps/client/src/app/setup/household.tsx
+msgid "Your family library"
+msgstr "Your family library"
+
+#: ../../apps/client/src/app/(parent)/parent.tsx
+msgid "Your library is empty"
+msgstr "Your library is empty"

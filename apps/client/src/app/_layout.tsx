@@ -3,6 +3,7 @@ import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { AccountProvider } from "../account/AccountProvider.tsx";
 import { LocaleProvider } from "../locale/LocaleProvider.tsx";
 
 export default function RootLayout() {
@@ -21,13 +22,15 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <LocaleProvider>
-        <StatusBar style="dark" />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.surfaceCream },
-          }}
-        />
+        <AccountProvider>
+          <StatusBar style="dark" />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.surfaceCream },
+            }}
+          />
+        </AccountProvider>
       </LocaleProvider>
     </SafeAreaProvider>
   );

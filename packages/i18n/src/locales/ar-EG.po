@@ -7,6 +7,31 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: ar-EG\n"
 
+#: ../../apps/client/src/app/unlock.tsx
+msgid "{attemptsLeft, plural, one {# try left.} other {# tries left.}}"
+msgstr "{attemptsLeft, plural, zero {مفيش محاولات.} one {فاضل محاولة واحدة.} two {فاضل محاولتين.} few {فاضل # محاولات.} many {فاضل # محاولة.} other {فاضل # محاولة.}}"
+
+#: ../../apps/client/src/components/PinPad.tsx
+msgid "{entered} of {total} digits entered"
+msgstr "اتكتب {entered} من {total} أرقام"
+
+#: ../../apps/client/src/app/unlock.tsx
+msgid "{wait, plural, one {Too many wrong tries. Wait # second.} other {Too many wrong tries. Wait # seconds.}}"
+msgstr "{wait, plural, zero {محاولات غلط كتير. استنى شوية.} one {محاولات غلط كتير. استنى ثانية.} two {محاولات غلط كتير. استنى ثانيتين.} few {محاولات غلط كتير. استنى # ثواني.} many {محاولات غلط كتير. استنى # ثانية.} other {محاولات غلط كتير. استنى # ثانية.}}"
+
+#: ../../apps/client/src/app/(parent)/add-video.tsx
+#: ../../apps/client/src/app/(parent)/parent.tsx
+msgid "Add a video"
+msgstr "ضيف فيديو"
+
+#: ../../apps/client/src/app/(parent)/parent.tsx
+msgid "Add private, educational short videos for your child to explore."
+msgstr "ضيف فيديوهات تعليمية قصيرة وخاصة يتفرّج عليها طفلك."
+
+#: ../../apps/client/src/app/setup/child.tsx
+msgid "Add your child"
+msgstr "ضيف طفلك"
+
 #: ../../apps/client/src/app/(child)/albums.tsx
 msgid "Adult gate"
 msgstr "دخول الكبار"
@@ -15,13 +40,113 @@ msgstr "دخول الكبار"
 msgid "Albums"
 msgstr "الألبومات"
 
+#: ../../apps/client/src/app/(child)/albums.tsx
+msgid "Ask a grown-up to add some."
+msgstr "اطلب من حد كبير يضيف فيديوهات."
+
+#: ../../apps/client/src/app/(child)/albums.tsx
+msgid "Ask a grown-up to check the internet."
+msgstr "اطلب من حد كبير يشوف الإنترنت."
+
+#: ../../apps/client/src/components/Page.tsx
+msgid "Back"
+msgstr "رجوع"
+
 #: ../../apps/client/src/components/Placeholder.tsx
-msgid "Back to albums"
-msgstr "ارجع للألبومات"
+msgid "Back to library"
+msgstr "ارجع للمكتبة"
+
+#: ../../apps/client/src/app/(child)/albums.tsx
+msgid "Can't open the videos"
+msgstr "مش عارفين نفتح الفيديوهات"
+
+#: ../../apps/client/src/app/reset-pin.tsx
+msgid "Cancel"
+msgstr "إلغاء"
+
+#: ../../apps/client/src/app/(parent)/parent.tsx
+msgid "Change PIN"
+msgstr "غيّر الرقم السري"
+
+#: ../../apps/client/src/app/setup/child.tsx
+msgid "Child name (optional)"
+msgstr "اسم الطفل (اختياري)"
+
+#: ../../apps/client/src/app/setup/child.tsx
+msgid "Choose an avatar"
+msgstr "اختار صورة"
+
+#: ../../apps/client/src/app/setup/pin.tsx
+msgid "Confirm it's you"
+msgstr "أكّد إنك إنت"
+
+#: ../../apps/client/src/app/setup/child.tsx
+#: ../../apps/client/src/app/setup/pin.tsx
+msgid "Continue"
+msgstr "كمّل"
 
 #: ../../apps/client/src/app/index.tsx
+#: ../../apps/client/src/app/reset-pin.tsx
+#: ../../apps/client/src/app/setup/pin.tsx
 msgid "Continue with Google"
 msgstr "المتابعة باستخدام Google"
+
+#: ../../apps/client/src/app/setup/pin.tsx
+msgid "Couldn't save the PIN on this device. Try again."
+msgstr "معرفناش نحفظ الرقم السري على الجهاز ده. جرّب تاني."
+
+#: ../../apps/client/src/app/setup/household.tsx
+msgid "Create a private video library for your family. You'll be one of its parents."
+msgstr "اعمل مكتبة فيديوهات خاصة لعيلتك، وهتبقى واحد من الأهل المسؤولين عنها."
+
+#: ../../apps/client/src/app/(parent)/create-album.tsx
+#: ../../apps/client/src/app/(parent)/parent.tsx
+msgid "Create an album"
+msgstr "اعمل ألبوم"
+
+#: ../../apps/client/src/app/setup/household.tsx
+msgid "Create household"
+msgstr "اعمل مكتبة العيلة"
+
+#: ../../apps/client/src/components/PinPad.tsx
+msgid "Delete"
+msgstr "امسح"
+
+#: ../../apps/client/src/app/setup/household.tsx
+msgid "Did another parent already set one up? Ask the server owner to add you to it instead."
+msgstr "حد تاني من الأهل عملها قبل كده؟ اطلب من صاحب السيرفر يضيفك ليها بدل ما تعمل واحدة جديدة."
+
+#: ../../apps/client/src/components/Avatar.tsx
+msgid "Elephant"
+msgstr "فيل"
+
+#: ../../apps/client/src/app/(parent)/parent.tsx
+msgid "Enter child mode"
+msgstr "ادخل وضع الأطفال"
+
+#: ../../apps/client/src/app/setup/pin.tsx
+msgid "Enter the PIN again"
+msgstr "اكتب الرقم السري تاني"
+
+#: ../../apps/client/src/app/unlock.tsx
+msgid "Enter your parent PIN"
+msgstr "اكتب الرقم السري بتاع الأهل"
+
+#: ../../apps/client/src/components/GrownUpsBadge.tsx
+msgid "For grown-ups"
+msgstr "للكبار بس"
+
+#: ../../apps/client/src/app/unlock.tsx
+msgid "Forgot PIN?"
+msgstr "نسيت الرقم السري؟"
+
+#: ../../apps/client/src/components/Avatar.tsx
+msgid "Fox"
+msgstr "تعلب"
+
+#: ../../apps/client/src/components/Status.tsx
+msgid "Go back"
+msgstr "ارجع"
 
 #: ../../apps/client/src/components/TabBar.tsx
 msgid "Home"
@@ -35,33 +160,93 @@ msgstr "الأطفال"
 msgid "Language"
 msgstr "اللغة"
 
-#: ../../apps/client/src/app/index.tsx
-msgid "Open albums"
-msgstr "افتح الألبومات"
+#: ../../apps/client/src/components/Avatar.tsx
+msgid "Lion"
+msgstr "أسد"
 
-#: ../../apps/client/src/app/(parent)/parent.tsx
-msgid "Parent area"
-msgstr "ركن الأهل"
+#: ../../apps/client/src/app/(child)/albums.tsx
+#: ../../apps/client/src/components/Status.tsx
+msgid "Loading"
+msgstr "بيحمّل"
+
+#: ../../apps/client/src/app/setup/child.tsx
+msgid "Make a profile for your child. No email or birth date needed."
+msgstr "اعمل ملف لطفلك. مش محتاجين إيميل ولا تاريخ ميلاد."
+
+#: ../../apps/client/src/app/(child)/albums.tsx
+msgid "No videos yet"
+msgstr "لسه مفيش فيديوهات"
+
+#: ../../apps/client/src/app/unlock.tsx
+msgid "Parent unlock"
+msgstr "دخول الأهل"
 
 #: ../../apps/client/src/app/index.tsx
 msgid "Private, parent-curated educational short videos for your child."
 msgstr "فيديوهات تعليمية قصيرة وخاصة، بيختارها الأهل لطفلهم."
 
+#: ../../apps/client/src/components/Avatar.tsx
+msgid "Rabbit"
+msgstr "أرنب"
+
+#: ../../apps/client/src/app/reset-pin.tsx
+msgid "Reset parent PIN"
+msgstr "رقم سري جديد للأهل"
+
 #: ../../apps/client/src/app/(admin)/admin.tsx
+#: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Server admin"
 msgstr "إدارة السيرفر"
 
+#: ../../apps/client/src/app/setup/pin.tsx
+msgid "Set a parent PIN"
+msgstr "اعمل رقم سري للأهل"
+
+#: ../../apps/client/src/app/setup/child.tsx
+#: ../../apps/client/src/app/setup/household.tsx
+msgid "Set up your household"
+msgstr "جهّز مكتبة العيلة"
+
+#: ../../apps/client/src/app/setup/pin.tsx
+msgid "Sign in with Google again before setting a PIN on this device."
+msgstr "سجّل دخول بحساب Google تاني قبل ما تعمل رقم سري على الجهاز ده."
+
+#: ../../apps/client/src/app/(parent)/parent.tsx
 #: ../../apps/client/src/app/index.tsx
+#: ../../apps/client/src/app/setup/household.tsx
+#: ../../apps/client/src/app/setup/pin.tsx
 msgid "Sign out"
 msgstr "تسجيل الخروج"
 
 #: ../../apps/client/src/app/index.tsx
+#: ../../apps/client/src/app/reset-pin.tsx
 msgid "Sign-in didn't finish. Please try again."
 msgstr "تسجيل الدخول ما كملش. جرّب تاني."
 
+#: ../../apps/client/src/app/(parent)/parent.tsx
 #: ../../apps/client/src/app/index.tsx
 msgid "Signed in as {email}"
 msgstr "داخل بحساب {email}"
+
+#: ../../apps/client/src/app/setup/child.tsx
+msgid "Skip for now"
+msgstr "تخطّي دلوقتي"
+
+#: ../../apps/client/src/components/Page.tsx
+msgid "Step {step} of {total}"
+msgstr "الخطوة {step} من {total}"
+
+#: ../../apps/client/src/app/unlock.tsx
+msgid "That PIN isn't right."
+msgstr "الرقم السري ده غلط."
+
+#: ../../apps/client/src/app/setup/pin.tsx
+msgid "The PINs don't match. Start again."
+msgstr "الرقمين مش زي بعض. ابدأ من الأول."
+
+#: ../../apps/client/src/components/Status.tsx
+msgid "The server dashboard is only for the server administrator."
+msgstr "لوحة تحكم السيرفر لمدير السيرفر بس."
 
 #: ../../apps/client/src/app/index.tsx
 msgid "This Google account isn't approved for this server. Ask its owner to add you."
@@ -71,10 +256,40 @@ msgstr "حساب Google ده مش متوافق عليه على السيرفر د
 msgid "This part of LittleLoop is not built yet."
 msgstr "الجزء ده من LittleLoop لسه ما اتعملش."
 
+#: ../../apps/client/src/app/reset-pin.tsx
+msgid "To set a new PIN, sign in with Google again as the owner of this account."
+msgstr "عشان تعمل رقم سري جديد، سجّل دخول بحساب Google ده تاني."
+
+#: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/index.tsx
+#: ../../apps/client/src/components/Status.tsx
+msgid "Try again"
+msgstr "جرّب تاني"
+
+#: ../../apps/client/src/app/setup/pin.tsx
+msgid "Use a PIN to keep your child in their safe space."
+msgstr "الرقم السري بيخلّي طفلك في مساحته الآمنة."
+
+#: ../../apps/client/src/app/index.tsx
+#: ../../apps/client/src/app/reset-pin.tsx
+#: ../../apps/client/src/app/setup/child.tsx
+#: ../../apps/client/src/app/setup/household.tsx
+#: ../../apps/client/src/components/Status.tsx
 msgid "We couldn't reach the server. Check your connection and try again."
 msgstr "معرفناش نوصل للسيرفر. اتأكد من الإنترنت وجرّب تاني."
 
 #: ../../apps/client/src/app/(child)/albums.tsx
 msgid "What shall we watch?"
 msgstr "نتفرّج على إيه؟"
+
+#: ../../apps/client/src/components/Status.tsx
+msgid "You can't open this page"
+msgstr "مش مسموح تفتح الصفحة دي"
+
+#: ../../apps/client/src/app/setup/household.tsx
+msgid "Your family library"
+msgstr "مكتبة عيلتك"
+
+#: ../../apps/client/src/app/(parent)/parent.tsx
+msgid "Your library is empty"
+msgstr "المكتبة لسه فاضية"

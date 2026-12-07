@@ -1,59 +1,52 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { colors, fontSize, fonts, radii, spacing, touchTarget } from "@littleloop/ui-tokens";
+import { colors, fontSize, fonts, spacing } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { Redirect, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Svg, { Ellipse } from "react-native-svg";
-import { authClient } from "../auth/client";
+import { useAccount } from "../account/AccountProvider.tsx";
+import { homeFor } from "../account/Guard.tsx";
+import { signInWithGoogle } from "../auth/google.ts";
+import { Button } from "../components/Button.tsx";
 import { GoogleMark } from "../components/GoogleMark.tsx";
 import { LanguageToggle } from "../components/LanguageToggle.tsx";
 import { Screen } from "../components/Screen.tsx";
+import { Loading, Problem } from "../components/Status.tsx";
 import { Txt } from "../components/Txt.tsx";
 
 /** Screen 01: the only way in for an adult is an approved Google account. */
-export default function Welcome() {
+function Welcome() {
   const { t } = useLingui();
-  const router = useRouter();
+  const { account, refresh, signOut } = useAccount();
   // Better Auth returns here with `?error=` when sign-in is refused.
   const { error } = useLocalSearchParams<{ error?: string }>();
-  const session = authClient.useSession();
   // A phone browser with its toolbars is much shorter than the installed app.
   const short = useWindowDimensions().height < 760;
   const [busy, setBusy] = useState(false);
   const [unreachable, setUnreachable] = useState(false);
-  const email = session.data?.user.email;
+  const email = account.status === "notApproved" ? account.email : null;
 
   const signIn = async () => {
     setBusy(true);
     setUnreachable(false);
-    const result = await authClient.signIn.social({
-      provider: "google",
-      callbackURL: "/",
-      errorCallbackURL: "/",
-    });
-    // On success the browser is already leaving for Google.
-    if (result.error) {
+    if ((await signInWithGoogle()) === "unreachable") {
       setUnreachable(true);
-      setBusy(false);
+    } else {
+      // Android comes back here; the web page has already left for Google.
+      await refresh();
     }
+    setBusy(false);
   };
 
-  const problem = unreachable
-    ? t`We couldn't reach the server. Check your connection and try again.`
-    : error === "account_not_approved"
-      ? t`This Google account isn't approved for this server. Ask its owner to add you.`
-      : error
-        ? t`Sign-in didn't finish. Please try again.`
-        : null;
+  const problem =
+    unreachable || account.status === "unreachable"
+      ? t`We couldn't reach the server. Check your connection and try again.`
+      : email || error === "account_not_approved"
+        ? t`This Google account isn't approved for this server. Ask its owner to add you.`
+        : error
+          ? t`Sign-in didn't finish. Please try again.`
+          : null;
 
   return (
     <Screen>
@@ -67,7 +60,7 @@ export default function Welcome() {
           <Text role="heading" style={styles.wordmark}>
             LittleLoop
           </Text>
-          <Txt size="childLabel" style={styles.centered}>
+          <Txt size="childLabel" style={styles.centred}>
             <Trans>Private, parent-curated educational short videos for your child.</Trans>
           </Txt>
         </View>
@@ -85,49 +78,36 @@ export default function Welcome() {
         </View>
 
         <View style={styles.actions}>
-          {problem && (
-            <Txt role="alert" weight="label" color={colors.alertCoral} style={styles.centered}>
-              {problem}
-            </Txt>
-          )}
+          {problem && <Problem>{problem}</Problem>}
           {email ? (
             <>
-              <Txt style={styles.centered}>
+              <Txt style={styles.centred}>
                 <Trans>Signed in as {email}</Trans>
               </Txt>
-              <Pressable
-                role="button"
-                style={styles.primary}
-                onPress={() => router.push("/albums")}
-              >
-                <Txt size="childLabel" weight="label" color={colors.onPlum}>
-                  <Trans>Open albums</Trans>
-                </Txt>
-              </Pressable>
-              <Pressable role="button" style={styles.quiet} onPress={() => authClient.signOut()}>
-                <Txt weight="label">
-                  <Trans>Sign out</Trans>
-                </Txt>
-              </Pressable>
+              <Button label={<Trans>Sign out</Trans>} onPress={signOut} />
             </>
+          ) : account.status === "unreachable" ? (
+            <Button label={<Trans>Try again</Trans>} onPress={refresh} />
           ) : (
-            <Pressable
-              role="button"
-              style={styles.primary}
-              disabled={busy || session.isPending}
+            <Button
+              label={<Trans>Continue with Google</Trans>}
+              icon={() => <GoogleMark />}
+              busy={busy}
               onPress={signIn}
-            >
-              {busy ? <ActivityIndicator color={colors.onPlum} /> : <GoogleMark />}
-              <Txt size="childLabel" weight="label" color={colors.onPlum}>
-                <Trans>Continue with Google</Trans>
-              </Txt>
-            </Pressable>
+            />
           )}
           <LanguageToggle />
         </View>
       </ScrollView>
     </Screen>
   );
+}
+
+export default function Index() {
+  const { account } = useAccount();
+  if (account.status === "loading") return <Loading />;
+  if (account.status === "member") return <Redirect href={homeFor(account)} />;
+  return <Welcome />;
 }
 
 const styles = StyleSheet.create({
@@ -142,21 +122,10 @@ const styles = StyleSheet.create({
     lineHeight: fontSize.screenHeading * 2.5,
     color: colors.brandPlum,
   },
-  centered: { textAlign: "center", maxWidth: 300 },
+  centred: { alignSelf: "center", textAlign: "center", maxWidth: 300 },
   scene: { alignItems: "center", justifyContent: "flex-end" },
   ground: { position: "absolute", bottom: 0 },
   elephant: { width: 230, height: 205 },
   elephantShort: { width: 168, height: 150 },
   actions: { alignItems: "stretch", gap: spacing.l },
-  primary: {
-    minHeight: touchTarget.child,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: spacing.m,
-    paddingHorizontal: spacing.l,
-    borderRadius: radii.card,
-    backgroundColor: colors.brandPlum,
-  },
-  quiet: { minHeight: touchTarget.minimum, alignItems: "center", justifyContent: "center" },
 });

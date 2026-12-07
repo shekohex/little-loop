@@ -11,6 +11,8 @@ export const colors = {
   onMintAndButter: "#221827",
   /** Not a named token: sampled from the album picker artwork. */
   surfaceLavender: "#E6D8F2",
+  /** Not a named token: sampled from the PIN keypad mockup. */
+  surfaceSand: "#F7ECDD",
 } as const;
 
 export const spacing = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;

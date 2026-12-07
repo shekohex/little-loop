@@ -1,0 +1,70 @@
+import { Trans, useLingui } from "@lingui/react/macro";
+import { colors, spacing } from "@littleloop/ui-tokens";
+import { useRouter } from "expo-router";
+import type { ReactNode } from "react";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { Button } from "./Button.tsx";
+import { Screen } from "./Screen.tsx";
+import { Txt } from "./Txt.tsx";
+
+export function Loading() {
+  const { t } = useLingui();
+  return (
+    <Screen>
+      <View style={styles.centre}>
+        <ActivityIndicator size="large" color={colors.brandPlum} aria-label={t`Loading`} />
+      </View>
+    </Screen>
+  );
+}
+
+export function Unreachable({ onRetry }: { onRetry: () => void }) {
+  return (
+    <Screen>
+      <View style={styles.centre}>
+        <Txt role="alert" size="childLabel" style={styles.text}>
+          <Trans>We couldn't reach the server. Check your connection and try again.</Trans>
+        </Txt>
+        <Button label={<Trans>Try again</Trans>} onPress={onRetry} />
+      </View>
+    </Screen>
+  );
+}
+
+/** Signed in, but this page belongs to the server administrator. */
+export function NotAllowed() {
+  const router = useRouter();
+  return (
+    <Screen>
+      <View style={styles.centre}>
+        <Txt size="screenHeading" weight="heading" role="heading" style={styles.text}>
+          <Trans>You can't open this page</Trans>
+        </Txt>
+        <Txt role="alert" style={styles.text}>
+          <Trans>The server dashboard is only for the server administrator.</Trans>
+        </Txt>
+        <Button label={<Trans>Go back</Trans>} onPress={() => router.replace("/")} />
+      </View>
+    </Screen>
+  );
+}
+
+/** A problem the adult can act on, said next to what caused it. */
+export function Problem({ children }: { children: ReactNode }) {
+  return (
+    <Txt role="alert" weight="label" color={colors.alertCoral} style={styles.text}>
+      {children}
+    </Txt>
+  );
+}
+
+const styles = StyleSheet.create({
+  centre: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.l,
+    padding: spacing.xl,
+  },
+  text: { textAlign: "center" },
+});
