@@ -14,6 +14,7 @@ import {
   Member,
   NewUpload,
   Overview,
+  ServerInfo,
   Upload,
   Video,
   VideoDetails,
@@ -39,8 +40,10 @@ export class Authentication extends HttpApiMiddleware.Service<
   error: Unauthorized,
 }) {}
 
+/** Public. Neither says anything about anyone. */
 export class SystemGroup extends HttpApiGroup.make("system").add(
   HttpApiEndpoint.get("health", "/health", { success: Health }),
+  HttpApiEndpoint.get("serverInfo", "/api/server-info", { success: ServerInfo }),
 ) {}
 
 export class SessionGroup extends HttpApiGroup.make("session")
