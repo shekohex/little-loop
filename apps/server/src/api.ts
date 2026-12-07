@@ -1,8 +1,8 @@
 import {
-  type Album,
   type AuditEntry,
   Authentication,
   type ChildProfile,
+  Conflict,
   CurrentMember,
   Forbidden,
   type Household,
@@ -16,8 +16,10 @@ import * as Effect from "effect/Effect";
 import { HttpServer, type HttpServerRequest } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import * as Layer from "effect/Layer";
+import type { Library } from "./media/backend.ts";
+import type { Uploads } from "./media/uploads.ts";
 
-/** What the API needs from the Durable Objects. */
+/** What the API needs from the Durable Objects and the media features. */
 export interface ApiBackend {
   readonly member: Effect.Effect<Member | null, never, HttpServerRequest.HttpServerRequest>;
   readonly ready: Effect.Effect<unknown>;
@@ -27,7 +29,8 @@ export interface ApiBackend {
     householdId: string,
     profile: ChildProfile | null,
   ) => Effect.Effect<Household>;
-  readonly albums: (householdId: string) => Effect.Effect<ReadonlyArray<Album>>;
+  readonly library: (householdId: string) => Library;
+  readonly uploads: Uploads;
   readonly adults: Effect.Effect<ReadonlyArray<ListedAdult>>;
   readonly audit: Effect.Effect<ReadonlyArray<AuditEntry>>;
   readonly assignHousehold: (
@@ -48,6 +51,19 @@ const ownHousehold = (householdId: string) =>
     if (member.householdId !== householdId) return yield* new NotFound();
     return householdId;
   });
+
+const found = <A>(result: A | null) =>
+  result === null ? Effect.fail(new NotFound()) : Effect.succeed(result);
+
+/** The library's own words for a missing thing or a refused change. */
+const changed = <A extends object>(
+  result: A | "not-found" | "not-ready" | "order-mismatch" | "title-required",
+): Effect.Effect<A, NotFound | Conflict> =>
+  typeof result !== "string"
+    ? Effect.succeed(result)
+    : result === "not-found"
+      ? Effect.fail(new NotFound())
+      : Effect.fail(new Conflict({ reason: result }));
 
 const serverAdmin = Effect.gen(function* () {
   const member = yield* CurrentMember;
@@ -87,9 +103,127 @@ export const apiLayer = (backend: ApiBackend) => {
           backend.saveChild(id, payload.profile),
         ),
       )
-      .handle("albums", ({ params }) =>
-        Effect.flatMap(ownHousehold(params.householdId), backend.albums),
+      .handle("overview", ({ params }) =>
+        Effect.flatMap(ownHousehold(params.householdId), (id) => backend.library(id).overview()),
       ),
+  );
+
+  /** The caller's own library, or 404. */
+  const library = (householdId: string) => Effect.map(ownHousehold(householdId), backend.library);
+
+  const videos = HttpApiBuilder.group(LittleLoopApi, "videos", (handlers) =>
+    handlers
+      .handle("list", ({ params }) =>
+        Effect.flatMap(library(params.householdId), (own) => own.videos()),
+      )
+      .handle("read", ({ params }) =>
+        library(params.householdId).pipe(
+          Effect.flatMap((own) => own.video(params.videoId)),
+          Effect.flatMap(found),
+        ),
+      )
+      .handle("update", ({ params, payload }) =>
+        library(params.householdId).pipe(
+          Effect.flatMap((own) => own.updateVideo(params.videoId, payload)),
+          Effect.flatMap(found),
+        ),
+      )
+      .handle("publish", ({ params, payload }) =>
+        library(params.householdId).pipe(
+          Effect.flatMap((own) =>
+            own.publishVideo(params.videoId, payload.albumKeys, payload.contentLanguage),
+          ),
+          Effect.flatMap(changed),
+        ),
+      )
+      .handle("unpublish", ({ params }) =>
+        library(params.householdId).pipe(
+          Effect.flatMap((own) => own.unpublishVideo(params.videoId)),
+          Effect.flatMap(changed),
+        ),
+      )
+      .handle("hide", ({ params }) =>
+        library(params.householdId).pipe(
+          Effect.flatMap((own) => own.hideVideo(params.videoId)),
+          Effect.flatMap(changed),
+        ),
+      )
+      .handle("destroy", ({ params, query }) =>
+        Effect.flatMap(ownHousehold(params.householdId), (id) =>
+          backend.uploads.remove(id, params.videoId, query.confirm),
+        ),
+      ),
+  );
+
+  const uploads = HttpApiBuilder.group(LittleLoopApi, "uploads", (handlers) =>
+    handlers
+      .handle("start", ({ params, payload }) =>
+        Effect.flatMap(ownHousehold(params.householdId), (id) =>
+          backend.uploads.start(id, payload),
+        ),
+      )
+      .handle("status", ({ params }) =>
+        Effect.flatMap(ownHousehold(params.householdId), (id) =>
+          backend.uploads.status(id, params.videoId),
+        ),
+      )
+      .handle("complete", ({ params }) =>
+        Effect.flatMap(ownHousehold(params.householdId), (id) =>
+          backend.uploads.complete(id, params.videoId),
+        ),
+      )
+      .handle("cancel", ({ params }) =>
+        Effect.flatMap(ownHousehold(params.householdId), (id) =>
+          backend.uploads.cancel(id, params.videoId),
+        ),
+      ),
+  );
+
+  const albums = HttpApiBuilder.group(LittleLoopApi, "albums", (handlers) =>
+    handlers
+      .handle("list", ({ params }) =>
+        Effect.flatMap(library(params.householdId), (own) => own.albums()),
+      )
+      .handle("create", ({ params, payload }) =>
+        library(params.householdId).pipe(
+          Effect.flatMap((own) => own.createAlbum(payload)),
+          Effect.flatMap(changed),
+        ),
+      )
+      .handle("read", ({ params }) =>
+        library(params.householdId).pipe(
+          Effect.flatMap((own) => own.album(params.albumKey)),
+          Effect.flatMap(found),
+        ),
+      )
+      .handle("update", ({ params, payload }) =>
+        library(params.householdId).pipe(
+          Effect.flatMap((own) => own.updateAlbum(params.albumKey, payload)),
+          Effect.flatMap(changed),
+        ),
+      )
+      .handle("reorder", ({ params, payload }) =>
+        library(params.householdId).pipe(
+          Effect.flatMap((own) => own.reorderAlbum(params.albumKey, payload.videoIds)),
+          Effect.flatMap(changed),
+        ),
+      )
+      .handle("removeVideo", ({ params }) =>
+        library(params.householdId).pipe(
+          Effect.flatMap((own) => own.removeFromAlbum(params.albumKey, params.videoId)),
+          Effect.flatMap(found),
+        ),
+      ),
+  );
+
+  const child = HttpApiBuilder.group(LittleLoopApi, "child", (handlers) =>
+    handlers.handle("feed", () =>
+      Effect.gen(function* () {
+        const { householdId } = yield* CurrentMember;
+        if (!householdId) return yield* new Forbidden();
+        return yield* backend.library(householdId).childFeed();
+      }),
+    ),
   );
 
   const admin = HttpApiBuilder.group(LittleLoopApi, "admin", (handlers) =>
@@ -111,7 +245,7 @@ export const apiLayer = (backend: ApiBackend) => {
   );
 
   return HttpApiBuilder.layer(LittleLoopApi).pipe(
-    Layer.provide([system, session, household, admin]),
+    Layer.provide([system, session, household, videos, uploads, albums, child, admin]),
     Layer.provide(authentication),
     Layer.provide(HttpServer.layerServices),
   );

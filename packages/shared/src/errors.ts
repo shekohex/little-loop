@@ -19,3 +19,31 @@ export class NotFound extends Schema.TaggedError<NotFound>()(
   {},
   { httpApiStatus: 404 },
 ) {}
+
+/** The video or album is not in a state that allows this. */
+export class Conflict extends Schema.TaggedError<Conflict>()(
+  "Conflict",
+  { reason: Schema.Literals(["not-ready", "order-mismatch", "incomplete", "title-required"]) },
+  { httpApiStatus: 409 },
+) {}
+
+/** The file was refused. Nothing is kept. */
+export class UploadRejected extends Schema.TaggedError<UploadRejected>()(
+  "UploadRejected",
+  { reason: Schema.Literals(["unsupported-format", "too-large", "damaged", "storage"]) },
+  { httpApiStatus: 422 },
+) {}
+
+/**
+ * Deleting a video from the server cannot be undone, so it must be asked for
+ * explicitly. The answer names the albums the video would disappear from.
+ */
+export class ConfirmationRequired extends Schema.TaggedError<ConfirmationRequired>()(
+  "ConfirmationRequired",
+  {
+    albums: Schema.Array(
+      Schema.Struct({ key: Schema.String, labels: Schema.Record(Schema.String, Schema.String) }),
+    ),
+  },
+  { httpApiStatus: 409 },
+) {}

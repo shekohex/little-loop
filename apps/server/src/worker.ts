@@ -1,6 +1,7 @@
 import * as Workerd from "@alchemy.run/workerd";
 import * as Alchemy from "alchemy";
 import type { RuntimeContext } from "alchemy/RuntimeContext";
+import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
 import * as Layer from "effect/Layer";
@@ -8,9 +9,21 @@ import { apiLayer } from "./api.ts";
 import { AuthStore } from "./auth/store.ts";
 import { Pool } from "./cluster.ts";
 import { publicOrigin } from "./config.ts";
+import { MediaJobs } from "./jobs/object.ts";
 import { HouseholdLibrary } from "./library/object.ts";
+import {
+  type Bucket,
+  client,
+  type Jobs,
+  type Library,
+  type MediaBackend,
+} from "./media/backend.ts";
 import { Media } from "./media/bucket.ts";
-import { makeMediaRoute } from "./media/route.ts";
+import { makeProcessorRoute } from "./media/processor-route.ts";
+import { makeMediaRoute, mediaPath } from "./media/serve.ts";
+import { makeThumbnails } from "./media/thumbnails.ts";
+import { ProcessorToken } from "./media/token.ts";
+import { makeUploads } from "./media/uploads.ts";
 
 const devSignIn = {
   name: "littleloop-dev-sign-in",
@@ -47,16 +60,23 @@ export default class Server extends Workerd.Worker<Server>()(
   Effect.gen(function* () {
     const authStores = yield* AuthStore;
     const libraries = yield* HouseholdLibrary;
-    const bucket = yield* Workerd.R2.ReadWriteBucket(Media);
+    const queues = yield* MediaJobs;
+    // The binding's own types ask for `RuntimeContext`, as in `client`.
+    const bucket = (yield* Workerd.R2.ReadWriteBucket(Media)) as unknown as Bucket;
     const origin = yield* publicOrigin;
+    const token = yield* (yield* ProcessorToken).text;
+    // How long an upload may sit without a new part before it is thrown away.
+    const abandonAfterSeconds = yield* Config.Number("UPLOAD_IDLE_SECONDS").pipe(
+      Config.withDefault(6 * 60 * 60),
+    );
 
-    // Calls into the Durable Objects need `RuntimeContext`, which is on every
-    // request's fiber but which the API layer's types cannot carry through.
     const call = <A, E>(effect: Effect.Effect<A, E, RuntimeContext>) =>
       Effect.orDie(effect) as Effect.Effect<A>;
 
     const auth = () => authStores.getByName("auth");
-    const library = (householdId: string) => libraries.getByName(householdId);
+    const library = (householdId: string): Library =>
+      client(() => libraries.getByName(householdId));
+    const jobs: Jobs = client(() => queues.getByName("media"));
     const member = Effect.gen(function* () {
       const request = yield* HttpServerRequest.HttpServerRequest;
       return yield* call(
@@ -64,14 +84,21 @@ export default class Server extends Workerd.Worker<Server>()(
       );
     });
 
+    const media: MediaBackend = { bucket, library, jobs };
+    const uploads = makeUploads(media, abandonAfterSeconds * 1000);
+    const thumbnails = makeThumbnails(media);
+    const serveMedia = makeMediaRoute(media, member);
+    const processor = makeProcessorRoute(media, uploads, token);
+
     const api = yield* HttpRouter.toHttpEffect(
       apiLayer({
         member,
         ready: Effect.suspend(() => call(auth().ping())),
         createHousehold: (email) => call(auth().createHousehold(email)),
-        household: (id) => call(library(id).household(id)),
-        saveChild: (id, profile) => call(library(id).saveChild(id, profile)),
-        albums: (id) => call(library(id).albums()),
+        household: (id) => library(id).household(id),
+        saveChild: (id, profile) => library(id).saveChild(id, profile),
+        library,
+        uploads,
         adults: Effect.suspend(() => call(auth().listAdults())),
         audit: Effect.suspend(() => call(auth().listAudit())),
         assignHousehold: (actor, email, householdId) =>
@@ -79,22 +106,66 @@ export default class Server extends Workerd.Worker<Server>()(
       }),
     );
 
-    const serveMedia = makeMediaRoute({
-      bucket,
-      member,
-      library: {
-        find: (id, media) => call(library(id).findMedia(media)),
-        put: (id, media) => call(library(id).putMedia(media)),
-      },
-    });
+    /**
+     * The two requests whose body is a file: a part of an upload, and a new
+     * thumbnail. The session and household are checked like any API request.
+     */
+    const receive = (url: URL) =>
+      Effect.gen(function* () {
+        const part = /^\/api\/households\/([\w-]+)\/uploads\/([\w-]+)\/parts\/(\d{1,5})$/.exec(
+          url.pathname,
+        );
+        const thumbnail = /^\/api\/households\/([\w-]+)\/videos\/([\w-]+)\/thumbnail$/.exec(
+          url.pathname,
+        );
+        const [, householdId, videoId, partNumber] = part ?? thumbnail ?? [];
+        if (!householdId || !videoId) return null;
+
+        const request = yield* HttpServerRequest.HttpServerRequest;
+        const caller = yield* member;
+        if (!caller) return HttpServerResponse.empty({ status: 401 });
+        if (caller.householdId !== householdId) return HttpServerResponse.empty({ status: 404 });
+
+        const length = Number(request.headers["content-length"] ?? Number.NaN);
+        const body = Effect.promise(async () => {
+          return new Uint8Array(await (request.source as Request).arrayBuffer());
+        });
+        const handled =
+          part && request.method === "PUT"
+            ? uploads
+                .part(householdId, videoId, Number(partNumber), length, body)
+                .pipe(Effect.as(HttpServerResponse.empty({ status: 204 })))
+            : thumbnail && request.method === "PUT"
+              ? thumbnails
+                  .replace(householdId, videoId, length, body)
+                  .pipe(Effect.map((video) => HttpServerResponse.jsonUnsafe(video)))
+              : thumbnail && request.method === "DELETE"
+                ? thumbnails
+                    .reset(householdId, videoId)
+                    .pipe(Effect.map((video) => HttpServerResponse.jsonUnsafe(video)))
+                : Effect.succeed(HttpServerResponse.empty({ status: 405 }));
+        // The same error bodies and statuses the API gives.
+        return yield* handled.pipe(
+          Effect.catchTags({
+            NotFound: (error) =>
+              Effect.succeed(HttpServerResponse.jsonUnsafe(error, { status: 404 })),
+            Conflict: (error) =>
+              Effect.succeed(HttpServerResponse.jsonUnsafe(error, { status: 409 })),
+            UploadRejected: (error) =>
+              Effect.succeed(HttpServerResponse.jsonUnsafe(error, { status: 422 })),
+          }),
+        );
+      });
 
     return {
       fetch: Effect.gen(function* () {
         const request = yield* HttpServerRequest.HttpServerRequest;
-        const { pathname } = new URL(request.url, origin);
+        const url = new URL(request.url, origin);
+        const { pathname } = url;
 
         // Better Auth runs inside its store and applies its own origin checks.
         if (pathname.startsWith("/api/auth/")) return yield* auth().fetch(request);
+        if (pathname.startsWith("/api/internal/")) return yield* processor(url);
 
         // Cookies are `SameSite=Lax`, which still trusts sibling subdomains, so
         // state changes from a browser must come from our own origin.
@@ -103,10 +174,10 @@ export default class Server extends Workerd.Worker<Server>()(
           return HttpServerResponse.empty({ status: 403 });
         }
 
-        const media = /^\/api\/media\/([A-Za-z0-9_-]+)$/.exec(pathname);
-        if (media?.[1]) return yield* serveMedia(media[1]);
+        const wanted = mediaPath(pathname);
+        if (wanted) return yield* serveMedia(wanted);
 
-        return yield* api;
+        return (yield* receive(url)) ?? (yield* api);
       }).pipe(Effect.orDie),
     };
   }).pipe(Effect.provide(Layer.mergeAll(Pool, Workerd.R2.ReadWriteBucketBinding))),

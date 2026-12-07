@@ -1,8 +1,17 @@
 import { Schema } from "effect";
 import { avatars, childNameMaxLength } from "./household.ts";
+import {
+  albumTitleMaxLength,
+  artworkPattern,
+  contentLanguages,
+  descriptionMaxLength,
+  mediaFailures,
+  titleMaxLength,
+  videoStatuses,
+} from "./library.ts";
 
 /** Language of the content itself. */
-export const ContentLanguage = Schema.Literals(["ar-EG", "en", "neutral"]);
+export const ContentLanguage = Schema.Literals(contentLanguages);
 export type ContentLanguage = typeof ContentLanguage.Type;
 
 export const LocalizedText = Schema.Struct({
@@ -11,7 +20,7 @@ export const LocalizedText = Schema.Struct({
 });
 export type LocalizedText = typeof LocalizedText.Type;
 
-export const AlbumArtwork = Schema.Literals(["all-videos", "animals", "numbers", "songs"]);
+export const AlbumArtwork = Schema.String.check(Schema.isPattern(artworkPattern));
 export type AlbumArtwork = typeof AlbumArtwork.Type;
 
 /** A data-driven learning collection. `key` is stable across renames and locales. */
@@ -21,6 +30,133 @@ export const Album = Schema.Struct({
   artwork: AlbumArtwork,
 });
 export type Album = typeof Album.Type;
+
+const text = (max: number) => Schema.Trim.check(Schema.isMaxLength(max));
+
+/** Optional translations. An empty one is the same as none. */
+const variants = (max: number) =>
+  Schema.Struct({
+    "ar-EG": Schema.optional(text(max)),
+    en: Schema.optional(text(max)),
+  });
+
+export const AlbumLabels = variants(albumTitleMaxLength);
+export const AlbumInput = Schema.Struct({ labels: AlbumLabels, artwork: AlbumArtwork });
+export type AlbumInput = typeof AlbumInput.Type;
+
+/** An album as its parents see it, empty ones included. */
+export const AlbumSummary = Schema.Struct({
+  ...Album.fields,
+  videoCount: Schema.Number,
+  publishedCount: Schema.Number,
+});
+export type AlbumSummary = typeof AlbumSummary.Type;
+
+export const VideoStatus = Schema.Literals(videoStatuses);
+export type VideoStatus = typeof VideoStatus.Type;
+
+export const MediaFailure = Schema.Literals(mediaFailures);
+export type MediaFailure = typeof MediaFailure.Type;
+
+/** A video as its parents see it, whatever its status. */
+export const Video = Schema.Struct({
+  id: Schema.String,
+  title: Schema.String,
+  description: Schema.NullOr(Schema.String),
+  titles: LocalizedText,
+  descriptions: LocalizedText,
+  contentLanguage: ContentLanguage,
+  status: VideoStatus,
+  failure: Schema.NullOr(MediaFailure),
+  /** What the server keeps for this video right now. */
+  storedBytes: Schema.Number,
+  /** The size of the file the parent chose. */
+  sourceBytes: Schema.Number,
+  durationMs: Schema.NullOr(Schema.Number),
+  width: Schema.NullOr(Schema.Number),
+  height: Schema.NullOr(Schema.Number),
+  albumKeys: Schema.Array(Schema.String),
+  /** Part of the thumbnail's address, so a new picture is a new address. */
+  thumbnailVersion: Schema.Number,
+  /** The parent chose the picture; otherwise it was taken from the video. */
+  customThumbnail: Schema.Boolean,
+  createdAt: Schema.Number,
+  updatedAt: Schema.Number,
+  publishedAt: Schema.NullOr(Schema.Number),
+});
+export type Video = typeof Video.Type;
+
+export const VideoDetails = Schema.Struct({
+  title: Schema.optional(text(titleMaxLength).check(Schema.isNonEmpty())),
+  description: Schema.optional(Schema.NullOr(text(descriptionMaxLength))),
+  titles: Schema.optional(variants(titleMaxLength)),
+  descriptions: Schema.optional(variants(descriptionMaxLength)),
+  contentLanguage: Schema.optional(ContentLanguage),
+  albumKeys: Schema.optional(Schema.Array(Schema.String)),
+});
+export type VideoDetails = typeof VideoDetails.Type;
+
+export const NewUpload = Schema.Struct({
+  fileName: Schema.String.check(Schema.isMaxLength(255)),
+  size: Schema.Number.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(0)),
+  title: Schema.optional(text(titleMaxLength)),
+  contentLanguage: ContentLanguage,
+  albumKeys: Schema.Array(Schema.String),
+});
+export type NewUpload = typeof NewUpload.Type;
+
+export const Upload = Schema.Struct({
+  videoId: Schema.String,
+  size: Schema.Number,
+  partBytes: Schema.Number,
+  partCount: Schema.Number,
+  /** Parts the server already has, so a retry sends only the rest. */
+  received: Schema.Array(Schema.Number),
+});
+export type Upload = typeof Upload.Type;
+
+export const AlbumDetail = Schema.Struct({
+  album: AlbumSummary,
+  /** In album order. */
+  videos: Schema.Array(Video),
+});
+export type AlbumDetail = typeof AlbumDetail.Type;
+
+/** Household counts. There is deliberately nothing about what a child watched. */
+export const Overview = Schema.Struct({
+  published: Schema.Number,
+  draft: Schema.Number,
+  hidden: Schema.Number,
+  processing: Schema.Number,
+  failed: Schema.Number,
+  albums: Schema.Number,
+  storageBytes: Schema.Number,
+});
+export type Overview = typeof Overview.Type;
+
+export const ChildVideo = Schema.Struct({
+  id: Schema.String,
+  title: Schema.String,
+  description: Schema.NullOr(Schema.String),
+  titles: LocalizedText,
+  descriptions: LocalizedText,
+  contentLanguage: ContentLanguage,
+  durationMs: Schema.Number,
+  width: Schema.Number,
+  height: Schema.Number,
+  mediaUrl: Schema.String,
+  thumbnailUrl: Schema.String,
+});
+export type ChildVideo = typeof ChildVideo.Type;
+
+/** Everything a child may watch: published videos only. */
+export const ChildFeed = Schema.Struct({
+  /** The whole published library, oldest addition first. */
+  allVideos: Schema.Array(ChildVideo),
+  /** Only albums with something published in them, videos in album order. */
+  albums: Schema.Array(Schema.Struct({ ...Album.fields, videos: Schema.Array(ChildVideo) })),
+});
+export type ChildFeed = typeof ChildFeed.Type;
 
 /** A signed-in adult who is currently on the allowlist. */
 export const Member = Schema.Struct({

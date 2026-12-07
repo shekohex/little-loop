@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./household": "./src/household.ts",
+    "./library": "./src/library.ts",
     "./locale": "./src/locale.ts"
   },
   "scripts": {
