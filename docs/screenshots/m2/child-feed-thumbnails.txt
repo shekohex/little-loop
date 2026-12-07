@@ -1,0 +1,7 @@
+== GET /api/child/feed with the automatic picture (ar-EG household)
+[{"title":"القطة بتلعب","thumbnailUrl":"/api/child/media/c8d389d1-e77d-4aa1-81cb-f8e098c59f22/thumbnail?v=4"},{"title":"رحلة طويلة","thumbnailUrl":"/api/child/media/e5acd00a-5ab9-402f-a34d-fa008d7b3a43/thumbnail?v=1"}]
+== after choosing a frame
+[{"title":"القطة بتلعب","thumbnailUrl":"/api/child/media/c8d389d1-e77d-4aa1-81cb-f8e098c59f22/thumbnail?v=5"},{"title":"رحلة طويلة","thumbnailUrl":"/api/child/media/e5acd00a-5ab9-402f-a34d-fa008d7b3a43/thumbnail?v=1"}]
+== after uploading a picture
+[{"title":"القطة بتلعب","thumbnailUrl":"/api/child/media/c8d389d1-e77d-4aa1-81cb-f8e098c59f22/thumbnail?v=6"},{"title":"رحلة طويلة","thumbnailUrl":"/api/child/media/e5acd00a-5ab9-402f-a34d-fa008d7b3a43/thumbnail?v=1"}]
+GET /api/child/media/c8d389d1-e77d-4aa1-81cb-f8e098c59f22/thumbnail?v=6 -> 200 image/jpeg private, no-store 12358 bytes

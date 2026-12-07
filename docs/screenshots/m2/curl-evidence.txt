@@ -1,0 +1,185 @@
+# Dev stage (http://localhost:8788): library, uploads and the child feed
+sign-in parent-a: 200
+sign-in admin: 200
+parent A household=95d18566-99bd-44c9-9bed-d85b45e9f20c   another household (the server admin's)=545a89be-94a3-4351-939b-33a87ec3d8f5
+
+== starter albums of a new household
+[{"key":"animals","labels":{"ar-EG":"الحيوانات","en":"Animals"},"artwork":"animals","videoCount":0,"publishedCount":0},{"key":"numbers","labels":{"ar-EG":"الأرقام","en":"Numbers"},"artwork":"numbers","videoCount":0,"publishedCount":0},{"key":"songs","labels":{"ar-EG":"أغاني تعليمية","en":"Learning Songs"},"artwork":"songs","videoCount":0,"publishedCount":0}]
+
+== uploads (8 MiB parts)
+portrait.mp4
+  part 1 -> 204 
+  complete -> 200
+landscape.mp4
+  part 1 -> 204 
+  complete -> 200
+big.mp4 (135194226 bytes)
+  part 15 -> 204 
+  part 16 -> 204 
+  part 17 -> 204 
+  complete -> 200
+  (17 parts)
+hevc-rotated.mov
+  part 1 -> 204 
+  complete -> 200
+truncated.mp4
+  part 1 -> 204 
+  complete -> 200
+  Portrait       status=draft    failure=None 720x1280 12000ms stored=5023425
+  Landscape      status=draft    failure=None 1280x720 8000ms stored=133688
+  Big            status=draft    failure=None 1280x720 90000ms stored=135556737
+  Rotated HEVC   status=draft    failure=None 720x1280 6000ms stored=240374
+  Truncated      status=failed   failure=damaged NonexNone Nonems stored=0
+the whole 129 MB file as one part                    PUT    /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/uploads/673f2939-f2b7-456e-836c-2f86f82f4688/parts/1 -> 409 {"_tag":"Conflict","reason":"incomplete"}
+finishing before all parts arrived                   POST   /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/uploads/673f2939-f2b7-456e-836c-2f86f82f4688/complete -> 409 {"_tag":"Conflict","reason":"incomplete"}
+cancel it                                            DELETE /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/uploads/673f2939-f2b7-456e-836c-2f86f82f4688 -> 204 
+unsupported name                                     POST   /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/uploads             -> 422 {"_tag":"UploadRejected","reason":"unsupported-format"}
+over 1 GiB                                           POST   /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/uploads             -> 422 {"_tag":"UploadRejected","reason":"too-large"}
+a text file renamed .mp4, first part                 PUT    /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/uploads/e312c2bf-e0c6-41b1-aa52-3855671e7a29/parts/1 -> 422 {"_tag":"UploadRejected","reason":"unsupported-format"}
+  ...and nothing of it is left                       GET    /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/e312c2bf-e0c6-41b1-aa52-3855671e7a29 -> 404 {"_tag":"NotFound"}
+
+== publish; only published videos reach the child, in order
+published Portrait then Landscape; Big and Rotated HEVC stay drafts
+  All Videos: ['Portrait', 'Landscape']
+  album Animals: ['Portrait', 'Landscape']
+  album Numbers: ['Landscape']
+reorder Animals                                      PUT    /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/albums/animals/order -> 200 {"album":{"key":"animals","labels":{"ar-EG":"الحيوانات","en":"Animals"},"artwork":"animals","videoCount":2,"publishedCount":2},"videos":[{"id":"b67b7d6
+  All Videos: ['Portrait', 'Landscape']
+  album Animals: ['Landscape', 'Portrait']
+  album Numbers: ['Landscape']
+one feed entry:
+  {"id": "a2af361a-a45f-4356-bb24-c61fd63a2473", "title": "Portrait", "description": null, "titles": {}, "descriptions": {}, "contentLanguage": "ar-EG", "durationMs": 12000, "width": 720, "height": 1280, "mediaUrl": "/api/child/media/a2af361a-a45f-4356-bb24-c61fd63a2473", "thumbnailUrl": "/api/child/media/a2af361a-a45f-4356-bb24-c61fd63a2473/thumbnail?v=1"}
+
+== custom thumbnail: the child feed gets the new address
+upload a picture                                     PUT    /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/a2af361a-a45f-4356-bb24-c61fd63a2473/thumbnail -> 200 {"id":"a2af361a-a45f-4356-bb24-c61fd63a2473","title":"Portrait","description":null,"titles":{},"descriptions":{},"contentLanguage":"ar-EG","status":"published",
+/api/child/media/a2af361a-a45f-4356-bb24-c61fd63a2473/thumbnail?v=2
+not a picture                                        PUT    /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/a2af361a-a45f-4356-bb24-c61fd63a2473/thumbnail -> 422 {"_tag":"UploadRejected","reason":"unsupported-format"}
+broken picture                                       PUT    /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/a2af361a-a45f-4356-bb24-c61fd63a2473/thumbnail -> 422 {"_tag":"UploadRejected","reason":"damaged"}
+over 5 MB                                            PUT    /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/a2af361a-a45f-4356-bb24-c61fd63a2473/thumbnail -> 422 {"_tag":"UploadRejected","reason":"too-large"}
+back to the automatic picture                        DELETE /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/a2af361a-a45f-4356-bb24-c61fd63a2473/thumbnail -> 200 {"id":"a2af361a-a45f-4356-bb24-c61fd63a2473","title":"Portrait","description":null,"titles":{},"descriptions":{},"contentLanguage":"ar-EG","status":"published",
+/api/child/media/a2af361a-a45f-4356-bb24-c61fd63a2473/thumbnail?v=3
+
+== media authorization
+parent-a: published, child route                     GET    /api/child/media/a2af361a-a45f-4356-bb24-c61fd63a2473                    -> 206 (1 bytes of media)
+parent-a: published thumbnail, child route           GET    /api/child/media/a2af361a-a45f-4356-bb24-c61fd63a2473/thumbnail          -> 200 (15666 bytes of media)
+parent-a: DRAFT, child route                         GET    /api/child/media/ff5f7cc8-ac4e-4e21-a1a8-9f33a72ca1f5                    -> 404 
+parent-a: DRAFT thumbnail, child route               GET    /api/child/media/ff5f7cc8-ac4e-4e21-a1a8-9f33a72ca1f5/thumbnail          -> 404 
+parent-a: DRAFT, parent route                        GET    /api/media/ff5f7cc8-ac4e-4e21-a1a8-9f33a72ca1f5                          -> 206 (1 bytes of media)
+signed out: published, child route                   GET    /api/child/media/a2af361a-a45f-4356-bb24-c61fd63a2473                    -> 401 
+signed out: published thumbnail, child route         GET    /api/child/media/a2af361a-a45f-4356-bb24-c61fd63a2473/thumbnail          -> 401 
+signed out: DRAFT, child route                       GET    /api/child/media/ff5f7cc8-ac4e-4e21-a1a8-9f33a72ca1f5                    -> 401 
+signed out: DRAFT thumbnail, child route             GET    /api/child/media/ff5f7cc8-ac4e-4e21-a1a8-9f33a72ca1f5/thumbnail          -> 401 
+signed out: DRAFT, parent route                      GET    /api/media/ff5f7cc8-ac4e-4e21-a1a8-9f33a72ca1f5                          -> 401 
+another household: published, child route            GET    /api/child/media/a2af361a-a45f-4356-bb24-c61fd63a2473                    -> 404 
+another household: published thumbnail, child route  GET    /api/child/media/a2af361a-a45f-4356-bb24-c61fd63a2473/thumbnail          -> 404 
+another household: DRAFT, child route                GET    /api/child/media/ff5f7cc8-ac4e-4e21-a1a8-9f33a72ca1f5                    -> 404 
+another household: DRAFT thumbnail, child route      GET    /api/child/media/ff5f7cc8-ac4e-4e21-a1a8-9f33a72ca1f5/thumbnail          -> 404 
+another household: DRAFT, parent route               GET    /api/media/ff5f7cc8-ac4e-4e21-a1a8-9f33a72ca1f5                          -> 404 
+another household reads A's video record             GET    /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/a2af361a-a45f-4356-bb24-c61fd63a2473 -> 404 {"_tag":"NotFound"}
+another household publishes A's draft                POST   /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/ff5f7cc8-ac4e-4e21-a1a8-9f33a72ca1f5/publish -> 404 {"_tag":"NotFound"}
+another household sends A a part                     PUT    /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/uploads/ff5f7cc8-ac4e-4e21-a1a8-9f33a72ca1f5/parts/1 -> 404 
+another household deletes A's video                  DELETE /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/a2af361a-a45f-4356-bb24-c61fd63a2473?confirm=permanent -> 404 {"_tag":"NotFound"}
+another household's own feed:
+  All Videos: []
+
+== ranges and cache headers
+$ curl -D - -r 100-199 /api/child/media/<published>
+HTTP/1.1 206 Partial Content
+Content-Length: 100
+Content-Type: video/mp4
+Content-Range: bytes 100-199/5007759
+Accept-Ranges: bytes
+Cache-Control: private, no-store
+X-Content-Type-Options: nosniff
+$ curl -D - /api/child/media/<published>/thumbnail
+HTTP/1.1 200 OK
+Content-Length: 15666
+Content-Type: image/jpeg
+Cache-Control: private, no-store
+X-Content-Type-Options: nosniff
+$ curl -D - -r 999999999- /api/media/<id>
+HTTP/1.1 416 Range Not Satisfiable
+Content-Range: bytes */5007759
+
+== the processor's API
+no token                                             POST   /api/internal/jobs/claim?kind=ingest                                     -> 401 
+wrong token                                          POST   /api/internal/jobs/claim?kind=ingest                                     -> 401 
+a parent's session is not a token                    POST   /api/internal/jobs/claim?kind=ingest                                     -> 401 
+anything that came through Cloudflare                POST   /api/internal/jobs/claim?kind=ingest                                     -> 404 
+
+== hide, unpublish, remove from album, delete
+hide Portrait                                        POST   /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/a2af361a-a45f-4356-bb24-c61fd63a2473/hide -> 200 {"id":"a2af361a-a45f-4356-bb24-c61fd63a2473","title":"Portrait","description":null,"titles":{},"descriptions":{},"contentLanguage":"ar-EG","status":"hidden","fa
+hidden video, child route                            GET    /api/child/media/a2af361a-a45f-4356-bb24-c61fd63a2473                    -> 404 
+remove Landscape from Numbers (video stays)          DELETE /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/albums/numbers/videos/b67b7d68-ff45-4624-9604-ff95b5d29835 -> 200 {"album":{"key":"numbers","labels":{"ar-EG":"الأرقام","en":"Numbers"},"artwork":"numbers","videoCount":0,"publishedCount":0},"videos":[]}
+...still there                                       GET    /api/media/b67b7d68-ff45-4624-9604-ff95b5d29835                          -> 206 (1 bytes of media)
+unpublish Landscape                                  POST   /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/b67b7d68-ff45-4624-9604-ff95b5d29835/unpublish -> 200 {"id":"b67b7d68-ff45-4624-9604-ff95b5d29835","title":"Landscape","description":null,"titles":{},"descriptions":{},"contentLanguage":"en","status":"draft","failu
+  All Videos: []
+overview before delete: {"published":0,"draft":3,"hidden":1,"processing":0,"failed":1,"albums":3,"storageBytes":140954224}
+delete Landscape without confirmation                DELETE /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/b67b7d68-ff45-4624-9604-ff95b5d29835 -> 409 {"_tag":"ConfirmationRequired","albums":[{"key":"animals","labels":{"ar-EG":"الحيوانات","en":"Animals"}}]}
+delete Landscape, confirmed                          DELETE /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/b67b7d68-ff45-4624-9604-ff95b5d29835?confirm=permanent -> 204 
+...gone                                              GET    /api/media/b67b7d68-ff45-4624-9604-ff95b5d29835                          -> 404 
+overview after delete:  {"published":0,"draft":2,"hidden":1,"processing":0,"failed":1,"albums":3,"storageBytes":140820536}
+
+== an upload that is started and then abandoned (dev stage runs with UPLOAD_IDLE_SECONDS=90)
+part 1 -> 204
+storage now (this household and any unfinished parts):
+     8388608  unfinished part: 24d2ac21-a0b3-4e5b-9539-0f42dcba4ae9/1
+       15666  media: 95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/a2af361a-a45f-4356-bb24-c61fd63a2473/thumbnail.jpg
+     5007759  media: 95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/a2af361a-a45f-4356-bb24-c61fd63a2473/video.mp4
+       11990  media: 95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/fc65b88a-a16e-4f6f-b542-a0630db24aca/thumbnail.jpg
+      228384  media: 95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/fc65b88a-a16e-4f6f-b542-a0630db24aca/video.mp4
+       29607  media: 95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/ff5f7cc8-ac4e-4e21-a1a8-9f33a72ca1f5/thumbnail.jpg
+   135527130  media: 95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/ff5f7cc8-ac4e-4e21-a1a8-9f33a72ca1f5/video.mp4
+status                                               GET    /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/uploads/068bf686-468b-4eb1-98d1-b53949e36c37 -> 200 {"videoId":"068bf686-468b-4eb1-98d1-b53949e36c37","size":135194226,"partBytes":8388608,"partCount":17,"received":[1]}
+after 100 s:
+       15666  media: 95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/a2af361a-a45f-4356-bb24-c61fd63a2473/thumbnail.jpg
+     5007759  media: 95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/a2af361a-a45f-4356-bb24-c61fd63a2473/video.mp4
+       11990  media: 95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/fc65b88a-a16e-4f6f-b542-a0630db24aca/thumbnail.jpg
+      228384  media: 95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/fc65b88a-a16e-4f6f-b542-a0630db24aca/video.mp4
+       29607  media: 95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/ff5f7cc8-ac4e-4e21-a1a8-9f33a72ca1f5/thumbnail.jpg
+   135527130  media: 95d18566-99bd-44c9-9bed-d85b45e9f20c/videos/ff5f7cc8-ac4e-4e21-a1a8-9f33a72ca1f5/video.mp4
+status                                               GET    /api/households/95d18566-99bd-44c9-9bed-d85b45e9f20c/uploads/068bf686-468b-4eb1-98d1-b53949e36c37 -> 404 {"_tag":"NotFound"}
+
+== server log
+[19:00:38.004] WARN (#2988): media job failed
+[19:00:40.978] WARN (#4292): media job failed
+[19:00:42.292] INFO (#5576): video deleted
+[19:02:12.948] INFO (#11286): abandoned upload removed
+
+== processor log
+{"at":"2026-12-07T19:00:21.241Z","message":"media processor started","server":"http://littleloop-dev-pool:8788"}
+{"at":"2026-12-07T19:00:21.274Z","message":"server not answering","error":"TypeError: fetch failed"}
+{"at":"2026-12-07T19:00:21.275Z","message":"server not answering","error":"TypeError: fetch failed"}
+{"at":"2026-12-07T19:00:26.293Z","message":"server not answering","error":"TypeError: fetch failed"}
+{"at":"2026-12-07T19:00:26.294Z","message":"server not answering","error":"TypeError: fetch failed"}
+{"at":"2026-12-07T19:00:34.453Z","message":"job claimed","kind":"ingest","household":"95d18566-99bd-44c9-9bed-d85b45e9f20c","video":"a2af361a-a45f-4356-bb24-c61fd63a2473","bytes":4958269}
+{"at":"2026-12-07T19:00:35.087Z","message":"job done","kind":"ingest","household":"95d18566-99bd-44c9-9bed-d85b45e9f20c","video":"a2af361a-a45f-4356-bb24-c61fd63a2473","note":"remuxed, 5007759 bytes","ms":634}
+{"at":"2026-12-07T19:00:35.096Z","message":"job claimed","kind":"ingest","household":"95d18566-99bd-44c9-9bed-d85b45e9f20c","video":"b67b7d68-ff45-4624-9604-ff95b5d29835","bytes":89196}
+{"at":"2026-12-07T19:00:35.513Z","message":"job done","kind":"ingest","household":"95d18566-99bd-44c9-9bed-d85b45e9f20c","video":"b67b7d68-ff45-4624-9604-ff95b5d29835","note":"remuxed, 124970 bytes","ms":417}
+{"at":"2026-12-07T19:00:35.520Z","message":"job claimed","kind":"ingest","household":"95d18566-99bd-44c9-9bed-d85b45e9f20c","video":"ff5f7cc8-ac4e-4e21-a1a8-9f33a72ca1f5","bytes":135194226}
+{"at":"2026-12-07T19:00:37.143Z","message":"job done","kind":"ingest","household":"95d18566-99bd-44c9-9bed-d85b45e9f20c","video":"ff5f7cc8-ac4e-4e21-a1a8-9f33a72ca1f5","note":"remuxed, 135527130 bytes","ms":1623}
+{"at":"2026-12-07T19:00:37.152Z","message":"job claimed","kind":"ingest","household":"95d18566-99bd-44c9-9bed-d85b45e9f20c","video":"fc65b88a-a16e-4f6f-b542-a0630db24aca","bytes":109379}
+{"at":"2026-12-07T19:00:37.830Z","message":"job done","kind":"ingest","household":"95d18566-99bd-44c9-9bed-d85b45e9f20c","video":"fc65b88a-a16e-4f6f-b542-a0630db24aca","note":"transcoded hevc, 228384 bytes","ms":678}
+{"at":"2026-12-07T19:00:37.837Z","message":"job claimed","kind":"ingest","household":"95d18566-99bd-44c9-9bed-d85b45e9f20c","video":"64301f19-f6ca-4ed6-bca4-61efe4360506","bytes":2479134}
+{"at":"2026-12-07T19:00:37.993Z","message":"job failed","kind":"ingest","household":"95d18566-99bd-44c9-9bed-d85b45e9f20c","video":"64301f19-f6ca-4ed6-bca4-61efe4360506","failure":"damaged","detail":"No \"moov\" box foun
+{"at":"2026-12-07T19:00:39.508Z","message":"job claimed","kind":"thumbnail","household":"95d18566-99bd-44c9-9bed-d85b45e9f20c","video":"a2af361a-a45f-4356-bb24-c61fd63a2473","bytes":71374}
+{"at":"2026-12-07T19:00:39.731Z","message":"job done","kind":"thumbnail","household":"95d18566-99bd-44c9-9bed-d85b45e9f20c","video":"a2af361a-a45f-4356-bb24-c61fd63a2473","note":"from png 308x190","ms":223}
+{"at":"2026-12-07T19:00:40.777Z","message":"job claimed","kind":"thumbnail","household":"95d18566-99bd-44c9-9bed-d85b45e9f20c","video":"a2af361a-a45f-4356-bb24-c61fd63a2473","bytes":3000}
+{"at":"2026-12-07T19:00:40.967Z","message":"job failed","kind":"thumbnail","household":"95d18566-99bd-44c9-9bed-d85b45e9f20c","video":"a2af361a-a45f-4356-bb24-c61fd63a2473","failure":"damaged","detail":"vipspng: libpng r
+
+== cancelling an upload from the app: storage before and after
+== storage while the upload is running
+     8388608  unfinished part: 32b90b3e-f56e-4993-9e56-908b3d252ec3/1
+     8388608  unfinished part: 32b90b3e-f56e-4993-9e56-908b3d252ec3/2
+     8388608  unfinished part: 32b90b3e-f56e-4993-9e56-908b3d252ec3/3
+     8388608  unfinished part: 32b90b3e-f56e-4993-9e56-908b3d252ec3/4
+       29607  media: 9ec70379-834d-44b0-bb7f-57f8f261ebce/videos/0f95254c-1eea-488f-ad2f-4825685f3da4/thumbnail.jpg
+   135527130  media: 9ec70379-834d-44b0-bb7f-57f8f261ebce/videos/0f95254c-1eea-488f-ad2f-4825685f3da4/video.mp4
+       29607  media: 9ec70379-834d-44b0-bb7f-57f8f261ebce/videos/a2934d0c-fa42-4e8d-8187-0555c0d2a2ad/thumbnail.jpg
+   135527130  media: 9ec70379-834d-44b0-bb7f-57f8f261ebce/videos/a2934d0c-fa42-4e8d-8187-0555c0d2a2ad/video.mp4
+cancelled in the UI, now at http://localhost:8788/library
+== storage after Cancel upload
+       29607  media: 9ec70379-834d-44b0-bb7f-57f8f261ebce/videos/0f95254c-1eea-488f-ad2f-4825685f3da4/thumbnail.jpg
+   135527130  media: 9ec70379-834d-44b0-bb7f-57f8f261ebce/videos/0f95254c-1eea-488f-ad2f-4825685f3da4/video.mp4
+       29607  media: 9ec70379-834d-44b0-bb7f-57f8f261ebce/videos/a2934d0c-fa42-4e8d-8187-0555c0d2a2ad/thumbnail.jpg
+   135527130  media: 9ec70379-834d-44b0-bb7f-57f8f261ebce/videos/a2934d0c-fa42-4e8d-8187-0555c0d2a2ad/video.mp4
