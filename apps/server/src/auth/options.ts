@@ -1,5 +1,5 @@
 import { expo } from "@better-auth/expo";
-import type { BetterAuthOptions } from "better-auth";
+import type { BetterAuthOptions, BetterAuthPlugin } from "better-auth";
 
 export interface AuthSettings {
   readonly publicOrigin: string;
@@ -7,6 +7,8 @@ export interface AuthSettings {
   readonly googleClientSecret: string;
   /** `true` only for a verified, listed, active email. */
   readonly isAllowed: (email: string, emailVerified: boolean) => Promise<boolean>;
+  /** Empty everywhere but the `dev` stage. */
+  readonly extraPlugins: ReadonlyArray<BetterAuthPlugin>;
 }
 
 export const accountNotApproved = "account_not_approved";
@@ -50,5 +52,5 @@ export const authOptions = (settings: AuthSettings) =>
     rateLimit: { enabled: true },
     advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } },
     telemetry: { enabled: false },
-    plugins: [expo()],
+    plugins: [expo(), ...settings.extraPlugins],
   }) satisfies BetterAuthOptions;
