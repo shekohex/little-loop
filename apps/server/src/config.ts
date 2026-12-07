@@ -8,7 +8,10 @@ const bareOrigin = (value: string) => {
 
 /** The one URL the app is reached at: OAuth redirects and origin checks use it. */
 export const publicOrigin = Effect.gen(function* () {
-  const value = yield* Config.String("PUBLIC_ORIGIN");
+  // `--env-file` wins over the shell, so development overrides under its own name.
+  const value = yield* Config.String("DEV_PUBLIC_ORIGIN").pipe(
+    Config.orElse(() => Config.String("PUBLIC_ORIGIN")),
+  );
   if (!bareOrigin(value)) {
     return yield* Effect.die(
       new Error("PUBLIC_ORIGIN must be a bare origin such as https://app.example.com"),
