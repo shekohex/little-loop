@@ -4,10 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "DO_NOT_TRACK=1 PUBLIC_ORIGIN=http://localhost:8081 alchemy dev --stage dev --env-file ../../.env",
+    "dev": "mkdir -p ../client/dist && DO_NOT_TRACK=1 LITTLELOOP_PORT=8788 DEV_PUBLIC_ORIGIN=http://localhost:8081 alchemy dev --stage dev --env-file ../../.env",
     "stack:plan": "DO_NOT_TRACK=1 alchemy plan --stage prod --env-file ../../.env",
     "stack:up": "DO_NOT_TRACK=1 alchemy deploy --stage prod --env-file ../../.env",
-    "stack:down": "DO_NOT_TRACK=1 alchemy destroy --stage prod --env-file ../../.env",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
