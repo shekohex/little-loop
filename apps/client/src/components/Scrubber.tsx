@@ -4,7 +4,7 @@
  */
 import { colors, radii, touchTarget } from "@littleloop/ui-tokens";
 import { useRef, useState } from "react";
-import { PanResponder, StyleSheet, View } from "react-native";
+import { PanResponder, Platform, StyleSheet, View } from "react-native";
 import { duration } from "../media/format.ts";
 
 export function Scrubber({
@@ -94,9 +94,11 @@ const styles = StyleSheet.create({
     height: touchTarget.minimum,
     justifyContent: "center",
     marginHorizontal: 12,
-    direction: "ltr",
-    // Dragging the handle must not scroll the page.
-    ...({ touchAction: "none", cursor: "pointer" } as object),
+    // Web and native spell left-to-right differently. On web, dragging the
+    // handle must also not scroll the page.
+    ...((Platform.OS === "web"
+      ? { writingDirection: "ltr", touchAction: "none", cursor: "pointer" }
+      : { direction: "ltr" }) as object),
   },
   track: {
     height: 8,
