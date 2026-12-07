@@ -9,3 +9,22 @@ LittleLoop-Design-Handoff.zip
 # OS / editors
 .DS_Store
 *.log
+
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Expo / Metro
+.expo/
+expo-env.d.ts
+
+# Lingui compiled catalogs
+packages/i18n/src/locales/*.ts
+
+# Alchemy state and generated runtime secrets
+.alchemy/
+
+# Local workerd state
+.data/
+.wrangler/
