@@ -8,7 +8,8 @@
       "Offline library (07)",
       "no connection"
     ],
-    "paletteNotes": "Mint elephant, lavender cloud, Coral plug and Plum Ink features."
+    "paletteNotes": "Mint elephant, lavender cloud, Coral plug and Plum Ink features.",
+    "expression": "Puzzled open eye, raised eyebrow and a small round mouth."
   },
   {
     "name": "generic-error",
@@ -19,7 +20,8 @@
       "Recoverable error",
       "something went wrong"
     ],
-    "paletteNotes": "Mint elephant and lavender yarn, with Plum Ink features."
+    "paletteNotes": "Mint elephant and lavender yarn, with Plum Ink features.",
+    "expression": "Sheepish wide-open eye, lifted brow and a tiny surprised mouth."
   },
   {
     "name": "video-unavailable",
@@ -30,7 +32,8 @@
       "Child feed (06)",
       "unavailable video"
     ],
-    "paletteNotes": "Mint elephant, lavender frame and Plum Ink features."
+    "paletteNotes": "Mint elephant, lavender frame and Plum Ink features.",
+    "expression": "Curious open eye with a downward glance at the empty frame."
   },
   {
     "name": "video-processing",
@@ -41,7 +44,8 @@
       "Add video (19)",
       "processing or loading"
     ],
-    "paletteNotes": "Butter chick, soft orange feet, lavender card and Plum Ink features."
+    "paletteNotes": "Butter chick, soft orange feet, lavender card and Plum Ink features.",
+    "expression": "Focused open eye and a tiny tongue tip peeking from the beak."
   },
   {
     "name": "feed-end",
@@ -52,7 +56,8 @@
       "Child feed (06)",
       "last video in an album"
     ],
-    "paletteNotes": "Mint elephant, Butter flag and Plum Ink features."
+    "paletteNotes": "Mint elephant, Butter flag and Plum Ink features.",
+    "expression": "Content open-eyed smile and a mint forefoot raised in a wave."
   },
   {
     "name": "publish-complete",
@@ -63,7 +68,8 @@
       "Review and publish (20)",
       "publish settings (28)"
     ],
-    "paletteNotes": "Mint elephant, Butter, Coral and lavender confetti, Plum Ink features."
+    "paletteNotes": "Mint elephant, Butter, Coral and lavender confetti, Plum Ink features.",
+    "expression": "Excited open eye and a wide open happy mouth."
   },
   {
     "name": "empty-library",
@@ -75,7 +81,8 @@
       "library (10)",
       "empty library"
     ],
-    "paletteNotes": "Plum Ink and Butter book covers, Cream pages, lavender box."
+    "paletteNotes": "Plum Ink and Butter book covers, Cream pages, lavender box.",
+    "expression": "No face. The open box and books form the illustration."
   },
   {
     "name": "empty-child-mode",
@@ -86,7 +93,8 @@
       "Child album picker (05)",
       "no published videos"
     ],
-    "paletteNotes": "Mint elephant, lavender cushion and Plum Ink features."
+    "paletteNotes": "Mint elephant, lavender cushion and Plum Ink features.",
+    "expression": "Patient open eye looking up and a small gentle smile."
   },
   {
     "name": "pending-access",
@@ -97,7 +105,8 @@
       "Sign-in",
       "waiting for household or account approval"
     ],
-    "paletteNotes": "Mint elephant, lavender door, Butter key and play-bird, Plum Ink features."
+    "paletteNotes": "Mint elephant, lavender door, Butter key and play-bird, Plum Ink features.",
+    "expression": "Hopeful open eye looking toward the door and a subtle smile."
   },
   {
     "name": "admin-locked",
@@ -108,7 +117,8 @@
       "Web admin (14–17)",
       "access restricted"
     ],
-    "paletteNotes": "Mint elephant, Butter lock, lavender shackle and Plum Ink features."
+    "paletteNotes": "Mint elephant, Butter lock, lavender shackle and Plum Ink features.",
+    "expression": "Soft open eye, tilted brow and a small apologetic mouth."
   },
   {
     "name": "pin-lockout",
@@ -119,7 +129,8 @@
       "Parent unlock (21)",
       "retry delay"
     ],
-    "paletteNotes": "Mint elephant, lavender hourglass, Butter sand and Plum Ink features."
+    "paletteNotes": "Mint elephant, lavender hourglass, Butter sand and Plum Ink features.",
+    "expression": "Half-lidded eye and a small, relaxed waiting mouth."
   },
   {
     "name": "import-link",
@@ -130,7 +141,8 @@
       "Shared link preview (11)",
       "importing a link"
     ],
-    "paletteNotes": "Butter chick, orange beak, lavender film, Mint chain and Plum Ink features."
+    "paletteNotes": "Butter chick, orange beak, lavender film, Mint chain and Plum Ink features.",
+    "expression": "Eager open eye and a determined happy beak tugging the film."
   },
   {
     "name": "import-failed",
@@ -141,7 +153,8 @@
       "Import history (12)",
       "import failure (29)"
     ],
-    "paletteNotes": "Butter chick, soft orange feet, lavender links, Coral accents and Plum Ink features."
+    "paletteNotes": "Butter chick, soft orange feet, lavender links, Coral accents and Plum Ink features.",
+    "expression": "Soft open eye, lifted brow and a small downturned beak seam."
   },
   {
     "name": "offline-saved",
@@ -152,7 +165,8 @@
       "Offline library (07)",
       "downloads and cache (23)"
     ],
-    "paletteNotes": "Mint elephant, lavender box, Butter lid and Plum Ink arrow and features."
+    "paletteNotes": "Mint elephant, lavender box, Butter lid and Plum Ink arrow and features.",
+    "expression": "Cozy closed-eye smile while the trunk and forefoot hug the box."
   },
   {
     "name": "paired-devices",
@@ -163,7 +177,8 @@
       "Paired devices (30)",
       "pairing confirmation"
     ],
-    "paletteNotes": "Plum device bodies and features, Mint and lavender screens, Butter heart."
+    "paletteNotes": "Plum device bodies and features, Mint and lavender screens, Butter heart.",
+    "expression": "Mint tablet winks. Lavender phone smiles with both eyes open."
   },
   {
     "name": "settings",
@@ -173,7 +188,8 @@
     "screensOrSituations": [
       "Settings overview (13)"
     ],
-    "paletteNotes": "Butter chick, Mint and lavender gears, soft orange and Plum Ink features."
+    "paletteNotes": "Butter chick, Mint and lavender gears, soft orange and Plum Ink features.",
+    "expression": "Curious open eye looking toward the gears and a thoughtful beak."
   },
   {
     "name": "language-choice",
@@ -183,7 +199,8 @@
     "screensOrSituations": [
       "App language (24)"
     ],
-    "paletteNotes": "Mint and lavender speech bubbles with abstract Plum Ink strokes."
+    "paletteNotes": "Mint and lavender speech bubbles with abstract Plum Ink strokes.",
+    "expression": "No faces. Two speech bubbles contain abstract strokes."
   },
   {
     "name": "viewing-time",
@@ -194,7 +211,8 @@
       "Viewing time (22)",
       "session limit"
     ],
-    "paletteNotes": "Mint elephant, Butter clock face, lavender case and Plum Ink hands and features."
+    "paletteNotes": "Mint elephant, Butter clock face, lavender case and Plum Ink hands and features.",
+    "expression": "Attentive open eye directed toward the clock."
   },
   {
     "name": "shapes-colors-collection",
@@ -205,7 +223,8 @@
       "Album picker (05, 18)",
       "create album (26)"
     ],
-    "paletteNotes": "Coral circle, Butter triangle, Mint square and Plum Ink features."
+    "paletteNotes": "Coral circle, Butter triangle, Mint square and Plum Ink features.",
+    "expression": "Closed-eye smile on the coral circle."
   },
   {
     "name": "vehicles-collection",
@@ -216,7 +235,8 @@
       "Album picker (05, 18)",
       "create album (26)"
     ],
-    "paletteNotes": "Butter vehicle, Mint windows, Coral accent and Plum Ink wheels and features."
+    "paletteNotes": "Butter vehicle, Mint windows, Coral accent and Plum Ink wheels and features.",
+    "expression": "Closed-eye smile on the butter vehicle."
   },
   {
     "name": "nature-plants-collection",
@@ -227,7 +247,8 @@
       "Album picker (05, 18)",
       "create album (26)"
     ],
-    "paletteNotes": "Leaf green sprout, lavender pot, Butter blossom and Plum Ink features."
+    "paletteNotes": "Leaf green sprout, lavender pot, Butter blossom and Plum Ink features.",
+    "expression": "Closed-eye smile on the lavender pot."
   },
   {
     "name": "family-collection",
@@ -238,7 +259,8 @@
       "Album picker (05, 18)",
       "create album (26)"
     ],
-    "paletteNotes": "Soft orange, Butter and warm cream bears, Coral heart and Plum Ink features."
+    "paletteNotes": "Soft orange, Butter and warm cream bears, Coral heart and Plum Ink features.",
+    "expression": "Three bears with closed-eye smiles."
   },
   {
     "name": "bedtime-collection",
@@ -249,7 +271,8 @@
       "Album picker (05, 18)",
       "create album (26)"
     ],
-    "paletteNotes": "Butter moon, lavender and Mint stars, Plum Ink features."
+    "paletteNotes": "Butter moon, lavender and Mint stars, Plum Ink features.",
+    "expression": "Sleepy closed eye and small smile on the crescent moon."
   },
   {
     "name": "food-collection",
@@ -260,7 +283,8 @@
       "Album picker (05, 18)",
       "create album (26)"
     ],
-    "paletteNotes": "Butter bowl, Coral apple, Mint and leaf-green accents, Plum Ink features."
+    "paletteNotes": "Butter bowl, Coral apple, Mint and leaf-green accents, Plum Ink features.",
+    "expression": "Closed-eye smile on the coral apple."
   },
   {
     "name": "weather-collection",
@@ -271,7 +295,8 @@
       "Album picker (05, 18)",
       "create album (26)"
     ],
-    "paletteNotes": "Lavender cloud, Butter sun, Mint drops and Plum Ink features."
+    "paletteNotes": "Lavender cloud, Butter sun, Mint drops and Plum Ink features.",
+    "expression": "Closed-eye smile on the lavender cloud."
   },
   {
     "name": "ocean-collection",
@@ -282,7 +307,8 @@
       "Album picker (05, 18)",
       "create album (26)"
     ],
-    "paletteNotes": "Mint whale, lavender spout, Butter starfish and Plum Ink features."
+    "paletteNotes": "Mint whale, lavender spout, Butter starfish and Plum Ink features.",
+    "expression": "Closed-eye smiles on the mint whale and butter starfish."
   },
   {
     "name": "music-instruments-collection",
@@ -293,7 +319,8 @@
       "Album picker (05, 18)",
       "create album (26)"
     ],
-    "paletteNotes": "Lavender and Butter ukulele, Coral drum and Plum Ink details."
+    "paletteNotes": "Lavender and Butter ukulele, Coral drum and Plum Ink details.",
+    "expression": "No faces."
   },
   {
     "name": "letters-reading-collection",
@@ -304,7 +331,8 @@
       "Album picker (05, 18)",
       "create album (26)"
     ],
-    "paletteNotes": "Cream pages, Plum Ink and lavender cover, Butter and Mint abstract marks."
+    "paletteNotes": "Cream pages, Plum Ink and lavender cover, Butter and Mint abstract marks.",
+    "expression": "No faces."
   },
   {
     "name": "sports-play-collection",
@@ -315,7 +343,8 @@
       "Album picker (05, 18)",
       "create album (26)"
     ],
-    "paletteNotes": "Butter chick, Coral and Cream ball, lavender rope and Plum Ink features."
+    "paletteNotes": "Butter chick, Coral and Cream ball, lavender rope and Plum Ink features.",
+    "expression": "Closed-eye smile on the butter chick."
   },
   {
     "name": "space-collection",
@@ -326,7 +355,8 @@
       "Album picker (05, 18)",
       "create album (26)"
     ],
-    "paletteNotes": "Lavender rocket, Butter window, Coral fins and Mint planet."
+    "paletteNotes": "Lavender rocket, Butter window, Coral fins and Mint planet.",
+    "expression": "Closed-eye smile in the rocket window."
   },
   {
     "name": "avatar-bear",
@@ -337,7 +367,8 @@
       "Child profile (02)",
       "avatar picker"
     ],
-    "paletteNotes": "Soft orange bear, warm cream muzzle and ear insets, Plum Ink features."
+    "paletteNotes": "Soft orange bear, warm cream muzzle and ear insets, Plum Ink features.",
+    "expression": "Warm open-eyed smile"
   },
   {
     "name": "avatar-cat",
@@ -348,7 +379,8 @@
       "Child profile (02)",
       "avatar picker"
     ],
-    "paletteNotes": "Lavender cat, warm cream cheeks, soft Coral ears and Plum Ink features."
+    "paletteNotes": "Lavender cat, warm cream cheeks, soft Coral ears and Plum Ink features.",
+    "expression": "Playful tongue-out smile"
   },
   {
     "name": "avatar-owl",
@@ -359,7 +391,8 @@
       "Child profile (02)",
       "avatar picker"
     ],
-    "paletteNotes": "Lavender owl, Cream face patches, Butter beak and Plum Ink features."
+    "paletteNotes": "Lavender owl, Cream face patches, Butter beak and Plum Ink features.",
+    "expression": "Delighted wide-eyed hoot"
   },
   {
     "name": "avatar-panda",
@@ -370,7 +403,8 @@
       "Child profile (02)",
       "avatar picker"
     ],
-    "paletteNotes": "warm cream panda, lavender eye patches, Plum Ink ears and features."
+    "paletteNotes": "warm cream panda, lavender eye patches, Plum Ink ears and features.",
+    "expression": "Laughing with eyes squeezed shut"
   },
   {
     "name": "avatar-turtle",
@@ -381,7 +415,8 @@
       "Child profile (02)",
       "avatar picker"
     ],
-    "paletteNotes": "Mint turtle, leaf-green markings and shell detail, Plum Ink features."
+    "paletteNotes": "Mint turtle, leaf-green markings and shell detail, Plum Ink features.",
+    "expression": "Proud little side smile"
   },
   {
     "name": "avatar-penguin",
@@ -392,6 +427,259 @@
       "Child profile (02)",
       "avatar picker"
     ],
-    "paletteNotes": "Plum Ink penguin, Cream face and Butter beak."
+    "paletteNotes": "Plum Ink penguin, Cream face and Butter beak.",
+    "expression": "Shy half-lidded smile"
+  },
+  {
+    "name": "avatar-fox",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/avatar-fox.png",
+    "appFile": "apps/client/assets/illustrations/avatar-fox.png",
+    "purpose": "Fox profile avatar",
+    "screensOrSituations": [
+      "Child profile (02)",
+      "avatar picker"
+    ],
+    "paletteNotes": "Warm orange fox, warm cream cheeks and ear insets, Plum Ink features.",
+    "expression": "Playful wink"
+  },
+  {
+    "name": "avatar-lion",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/avatar-lion.png",
+    "appFile": "apps/client/assets/illustrations/avatar-lion.png",
+    "purpose": "Lion profile avatar",
+    "screensOrSituations": [
+      "Child profile (02)",
+      "avatar picker"
+    ],
+    "paletteNotes": "Orange mane, Butter face, warm cream muzzle and ear insets, Plum Ink features.",
+    "expression": "Big open grin"
+  },
+  {
+    "name": "avatar-rabbit",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/avatar-rabbit.png",
+    "appFile": "apps/client/assets/illustrations/avatar-rabbit.png",
+    "purpose": "Rabbit profile avatar",
+    "screensOrSituations": [
+      "Child profile (02)",
+      "avatar picker"
+    ],
+    "paletteNotes": "Warm cream rabbit, Coral ear insets and cheek marks, Plum Ink features.",
+    "expression": "Bright buck-tooth smile"
+  },
+  {
+    "name": "mascot-elephant-happy",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/mascot-elephant-happy.png",
+    "appFile": "apps/client/assets/illustrations/mascot-elephant-happy.png",
+    "purpose": "Elephant mascot expression",
+    "screensOrSituations": [
+      "Future app states",
+      "Mascot expression library"
+    ],
+    "paletteNotes": "Mint elephant with Plum Ink features.",
+    "expression": "Happy open eye and a warm curved smile."
+  },
+  {
+    "name": "mascot-elephant-laughing",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/mascot-elephant-laughing.png",
+    "appFile": "apps/client/assets/illustrations/mascot-elephant-laughing.png",
+    "purpose": "Elephant mascot expression",
+    "screensOrSituations": [
+      "Future app states",
+      "Mascot expression library"
+    ],
+    "paletteNotes": "Mint elephant with Plum Ink features.",
+    "expression": "Laughing with a squeezed-shut eye and an open mouth."
+  },
+  {
+    "name": "mascot-elephant-excited",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/mascot-elephant-excited.png",
+    "appFile": "apps/client/assets/illustrations/mascot-elephant-excited.png",
+    "purpose": "Elephant mascot expression",
+    "screensOrSituations": [
+      "Future app states",
+      "Mascot expression library"
+    ],
+    "paletteNotes": "Mint elephant with Plum Ink features.",
+    "expression": "Excited open eye, lifted brow and a wide happy mouth."
+  },
+  {
+    "name": "mascot-elephant-surprised",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/mascot-elephant-surprised.png",
+    "appFile": "apps/client/assets/illustrations/mascot-elephant-surprised.png",
+    "purpose": "Elephant mascot expression",
+    "screensOrSituations": [
+      "Future app states",
+      "Mascot expression library"
+    ],
+    "paletteNotes": "Mint elephant with Plum Ink features.",
+    "expression": "Surprised round open eye, high brow and small O mouth."
+  },
+  {
+    "name": "mascot-elephant-curious",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/mascot-elephant-curious.png",
+    "appFile": "apps/client/assets/illustrations/mascot-elephant-curious.png",
+    "purpose": "Elephant mascot expression",
+    "screensOrSituations": [
+      "Future app states",
+      "Mascot expression library"
+    ],
+    "paletteNotes": "Mint elephant with Plum Ink features.",
+    "expression": "Curious upward glance toward the trunk, raised brow and sideways smile."
+  },
+  {
+    "name": "mascot-elephant-thinking",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/mascot-elephant-thinking.png",
+    "appFile": "apps/client/assets/illustrations/mascot-elephant-thinking.png",
+    "purpose": "Elephant mascot expression",
+    "screensOrSituations": [
+      "Future app states",
+      "Mascot expression library"
+    ],
+    "paletteNotes": "Mint elephant with Plum Ink features.",
+    "expression": "Thinking, with a sideways glance and a pursed mouth."
+  },
+  {
+    "name": "mascot-elephant-shy",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/mascot-elephant-shy.png",
+    "appFile": "apps/client/assets/illustrations/mascot-elephant-shy.png",
+    "purpose": "Elephant mascot expression",
+    "screensOrSituations": [
+      "Future app states",
+      "Mascot expression library"
+    ],
+    "paletteNotes": "Mint elephant with Plum Ink features.",
+    "expression": "Shy downward glance, little smile and a blush cheek."
+  },
+  {
+    "name": "mascot-elephant-sleepy",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/mascot-elephant-sleepy.png",
+    "appFile": "apps/client/assets/illustrations/mascot-elephant-sleepy.png",
+    "purpose": "Elephant mascot expression",
+    "screensOrSituations": [
+      "Future app states",
+      "Mascot expression library"
+    ],
+    "paletteNotes": "Mint elephant with Plum Ink features.",
+    "expression": "Sleepy half-lidded eye and a small open yawn."
+  },
+  {
+    "name": "mascot-elephant-gently-sad",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/mascot-elephant-gently-sad.png",
+    "appFile": "apps/client/assets/illustrations/mascot-elephant-gently-sad.png",
+    "purpose": "Elephant mascot expression",
+    "screensOrSituations": [
+      "Future app states",
+      "Mascot expression library"
+    ],
+    "paletteNotes": "Mint elephant with Plum Ink features.",
+    "expression": "Gently sad open eye, soft lifted brow and a slight frown."
+  },
+  {
+    "name": "mascot-elephant-winking",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/mascot-elephant-winking.png",
+    "appFile": "apps/client/assets/illustrations/mascot-elephant-winking.png",
+    "purpose": "Elephant mascot expression",
+    "screensOrSituations": [
+      "Future app states",
+      "Mascot expression library"
+    ],
+    "paletteNotes": "Mint elephant with Plum Ink features.",
+    "expression": "Playful angled wink and a short asymmetrical smile."
+  },
+  {
+    "name": "mascot-elephant-proud",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/mascot-elephant-proud.png",
+    "appFile": "apps/client/assets/illustrations/mascot-elephant-proud.png",
+    "purpose": "Elephant mascot expression",
+    "screensOrSituations": [
+      "Future app states",
+      "Mascot expression library"
+    ],
+    "paletteNotes": "Mint elephant with Plum Ink features.",
+    "expression": "Proud open eye, raised eyebrow and a confident side smile."
+  },
+  {
+    "name": "mascot-elephant-calm",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/mascot-elephant-calm.png",
+    "appFile": "apps/client/assets/illustrations/mascot-elephant-calm.png",
+    "purpose": "Elephant mascot expression",
+    "screensOrSituations": [
+      "Future app states",
+      "Mascot expression library"
+    ],
+    "paletteNotes": "Mint elephant with Plum Ink features.",
+    "expression": "Calm open eye and a relaxed nearly straight mouth."
+  },
+  {
+    "name": "mascot-chick-happy",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/mascot-chick-happy.png",
+    "appFile": "apps/client/assets/illustrations/mascot-chick-happy.png",
+    "purpose": "Chick mascot expression",
+    "screensOrSituations": [
+      "Future app states",
+      "Mascot expression library"
+    ],
+    "paletteNotes": "Butter chick with amber wing, soft orange beak and feet, and Plum Ink features.",
+    "expression": "Happy open eye and a small smiling beak."
+  },
+  {
+    "name": "mascot-chick-surprised",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/mascot-chick-surprised.png",
+    "appFile": "apps/client/assets/illustrations/mascot-chick-surprised.png",
+    "purpose": "Chick mascot expression",
+    "screensOrSituations": [
+      "Future app states",
+      "Mascot expression library"
+    ],
+    "paletteNotes": "Butter chick with amber wing, soft orange beak and feet, and Plum Ink features.",
+    "expression": "Gently surprised open eye and a round O-shaped beak."
+  },
+  {
+    "name": "mascot-chick-curious",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/mascot-chick-curious.png",
+    "appFile": "apps/client/assets/illustrations/mascot-chick-curious.png",
+    "purpose": "Chick mascot expression",
+    "screensOrSituations": [
+      "Future app states",
+      "Mascot expression library"
+    ],
+    "paletteNotes": "Butter chick with amber wing, soft orange beak and feet, and Plum Ink features.",
+    "expression": "Curious open eye glancing upward, raised brow and a thoughtful beak."
+  },
+  {
+    "name": "mascot-chick-sleepy",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/mascot-chick-sleepy.png",
+    "appFile": "apps/client/assets/illustrations/mascot-chick-sleepy.png",
+    "purpose": "Chick mascot expression",
+    "screensOrSituations": [
+      "Future app states",
+      "Mascot expression library"
+    ],
+    "paletteNotes": "Butter chick with amber wing, soft orange beak and feet, and Plum Ink features.",
+    "expression": "Sleepy half-lidded eye and a small relaxed beak."
+  },
+  {
+    "name": "mascot-chick-gently-sad",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/mascot-chick-gently-sad.png",
+    "appFile": "apps/client/assets/illustrations/mascot-chick-gently-sad.png",
+    "purpose": "Chick mascot expression",
+    "screensOrSituations": [
+      "Future app states",
+      "Mascot expression library"
+    ],
+    "paletteNotes": "Butter chick with amber wing, soft orange beak and feet, and Plum Ink features.",
+    "expression": "Gently sad open eye, soft lifted brow and a little beak frown."
+  },
+  {
+    "name": "mascot-chick-excited",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/mascot-chick-excited.png",
+    "appFile": "apps/client/assets/illustrations/mascot-chick-excited.png",
+    "purpose": "Chick mascot expression",
+    "screensOrSituations": [
+      "Future app states",
+      "Mascot expression library"
+    ],
+    "paletteNotes": "Butter chick with amber wing, soft orange beak and feet, and Plum Ink features.",
+    "expression": "Excited open eye and a wide-open happy chirp."
   }
 ]
