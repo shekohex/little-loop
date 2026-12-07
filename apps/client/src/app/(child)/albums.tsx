@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import type { Album } from "@littleloop/shared";
 import {
   breakpoints,
   colors,
@@ -9,17 +10,65 @@ import {
   touchTarget,
 } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { useFocusEffect, useRouter } from "expo-router";
+import { type ReactNode, useCallback, useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { useMember } from "../../account/Guard.tsx";
+import { api } from "../../api";
 import { AlbumCard } from "../../components/AlbumCard.tsx";
+import { Button } from "../../components/Button.tsx";
 import { Icon } from "../../components/Icon.tsx";
 import { Screen } from "../../components/Screen.tsx";
 import { TabBar } from "../../components/TabBar.tsx";
 import { Txt } from "../../components/Txt.tsx";
-import { albums } from "../../fixtures/albums.ts";
+
+/** The household's albums, asked for again each time the picker is shown. */
+const useAlbums = (householdId: string) => {
+  const [albums, setAlbums] = useState<ReadonlyArray<Album> | "loading" | "failed">("loading");
+  const load = useCallback(() => {
+    api.albums(householdId).then(setAlbums, () => setAlbums("failed"));
+  }, [householdId]);
+  useFocusEffect(load);
+  return { albums, retry: load };
+};
+
+/** Nothing approved yet. Calm, and never filled with sample content. */
+function Quiet({ title, detail }: { title: ReactNode; detail: ReactNode }) {
+  return (
+    <View style={styles.quiet}>
+      <Image
+        source={require("../../../assets/images/sleeping-elephant.png")}
+        style={styles.sleeper}
+        contentFit="contain"
+        alt=""
+      />
+      <Txt audience="child" weight="heading" size="screenHeading" role="heading">
+        {title}
+      </Txt>
+      <Txt audience="child" size="childLabel" style={styles.centred}>
+        {detail}
+      </Txt>
+    </View>
+  );
+}
+
+const pairs = (albums: ReadonlyArray<Album>) =>
+  Array.from({ length: Math.ceil(albums.length / 2) }, (_, row) =>
+    albums.slice(row * 2, row * 2 + 2),
+  );
 
 /** Screen 05, and screen 18's two-column grid on tablets. */
 export default function AlbumPicker() {
+  const { household } = useMember();
+  const { albums, retry } = useAlbums(household?.id ?? "");
   const { t } = useLingui();
   const router = useRouter();
   const { width } = useWindowDimensions();
@@ -36,7 +85,7 @@ export default function AlbumPicker() {
           role="button"
           aria-label={t`Adult gate`}
           style={styles.gate}
-          onPress={() => router.push("/parent")}
+          onPress={() => router.push("/unlock")}
         >
           <Icon name="lockKeyhole" />
           <Txt size="supporting" weight="label">
@@ -45,13 +94,30 @@ export default function AlbumPicker() {
         </Pressable>
       </View>
 
-      {grid ? (
+      {albums === "loading" ? (
+        <View style={styles.quiet}>
+          <ActivityIndicator size="large" color={colors.brandPlum} aria-label={t`Loading`} />
+        </View>
+      ) : albums === "failed" ? (
+        <View style={styles.page}>
+          <Quiet
+            title={<Trans>Can't open the videos</Trans>}
+            detail={<Trans>Ask a grown-up to check the internet.</Trans>}
+          />
+          <Button label={<Trans>Try again</Trans>} onPress={retry} />
+        </View>
+      ) : albums.length === 0 ? (
+        <Quiet
+          title={<Trans>No videos yet</Trans>}
+          detail={<Trans>Ask a grown-up to add some.</Trans>}
+        />
+      ) : grid ? (
         <View style={styles.gridPage}>
           <Txt audience="child" weight="heading" size="screenHeading" role="heading">
             <Trans>What shall we watch?</Trans>
           </Txt>
           <View style={styles.grid}>
-            {[albums.slice(0, 2), albums.slice(2)].map((row) => (
+            {pairs(albums).map((row) => (
               <View key={row[0]?.key} style={styles.gridRow}>
                 {row.map((album) => (
                   <AlbumCard key={album.key} album={album} tile />
@@ -96,6 +162,16 @@ const styles = StyleSheet.create({
     borderRadius: radii.control,
     backgroundColor: "#FFE58A80",
   },
+  page: { flex: 1, padding: spacing.xl },
+  quiet: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.m,
+    padding: spacing.xl,
+  },
+  sleeper: { width: 230, height: 205 },
+  centred: { textAlign: "center" },
   list: { paddingHorizontal: spacing.l, paddingBottom: spacing.l, gap: spacing.l },
   gridPage: { flex: 1, padding: spacing.xl, gap: spacing.l },
   grid: { flex: 1, gap: spacing.l },
