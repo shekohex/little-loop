@@ -87,3 +87,8 @@ deploy `prod`.
 - Setting `Set-Cookie` through `HttpServerResponse` headers is unverified.
 - The pairing limit (10 wrong codes per address, 100 in all, per 10 minutes)
   lets someone block pairing for a while.
+- At 2026-12-07 23:00:11 (+02:00) all four `prod` services were scaled to 0, not
+  by the M4 worker, so the public site was down when this was written. The data
+  volume is intact. Check `docker service ls`; if they are still `0/0` and nobody
+  meant that, start them with
+  `docker service scale <statestore>=1 <pool>=1 <mediaprocessor>=1 <connector>=1`.
