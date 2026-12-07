@@ -1,0 +1,31 @@
+# prod (stage prod, commit 82c3eca) after deploy
+GET  https://little-loop.0iq.xyz/health                        -> 200 {"status":"ok"}
+GET  localhost:8787/health                                     -> 200 {"status":"ok"}
+POST dev sign-in (public)                                      -> 404 
+POST dev sign-in (local)                                       -> 404 
+POST processor API through Cloudflare                          -> 404 
+POST processor API locally, no token                           -> 401 
+GET  child feed, signed out                                    -> 401 {"_tag":"Unauthorized"}
+GET  child media, signed out                                   -> 401 
+
+# An 8 MiB part sent to the upload route through the tunnel, signed out. The app
+# answers 401 before the body is through, so this shows the route reaches the app,
+# NOT that a whole part passes. A signed-in upload needs Google: see the manual
+# checks in docs/decisions.md.
+HTTP/2 401 
+server: cloudflare
+cf-ray: a665e177cf94e179-MRS
+sent 1343302 bytes in 3.104422s
+
+# web app shell
+GET / -> 200 text/html; charset=utf-8
+
+# media processor log
+{"at":"2026-12-07T19:18:44.990Z","message":"media processor started","server":"http://littleloop-prod-pool:8787"}
+{"at":"2026-12-07T19:18:45.026Z","message":"server not answering","error":"Error: claim?kind=ingest answered 404"}
+{"at":"2026-12-07T19:18:45.026Z","message":"server not answering","error":"Error: claim?kind=thumbnail answered 404"}
+{"at":"2026-12-07T19:18:50.033Z","message":"server not answering","error":"TypeError: fetch failed"}
+{"at":"2026-12-07T19:18:50.034Z","message":"server not answering","error":"TypeError: fetch failed"}
+
+# a claim made from inside the processor, after startup: HTTP 204 (no work waiting).
+# The lines above are from the seconds while the server was being replaced.

@@ -1,0 +1,18 @@
+== M1 code (ed08ec8): create a household and a child profile
+household=04274037-ddc6-4ae8-b356-02a6359e9369
+(the child profile request body was wrong and was refused with 400; no profile in this run)
+
+albums before:
+[]
+== upgraded in place to 82c3eca: deploy exit 0
+[21:17:27.664] INFO: [PoolPool] updating
+[21:17:34.288] INFO: [MediaProcessor] created (8.3s)
+[21:17:41.934] INFO: [PoolPool] updated (14.3s)
+[21:17:41.943] INFO: Done: 8 succeeded (17.9s)
+{"status":"ok"}
+same session, same household:
+{"userId":"otXRIieYKE9loYSNLI5nm0qErkcsm9l0","email":"parent-a@dev.littleloop.test","name":"parent-a","isServerAdmin":false,"householdId":"04274037-ddc6-4ae8-b356-02a6359e9369","signedInAt":1796671017350,"signInAgeSeconds":45}
+{"id":"04274037-ddc6-4ae8-b356-02a6359e9369","childSetupDone":false,"child":null}
+albums after:
+[{"key":"animals","labels":{"ar-EG":"الحيوانات","en":"Animals"},"artwork":"animals","videoCount":0,"publishedCount":0},{"key":"numbers","labels":{"ar-EG":"الأرقام","en":"Numbers"},"artwork":"numbers","videoCount":0,"publishedCount":0},{"key":"songs","labels":{"ar-EG":"أغاني تعليمية","en":"Learning Songs"},"artwork":"songs","videoCount":0,"publishedCount":0}]
+{"published":0,"draft":0,"hidden":0,"processing":0,"failed":0,"albums":3,"storageBytes":0}
