@@ -202,6 +202,13 @@ export const apiLayer = (backend: ApiBackend) => {
           Effect.flatMap(changed),
         ),
       )
+      .handle("destroy", ({ params }) =>
+        library(params.householdId).pipe(
+          Effect.flatMap((own) => own.deleteAlbum(params.albumKey)),
+          Effect.flatMap(found),
+          Effect.asVoid,
+        ),
+      )
       .handle("reorder", ({ params, payload }) =>
         library(params.householdId).pipe(
           Effect.flatMap((own) => own.reorderAlbum(params.albumKey, payload.videoIds)),

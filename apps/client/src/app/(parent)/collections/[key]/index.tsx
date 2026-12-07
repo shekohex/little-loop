@@ -9,6 +9,7 @@ import { useMember } from "../../../../account/Guard.tsx";
 import { api } from "../../../../api";
 import { Arrange } from "../../../../components/Arrange.tsx";
 import { Button } from "../../../../components/Button.tsx";
+import { DeleteAlbum } from "../../../../components/DeleteAlbum.tsx";
 import { Dialog } from "../../../../components/Dialog.tsx";
 import { Icon } from "../../../../components/Icon.tsx";
 import { Illustrated } from "../../../../components/Illustrated.tsx";
@@ -140,6 +141,14 @@ export default function ArrangeAlbum() {
           />
         </>
       )}
+
+      <DeleteAlbum
+        householdId={householdId}
+        albumKey={key}
+        name={name}
+        // `replace`, so Back cannot return to an album that is gone.
+        onDeleted={() => router.replace("/collections")}
+      />
 
       {removing && (
         <Dialog title={<Trans>Remove from this album?</Trans>} onDismiss={() => setRemoving(null)}>

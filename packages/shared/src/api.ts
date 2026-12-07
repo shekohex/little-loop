@@ -182,6 +182,8 @@ export class AlbumGroup extends HttpApiGroup.make("albums")
       success: AlbumSummary,
       error: [NotFound, Conflict],
     }),
+    // Removes the album and what was listed in it. Never a video or its bytes.
+    HttpApiEndpoint.delete("destroy", album, { params: albumParams, error: NotFound }),
     // The album's videos in their new order: all of them, each once.
     HttpApiEndpoint.put("reorder", `${album}/order`, {
       params: albumParams,
