@@ -260,8 +260,8 @@ notice a change. Android can upload a picture but not pick frames until M7.
 ## Child feed: one player
 
 The whole app has one `<video>` element on web, and one `expo-video` player on
-native, re-pointed at each clip. Two clips cannot be heard at once, memory does
-not grow with swiping, and an iPhone keeps allowing sound on an element a tap has
+native, re-pointed at each clip. Two clips cannot be heard at once, swiping never
+piles up players, and an iPhone keeps allowing sound on an element a tap has
 already unlocked. Only the pages next to the visible one are rendered, as posters.
 
 - Paging is our own (`feed/Pager.tsx`), not CSS scroll snap, so that touch, mouse
