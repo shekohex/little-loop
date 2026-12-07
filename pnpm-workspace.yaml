@@ -11,6 +11,9 @@ blockExoticSubdeps: false
 allowBuilds:
   esbuild: true
   workerd: true
+  # Its scripts download an `ffmpeg` command that nothing here runs.
+  node-av: false
+  sharp: true
 
 minimumReleaseAgeExclude:
   - "@effect/platform-node-shared@4.2.1"

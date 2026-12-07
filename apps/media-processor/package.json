@@ -1,0 +1,20 @@
+{
+  "name": "@littleloop/media-processor",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@mediabunny/server": "1.66.5",
+    "effect": "4.2.1",
+    "mediabunny": "1.66.5",
+    "node-av": "6.2.0",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "6.0.3"
+  }
+}
