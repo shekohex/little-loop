@@ -157,7 +157,7 @@ default. Stopping `pnpm dev` leaves the services running; remove them when done
 (this deletes the stage's data):
 
 ```sh
-pnpm --filter @littleloop/server exec alchemy destroy --stage dev --env-file ../../.env
+cd apps/server && pnpm exec alchemy destroy --stage dev --env-file ../../.env
 ```
 
 ## Media: R2 binding, stored on the store's volume

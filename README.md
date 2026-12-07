@@ -91,7 +91,7 @@ the same Cloudflare account, or two connectors will serve one hostname:
 
 ```sh
 # on the OTHER machine. This deletes that stage's data too.
-pnpm --filter @littleloop/server exec alchemy destroy --stage prod --env-file ../../.env
+cd apps/server && pnpm exec alchemy destroy --stage prod --env-file ../../.env
 ```
 
 ## Data and backups
