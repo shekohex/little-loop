@@ -1,0 +1,84 @@
+# Dev stage (http://localhost:8788): authorization
+dev sign-in admin -> 200
+dev sign-in parent-a -> 200
+dev sign-in parent-b -> 200
+dev sign-in unlisted -> {"code":"account_not_approved","message":"account_not_approved"} 403
+parent A household=db79e9aa-f678-4c25-bd96-9f0b0a0f08f5
+parent B household=8edacc45-2568-4a37-81b8-f376356d57f0
+
+== signed out
+me                                                   GET    /api/me                                          -> 401 {"_tag":"Unauthorized"}
+create household                                     POST   /api/household                                   -> 401 {"_tag":"Unauthorized"}
+read A                                               GET    /api/households/db79e9aa-f678-4c25-bd96-9f0b0a0f08f5 -> 401 {"_tag":"Unauthorized"}
+albums A                                             GET    /api/households/db79e9aa-f678-4c25-bd96-9f0b0a0f08f5/albums -> 401 {"_tag":"Unauthorized"}
+save child A                                         PUT    /api/households/db79e9aa-f678-4c25-bd96-9f0b0a0f08f5/child -> 401 {"_tag":"Unauthorized"}
+admin adults                                         GET    /api/admin/adults                                -> 401 {"_tag":"Unauthorized"}
+admin audit                                          GET    /api/admin/audit                                 -> 401 {"_tag":"Unauthorized"}
+admin assign                                         PUT    /api/admin/adults/household                      -> 401 {"_tag":"Unauthorized"}
+media                                                GET    /api/media/sample                                -> 401 
+
+== parent A, own household
+read own                                             GET    /api/households/db79e9aa-f678-4c25-bd96-9f0b0a0f08f5 -> 200 {"id":"db79e9aa-f678-4c25-bd96-9f0b0a0f08f5","childSetupDone":true,"child":{"name":"نونو","avatar":"fox"}}
+albums own (empty)                                   GET    /api/households/db79e9aa-f678-4c25-bd96-9f0b0a0f08f5/albums -> 200 []
+create again returns the same one                    POST   /api/household                                   -> 200 {"id":"db79e9aa-f678-4c25-bd96-9f0b0a0f08f5","childSetupDone":true,"child":{"name":"نونو","avatar":"fox"}}
+bad avatar                                           PUT    /api/households/db79e9aa-f678-4c25-bd96-9f0b0a0f08f5/child -> 400 
+name over 40 characters                              PUT    /api/households/db79e9aa-f678-4c25-bd96-9f0b0a0f08f5/child -> 400 
+write from a foreign Origin -> 403
+
+== parent B against parent A's household
+B reads A                                            GET    /api/households/db79e9aa-f678-4c25-bd96-9f0b0a0f08f5 -> 404 {"_tag":"NotFound"}
+B lists A's albums                                   GET    /api/households/db79e9aa-f678-4c25-bd96-9f0b0a0f08f5/albums -> 404 {"_tag":"NotFound"}
+B writes A's child                                   PUT    /api/households/db79e9aa-f678-4c25-bd96-9f0b0a0f08f5/child -> 404 {"_tag":"NotFound"}
+server admin (not a parent of A) reads A             GET    /api/households/db79e9aa-f678-4c25-bd96-9f0b0a0f08f5 -> 404 {"_tag":"NotFound"}
+A's child unchanged                                  GET    /api/households/db79e9aa-f678-4c25-bd96-9f0b0a0f08f5 -> 200 {"id":"db79e9aa-f678-4c25-bd96-9f0b0a0f08f5","childSetupDone":true,"child":{"name":"نونو","avatar":"fox"}}
+
+== non-admin on admin APIs
+parent A: adults                                     GET    /api/admin/adults                                -> 403 {"_tag":"Forbidden"}
+parent A: audit                                      GET    /api/admin/audit                                 -> 403 {"_tag":"Forbidden"}
+parent A: assign herself                             PUT    /api/admin/adults/household                      -> 403 {"_tag":"Forbidden"}
+
+== second parent, assigned by the server admin
+assign to unknown household                          PUT    /api/admin/adults/household                      -> 404 {"_tag":"NotFound"}
+assign unlisted email                                PUT    /api/admin/adults/household                      -> 404 {"_tag":"NotFound"}
+admin assigns B to A's household                     PUT    /api/admin/adults/household                      -> 200 {"email":"parent-b@dev.littleloop.test","isServerAdmin":false,"adminSources":[],"householdId":"db79e9aa-f678-4c25-bd96-9f0b0a0f08f5","status":"active"}
+B now reads A's household                            GET    /api/households/db79e9aa-f678-4c25-bd96-9f0b0a0f08f5 -> 200 {"id":"db79e9aa-f678-4c25-bd96-9f0b0a0f08f5","childSetupDone":true,"child":{"name":"نونو","avatar":"fox"}}
+B no longer reads the old one                        GET    /api/households/8edacc45-2568-4a37-81b8-f376356d57f0 -> 404 {"_tag":"NotFound"}
+admin puts B back                                    PUT    /api/admin/adults/household                      -> 200 {"email":"parent-b@dev.littleloop.test","isServerAdmin":false,"adminSources":[],"householdId":"8edacc45-2568-4a37-81b8-f376356d57f0","status":"active"}
+B loses A at once                                    GET    /api/households/db79e9aa-f678-4c25-bd96-9f0b0a0f08f5 -> 404 {"_tag":"NotFound"}
+
+== admin view
+admin@dev.littleloop.test admin=True ['env'] active
+parent-a@dev.littleloop.test admin=False [] active
+parent-b@dev.littleloop.test admin=False [] active
+admin@dev.littleloop.test assign_household parent-b@dev.littleloop.test 8edacc45
+admin@dev.littleloop.test assign_household parent-b@dev.littleloop.test db79e9aa
+ADMIN_EMAILS grant_admin admin@dev.littleloop.test 
+
+# Dev stage after restarting with DEV_ADMIN_EMAILS="parent-a@dev.littleloop.test, Second-Op@Dev.LittleLoop.test"
+admin     GET /api/admin/adults -> 403
+parent-a  GET /api/admin/adults -> 200
+parent-b  GET /api/admin/adults -> 403
+-- adults
+  admin@dev.littleloop.test admin=False [] active
+  parent-a@dev.littleloop.test admin=True ['env'] active
+  parent-b@dev.littleloop.test admin=False [] active
+  second-op@dev.littleloop.test admin=True ['env'] active
+-- audit (newest first)
+  ADMIN_EMAILS revoke_admin admin@dev.littleloop.test 
+  ADMIN_EMAILS grant_admin second-op@dev.littleloop.test 
+  ADMIN_EMAILS grant_admin parent-a@dev.littleloop.test 
+  admin@dev.littleloop.test assign_household parent-b@dev.littleloop.test 8edacc45
+  admin@dev.littleloop.test assign_household parent-b@dev.littleloop.test db79e9aa
+  ADMIN_EMAILS grant_admin admin@dev.littleloop.test 
+
+# Production (https://little-loop.0iq.xyz), 2026-12-07
+GET /health -> {"status":"ok"} 200
+POST /api/auth/dev/sign-in -> 404
+GET /api/auth/dev/sign-in -> 404
+signed out GET /api/me -> 401
+signed out GET /api/households/home -> 401
+signed out GET /api/admin/adults -> 401
+signed out GET /api/admin/audit -> 401
+signed out GET /api/media/sample -> 401
+prod container, files containing the dev sign-in: 0
+dev container, files containing the dev sign-in: 1

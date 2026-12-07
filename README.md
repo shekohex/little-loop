@@ -19,8 +19,9 @@ Why things are built this way: [docs/decisions.md](docs/decisions.md).
 
 - Node 24.20+ and pnpm 11.27
 - Docker in swarm mode: run `docker swarm init` once
-- A `.env` at the repository root; copy `.env.example`. Every other secret is
-  generated and kept by Alchemy.
+- A `.env` at the repository root; copy `.env.example`. `ADMIN_EMAILS` is the
+  comma separated list of server admins, applied on every start. Every other
+  secret is generated and kept by Alchemy.
 
 ```sh
 pnpm install
@@ -39,6 +40,19 @@ Open <http://localhost:8081>. Alchemy runs the server on the local swarm
 browser sees one origin. Google sign-in in development also needs
 `http://localhost:8081/api/auth/callback/google` registered on the OAuth client.
 
+The `dev` stage can also sign in fake adults without Google:
+
+```sh
+curl -c cookies.txt -X POST http://localhost:8788/api/auth/dev/sign-in \
+  -H 'content-type: application/json' -d '{"persona":"parent-a"}'
+```
+
+In a browser, run the same `fetch` from the page's console and reload. Personas:
+`admin`, `parent-a`, `parent-b`, and `unlisted`, which is refused. Its admin list
+is `DEV_ADMIN_EMAILS`, `admin@dev.littleloop.test` unless you set it. See
+[docs/decisions.md](docs/decisions.md#development-sign-in) before leaving it
+running.
+
 After changing UI text: `pnpm --filter @littleloop/i18n run extract`, translate
 the new entries in `packages/i18n/src/locales/ar-EG.po`.
 
@@ -48,6 +62,9 @@ the new entries in `packages/i18n/src/locales/ar-EG.po`.
 pnpm stack:plan   # shows what would change
 pnpm stack:up     # builds the web app and deploys stage `prod`
 ```
+
+`stack:up` asks for approval. From a script it changes nothing unless `alchemy
+deploy` is given `--yes`.
 
 `prod` runs workerd, its store and `cloudflared` as swarm services, and creates
 the Cloudflare Tunnel and the DNS record for `PUBLIC_ORIGIN`. Locally the server
@@ -90,3 +107,5 @@ address.
 
 No unit or integration tests (see `AGENTS.md`). Run the stack, use the app, hit
 the endpoints, read the logs. Screenshots go in `docs/screenshots/<milestone>/`.
+What only a person can check is listed under
+[Manual checks for the user](docs/decisions.md#manual-checks-for-the-user).
