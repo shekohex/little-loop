@@ -1,0 +1,80 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-07 18:55+0200\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: ../../apps/client/src/app/(child)/albums.tsx
+msgid "Adult gate"
+msgstr "Adult gate"
+
+#: ../../apps/client/src/components/TabBar.tsx
+msgid "Albums"
+msgstr "Albums"
+
+#: ../../apps/client/src/components/Placeholder.tsx
+msgid "Back to albums"
+msgstr "Back to albums"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Continue with Google"
+msgstr "Continue with Google"
+
+#: ../../apps/client/src/components/TabBar.tsx
+msgid "Home"
+msgstr "Home"
+
+#: ../../apps/client/src/components/TabBar.tsx
+msgid "Kids"
+msgstr "Kids"
+
+#: ../../apps/client/src/components/LanguageToggle.tsx
+msgid "Language"
+msgstr "Language"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Open albums"
+msgstr "Open albums"
+
+#: ../../apps/client/src/app/(parent)/parent.tsx
+msgid "Parent area"
+msgstr "Parent area"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Private, parent-curated educational short videos for your child."
+msgstr "Private, parent-curated educational short videos for your child."
+
+#: ../../apps/client/src/app/(admin)/admin.tsx
+msgid "Server admin"
+msgstr "Server admin"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Sign out"
+msgstr "Sign out"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Sign-in didn't finish. Please try again."
+msgstr "Sign-in didn't finish. Please try again."
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Signed in as {email}"
+msgstr "Signed in as {email}"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "This Google account isn't approved for this server. Ask its owner to add you."
+msgstr "This Google account isn't approved for this server. Ask its owner to add you."
+
+#: ../../apps/client/src/components/Placeholder.tsx
+msgid "This part of LittleLoop is not built yet."
+msgstr "This part of LittleLoop is not built yet."
+
+#: ../../apps/client/src/app/index.tsx
+msgid "We couldn't reach the server. Check your connection and try again."
+msgstr "We couldn't reach the server. Check your connection and try again."
+
+#: ../../apps/client/src/app/(child)/albums.tsx
+msgid "What shall we watch?"
+msgstr "What shall we watch?"

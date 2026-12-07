@@ -3,7 +3,15 @@
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": { "includes": ["**", "!design-handoff", "!**/*.svg", "!pnpm-lock.yaml"] },
   "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
-  "linter": { "enabled": true, "rules": { "preset": "recommended" } },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "correctness": {
+        "noReactNativeRawText": { "level": "error", "options": { "skip": ["Txt", "Trans"] } }
+      }
+    }
+  },
   "javascript": { "formatter": { "quoteStyle": "double", "trailingCommas": "all" } },
   "assist": { "enabled": true, "actions": { "source": { "organizeImports": "on" } } }
 }

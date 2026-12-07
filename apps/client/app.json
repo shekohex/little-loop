@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "LittleLoop",
+    "slug": "little-loop",
+    "version": "0.1.0",
+    "scheme": "littleloop",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/images/app-icon.png",
+    "android": {
+      "package": "me.shadykhalifa.littleloop",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-foreground.png",
+        "backgroundImage": "./assets/images/adaptive-background.png"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./public/icon-192.png"
+    },
+    "plugins": ["expo-router", "expo-font", "expo-secure-store"]
+  }
+}

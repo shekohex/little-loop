@@ -1,0 +1,21 @@
+{
+  "name": "@littleloop/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "extract": "lingui extract --clean",
+    "compile": "lingui compile --typescript --strict",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@lingui/core": "6.12.0",
+    "@littleloop/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@lingui/cli": "6.12.0",
+    "@lingui/format-po": "6.12.0",
+    "typescript": "6.0.3"
+  }
+}

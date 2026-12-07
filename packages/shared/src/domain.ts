@@ -1,11 +1,5 @@
 import { Schema } from "effect";
 
-/** UI languages. Independent of the language spoken in a video. */
-export const Locale = Schema.Literals(["ar-EG", "en"]);
-export type Locale = typeof Locale.Type;
-
-export const defaultLocale: Locale = "ar-EG";
-
 /** Language of the content itself. */
 export const ContentLanguage = Schema.Literals(["ar-EG", "en", "neutral"]);
 export type ContentLanguage = typeof ContentLanguage.Type;
