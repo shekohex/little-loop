@@ -243,7 +243,9 @@ where the parent picks albums and confirms the spoken language, which is
 - A video can be in many albums. Removing it from one never deletes it. A child
   sees an album once it has something published.
 - Every household starts with Animals, Numbers and Learning Songs; the migration
-  gives them to existing households too. Albums cannot be deleted yet.
+  gives them to existing households too. Any album can be deleted, seeded ones
+  included, and stays deleted. Its videos stay in the library. There is no
+  separate "hide": a child never sees an album with nothing published.
 - Deleting from the server needs `?confirm=permanent`; without it the answer is
   409 with the albums affected, which the dialog shows.
 - Album artwork is a name, not a list in code: every `<name>-collection.png` in
@@ -254,6 +256,46 @@ Thumbnails are the automatic still, or the parent's choice: a frame taken in the
 browser or an uploaded JPEG, PNG or WebP up to 5 MB. Either is re-encoded by the
 processor before it is served. The thumbnail URL carries a version so devices
 notice a change. Android can upload a picture but not pick frames until M7.
+
+## Child feed: one player
+
+The whole app has one `<video>` element on web, and one `expo-video` player on
+native, re-pointed at each clip. Two clips cannot be heard at once, memory does
+not grow with swiping, and an iPhone keeps allowing sound on an element a tap has
+already unlocked. Only the pages next to the visible one are rendered, as posters.
+
+- Paging is our own (`feed/Pager.tsx`), not CSS scroll snap, so that touch, mouse
+  drag, wheel, trackpad and arrow keys all move exactly one page.
+- Nothing advances by itself and nothing wraps. The last page only offers the
+  albums.
+- A clip that fails, or shows nothing for 20 seconds, is marked unavailable and
+  the child swipes on. It is not skipped for them.
+- If the browser refuses sound, the clip plays muted and the next tap restores it.
+- Media is `no-store`, so on web the next clip is fetched into memory, only when
+  it is at most 12 MB. Only the previous, current and next are kept, and all are
+  dropped on leaving. Larger clips stream.
+- All Videos and each album keep the order the server sends.
+- The child's bottom tabs are gone: two of them led to the same picker, and the
+  third had nothing to show with one child profile.
+
+## Viewing time: per device, per session
+
+The limit (off, 10, 15, 20 or 30 minutes) is kept on the device, with the time
+used. A development build also offers 1 minute.
+
+- Time counts only while the feed is open and in the foreground, whether or not
+  the clip is playing. The picker does not count.
+- Switching albums, reloading or reopening does not reset it. There is no daily
+  reset: only the parent PIN starts a new session, and saving a different limit
+  also starts one.
+- A record that cannot be read counts as time's up.
+- It is not tamper-proof. Clearing the browser's storage resets it, and removes
+  the PIN too.
+
+## Offline, before downloads
+
+The picker and feed say there is no connection and recover when it returns. The
+web app has no service worker, so it cannot be reloaded offline.
 
 ## Migrations: SQL files, applied by each object
 
@@ -283,9 +325,12 @@ so the web session is an HTTP-only cookie with no CORS. Writes with a foreign
 ## Not yet
 
 Adding or suspending an approved email (until the dashboard, only addresses in
-`ADMIN_EMAILS` can sign in on a new install), child playback (the album cards do
-not open yet), deleting an album, link import, offline downloads and Android
-builds.
+`ADMIN_EMAILS` can sign in on a new install), link import, offline downloads and
+Android builds. The native player has not run on a device.
+
+Child mode still holds the parent's session. The screens ask for the PIN, but the
+browser itself could call parent routes until M4 gives devices their own
+credentials.
 
 ## Manual checks for the user
 
@@ -322,3 +367,19 @@ way in but Google. On <https://little-loop.0iq.xyz>:
 3. Play the preview, change the thumbnail by picking a frame, publish into an
    album, and check the album appears in child mode.
 4. Delete a video and check the storage figure on the home screen goes down.
+
+### Child mode (M3)
+
+Checked in desktop WebKit only. On the iPhone, in the Home Screen app, with at
+least three published videos:
+
+1. Open an album. The first video should play **with sound**. If it starts muted,
+   one tap should restore it.
+2. Swipe up and down. Each swipe should move one video, with no bounce of the
+   page behind and never two sounds.
+3. Let a video finish. Nothing should move until you replay or swipe.
+4. Lock the phone or switch apps while a video plays. The sound should stop.
+5. Turn on aeroplane mode in the feed, swipe, then turn it off. It should recover.
+6. On mobile data, open a long video. It should start within a few seconds.
+7. Set 10 minutes under **وقت المشاهدة**, watch until time's up, close the app and
+   open it again. It should still say time's up until you type the PIN.

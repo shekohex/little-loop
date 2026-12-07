@@ -55,7 +55,8 @@ is `DEV_ADMIN_EMAILS`, `admin@dev.littleloop.test` unless you set it. See
 running.
 
 Videos can be up to 1 GiB and one hour. To see abandoned uploads being removed
-without waiting six hours, deploy `dev` with `UPLOAD_IDLE_SECONDS=90`.
+without waiting six hours, deploy `dev` with `UPLOAD_IDLE_SECONDS=90`. Under
+Metro, viewing time also offers a 1 minute limit, to try "time's up" quickly.
 
 After changing UI text: `pnpm --filter @littleloop/i18n run extract`, translate
 the new entries in `packages/i18n/src/locales/ar-EG.po`.
