@@ -89,6 +89,8 @@ export function Feed({ videos }: { videos: ReadonlyArray<ChildVideo> }) {
   const online = useOnline();
   const reducedMotion = useReducedMotion();
   const pager = useRef<PagerHandle>(null);
+  /** The last gesture turned the sound back on, so it should do nothing else. */
+  const unmuted = useRef(false);
 
   // Followed by video, not by number: the list can change while it is open.
   const [at, setAt] = useState(() => ({ id: videos[0]?.id ?? null, index: 0 }));
@@ -114,7 +116,8 @@ export function Feed({ videos }: { videos: ReadonlyArray<ChildVideo> }) {
   useEffect(() => {
     if (online && !wasOnline.current) {
       setReconnects((count) => count + 1);
-      if (status === "failed") retry();
+      // A clip left waiting by the outage may never resume by itself.
+      if (status === "failed" || status === "loading") retry();
     }
     wasOnline.current = online;
   }, [online, status, retry]);
@@ -172,8 +175,12 @@ export function Feed({ videos }: { videos: ReadonlyArray<ChildVideo> }) {
         count={videos.length + 1}
         index={index}
         onIndex={(page) => setAt({ id: videos[page]?.id ?? null, index: page })}
-        onTap={() => clip && status !== "failed" && toggle()}
-        onGesture={gesture}
+        onTap={() => {
+          if (clip && status !== "failed" && !unmuted.current) toggle();
+        }}
+        onGesture={() => {
+          unmuted.current = gesture();
+        }}
         active={focused}
         reducedMotion={reducedMotion}
         renderPage={renderPage}

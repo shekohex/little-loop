@@ -26,8 +26,11 @@ export interface Stage {
   readonly toggle: () => void;
   readonly replay: () => void;
   readonly retry: () => void;
-  /** Call from a tap or swipe: browsers only give sound back from one. */
-  readonly gesture: () => void;
+  /**
+   * Call from a tap or swipe: browsers only give sound back from one. True if
+   * this one did.
+   */
+  readonly gesture: () => boolean;
   /** The video itself, to be drawn over the clip's picture. */
   readonly surface: ReactNode;
 }

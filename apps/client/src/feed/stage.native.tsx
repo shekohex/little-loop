@@ -97,7 +97,7 @@ export const useStage = ({ clip, active }: StageOptions): Stage => {
     toggle,
     replay,
     retry: useCallback(() => setAttempt((n) => n + 1), []),
-    gesture: useCallback(() => {}, []),
+    gesture: useCallback(() => false, []),
     surface: (
       <VideoView
         player={player}

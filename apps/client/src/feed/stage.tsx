@@ -117,6 +117,7 @@ export const useStage = ({ clip, next, previous, active }: StageOptions): Stage 
       video.addEventListener(event, run, { signal: listeners.signal });
     const fail = () => {
       clearTimeout(patience);
+      listeners.abort();
       empty(video);
       update({ status: "failed", showing: false });
     };
@@ -194,10 +195,10 @@ export const useStage = ({ clip, next, previous, active }: StageOptions): Stage 
 
   const gesture = useCallback(() => {
     const video = theElement();
-    if (video.muted && !wantsSilence) {
-      video.muted = false;
-      setSilentState(false);
-    }
+    if (!video.muted || wantsSilence) return false;
+    video.muted = false;
+    setSilentState(false);
+    return true;
   }, []);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
