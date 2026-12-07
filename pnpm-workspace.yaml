@@ -8,6 +8,11 @@ saveExact: true
 # whose packages depend on each other by URL. The lockfile pins their hashes.
 blockExoticSubdeps: false
 
+# minimatch before 11.0.8 has two advisories. Only Expo's fingerprint tool asks
+# for it, and it uses nothing that changed in 11. Remove once Expo moves on.
+overrides:
+  minimatch: ">=11.0.8"
+
 allowBuilds:
   esbuild: true
   workerd: true
