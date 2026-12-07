@@ -91,6 +91,18 @@ export const updateAlbum = Effect.fn("albums.update")(function* (key: string, in
   return (yield* findAlbum(key)) ?? ("not-found" as const);
 });
 
+/**
+ * `null` if there is no such album. Only the album and its list go: every video
+ * stays in the library, in its other albums and in its published state.
+ */
+export const deleteAlbum = Effect.fn("albums.delete")(function* (key: string) {
+  const sql = yield* SqlClient.SqlClient;
+  if (!(yield* findAlbum(key))) return null;
+  yield* sql`delete from album_video where album_id = ${key}`;
+  yield* sql`delete from album where id = ${key}`;
+  return true;
+});
+
 /** Puts a video in exactly these albums. New ones get it at the end. */
 export const setVideoAlbums = Effect.fn("albums.setVideoAlbums")(function* (
   videoId: string,

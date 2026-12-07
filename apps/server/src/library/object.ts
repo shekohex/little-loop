@@ -59,6 +59,7 @@ export class HouseholdLibrary extends Workerd.DurableObject<HouseholdLibrary>()(
         album: (key: string) => run(Albums.albumDetail(key)),
         createAlbum: (input: AlbumInput) => run(Albums.createAlbum(input)),
         updateAlbum: (key: string, input: AlbumInput) => run(Albums.updateAlbum(key, input)),
+        deleteAlbum: (key: string) => run(Albums.deleteAlbum(key)),
         reorderAlbum: (key: string, videoIds: ReadonlyArray<string>) =>
           run(Albums.reorderAlbum(key, videoIds)),
         removeFromAlbum: (key: string, videoId: string) =>

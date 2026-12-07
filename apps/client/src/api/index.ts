@@ -114,6 +114,9 @@ export const api = {
     read<AlbumSummary>(await send("POST", `${household(h)}/albums`, input)),
   updateAlbum: async (h: string, key: string, input: AlbumInput) =>
     read<AlbumSummary>(await send("PUT", album(h, key), input)),
+  deleteAlbum: async (h: string, key: string) => {
+    await accept(await send("DELETE", album(h, key)));
+  },
   reorderAlbum: async (h: string, key: string, videoIds: ReadonlyArray<string>) =>
     read<AlbumDetail>(await send("PUT", `${album(h, key)}/order`, { videoIds })),
   removeFromAlbum: async (h: string, key: string, videoId: string) =>
