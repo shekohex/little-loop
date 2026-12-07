@@ -117,7 +117,7 @@ function Unlock() {
   // Only known destinations: the address bar is not trusted with more.
   const { next } = useLocalSearchParams<{ next?: string }>();
   if (!unlocked) return <ParentUnlock />;
-  return <Redirect href={next === "/admin" ? "/admin" : "/parent"} />;
+  return <Redirect href={next === "/admin" || next === "/viewing-time" ? next : "/parent"} />;
 }
 
 export default function UnlockScreen() {
