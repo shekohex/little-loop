@@ -33,7 +33,7 @@ export const isUp = ({ limitMinutes, usedMs }: Allowance) =>
 
 const unset: Allowance = { limitMinutes: null, sessionId: "none", usedMs: 0 };
 /** A record that cannot be read asks for a grown-up rather than guessing. */
-const unreadable: Allowance = { limitMinutes: 0, sessionId: "unreadable", usedMs: 0 };
+const unreadable: Allowance = { limitMinutes: 15, sessionId: "unreadable", usedMs: 15 * 60_000 };
 
 const parse = (text: string): Allowance => {
   try {
