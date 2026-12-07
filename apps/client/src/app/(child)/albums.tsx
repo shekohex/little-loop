@@ -21,21 +21,37 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { useMember } from "../../account/Guard.tsx";
 import { api } from "../../api";
-import { AlbumCard } from "../../components/AlbumCard.tsx";
+import { AlbumCard, allVideos } from "../../components/AlbumCard.tsx";
 import { Button } from "../../components/Button.tsx";
 import { Icon } from "../../components/Icon.tsx";
 import { Screen } from "../../components/Screen.tsx";
 import { TabBar } from "../../components/TabBar.tsx";
 import { Txt } from "../../components/Txt.tsx";
 
-/** The household's albums, asked for again each time the picker is shown. */
-const useAlbums = (householdId: string) => {
+/** What may be watched, asked for again each time the picker is shown. */
+const useAlbums = () => {
   const [albums, setAlbums] = useState<ReadonlyArray<Album> | "loading" | "failed">("loading");
+  const { t } = useLingui();
+  const everything = t`All Videos`;
   const load = useCallback(() => {
-    api.albums(householdId).then(setAlbums, () => setAlbums("failed"));
-  }, [householdId]);
+    api.childFeed().then(
+      (feed) =>
+        setAlbums(
+          feed.allVideos.length === 0
+            ? []
+            : [
+                {
+                  key: allVideos,
+                  artwork: allVideos,
+                  labels: { "ar-EG": everything, en: everything },
+                },
+                ...feed.albums,
+              ],
+        ),
+      () => setAlbums("failed"),
+    );
+  }, [everything]);
   useFocusEffect(load);
   return { albums, retry: load };
 };
@@ -67,8 +83,7 @@ const pairs = (albums: ReadonlyArray<Album>) =>
 
 /** Screen 05, and screen 18's two-column grid on tablets. */
 export default function AlbumPicker() {
-  const { household } = useMember();
-  const { albums, retry } = useAlbums(household?.id ?? "");
+  const { albums, retry } = useAlbums();
   const { t } = useLingui();
   const router = useRouter();
   const { width } = useWindowDimensions();
@@ -112,7 +127,7 @@ export default function AlbumPicker() {
           detail={<Trans>Ask a grown-up to add some.</Trans>}
         />
       ) : grid ? (
-        <View style={styles.gridPage}>
+        <ScrollView contentContainerStyle={styles.gridPage}>
           <Txt audience="child" weight="heading" size="screenHeading" role="heading">
             <Trans>What shall we watch?</Trans>
           </Txt>
@@ -125,7 +140,7 @@ export default function AlbumPicker() {
               </View>
             ))}
           </View>
-        </View>
+        </ScrollView>
       ) : (
         <ScrollView contentContainerStyle={styles.list}>
           {albums.map((album) => (
@@ -173,7 +188,7 @@ const styles = StyleSheet.create({
   sleeper: { width: 230, height: 205 },
   centred: { textAlign: "center" },
   list: { paddingHorizontal: spacing.l, paddingBottom: spacing.l, gap: spacing.l },
-  gridPage: { flex: 1, padding: spacing.xl, gap: spacing.l },
+  gridPage: { flexGrow: 1, padding: spacing.xl, gap: spacing.l },
   grid: { flex: 1, gap: spacing.l },
   gridRow: { flex: 1, flexDirection: "row", gap: spacing.l },
 });

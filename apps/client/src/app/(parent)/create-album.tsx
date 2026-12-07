@@ -1,6 +1,24 @@
 import { Trans } from "@lingui/react/macro";
-import { Placeholder } from "../../components/Placeholder.tsx";
+import { useRouter } from "expo-router";
+import { useMember } from "../../account/Guard.tsx";
+import { api } from "../../api";
+import { AlbumForm } from "../../components/AlbumForm.tsx";
+import { useBack } from "../../media/useLoad.ts";
 
 export default function CreateAlbum() {
-  return <Placeholder title={<Trans>Create an album</Trans>} />;
+  const { household } = useMember();
+  const router = useRouter();
+  const back = useBack("/collections");
+
+  return (
+    <AlbumForm
+      title={<Trans>Create album</Trans>}
+      action={<Trans>Create album</Trans>}
+      onBack={back}
+      onSave={async (input) => {
+        const album = await api.createAlbum(household?.id ?? "", input);
+        router.replace({ pathname: "/collections/[key]", params: { key: album.key } });
+      }}
+    />
+  );
 }
