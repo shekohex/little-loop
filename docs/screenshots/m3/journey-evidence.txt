@@ -1,0 +1,111 @@
+[en] picker targets 125x56 358x124 358x124 358x124
+[en] open Animals -> Kite                         videos created=1 inDOM=1 playing=1 audible=1 src=kite t=2 ended=false
+[en] swipe up (mouse drag) -> Duck                videos created=1 inDOM=1 playing=1 audible=1 src=blob t=0.9 ended=false
+[en] swipe down (mouse drag) -> Kite              videos created=1 inDOM=1 playing=1 audible=1 src=kite t=1 ended=false
+[en] hide 'gone' -> 200
+[en] ArrowDown -> Duck                            videos created=1 inDOM=1 playing=1 audible=1 src=blob t=0.9 ended=false
+[en] ArrowDown -> unavailable clip                videos created=1 inDOM=1 playing=0 audible=0 src=- t=0 ended=false
+[en] swipe past it -> Train                       videos created=1 inDOM=1 playing=1 audible=1 src=train t=1 ended=false
+[en] finished -> Train                            videos created=1 inDOM=1 playing=0 audible=0 src=train t=6 ended=true
+[en] 4s later -> Train                            videos created=1 inDOM=1 playing=0 audible=0 src=train t=6 ended=true
+[en] no auto-advance: true
+[en] replay                                       videos created=1 inDOM=1 playing=1 audible=1 src=train t=1.2 ended=false
+[en] wheel down -> end of feed                    videos created=1 inDOM=1 playing=0 audible=0 src=- t=0 ended=false
+[en] swipe up again (no wrap)                     videos created=1 inDOM=1 playing=0 audible=0 src=- t=0 ended=false
+[en] ArrowDown again (no wrap)                    videos created=1 inDOM=1 playing=0 audible=0 src=- t=0 ended=false
+[en] swipe down from the end -> Train             videos created=1 inDOM=1 playing=1 audible=1 src=train t=1 ended=false
+[en] back to albums                               videos created=1 inDOM=0 playing=0 audible=0 src=- t=null ended=null
+[en] url http://localhost:8081/albums
+[en] open All Videos -> Duck                      videos created=1 inDOM=1 playing=1 audible=1 src=duck t=1.9 ended=false
+[en] tab hidden                                   videos created=1 inDOM=1 playing=0 audible=0 src=duck t=1.9 ended=false
+[en] tab shown again                              videos created=1 inDOM=1 playing=1 audible=1 src=duck t=2.7 ended=false
+[en] mute                                         videos created=1 inDOM=1 playing=1 audible=0 src=duck t=3.1 ended=false
+[en] offline: next (fetched ahead)                videos created=1 inDOM=1 playing=1 audible=1 src=blob t=1.1 ended=false
+[en] offline: one further                         videos created=1 inDOM=1 playing=0 audible=0 src=- t=0 ended=false
+[en] offline: swiping still works                 videos created=1 inDOM=1 playing=0 audible=0 src=- t=0 ended=false
+[en] online again -> Short pop                    videos created=1 inDOM=1 playing=0 audible=0 src=pop t=2 ended=true
+[en] picker back after reconnect
+[en] publish 'gone' again -> 200 (parent route from the child tab)
+[en] saved { limitMinutes: 1, sessionId: 'mxdp60gg-q9qgaj', usedMs: 0 }
+[en] 3s on the picker (not counted) 0
+[en] after 20s watching Animals 19056
+[en] after reload 21057
+[en] picker again, 3s apart 21471 21471
+[en] time's up 39s after opening Bedtime { limitMinutes: 1, sessionId: 'mxdp60gg-q9qgaj', usedMs: 60631 }
+[en] time's up                                    videos created=1 inDOM=0 playing=0 audible=0 src=- t=null ended=null
+[en] time's up after reload                       videos created=0 inDOM=0 playing=0 audible=0 src=- t=null ended=null
+[en] typed feed address while up                  videos created=0 inDOM=0 playing=0 audible=0 src=- t=null ended=null
+[en] a newly opened app still says time's up: http://localhost:8081/albums
+[en] typed /viewing-time without a PIN -> http://localhost:8081/unlock
+[en] wrong PIN, still at http://localhost:8081/unlock?next=%2Fviewing-time
+[en] new session { limitMinutes: 1, sessionId: 'mxdp7qaf-ssl7vu', usedMs: 0 }
+[en] watching again -> Kite                       videos created=1 inDOM=1 playing=1 audible=1 src=kite t=1.4 ended=false
+[en] console: [
+  'Failed to load resource: the server responded with a status of 404 (Not Found)',
+  'Failed to load resource: the server responded with a status of 404 (Not Found)',
+  'Failed to load resource: the server responded with a status of 404 (Not Found)',
+  'Failed to load resource: the server responded with a status of 404 (Not Found)',
+  'Failed to load resource: WebKit encountered an internal error',
+  'Failed to load resource: WebKit encountered an internal error',
+  'Failed to load resource: WebKit encountered an internal error',
+  'Failed to load resource: WebKit encountered an internal error',
+  'Failed to load resource: WebKit encountered an internal error',
+  'Failed to load resource: WebKit encountered an internal error',
+  'Failed to load resource: WebKit encountered an internal error',
+  'Failed to load resource: WebKit encountered an internal error'
+]
+[ar] picker targets 125x56 358x124 358x124 358x124
+[ar] open Animals -> الطيارة الورق                videos created=1 inDOM=1 playing=1 audible=1 src=kite t=2 ended=false
+[ar] swipe up (mouse drag) -> البطة               videos created=1 inDOM=1 playing=1 audible=1 src=blob t=0.9 ended=false
+[ar] swipe down (mouse drag) -> الطيارة الورق     videos created=1 inDOM=1 playing=1 audible=1 src=kite t=1 ended=false
+[ar] delete 'gone' -> 204
+[ar] ArrowDown -> البطة                           videos created=1 inDOM=1 playing=1 audible=1 src=blob t=0.9 ended=false
+[ar] ArrowDown -> unavailable clip                videos created=1 inDOM=1 playing=0 audible=0 src=- t=0 ended=false
+[ar] swipe past it -> القطر                       videos created=1 inDOM=1 playing=1 audible=1 src=train t=1 ended=false
+[ar] finished -> القطر                            videos created=1 inDOM=1 playing=0 audible=0 src=train t=6 ended=true
+[ar] 4s later -> القطر                            videos created=1 inDOM=1 playing=0 audible=0 src=train t=6 ended=true
+[ar] no auto-advance: true
+[ar] replay                                       videos created=1 inDOM=1 playing=1 audible=1 src=train t=1.2 ended=false
+[ar] wheel down -> end of feed                    videos created=1 inDOM=1 playing=0 audible=0 src=- t=0 ended=false
+[ar] swipe up again (no wrap)                     videos created=1 inDOM=1 playing=0 audible=0 src=- t=0 ended=false
+[ar] ArrowDown again (no wrap)                    videos created=1 inDOM=1 playing=0 audible=0 src=- t=0 ended=false
+[ar] swipe down from the end -> القطر             videos created=1 inDOM=1 playing=1 audible=1 src=train t=1 ended=false
+[ar] back to albums                               videos created=1 inDOM=0 playing=0 audible=0 src=- t=null ended=null
+[ar] url http://localhost:8081/albums
+[ar] open All Videos -> البطة                     videos created=1 inDOM=1 playing=1 audible=1 src=duck t=1.9 ended=false
+[ar] tab hidden                                   videos created=1 inDOM=1 playing=0 audible=0 src=duck t=1.9 ended=false
+[ar] tab shown again                              videos created=1 inDOM=1 playing=1 audible=1 src=duck t=2.7 ended=false
+[ar] mute                                         videos created=1 inDOM=1 playing=1 audible=0 src=duck t=3 ended=false
+[ar] offline: next (fetched ahead)                videos created=1 inDOM=1 playing=1 audible=1 src=blob t=1.1 ended=false
+[ar] offline: one further                         videos created=1 inDOM=1 playing=0 audible=0 src=- t=0 ended=false
+[ar] offline: swiping still works                 videos created=1 inDOM=1 playing=0 audible=0 src=- t=0 ended=false
+[ar] online again -> فيديو قصير                   videos created=1 inDOM=1 playing=0 audible=0 src=pop t=2 ended=true
+[ar] picker back after reconnect
+[ar] saved { limitMinutes: 1, sessionId: 'mxdp919z-qzzi4x', usedMs: 0 }
+[ar] 3s on the picker (not counted) 0
+[ar] after 20s watching Animals 19053
+[ar] after reload 21054
+[ar] picker again, 3s apart 21477 21477
+[ar] time's up 39s after opening Bedtime { limitMinutes: 1, sessionId: 'mxdp919z-qzzi4x', usedMs: 60634 }
+[ar] time's up                                    videos created=1 inDOM=0 playing=0 audible=0 src=- t=null ended=null
+[ar] time's up after reload                       videos created=0 inDOM=0 playing=0 audible=0 src=- t=null ended=null
+[ar] typed feed address while up                  videos created=0 inDOM=0 playing=0 audible=0 src=- t=null ended=null
+[ar] a newly opened app still says time's up: http://localhost:8081/albums
+[ar] typed /viewing-time without a PIN -> http://localhost:8081/unlock
+[ar] wrong PIN, still at http://localhost:8081/unlock?next=%2Fviewing-time
+[ar] new session { limitMinutes: 1, sessionId: 'mxdpar14-57nxvd', usedMs: 0 }
+[ar] watching again -> الطيارة الورق              videos created=1 inDOM=1 playing=1 audible=1 src=kite t=1.4 ended=false
+[ar] console: [
+  'pageerror /localhost:8081/api/me due to access control checks.',
+  'Failed to load resource: the server responded with a status of 404 (Not Found)',
+  'Failed to load resource: the server responded with a status of 404 (Not Found)',
+  'Failed to load resource: the server responded with a status of 404 (Not Found)',
+  'Failed to load resource: WebKit encountered an internal error',
+  'Failed to load resource: WebKit encountered an internal error',
+  'Failed to load resource: WebKit encountered an internal error',
+  'Failed to load resource: WebKit encountered an internal error',
+  'Failed to load resource: WebKit encountered an internal error',
+  'Failed to load resource: WebKit encountered an internal error',
+  'Failed to load resource: WebKit encountered an internal error',
+  'Failed to load resource: WebKit encountered an internal error'
+]

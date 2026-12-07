@@ -1,0 +1,29 @@
+# album deletion
+DELETE album, signed out (expect 401)                                    401
+DELETE album, another household's parent (expect 404)                    404
+DELETE album, foreign Origin (expect 403)                                403
+DELETE album that is not there (expect 404)                              404
+animals still there after those (expect 200)                             200
+DELETE own album (expect 204)                                            204
+the same album again (expect 404)                                        404
+
+# what a child device can read
+child feed, signed out (expect 401)                                      401
+published video, signed out (expect 401)                                 401
+published video, range (expect 206)                                      206
+draft on the child route (expect 404)                                    404
+hidden on the child route (expect 404)                                   404
+deleted video (expect 404)                                               404
+another household asking for the video (expect 404)                      404
+Content-Range: bytes 0-1023/172020
+Accept-Ranges: bytes
+Cache-Control: private, no-store
+
+# the child feed: published videos only, album order
+All Videos: Duck, Train, Moon, Short pop, Kite, Big stream
+Animals: Kite, Duck, Train
+Bedtime: Moon, Short pop, Big stream
+parent sees albums: Animals (5 videos, 3 published); Bedtime (3 videos, 3 published)
+
+# after restarting the server (docker service update --force)
+albums: Animals, Bedtime  (Numbers and Learning Songs stay deleted)

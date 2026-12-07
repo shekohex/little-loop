@@ -1,0 +1,22 @@
+# Touch, reduced motion, slow video
+touch: opened by tap    title=Duck playing=1 videos=1/1 t=1.8
+touch: swiped up        title=Train playing=1 videos=1/1 t=0.8
+touch: swiped down      title=Duck playing=1 videos=1/1 t=0.9
+touch: tap pauses       title=Duck playing=0 videos=1/1 t=0.9
+touch: tap resumes      title=Duck playing=1 videos=1/1 t=1.5
+motion reduce: 40ms after ArrowDown Duck@-844 Train@0 Moon@844
+motion no-preference: 40ms after ArrowDown Duck@-397 Train@447
+slow: on the slow clip  title=Train playing=1 videos=1/1 t=0 requests held=2
+slow: swiped past it    title=Moon playing=1 videos=1/1 t=1.2
+slow: back on it, marked unavailable after 21s
+slow: and swiped on     title=Moon playing=1 videos=1/1 t=1.2
+
+# Refused sound, reconnect, damaged record, withdrawn access
+sound refused: plays silently    playing=1 muted=true videos=1/1 t=1.3
+first tap: sound back, playing   playing=1 muted=false videos=1/1 t=1.8
+second tap: pauses               playing=0 muted=false videos=1/1 t=1.8
+stalled clip (held=2)             playing=1 muted=false videos=1/1 t=0
+4s after reconnect               playing=1 muted=false videos=1/1 t=3.9
+unreadable record -> Viewing time Set a session limit Choose how long your child can watch in one session on this device. When it ends, only your PIN starts another. No limit 1 minute 10 minutes 15 minutes 20 minutes 30 minutes Time is up for this session. Star
+after new session {"limitMinutes":15,"sessionId":"mxdpdszn-o7m8yd","usedMs":0}
+sign-out 200; picker then shows: http://localhost:8081/ LittleLoop Private, parent-curated educational short videos for your child. Continue with Google العربية English | All Videos buttons: 0
