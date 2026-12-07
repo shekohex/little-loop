@@ -1,0 +1,163 @@
+/**
+ * Uploads in progress. They live outside any screen, so moving around the app
+ * does not stop one. A part that fails is retried; an upload that stops can be
+ * continued and only sends what the server does not have yet.
+ */
+import type { NewUpload } from "@littleloop/shared";
+import { useSyncExternalStore } from "react";
+import { ApiError, api } from "../api";
+import type { PickedFile } from "./source";
+
+export interface Transfer {
+  readonly videoId: string;
+  readonly householdId: string;
+  readonly name: string;
+  readonly size: number;
+  readonly sent: number;
+  /** `stopped` can be continued; `refused` is gone from the server. */
+  readonly state: "sending" | "stopped" | "refused" | "done";
+  /** Why the server refused it. */
+  readonly reason: string | null;
+}
+
+let transfers: ReadonlyMap<string, Transfer> = new Map();
+const listeners = new Set<() => void>();
+const files = new Map<string, PickedFile>();
+const aborts = new Map<string, AbortController>();
+
+const warn = (event: { preventDefault: () => void }) => event.preventDefault();
+
+const publish = (next: ReadonlyMap<string, Transfer>) => {
+  transfers = next;
+  // Closing the tab would lose the file we are reading from.
+  const busy = [...next.values()].some((transfer) => transfer.state === "sending");
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+    if (busy) window.addEventListener("beforeunload", warn);
+    else window.removeEventListener("beforeunload", warn);
+  }
+  for (const listener of listeners) listener();
+};
+
+const change = (videoId: string, patch: Partial<Transfer>) => {
+  const transfer = transfers.get(videoId);
+  if (transfer) publish(new Map(transfers).set(videoId, { ...transfer, ...patch }));
+};
+
+const forget = (videoId: string) => {
+  files.delete(videoId);
+  aborts.delete(videoId);
+  const next = new Map(transfers);
+  next.delete(videoId);
+  publish(next);
+};
+
+const pause = (milliseconds: number) => new Promise((done) => setTimeout(done, milliseconds));
+
+/** A refusal will be refused again; a dropped connection may not be. */
+const final = (error: unknown) =>
+  error instanceof ApiError && error.status < 500 && ![408, 429].includes(error.status);
+
+const run = async (videoId: string) => {
+  const transfer = transfers.get(videoId);
+  const file = files.get(videoId);
+  if (!transfer || !file) return;
+  const { householdId } = transfer;
+  const abort = new AbortController();
+  aborts.set(videoId, abort);
+  change(videoId, { state: "sending", reason: null });
+
+  try {
+    const upload = await api.upload(householdId, videoId);
+    const have = new Set(upload.received);
+    const length = (part: number) =>
+      Math.min(upload.partBytes, upload.size - (part - 1) * upload.partBytes);
+    let sent = upload.received.reduce((total, part) => total + length(part), 0);
+    change(videoId, { sent });
+
+    for (let part = 1; part <= upload.partCount; part += 1) {
+      if (have.has(part)) continue;
+      const start = (part - 1) * upload.partBytes;
+      const bytes = await file.read(start, start + length(part));
+      for (let attempt = 1; ; attempt += 1) {
+        try {
+          await api.sendPart(householdId, videoId, part, bytes, abort.signal);
+          break;
+        } catch (error) {
+          if (abort.signal.aborted || final(error) || attempt === 4) throw error;
+          await pause(attempt * 1000);
+        }
+      }
+      sent += length(part);
+      change(videoId, { sent });
+    }
+
+    await api.completeUpload(householdId, videoId);
+    change(videoId, { state: "done" });
+    files.delete(videoId);
+  } catch (error) {
+    if (abort.signal.aborted) return;
+    if (error instanceof ApiError && (error.status === 422 || error.status === 404)) {
+      change(videoId, { state: "refused", reason: error.refusal.reason ?? null });
+      files.delete(videoId);
+    } else {
+      change(videoId, { state: "stopped" });
+    }
+  }
+};
+
+/** Tells the server about the file and starts sending it. */
+export const startUpload = async (
+  householdId: string,
+  file: PickedFile,
+  details: Omit<NewUpload, "fileName" | "size">,
+) => {
+  const upload = await api.startUpload(householdId, {
+    ...details,
+    fileName: file.name,
+    size: file.size,
+  });
+  const { videoId } = upload;
+  files.set(videoId, file);
+  publish(
+    new Map(transfers).set(videoId, {
+      videoId,
+      householdId,
+      name: file.name,
+      size: file.size,
+      sent: 0,
+      state: "sending",
+      reason: null,
+    }),
+  );
+  void run(videoId);
+  return videoId;
+};
+
+export const resumeUpload = (videoId: string) => void run(videoId);
+
+/** Stops sending and has the server throw away what arrived. */
+export const cancelUpload = async (householdId: string, videoId: string) => {
+  aborts.get(videoId)?.abort();
+  try {
+    await api.cancelUpload(householdId, videoId);
+  } catch (error) {
+    // Already gone is as good as cancelled.
+    if (!(error instanceof ApiError && error.status === 404)) {
+      change(videoId, { state: "stopped" });
+      throw error;
+    }
+  }
+  forget(videoId);
+};
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+};
+
+export const useTransfer = (videoId: string | null | undefined) =>
+  useSyncExternalStore(
+    subscribe,
+    () => (videoId ? (transfers.get(videoId) ?? null) : null),
+    () => null,
+  );
