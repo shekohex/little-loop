@@ -138,11 +138,18 @@ Agents and scripts cannot click through Google, so the `dev` stage has
 
 It cannot exist in production, twice over:
 
-1. `#dev-auth` resolves to an empty module. Only a build for the `dev` stage
-   aliases it to `src/auth/dev/on.ts`, so other bundles do not contain the code.
+1. `#dev-auth` resolves to an empty module (`imports` in the server's
+   `package.json`). Only the `dev` stage builds with
+   `apps/server/tsconfig.dev-stage.json`, whose path mapping points it at
+   `src/auth/dev/on.ts`, so other bundles do not contain the code.
 2. The auth store adds it only when the stage is `dev`.
 
 There is no environment variable or runtime flag that turns it on.
+
+The build option is deliberately a plain string. Alchemy rebuilds the node from
+its saved state when only the web app changed, and an alias object made `alchemy
+deploy` never finish, while a resolver plugin (a function) was lost from the
+saved state and dev sign-in vanished.
 
 The `dev` stage publishes port 8788 on every interface, so while it runs, anyone
 on the same network can use these fake accounts. It holds no real data by
@@ -159,15 +166,94 @@ Video bytes never enter a Durable Object. A Worker on an Alchemy pool has no
 host directory binding, so media is an R2 bucket binding, which the pool keeps
 in the same store volume as everything else.
 
-`GET /api/media/:id` is the only way to the bytes: session, then a lookup in the
+The bytes are reached only through the server: session, then a lookup in the
 caller's own household library, then a ranged read. Responses are
 `private, no-store`. There are no public or signed media URLs.
 
-Limits to respect when the importer arrives: a `put` over 8 MiB becomes a
-multipart upload, with parts of at most 64 MiB.
+- `/api/media/:id[/thumbnail]`: parents, any status that has a file.
+- `/api/child/media/:id[/thumbnail]`: published videos only; anything else is 404.
 
-Until then `/api/media/sample` creates a two second placeholder clip on first
-request. No screen shows it.
+`/api/child/*` is what a child's device needs, and nothing more. Today it takes
+the parent's session; M4's device credentials should be accepted there and
+nowhere else.
+
+## Uploads: parts, because of Cloudflare
+
+Cloudflare refuses request bodies over about 100 MB, so a file is sent as 8 MiB
+parts into an R2 multipart upload. Limits: 1 GiB, one hour, MP4, MOV, M4V, WebM,
+MKV or 3GP. The name and size are checked before anything is sent, the first
+bytes on part 1, and every part must be exactly the expected length, checked
+before the body is read.
+
+- The web app retries a failed part and "continue" sends only the missing ones.
+- After a page reload the browser no longer holds the file, so the parent
+  cancels and adds it again.
+- Cancelling, refusing or deleting aborts the multipart upload. An upload with
+  no new part for 6 hours (`UPLOAD_IDLE_SECONDS`) is removed the next time the
+  processor asks for work.
+
+## Processing: a separate container that asks for work
+
+PRD §7 asks for untrusted files to be inspected in a constrained process apart
+from the public request path, so decoding is not done in the Worker.
+`apps/media-processor` is a swarm service with no published port. It claims jobs
+from `/api/internal/jobs/*` with a token Alchemy generates; that path answers 404
+to anything that came through Cloudflare.
+
+- Job state lives in one Durable Object (`MediaJobs`). A job is leased; a
+  processor that stops sending heartbeats loses it, and three tries end it.
+- Each job runs in its own child process, as a non-root user, with limits on
+  time, memory (2 GiB) and disk (3 GiB). Alchemy's `Docker.Service` cannot set
+  container limits yet, so these are watchdogs in the processor, not cgroup
+  limits.
+- The child is not given the server token, but it runs as the same user as its
+  parent, and the container is not cut off from the network. A decoder exploit
+  could therefore read the token, which opens the job API.
+- Output is H.264 and AAC in an MP4 with the index first, at most 1920 px on the
+  long side, plus a JPEG still. Camera metadata (which can include location) is
+  dropped. Compatible files are only rewrapped.
+- A failed video keeps no bytes, only a reason the parent can read.
+
+M5's importer can be one more job kind.
+
+### Tools
+
+| Work                                   | Tool                                      |
+| -------------------------------------- | ----------------------------------------- |
+| Containers: probe, rewrap, faststart   | Mediabunny                                |
+| Decoding and encoding on the server    | `@mediabunny/server` (FFmpeg's libraries) |
+| Still pictures, uploaded thumbnails    | sharp                                     |
+| Pre-upload check and frames in the web | Mediabunny (WebCodecs)                    |
+
+No `ffmpeg` command is installed or run. The libraries come in `node-av`'s
+prebuilt FFmpeg, which includes x264 and is GPL; that matters if the processor
+image is ever given to someone else.
+
+HDR video is converted without tone mapping and may look washed out.
+
+## Videos, albums and publishing
+
+A video is `uploading`, `processing`, `draft`, `published`, `hidden` or
+`failed`. Only `published` reaches the child APIs. Publishing is its own step,
+where the parent picks albums and confirms the spoken language, which is
+`ar-EG`, `en` or `neutral` and separate from the interface language.
+
+- Titles and descriptions have an optional text per interface language, falling
+  back to the main one.
+- A video can be in many albums. Removing it from one never deletes it. A child
+  sees an album once it has something published.
+- Every household starts with Animals, Numbers and Learning Songs; the migration
+  gives them to existing households too. Albums cannot be deleted yet.
+- Deleting from the server needs `?confirm=permanent`; without it the answer is
+  409 with the albums affected, which the dialog shows.
+- Album artwork is a name, not a list in code: every `<name>-collection.png` in
+  the client's assets is offered.
+- The parent sees counts and storage used, never what the child watched.
+
+Thumbnails are the automatic still, or the parent's choice: a frame taken in the
+browser or an uploaded JPEG, PNG or WebP up to 5 MB. Either is re-encoded by the
+processor before it is served. The thumbnail URL carries a version so devices
+notice a change. Android can upload a picture but not pick frames until M7.
 
 ## Migrations: SQL files, applied by each object
 
@@ -188,7 +274,8 @@ so the web session is an HTTP-only cookie with no CORS. Writes with a foreign
   Native picks a custom weight by family name.
 - Web gets right-to-left from the document direction. Native RTL
   (`I18nManager`) and remembering the language on native are still to do.
-- The PIN keypad stays left to right in both languages, like a phone dialler.
+- The PIN keypad and the video scrubber stay left to right in both languages.
+- Android does not check a file before uploading it yet; the server does.
 - The native auth client (`src/auth/client.native.ts`) uses the Better Auth Expo
   plugin and returns through `littleloop://`. The server accepts those callbacks
   and the Android bundle compiles; it has not run on a device yet.
@@ -196,8 +283,9 @@ so the web session is an HTTP-only cookie with no CORS. Writes with a foreign
 ## Not yet
 
 Adding or suspending an approved email (until the dashboard, only addresses in
-`ADMIN_EMAILS` can sign in on a new install), videos and albums, link import,
-offline downloads and Android builds.
+`ADMIN_EMAILS` can sign in on a new install), child playback (the album cards do
+not open yet), deleting an album, link import, offline downloads and Android
+builds.
 
 ## Manual checks for the user
 
@@ -221,3 +309,16 @@ client must list `https://little-loop.0iq.xyz/api/auth/callback/google`.
 8. On the iPhone, add the site to the Home Screen and repeat steps 2 to 4 inside
    it. The installed app has its own storage, so it asks for its own PIN.
 9. Switch the language to **English** and look through the same screens.
+
+### Library and uploads (M2)
+
+The tunnel could not be tested with a signed-in upload, because `prod` has no
+way in but Google. On <https://little-loop.0iq.xyz>:
+
+1. Add a video **larger than 100 MB** from the phone. The progress bar should
+   reach 100%, then the video becomes a draft.
+2. Add one recorded on the iPhone (HEVC). It should become a draft and play in
+   the preview, the right way up.
+3. Play the preview, change the thumbnail by picking a frame, publish into an
+   album, and check the album appears in child mode.
+4. Delete a video and check the storage figure on the home screen goes down.
