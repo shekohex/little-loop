@@ -215,6 +215,13 @@ export const AuditEntry = Schema.Struct({
 });
 export type AuditEntry = typeof AuditEntry.Type;
 
+export const ServerInfo = Schema.Struct({
+  name: Schema.String,
+  version: Schema.String,
+  apiVersion: Schema.Number,
+});
+export type ServerInfo = typeof ServerInfo.Type;
+
 export const Health = Schema.Struct({
   status: Schema.Literal("ok"),
 });

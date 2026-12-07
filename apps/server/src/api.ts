@@ -10,6 +10,9 @@ import {
   LittleLoopApi,
   type Member,
   NotFound,
+  serverApiVersion,
+  serverName,
+  serverVersion,
   Unauthorized,
 } from "@littleloop/shared";
 import * as Effect from "effect/Effect";
@@ -81,7 +84,15 @@ export const apiLayer = (backend: ApiBackend) => {
   );
 
   const system = HttpApiBuilder.group(LittleLoopApi, "system", (handlers) =>
-    handlers.handle("health", () => Effect.as(backend.ready, { status: "ok" as const })),
+    handlers
+      .handle("health", () => Effect.as(backend.ready, { status: "ok" as const }))
+      .handle("serverInfo", () =>
+        Effect.succeed({
+          name: serverName,
+          version: serverVersion,
+          apiVersion: serverApiVersion,
+        }),
+      ),
   );
 
   const session = HttpApiBuilder.group(LittleLoopApi, "session", (handlers) =>

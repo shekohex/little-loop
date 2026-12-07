@@ -7,7 +7,8 @@
     ".": "./src/index.ts",
     "./household": "./src/household.ts",
     "./library": "./src/library.ts",
-    "./locale": "./src/locale.ts"
+    "./locale": "./src/locale.ts",
+    "./server": "./src/server.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
