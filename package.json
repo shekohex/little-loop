@@ -1,0 +1,25 @@
+{
+  "name": "little-loop",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.27.0",
+  "engines": {
+    "node": ">=24.20.0"
+  },
+  "scripts": {
+    "postinstall": "pnpm run codegen",
+    "codegen": "pnpm --filter @littleloop/i18n run compile",
+    "dev": "pnpm --parallel --filter @littleloop/server --filter @littleloop/client run dev",
+    "build": "pnpm run codegen && pnpm -r run build",
+    "typecheck": "pnpm run codegen && pnpm -r run typecheck",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "stack:plan": "pnpm run build && pnpm --filter @littleloop/server run stack:plan",
+    "stack:up": "pnpm run build && pnpm --filter @littleloop/server run stack:up",
+    "stack:down": "pnpm --filter @littleloop/server run stack:down"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "typescript": "6.0.3"
+  }
+}
