@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": { "#dev-auth": ["./src/auth/dev/on.ts"] }
+  }
+}
