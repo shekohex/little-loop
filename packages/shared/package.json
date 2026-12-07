@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./household": "./src/household.ts",
     "./locale": "./src/locale.ts"
   },
   "scripts": {

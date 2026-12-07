@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { avatars, childNameMaxLength } from "./household.ts";
 
 /** Language of the content itself. */
 export const ContentLanguage = Schema.Literals(["ar-EG", "en", "neutral"]);
@@ -26,20 +27,57 @@ export const Member = Schema.Struct({
   userId: Schema.String,
   email: Schema.String,
   name: Schema.String,
+  /** Runs the server. Grants no access to any household's library. */
   isServerAdmin: Schema.Boolean,
+  /** The one household this adult is a parent of, once they have one. */
   householdId: Schema.NullOr(Schema.String),
+  /** When this session was created by signing in, in epoch milliseconds. */
+  signedInAt: Schema.Number,
+  /** Measured on the server, so a wrong device clock cannot stretch it. */
+  signInAgeSeconds: Schema.Number,
 });
 export type Member = typeof Member.Type;
 
-export const HouseholdName = Schema.Trim.check(Schema.isNonEmpty(), Schema.isMaxLength(80));
-
-export const LibrarySummary = Schema.Struct({
-  householdId: Schema.String,
-  name: Schema.String,
-  schemaVersion: Schema.Int,
-  mediaCount: Schema.Int,
+/** A child is never asked for an email address or a date of birth. */
+export const ChildProfile = Schema.Struct({
+  name: Schema.NullOr(Schema.Trim.check(Schema.isMaxLength(childNameMaxLength))),
+  avatar: Schema.Literals(avatars),
 });
-export type LibrarySummary = typeof LibrarySummary.Type;
+export type ChildProfile = typeof ChildProfile.Type;
+
+export const Household = Schema.Struct({
+  id: Schema.String,
+  /** The optional child profile step has been answered, by saving or skipping. */
+  childSetupDone: Schema.Boolean,
+  child: Schema.NullOr(ChildProfile),
+});
+export type Household = typeof Household.Type;
+
+/** Where a server admin grant came from. */
+export const AdminSource = Schema.Literals(["env", "dashboard"]);
+export type AdminSource = typeof AdminSource.Type;
+
+/** An allowlisted email, as the server administrator sees it. */
+export const ListedAdult = Schema.Struct({
+  email: Schema.String,
+  isServerAdmin: Schema.Boolean,
+  /** Empty for everyone who is not a server admin. */
+  adminSources: Schema.Array(AdminSource),
+  householdId: Schema.NullOr(Schema.String),
+  status: Schema.Literals(["active", "suspended"]),
+});
+export type ListedAdult = typeof ListedAdult.Type;
+
+/** One recorded administrative change. */
+export const AuditEntry = Schema.Struct({
+  /** The administrator's email, or `ADMIN_EMAILS` for the operator's setting. */
+  actor: Schema.String,
+  action: Schema.String,
+  target: Schema.String,
+  detail: Schema.NullOr(Schema.String),
+  at: Schema.Number,
+});
+export type AuditEntry = typeof AuditEntry.Type;
 
 export const Health = Schema.Struct({
   status: Schema.Literal("ok"),

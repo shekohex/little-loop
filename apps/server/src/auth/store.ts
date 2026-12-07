@@ -7,8 +7,18 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 import * as Redacted from "effect/Redacted";
+import type { SqlClient } from "effect/sql";
 import { publicOrigin } from "../config.ts";
-import { evaluateAccess, findEntry, seedInitialAdmin } from "./allowlist.ts";
+import {
+  assignHousehold,
+  ensureOwnHousehold,
+  evaluateAccess,
+  findEntry,
+  listAudit,
+  listEntries,
+  parseEmailList,
+  syncEnvAdmins,
+} from "./allowlist.ts";
 import { durableObjectDialect } from "./dialect.ts";
 import { authOptions } from "./options.ts";
 
@@ -24,7 +34,10 @@ export class AuthStore extends Workerd.DurableObject<AuthStore>()(
     const origin = yield* publicOrigin;
     const googleClientId = yield* Config.String("GOOGLE_CLIENT_ID");
     const googleClientSecret = yield* Config.Redacted("GOOGLE_CLIENT_SECRET");
-    const initialAdminEmail = yield* Config.Redacted("INITIAL_ADMIN_EMAIL");
+    const adminEmails = parseEmailList(Redacted.value(yield* Config.Redacted("ADMIN_EMAILS")));
+    if (adminEmails.length === 0) {
+      return yield* Effect.die(new Error("ADMIN_EMAILS must name at least one email address"));
+    }
 
     // Built on first use: there is no storage while Alchemy plans a deploy.
     const sql = ManagedRuntime.make(
@@ -63,9 +76,9 @@ export class AuthStore extends Workerd.DurableObject<AuthStore>()(
 
     return Effect.gen(function* () {
       yield* migrations.apply().pipe(Effect.orDie);
-      yield* Effect.promise(() =>
-        sql.runPromise(seedInitialAdmin(Redacted.value(initialAdminEmail)).pipe(Effect.orDie)),
-      );
+      const run = <A, E>(effect: Effect.Effect<A, E, SqlClient.SqlClient>) =>
+        Effect.promise(() => sql.runPromise(Effect.orDie(effect)));
+      yield* run(syncEnvAdmins(adminEmails));
 
       return {
         /** `/api/auth/*`, handled by Better Auth. */
@@ -85,15 +98,24 @@ export class AuthStore extends Workerd.DurableObject<AuthStore>()(
               sql.runPromise(admit(user.email, user.emailVerified)),
             );
             if (!entry) return null;
+            const signedInAt = new Date(session.session.createdAt).getTime();
             const member: Member = {
               userId: user.id,
               email: entry.email,
               name: user.name,
               isServerAdmin: entry.isServerAdmin,
               householdId: entry.householdId,
+              signedInAt,
+              signInAgeSeconds: Math.max(0, Math.round((Date.now() - signedInAt) / 1000)),
             };
             return member;
           }),
+
+        createHousehold: (email: string) => run(ensureOwnHousehold(email)),
+        listAdults: () => run(listEntries()),
+        listAudit: () => run(listAudit()),
+        assignHousehold: (actorEmail: string, email: string, householdId: string | null) =>
+          run(assignHousehold(actorEmail, email, householdId)),
 
         /** Reaching this proves storage opened and migrations ran. */
         ping: () => Effect.succeed(true),
