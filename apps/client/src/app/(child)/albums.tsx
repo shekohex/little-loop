@@ -1,3 +1,8 @@
+/**
+ * Screen 05, and screen 18's grid on tablets and phones on their side. There is
+ * no tab bar: the mockup's Home and Albums are this one screen, Kids has nothing
+ * a child can use with one profile, and the only way out is the grown-ups' gate.
+ */
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { Album } from "@littleloop/shared";
 import {
@@ -10,8 +15,7 @@ import {
   touchTarget,
 } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
-import { useFocusEffect, useRouter } from "expo-router";
-import { type ReactNode, useCallback, useState } from "react";
+import { useRouter } from "expo-router";
 import {
   ActivityIndicator,
   Pressable,
@@ -21,135 +25,139 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { api } from "../../api";
+import { useChildFeed } from "../../child/useChildFeed.ts";
 import { AlbumCard, allVideos } from "../../components/AlbumCard.tsx";
 import { Button } from "../../components/Button.tsx";
+import { ChildNotice } from "../../components/ChildNotice.tsx";
 import { Icon } from "../../components/Icon.tsx";
 import { Screen } from "../../components/Screen.tsx";
-import { TabBar } from "../../components/TabBar.tsx";
 import { Txt } from "../../components/Txt.tsx";
+import { primeStage } from "../../feed/stage";
 
-/** What may be watched, asked for again each time the picker is shown. */
-const useAlbums = () => {
-  const [albums, setAlbums] = useState<ReadonlyArray<Album> | "loading" | "failed">("loading");
+const rowsOf = (albums: ReadonlyArray<Album>, columns: number) =>
+  Array.from({ length: Math.ceil(albums.length / columns) }, (_, row) =>
+    albums.slice(row * columns, (row + 1) * columns),
+  );
+
+function Gate({ onPlum = false }: { onPlum?: boolean }) {
   const { t } = useLingui();
-  const everything = t`All Videos`;
-  const load = useCallback(() => {
-    api.childFeed().then(
-      (feed) =>
-        setAlbums(
-          feed.allVideos.length === 0
-            ? []
-            : [
-                {
-                  key: allVideos,
-                  artwork: allVideos,
-                  labels: { "ar-EG": everything, en: everything },
-                },
-                ...feed.albums,
-              ],
-        ),
-      () => setAlbums("failed"),
-    );
-  }, [everything]);
-  useFocusEffect(load);
-  return { albums, retry: load };
-};
-
-/** Nothing approved yet. Calm, and never filled with sample content. */
-function Quiet({ title, detail }: { title: ReactNode; detail: ReactNode }) {
+  const router = useRouter();
   return (
-    <View style={styles.quiet}>
-      <Image
-        source={require("../../../assets/images/sleeping-elephant.png")}
-        style={styles.sleeper}
-        contentFit="contain"
-        alt=""
-      />
-      <Txt audience="child" weight="heading" size="screenHeading" role="heading">
-        {title}
+    <Pressable
+      role="button"
+      aria-label={t`Adult gate`}
+      style={[styles.gate, onPlum && styles.gateOnPlum]}
+      onPress={() => router.push("/unlock")}
+    >
+      <Icon name="lockKeyhole" />
+      <Txt size="supporting" weight="label">
+        <Trans>Adult gate</Trans>
       </Txt>
-      <Txt audience="child" size="childLabel" style={styles.centred}>
-        {detail}
-      </Txt>
-    </View>
+    </Pressable>
   );
 }
 
-const pairs = (albums: ReadonlyArray<Album>) =>
-  Array.from({ length: Math.ceil(albums.length / 2) }, (_, row) =>
-    albums.slice(row * 2, row * 2 + 2),
-  );
-
-/** Screen 05, and screen 18's two-column grid on tablets. */
 export default function AlbumPicker() {
-  const { albums, retry } = useAlbums();
+  const { feed, failed, online, refresh } = useChildFeed();
   const { t } = useLingui();
   const router = useRouter();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const grid = width >= breakpoints.tablet;
+  const everything = t`All Videos`;
+
+  const albums: ReadonlyArray<Album> = feed?.allVideos.length
+    ? [
+        { key: allVideos, artwork: allVideos, labels: { "ar-EG": everything, en: everything } },
+        ...feed.albums,
+      ]
+    : [];
+
+  const open = (key: string) => {
+    // From the tap itself, so the first video may start with sound.
+    primeStage();
+    router.push({ pathname: "/watch/[key]", params: { key } });
+  };
+  const card = (album: Album) => (
+    <AlbumCard key={album.key} album={album} tile={grid} onPress={() => open(album.key)} />
+  );
+  // A phone on its side fits three across; a big screen only once there are many.
+  const short = height < 500;
+  const columns = short || (width >= 1000 && albums.length > 4) ? 3 : 2;
+  const rows = rowsOf(albums, columns);
+  // Rows share the height of the screen, but never get too small to hit.
+  const shown = short ? 1 : Math.max(1, Math.min(rows.length, 2));
+  const rowHeight = Math.min(360, Math.max(180, (height - 140) / shown - spacing.l * 1.5));
+
+  // Nothing here can play without a connection, so say so instead.
+  const state = !online ? "offline" : !feed ? (failed ? "failed" : "loading") : null;
 
   return (
-    <Screen maxWidth={grid ? 960 : 480}>
-      <View style={styles.header}>
+    <Screen maxWidth={grid ? 1280 : 480}>
+      <View style={[styles.header, grid && styles.banner]}>
         <View style={styles.brand}>
           <Image source={require("../../../assets/images/logo.png")} style={styles.logo} alt="" />
-          <Text style={styles.wordmark}>LittleLoop</Text>
+          {!grid && <Text style={styles.wordmark}>LittleLoop</Text>}
         </View>
-        <Pressable
-          role="button"
-          aria-label={t`Adult gate`}
-          style={styles.gate}
-          onPress={() => router.push("/unlock")}
-        >
-          <Icon name="lockKeyhole" />
-          <Txt size="supporting" weight="label">
-            <Trans>Adult gate</Trans>
+        {grid && (
+          <Txt
+            audience="child"
+            weight="heading"
+            size="screenHeading"
+            color={colors.onPlum}
+            role="heading"
+            style={styles.question}
+          >
+            <Trans>What shall we watch?</Trans>
           </Txt>
-        </Pressable>
+        )}
+        <Gate onPlum={grid} />
       </View>
 
-      {albums === "loading" ? (
-        <View style={styles.quiet}>
+      {state === "loading" ? (
+        <View style={styles.waiting}>
           <ActivityIndicator size="large" color={colors.brandPlum} aria-label={t`Loading`} />
         </View>
-      ) : albums === "failed" ? (
-        <View style={styles.page}>
-          <Quiet
-            title={<Trans>Can't open the videos</Trans>}
-            detail={<Trans>Ask a grown-up to check the internet.</Trans>}
+      ) : state ? (
+        // Screen 07. Downloads, and what stays watchable, come with Android.
+        <ChildNotice
+          picture={state === "offline" ? "offline" : "generic-error"}
+          title={
+            state === "offline" ? (
+              <Trans>No connection</Trans>
+            ) : (
+              <Trans>Can't open the videos</Trans>
+            )
+          }
+          detail={<Trans>Ask a grown-up to check the internet.</Trans>}
+        >
+          <Button
+            label={<Trans>Try again</Trans>}
+            icon={(color) => <Icon name="replay" color={color} />}
+            onPress={refresh}
           />
-          <Button label={<Trans>Try again</Trans>} onPress={retry} />
-        </View>
+        </ChildNotice>
       ) : albums.length === 0 ? (
-        <Quiet
+        // Never filled with sample content.
+        <ChildNotice
+          picture="empty-child-mode"
           title={<Trans>No videos yet</Trans>}
           detail={<Trans>Ask a grown-up to add some.</Trans>}
         />
       ) : grid ? (
-        <ScrollView contentContainerStyle={styles.gridPage}>
-          <Txt audience="child" weight="heading" size="screenHeading" role="heading">
-            <Trans>What shall we watch?</Trans>
-          </Txt>
-          <View style={styles.grid}>
-            {pairs(albums).map((row) => (
-              <View key={row[0]?.key} style={styles.gridRow}>
-                {row.map((album) => (
-                  <AlbumCard key={album.key} album={album} tile />
-                ))}
-              </View>
-            ))}
-          </View>
-        </ScrollView>
-      ) : (
-        <ScrollView contentContainerStyle={styles.list}>
-          {albums.map((album) => (
-            <AlbumCard key={album.key} album={album} />
+        <ScrollView contentContainerStyle={styles.grid}>
+          {rows.map((row) => (
+            <View key={row[0]?.key} style={[styles.gridRow, { height: rowHeight }]}>
+              {row.map(card)}
+              {Array.from({ length: columns - row.length }, (_, spare) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: empty cells have only a position
+                <View key={spare} style={styles.spare} />
+              ))}
+            </View>
           ))}
         </ScrollView>
+      ) : (
+        <ScrollView contentContainerStyle={styles.list}>{albums.map(card)}</ScrollView>
       )}
-
-      <TabBar />
     </Screen>
   );
 }
@@ -159,15 +167,22 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: spacing.m,
     padding: spacing.l,
   },
+  banner: {
+    backgroundColor: colors.brandPlum,
+    borderBottomLeftRadius: radii.illustratedTile,
+    borderBottomRightRadius: radii.illustratedTile,
+  },
   brand: { flexDirection: "row", alignItems: "center", gap: spacing.s },
-  logo: { width: 44, height: 44, borderRadius: radii.control },
+  logo: { width: 56, height: 56, borderRadius: radii.control },
   wordmark: {
     fontFamily: fonts.wordmark,
     fontSize: fontSize.screenHeading,
     color: colors.textInk,
   },
+  question: { flex: 1, textAlign: "center" },
   gate: {
     minHeight: touchTarget.child,
     flexDirection: "row",
@@ -177,18 +192,10 @@ const styles = StyleSheet.create({
     borderRadius: radii.control,
     backgroundColor: "#FFE58A80",
   },
-  page: { flex: 1, padding: spacing.xl },
-  quiet: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: spacing.m,
-    padding: spacing.xl,
-  },
-  sleeper: { width: 230, height: 205 },
-  centred: { textAlign: "center" },
+  gateOnPlum: { backgroundColor: colors.brandButter },
+  waiting: { flex: 1, alignItems: "center", justifyContent: "center" },
   list: { paddingHorizontal: spacing.l, paddingBottom: spacing.l, gap: spacing.l },
-  gridPage: { flexGrow: 1, padding: spacing.xl, gap: spacing.l },
-  grid: { flex: 1, gap: spacing.l },
-  gridRow: { flex: 1, flexDirection: "row", gap: spacing.l },
+  grid: { padding: spacing.xl, gap: spacing.l },
+  gridRow: { flexDirection: "row", gap: spacing.l },
+  spare: { flex: 1 },
 });

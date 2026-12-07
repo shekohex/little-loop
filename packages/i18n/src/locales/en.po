@@ -24,6 +24,10 @@ msgstr "{entered} of {total} digits entered"
 msgid "{failed, plural, one {# video could not be added} other {# videos could not be added}}"
 msgstr "{failed, plural, one {# video could not be added} other {# videos could not be added}}"
 
+#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+msgid "{minutes, plural, one {# minute} other {# minutes}}"
+msgstr "{minutes, plural, one {# minute} other {# minutes}}"
+
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "{processing, plural, one {# video is being prepared} other {# videos are being prepared}}"
 msgstr "{processing, plural, one {# video is being prepared} other {# videos are being prepared}}"
@@ -39,6 +43,10 @@ msgstr "{videoCount, plural, one {# video} other {# videos}}"
 #: ../../apps/client/src/app/unlock.tsx
 msgid "{wait, plural, one {Too many wrong tries. Wait # second.} other {Too many wrong tries. Wait # seconds.}}"
 msgstr "{wait, plural, one {Too many wrong tries. Wait # second.} other {Too many wrong tries. Wait # seconds.}}"
+
+#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+msgid "A new session starts now."
+msgstr "A new session starts now."
 
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 #: ../../apps/client/src/app/(parent)/library.tsx
@@ -83,7 +91,6 @@ msgstr "Album title (English)"
 #: ../../apps/client/src/app/(parent)/parent.tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 #: ../../apps/client/src/components/ParentTabs.tsx
-#: ../../apps/client/src/components/TabBar.tsx
 msgid "Albums"
 msgstr "Albums"
 
@@ -116,12 +123,18 @@ msgid "Ask a grown-up to add some."
 msgstr "Ask a grown-up to add some."
 
 #: ../../apps/client/src/app/(child)/albums.tsx
+#: ../../apps/client/src/app/(child)/watch/[key].tsx
 msgid "Ask a grown-up to check the internet."
 msgstr "Ask a grown-up to check the internet."
 
 #: ../../apps/client/src/components/Page.tsx
 msgid "Back"
 msgstr "Back"
+
+#: ../../apps/client/src/app/(child)/watch/[key].tsx
+#: ../../apps/client/src/feed/Feed.tsx
+msgid "Back to albums"
+msgstr "Back to albums"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
@@ -130,6 +143,7 @@ msgid "Back to library"
 msgstr "Back to library"
 
 #: ../../apps/client/src/app/(child)/albums.tsx
+#: ../../apps/client/src/app/(child)/watch/[key].tsx
 msgid "Can't open the videos"
 msgstr "Can't open the videos"
 
@@ -182,9 +196,17 @@ msgstr "Choose an artwork"
 msgid "Choose an avatar"
 msgstr "Choose an avatar"
 
+#: ../../apps/client/src/feed/Feed.tsx
+msgid "Choose another album"
+msgstr "Choose another album"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Choose another file"
 msgstr "Choose another file"
+
+#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+msgid "Choose how long your child can watch in one session on this device. When it ends, only your PIN starts another."
+msgstr "Choose how long your child can watch in one session on this device. When it ends, only your PIN starts another."
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Chosen by you"
@@ -242,6 +264,14 @@ msgstr "Current thumbnail"
 msgid "Delete"
 msgstr "Delete"
 
+#: ../../apps/client/src/components/DeleteAlbum.tsx
+msgid "Delete album"
+msgstr "Delete album"
+
+#: ../../apps/client/src/components/DeleteAlbum.tsx
+msgid "Delete album…"
+msgstr "Delete album…"
+
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "Delete from server…"
 msgstr "Delete from server…"
@@ -253,6 +283,14 @@ msgstr "Delete from the server"
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "Delete permanently"
 msgstr "Delete permanently"
+
+#: ../../apps/client/src/components/DeleteAlbum.tsx
+msgid "Delete this album"
+msgstr "Delete this album"
+
+#: ../../apps/client/src/components/DeleteAlbum.tsx
+msgid "Delete this album?"
+msgstr "Delete this album?"
 
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "Delete this video for good?"
@@ -319,6 +357,7 @@ msgid "English"
 msgstr "English"
 
 #: ../../apps/client/src/app/(parent)/parent.tsx
+#: ../../apps/client/src/app/(parent)/viewing-time.tsx
 msgid "Enter child mode"
 msgstr "Enter child mode"
 
@@ -339,6 +378,7 @@ msgid "Failed"
 msgstr "Failed"
 
 #: ../../apps/client/src/components/GrownUpsBadge.tsx
+#: ../../apps/client/src/viewing/ViewingTime.tsx
 msgid "For grown-ups"
 msgstr "For grown-ups"
 
@@ -379,7 +419,6 @@ msgid "Hide from child"
 msgstr "Hide from child"
 
 #: ../../apps/client/src/components/ParentTabs.tsx
-#: ../../apps/client/src/components/TabBar.tsx
 msgid "Home"
 msgstr "Home"
 
@@ -403,6 +442,10 @@ msgstr "It will disappear from:"
 msgid "JPEG, PNG or WebP, up to 5 MB."
 msgstr "JPEG, PNG or WebP, up to 5 MB."
 
+#: ../../apps/client/src/components/DeleteAlbum.tsx
+msgid "Keep the album"
+msgstr "Keep the album"
+
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "Keep the video"
 msgstr "Keep the video"
@@ -414,10 +457,6 @@ msgstr "Keep this page open until it finishes."
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Kept out of your child's videos until you publish it again."
 msgstr "Kept out of your child's videos until you publish it again."
-
-#: ../../apps/client/src/components/TabBar.tsx
-msgid "Kids"
-msgstr "Kids"
 
 #: ../../apps/client/src/components/LanguageToggle.tsx
 msgid "Language"
@@ -437,8 +476,10 @@ msgid "Lion"
 msgstr "Lion"
 
 #: ../../apps/client/src/app/(child)/albums.tsx
+#: ../../apps/client/src/app/(child)/watch/[key].tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 #: ../../apps/client/src/components/Status.tsx
+#: ../../apps/client/src/feed/Feed.tsx
 msgid "Loading"
 msgstr "Loading"
 
@@ -466,9 +507,27 @@ msgstr "Newest"
 msgid "Next artwork"
 msgstr "Next artwork"
 
+#: ../../apps/client/src/feed/Feed.tsx
+msgid "Next video"
+msgstr "Next video"
+
+#: ../../apps/client/src/app/(child)/albums.tsx
+#: ../../apps/client/src/app/(child)/watch/[key].tsx
+#: ../../apps/client/src/feed/Feed.tsx
+msgid "No connection"
+msgstr "No connection"
+
 #: ../../apps/client/src/components/words.ts
 msgid "No language"
 msgstr "No language"
+
+#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+msgid "No limit"
+msgstr "No limit"
+
+#: ../../apps/client/src/components/DeleteAlbum.tsx
+msgid "No video is deleted. They stay in your library, in their other albums and, if published, in All Videos."
+msgstr "No video is deleted. They stay in your library, in their other albums and, if published, in All Videos."
 
 #: ../../apps/client/src/app/(child)/albums.tsx
 msgid "No videos yet"
@@ -494,6 +553,10 @@ msgstr "One title is enough. Add both to match whichever language the app is in.
 msgid "Only parents can see this video."
 msgstr "Only parents can see this video."
 
+#: ../../apps/client/src/components/DeleteAlbum.tsx
+msgid "Only the album goes. Its videos stay in your library."
+msgstr "Only the album goes. Its videos stay in your library."
+
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Open the library"
 msgstr "Open the library"
@@ -514,6 +577,10 @@ msgstr "Order saved"
 msgid "Parent unlock"
 msgstr "Parent unlock"
 
+#: ../../apps/client/src/feed/Feed.tsx
+msgid "Play"
+msgstr "Play"
+
 #: ../../apps/client/src/components/Player.tsx
 msgid "Play preview"
 msgstr "Play preview"
@@ -529,6 +596,10 @@ msgstr "Preparing this video took too long. Try a shorter or smaller one."
 #: ../../apps/client/src/components/AlbumForm.tsx
 msgid "Previous artwork"
 msgstr "Previous artwork"
+
+#: ../../apps/client/src/feed/Feed.tsx
+msgid "Previous video"
+msgstr "Previous video"
 
 #: ../../apps/client/src/app/index.tsx
 msgid "Private, parent-curated educational short videos for your child."
@@ -587,6 +658,10 @@ msgstr "Reset parent PIN"
 msgid "Review and publish"
 msgstr "Review and publish"
 
+#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+msgid "Save"
+msgstr "Save"
+
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "Save as draft"
 msgstr "Save as draft"
@@ -604,6 +679,10 @@ msgstr "Save order"
 msgid "Saved"
 msgstr "Saved"
 
+#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+msgid "Saved. A new session starts now."
+msgstr "Saved. A new session starts now."
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "Select albums"
 msgstr "Select albums"
@@ -616,6 +695,10 @@ msgstr "Server admin"
 #: ../../apps/client/src/app/setup/pin.tsx
 msgid "Set a parent PIN"
 msgstr "Set a parent PIN"
+
+#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+msgid "Set a session limit"
+msgstr "Set a session limit"
 
 #: ../../apps/client/src/app/setup/child.tsx
 #: ../../apps/client/src/app/setup/household.tsx
@@ -655,6 +738,10 @@ msgstr "Something went wrong while preparing this video. Try uploading it again.
 msgid "Sort"
 msgstr "Sort"
 
+#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+msgid "Start a new session"
+msgstr "Start a new session"
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Status"
 msgstr "Status"
@@ -674,6 +761,14 @@ msgstr "Taken from the video automatically"
 #: ../../apps/client/src/app/unlock.tsx
 msgid "That PIN isn't right."
 msgstr "That PIN isn't right."
+
+#: ../../apps/client/src/viewing/ViewingTime.tsx
+msgid "That's all for now. Time for a rest!"
+msgstr "That's all for now. Time for a rest!"
+
+#: ../../apps/client/src/feed/Feed.tsx
+msgid "That's all the videos"
+msgstr "That's all the videos"
 
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "The file is erased from your server. This can't be undone."
@@ -735,6 +830,10 @@ msgstr "This part of LittleLoop is not built yet."
 msgid "This upload stopped"
 msgstr "This upload stopped"
 
+#: ../../apps/client/src/feed/Feed.tsx
+msgid "This video can't play now"
+msgstr "This video can't play now"
+
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "This video couldn't be added"
 msgstr "This video couldn't be added"
@@ -752,6 +851,10 @@ msgstr "This video is too long. The limit is one hour."
 msgid "This video isn't ready yet"
 msgstr "This video isn't ready yet"
 
+#: ../../apps/client/src/feed/Feed.tsx
+msgid "This video needs the internet."
+msgstr "This video needs the internet."
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Thumbnail"
 msgstr "Thumbnail"
@@ -759,6 +862,14 @@ msgstr "Thumbnail"
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Thumbnail updated"
 msgstr "Thumbnail updated"
+
+#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+msgid "Time is up for this session."
+msgstr "Time is up for this session."
+
+#: ../../apps/client/src/viewing/ViewingTime.tsx
+msgid "Time's up"
+msgstr "Time's up"
 
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Title"
@@ -777,10 +888,20 @@ msgid "To set a new PIN, sign in with Google again as the owner of this account.
 msgstr "To set a new PIN, sign in with Google again as the owner of this account."
 
 #: ../../apps/client/src/app/(child)/albums.tsx
+#: ../../apps/client/src/app/(child)/watch/[key].tsx
 #: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/components/Status.tsx
+#: ../../apps/client/src/feed/Feed.tsx
 msgid "Try again"
 msgstr "Try again"
+
+#: ../../apps/client/src/feed/Feed.tsx
+msgid "Turn sound off"
+msgstr "Turn sound off"
+
+#: ../../apps/client/src/feed/Feed.tsx
+msgid "Turn sound on"
+msgstr "Turn sound on"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Unpublish (back to draft)"
@@ -818,6 +939,10 @@ msgstr "Use this frame"
 msgid "Used"
 msgstr "Used"
 
+#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+msgid "Used in this session: {used} of {limit, plural, one {# minute} other {# minutes}}"
+msgstr "Used in this session: {used} of {limit, plural, one {# minute} other {# minutes}}"
+
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 #: ../../apps/client/src/app/(parent)/library.tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
@@ -829,9 +954,18 @@ msgstr "Video language"
 msgid "Video name"
 msgstr "Video name"
 
+#: ../../apps/client/src/app/(parent)/parent.tsx
+#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+msgid "Viewing time"
+msgstr "Viewing time"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Visibility"
 msgstr "Visibility"
+
+#: ../../apps/client/src/feed/Feed.tsx
+msgid "Watch again"
+msgstr "Watch again"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "We couldn't publish the video. Try again."
@@ -843,6 +977,7 @@ msgstr "We couldn't publish the video. Try again."
 #: ../../apps/client/src/app/setup/child.tsx
 #: ../../apps/client/src/app/setup/household.tsx
 #: ../../apps/client/src/components/Arriving.tsx
+#: ../../apps/client/src/components/DeleteAlbum.tsx
 #: ../../apps/client/src/components/DeleteVideo.tsx
 #: ../../apps/client/src/components/Status.tsx
 msgid "We couldn't reach the server. Check your connection and try again."
