@@ -1,0 +1,34 @@
+import { colors, fonts } from "@littleloop/ui-tokens";
+import { useFonts } from "expo-font";
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { LocaleProvider } from "../locale/LocaleProvider.tsx";
+
+export default function RootLayout() {
+  const [loaded, error] = useFonts({
+    [fonts.latin.body]: require("../../assets/fonts/Nunito-SemiBold.ttf"),
+    [fonts.latin.label]: require("../../assets/fonts/Nunito-Bold.ttf"),
+    [fonts.latin.heading]: require("../../assets/fonts/Nunito-ExtraBold.ttf"),
+    [fonts.arabicAdult.body]: require("../../assets/fonts/Rubik-Medium.ttf"),
+    [fonts.arabicAdult.label]: require("../../assets/fonts/Rubik-SemiBold.ttf"),
+    [fonts.arabicAdult.heading]: require("../../assets/fonts/Rubik-Bold.ttf"),
+    [fonts.arabicChild.heading]: require("../../assets/fonts/BalooBhaijaan2-Bold.ttf"),
+  });
+  // A font that fails to load falls back to the system face.
+  if (!loaded && !error) return null;
+
+  return (
+    <SafeAreaProvider>
+      <LocaleProvider>
+        <StatusBar style="dark" />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.surfaceCream },
+          }}
+        />
+      </LocaleProvider>
+    </SafeAreaProvider>
+  );
+}

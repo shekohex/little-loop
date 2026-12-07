@@ -1,0 +1,80 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-07 18:55+0200\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: ar-EG\n"
+
+#: ../../apps/client/src/app/(child)/albums.tsx
+msgid "Adult gate"
+msgstr "دخول الكبار"
+
+#: ../../apps/client/src/components/TabBar.tsx
+msgid "Albums"
+msgstr "الألبومات"
+
+#: ../../apps/client/src/components/Placeholder.tsx
+msgid "Back to albums"
+msgstr "ارجع للألبومات"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Continue with Google"
+msgstr "المتابعة باستخدام Google"
+
+#: ../../apps/client/src/components/TabBar.tsx
+msgid "Home"
+msgstr "الرئيسية"
+
+#: ../../apps/client/src/components/TabBar.tsx
+msgid "Kids"
+msgstr "الأطفال"
+
+#: ../../apps/client/src/components/LanguageToggle.tsx
+msgid "Language"
+msgstr "اللغة"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Open albums"
+msgstr "افتح الألبومات"
+
+#: ../../apps/client/src/app/(parent)/parent.tsx
+msgid "Parent area"
+msgstr "ركن الأهل"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Private, parent-curated educational short videos for your child."
+msgstr "فيديوهات تعليمية قصيرة وخاصة، بيختارها الأهل لطفلهم."
+
+#: ../../apps/client/src/app/(admin)/admin.tsx
+msgid "Server admin"
+msgstr "إدارة السيرفر"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Sign out"
+msgstr "تسجيل الخروج"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Sign-in didn't finish. Please try again."
+msgstr "تسجيل الدخول ما كملش. جرّب تاني."
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Signed in as {email}"
+msgstr "داخل بحساب {email}"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "This Google account isn't approved for this server. Ask its owner to add you."
+msgstr "حساب Google ده مش متوافق عليه على السيرفر ده. اطلب من صاحب السيرفر يضيفك."
+
+#: ../../apps/client/src/components/Placeholder.tsx
+msgid "This part of LittleLoop is not built yet."
+msgstr "الجزء ده من LittleLoop لسه ما اتعملش."
+
+#: ../../apps/client/src/app/index.tsx
+msgid "We couldn't reach the server. Check your connection and try again."
+msgstr "معرفناش نوصل للسيرفر. اتأكد من الإنترنت وجرّب تاني."
+
+#: ../../apps/client/src/app/(child)/albums.tsx
+msgid "What shall we watch?"
+msgstr "نتفرّج على إيه؟"
