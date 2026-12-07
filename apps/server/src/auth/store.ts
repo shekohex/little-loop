@@ -2,12 +2,14 @@ import { BetterAuth, Database } from "@alchemy.run/better-auth";
 import * as Workerd from "@alchemy.run/workerd";
 import { SqliteClient } from "@effect/sql-sqlite-do";
 import type { Member } from "@littleloop/shared";
+import * as Alchemy from "alchemy";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 import * as Redacted from "effect/Redacted";
 import type { SqlClient } from "effect/sql";
+import { devAuth } from "#dev-auth";
 import { publicOrigin } from "../config.ts";
 import {
   assignHousehold,
@@ -34,7 +36,21 @@ export class AuthStore extends Workerd.DurableObject<AuthStore>()(
     const origin = yield* publicOrigin;
     const googleClientId = yield* Config.String("GOOGLE_CLIENT_ID");
     const googleClientSecret = yield* Config.Redacted("GOOGLE_CLIENT_SECRET");
-    const adminEmails = parseEmailList(Redacted.value(yield* Config.Redacted("ADMIN_EMAILS")));
+    const stage = yield* Alchemy.Stage;
+    // Two locks: only a `dev` build contains the module, and only the `dev`
+    // stage turns it on.
+    const dev = stage === "dev" ? devAuth : null;
+
+    // Development has its own admin list, under its own name so that no other
+    // stage can ever read it.
+    const adminList = Config.Redacted("ADMIN_EMAILS");
+    const adminEmails = parseEmailList(
+      Redacted.value(
+        yield* stage === "dev"
+          ? Config.Redacted("DEV_ADMIN_EMAILS").pipe(Config.orElse(() => adminList))
+          : adminList,
+      ),
+    );
     if (adminEmails.length === 0) {
       return yield* Effect.die(new Error("ADMIN_EMAILS must name at least one email address"));
     }
@@ -60,6 +76,7 @@ export class AuthStore extends Workerd.DurableObject<AuthStore>()(
         googleClientSecret: Redacted.value(googleClientSecret),
         isAllowed: (email, emailVerified) =>
           sql.runPromise(admit(email, emailVerified)).then((entry) => entry !== null),
+        extraPlugins: dev ? [dev.plugin] : [],
       }),
     ).pipe(
       Effect.provide(
@@ -79,6 +96,7 @@ export class AuthStore extends Workerd.DurableObject<AuthStore>()(
       const run = <A, E>(effect: Effect.Effect<A, E, SqlClient.SqlClient>) =>
         Effect.promise(() => sql.runPromise(Effect.orDie(effect)));
       yield* run(syncEnvAdmins(adminEmails));
+      if (dev) yield* run(dev.seed);
 
       return {
         /** `/api/auth/*`, handled by Better Auth. */

@@ -1,4 +1,5 @@
 import * as Workerd from "@alchemy.run/workerd";
+import * as Alchemy from "alchemy";
 import type { RuntimeContext } from "alchemy/RuntimeContext";
 import * as Effect from "effect/Effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
@@ -17,18 +18,33 @@ import { makeMediaRoute } from "./media/route.ts";
  */
 export default class Server extends Workerd.Worker<Server>()(
   "Server",
-  {
-    main: import.meta.url,
-    name: "little-loop",
-    // Published on the Docker host. Only read while deploying.
-    port: Number(globalThis.process?.env?.LITTLELOOP_PORT ?? 8787),
-    compatibility: { date: "2026-11-17" },
-    assets: {
-      directory: "../client/dist",
-      notFoundHandling: "single-page-application",
-      runWorkerFirst: ["/api/*", "/health"],
-    },
-  },
+  Effect.gen(function* () {
+    const stage = yield* Alchemy.Stage;
+    return {
+      main: import.meta.url,
+      name: "little-loop",
+      // Published on the Docker host. Only read while deploying.
+      port: Number(globalThis.process?.env?.LITTLELOOP_PORT ?? 8787),
+      compatibility: { date: "2026-11-17" },
+      assets: {
+        directory: "../client/dist",
+        notFoundHandling: "single-page-application" as const,
+        runWorkerFirst: ["/api/*", "/health"],
+      },
+      // The only way the development sign-in gets into a bundle. Every other
+      // stage resolves `#dev-auth` to the empty module (package.json imports).
+      build:
+        stage === "dev"
+          ? {
+              input: {
+                resolve: {
+                  alias: { "#dev-auth": `${import.meta.dirname}/auth/dev/on.ts` },
+                },
+              },
+            }
+          : undefined,
+    };
+  }),
   Effect.gen(function* () {
     const authStores = yield* AuthStore;
     const libraries = yield* HouseholdLibrary;
