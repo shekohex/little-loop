@@ -11,21 +11,46 @@ import { Txt } from "./Txt.tsx";
 /** Not an album of the household's: it is every published video. */
 export const allVideos = "all-videos";
 
-const soft = [
-  { surface: colors.brandMint, ink: colors.onMintAndButter },
-  { surface: colors.brandButter, ink: colors.onMintAndButter },
-  { surface: colors.surfaceLavender, ink: colors.textInk },
-] as const;
+const mint = { surface: colors.brandMint, ink: colors.onMintAndButter };
+const butter = { surface: colors.brandButter, ink: colors.onMintAndButter };
+const lavender = { surface: colors.surfaceLavender, ink: colors.textInk };
+const soft = [mint, butter, lavender] as const;
 
-/** The first collections keep their own colours; others get a steady one. */
-const colourOf = (artwork: string) => {
-  const known = ["animals", "numbers", "songs"].indexOf(artwork);
-  const index = known >= 0 ? known : [...artwork].reduce((sum, c) => sum + c.charCodeAt(0), 0);
-  return soft[index % soft.length] ?? soft[0];
+/** A card colour each picture stands out on: a butter moon needs no butter card. */
+const colours: Record<string, (typeof soft)[number]> = {
+  animals: mint,
+  numbers: butter,
+  songs: lavender,
+  "shapes-colors": lavender,
+  vehicles: lavender,
+  "nature-plants": butter,
+  family: lavender,
+  bedtime: lavender,
+  food: mint,
+  weather: mint,
+  ocean: butter,
+  "music-instruments": mint,
+  "letters-reading": mint,
+  "sports-play": mint,
+  space: butter,
 };
 
+/** Artwork added later still gets a steady colour. */
+const colourOf = (artwork: string) =>
+  colours[artwork] ??
+  soft[[...artwork].reduce((sum, c) => sum + c.charCodeAt(0), 0) % soft.length] ??
+  mint;
+
 /** One large illustrated target per album. `tile` is the tablet grid shape. */
-export function AlbumCard({ album, tile = false }: { album: Album; tile?: boolean }) {
+export function AlbumCard({
+  album,
+  onPress,
+  tile = false,
+}: {
+  album: Album;
+  onPress: () => void;
+  tile?: boolean;
+}) {
   const { locale, isRtl } = useLocale();
   const everything = album.artwork === allVideos;
   const look = everything
@@ -37,6 +62,7 @@ export function AlbumCard({ album, tile = false }: { album: Album; tile?: boolea
     <Pressable
       role="button"
       aria-label={label}
+      onPress={onPress}
       style={({ pressed }) => [
         styles.card,
         tile ? styles.tile : styles.row,
@@ -68,9 +94,9 @@ export function AlbumCard({ album, tile = false }: { album: Album; tile?: boolea
 const styles = StyleSheet.create({
   card: { borderRadius: radii.illustratedTile, overflow: "hidden", minHeight: touchTarget.child },
   row: { flexDirection: "row", alignItems: "center", height: 124, paddingHorizontal: spacing.m },
-  tile: { flex: 1, minHeight: 220, padding: spacing.l },
+  tile: { flex: 1, padding: spacing.l },
   rowArt: { width: 140, height: 116 },
-  tileArt: { flex: 1, width: "100%" },
+  tileArt: { flex: 1, width: "100%", minHeight: 0 },
   caption: {
     flexGrow: 1,
     flexShrink: 1,

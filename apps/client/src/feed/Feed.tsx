@@ -1,0 +1,295 @@
+/**
+ * Screen 06: one video per page. Nothing advances by itself, the list ends
+ * where it ends, and there is nothing here but watching and going back.
+ */
+import { Trans, useLingui } from "@lingui/react/macro";
+import type { ChildVideo } from "@littleloop/shared";
+import { colors, spacing } from "@littleloop/ui-tokens";
+import { Image } from "expo-image";
+import { useIsFocused, useRouter } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { privateSource } from "../api/media";
+import { useForeground, useOnline, useReducedMotion } from "../child/device.ts";
+import { Button } from "../components/Button.tsx";
+import { ChildNotice } from "../components/ChildNotice.tsx";
+import { Icon } from "../components/Icon.tsx";
+import { RoundButton } from "../components/RoundButton.tsx";
+import { useLocale } from "../locale/LocaleProvider.tsx";
+import { videoTitle } from "../media/format.ts";
+import { useCountViewing } from "../viewing/ViewingTime.tsx";
+import { Pager, type PagerHandle } from "./Pager.tsx";
+import { useStage } from "./stage";
+import type { Stage } from "./types.ts";
+
+/** True once `value` has held for a moment, so quick loads show no spinner. */
+const useLingering = (value: boolean, milliseconds = 500) => {
+  const [lingering, setLingering] = useState(false);
+  useEffect(() => {
+    if (!value) {
+      setLingering(false);
+      return;
+    }
+    const timer = setTimeout(() => setLingering(true), milliseconds);
+    return () => clearTimeout(timer);
+  }, [value, milliseconds]);
+  return value && lingering;
+};
+
+/** What lies over the current clip: nothing while it simply plays. */
+function ClipState({ stage, online }: { stage: Stage; online: boolean }) {
+  const { t } = useLingui();
+  const stuck = useLingering(!stage.showing && stage.status !== "failed");
+  const buffering = useLingering(stage.status === "loading");
+
+  if (!online && (stage.status === "failed" || stuck)) {
+    return (
+      <ChildNotice
+        picture="offline"
+        title={<Trans>No connection</Trans>}
+        detail={<Trans>This video needs the internet.</Trans>}
+      />
+    );
+  }
+  if (stage.status === "failed") {
+    return (
+      <ChildNotice picture="video-unavailable" title={<Trans>This video can't play now</Trans>}>
+        <Button
+          look="outline"
+          label={<Trans>Try again</Trans>}
+          icon={(color) => <Icon name="replay" color={color} />}
+          onPress={stage.retry}
+        />
+      </ChildNotice>
+    );
+  }
+  return (
+    <View style={styles.middle}>
+      {stage.status === "ended" ? (
+        <RoundButton icon="replay" label={t`Watch again`} size={104} onPress={stage.replay} />
+      ) : stage.status === "paused" ? (
+        <RoundButton icon="play" label={t`Play`} size={104} onPress={stage.toggle} />
+      ) : (
+        buffering && (
+          <ActivityIndicator size="large" color={colors.brandButter} aria-label={t`Loading`} />
+        )
+      )}
+    </View>
+  );
+}
+
+export function Feed({ videos }: { videos: ReadonlyArray<ChildVideo> }) {
+  const { t } = useLingui();
+  const router = useRouter();
+  const { locale, isRtl } = useLocale();
+  const insets = useSafeAreaInsets();
+  const focused = useIsFocused();
+  const foreground = useForeground();
+  const online = useOnline();
+  const reducedMotion = useReducedMotion();
+  const pager = useRef<PagerHandle>(null);
+
+  // Followed by video, not by number: the list can change while it is open.
+  const [at, setAt] = useState(() => ({ id: videos[0]?.id ?? null, index: 0 }));
+  const found = videos.findIndex((video) => video.id === at.id);
+  const index =
+    at.id === null ? videos.length : found >= 0 ? found : Math.min(at.index, videos.length);
+  const clip = videos[index] ?? null;
+  const active = focused && foreground;
+
+  const stage = useStage({
+    clip,
+    next: videos[index + 1] ?? null,
+    previous: videos[index - 1] ?? null,
+    active,
+  });
+  useCountViewing(active);
+
+  const { status, retry, toggle, setSilent, silent, gesture } = stage;
+  // Only the connection coming back retries; a retry that fails stays failed.
+  // Pictures that could not load while it was gone are drawn again too.
+  const wasOnline = useRef(online);
+  const [reconnects, setReconnects] = useState(0);
+  useEffect(() => {
+    if (online && !wasOnline.current) {
+      setReconnects((count) => count + 1);
+      if (status === "failed") retry();
+    }
+    wasOnline.current = online;
+  }, [online, status, retry]);
+
+  const leave = useCallback(() => router.dismissTo("/albums"), [router]);
+
+  useEffect(() => {
+    if (Platform.OS !== "web" || !focused) return;
+    const onKey = (event: KeyboardEvent) => {
+      // A focused button handles its own Space.
+      const onButton = (event.target as HTMLElement | null)?.getAttribute("role") === "button";
+      if (event.key === "Escape") leave();
+      else if (event.key === " " && !onButton) {
+        event.preventDefault();
+        toggle();
+      } else if (event.key === "m" || event.key === "M") setSilent(!silent);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [focused, leave, toggle, setSilent, silent]);
+
+  // The controls are light over a video, dark over a cream notice.
+  const noticed = status === "failed" || (!online && !stage.showing);
+
+  const renderPage = (page: number) => {
+    const video = videos[page];
+    if (!video) {
+      return (
+        <ChildNotice picture="feed-end" title={<Trans>That's all the videos</Trans>}>
+          <Button
+            label={<Trans>Choose another album</Trans>}
+            icon={(color) => <Icon name="folders" color={color} />}
+            onPress={leave}
+          />
+        </ChildNotice>
+      );
+    }
+    return (
+      <Image
+        key={`${video.id}.${reconnects}`}
+        source={privateSource(video.thumbnailUrl)}
+        style={styles.poster}
+        contentFit="contain"
+        cachePolicy="memory"
+        // Not `alt`: expo-image drops that on web.
+        accessibilityLabel={videoTitle(video, locale)}
+      />
+    );
+  };
+
+  return (
+    <View style={styles.screen}>
+      <Pager
+        ref={pager}
+        count={videos.length + 1}
+        index={index}
+        onIndex={(page) => setAt({ id: videos[page]?.id ?? null, index: page })}
+        onTap={() => clip && status !== "failed" && toggle()}
+        onGesture={gesture}
+        active={focused}
+        reducedMotion={reducedMotion}
+        renderPage={renderPage}
+        current={
+          <>
+            <View style={styles.surface}>{stage.surface}</View>
+            {clip && <ClipState stage={stage} online={online} />}
+          </>
+        }
+      />
+
+      <View style={[styles.top, { paddingTop: insets.top + spacing.m }]}>
+        <RoundButton
+          icon={isRtl ? "chevronRight" : "chevronLeft"}
+          label={t`Back to albums`}
+          onPress={leave}
+        />
+        {clip && (
+          <RoundButton
+            icon={silent ? "soundOff" : "soundOn"}
+            label={silent ? t`Turn sound on` : t`Turn sound off`}
+            onPress={() => setSilent(!silent)}
+          />
+        )}
+      </View>
+
+      {/* For keyboards and screen readers; a swipe down does the same. */}
+      {index > 0 && (
+        <Pressable
+          role="button"
+          aria-label={t`Previous video`}
+          onPress={() => pager.current?.step(-1)}
+          style={styles.hidden}
+        />
+      )}
+
+      {clip && (
+        <View style={[styles.bottom, { paddingBottom: insets.bottom + spacing.s }]}>
+          <Pressable
+            role="button"
+            aria-label={t`Next video`}
+            onPress={() => {
+              gesture();
+              pager.current?.step(1);
+            }}
+            style={[styles.next, !noticed && styles.shadowed]}
+          >
+            <Icon
+              name="chevronsUp"
+              size={44}
+              color={noticed ? colors.brandPlum : colors.surfaceCream}
+            />
+          </Pressable>
+          {/* A media timeline runs left to right in every language. */}
+          <View style={styles.track}>
+            <View
+              style={[styles.played, { width: `${Math.round(stage.progress * 1000) / 10}%` }]}
+            />
+          </View>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.brandPlum },
+  poster: { width: "100%", height: "100%", pointerEvents: "none" },
+  surface: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    pointerEvents: "none",
+  },
+  middle: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    pointerEvents: "box-none",
+  },
+  top: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingHorizontal: spacing.l,
+    pointerEvents: "box-none",
+  },
+  hidden: { position: "absolute", width: 1, height: 1, opacity: 0 },
+  bottom: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: "center",
+    gap: spacing.s,
+    pointerEvents: "box-none",
+  },
+  next: {
+    width: 72,
+    height: 60,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  shadowed: { filter: "drop-shadow(0 1px 4px rgba(34, 24, 39, 0.7))" },
+  track: { alignSelf: "stretch", height: 6, marginHorizontal: spacing.l, borderRadius: 3 },
+  played: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    bottom: 0,
+    borderRadius: 3,
+    backgroundColor: colors.brandButter,
+  },
+});
