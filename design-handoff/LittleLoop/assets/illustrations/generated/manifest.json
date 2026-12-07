@@ -1,0 +1,397 @@
+[
+  {
+    "name": "offline",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/offline.png",
+    "appFile": "apps/client/assets/illustrations/offline.png",
+    "purpose": "An unplugged connection",
+    "screensOrSituations": [
+      "Offline library (07)",
+      "no connection"
+    ],
+    "paletteNotes": "Mint elephant, lavender cloud, Coral plug and Plum Ink features."
+  },
+  {
+    "name": "generic-error",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/generic-error.png",
+    "appFile": "apps/client/assets/illustrations/generic-error.png",
+    "purpose": "Generic error feedback",
+    "screensOrSituations": [
+      "Recoverable error",
+      "something went wrong"
+    ],
+    "paletteNotes": "Mint elephant and lavender yarn, with Plum Ink features."
+  },
+  {
+    "name": "video-unavailable",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/video-unavailable.png",
+    "appFile": "apps/client/assets/illustrations/video-unavailable.png",
+    "purpose": "Unavailable video",
+    "screensOrSituations": [
+      "Child feed (06)",
+      "unavailable video"
+    ],
+    "paletteNotes": "Mint elephant, lavender frame and Plum Ink features."
+  },
+  {
+    "name": "video-processing",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/video-processing.png",
+    "appFile": "apps/client/assets/illustrations/video-processing.png",
+    "purpose": "Video processing",
+    "screensOrSituations": [
+      "Add video (19)",
+      "processing or loading"
+    ],
+    "paletteNotes": "Butter chick, soft orange feet, lavender card and Plum Ink features."
+  },
+  {
+    "name": "feed-end",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/feed-end.png",
+    "appFile": "apps/client/assets/illustrations/feed-end.png",
+    "purpose": "End of an album feed",
+    "screensOrSituations": [
+      "Child feed (06)",
+      "last video in an album"
+    ],
+    "paletteNotes": "Mint elephant, Butter flag and Plum Ink features."
+  },
+  {
+    "name": "publish-complete",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/publish-complete.png",
+    "appFile": "apps/client/assets/illustrations/publish-complete.png",
+    "purpose": "Successful publish or upload",
+    "screensOrSituations": [
+      "Review and publish (20)",
+      "publish settings (28)"
+    ],
+    "paletteNotes": "Mint elephant, Butter, Coral and lavender confetti, Plum Ink features."
+  },
+  {
+    "name": "empty-library",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/empty-library.png",
+    "appFile": "apps/client/assets/illustrations/empty-library.png",
+    "purpose": "Empty parent library",
+    "screensOrSituations": [
+      "Parent home (09)",
+      "library (10)",
+      "empty library"
+    ],
+    "paletteNotes": "Plum Ink and Butter book covers, Cream pages, lavender box."
+  },
+  {
+    "name": "empty-child-mode",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/empty-child-mode.png",
+    "appFile": "apps/client/assets/illustrations/empty-child-mode.png",
+    "purpose": "No videos available for the child",
+    "screensOrSituations": [
+      "Child album picker (05)",
+      "no published videos"
+    ],
+    "paletteNotes": "Mint elephant, lavender cushion and Plum Ink features."
+  },
+  {
+    "name": "pending-access",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/pending-access.png",
+    "appFile": "apps/client/assets/illustrations/pending-access.png",
+    "purpose": "Waiting for access approval",
+    "screensOrSituations": [
+      "Sign-in",
+      "waiting for household or account approval"
+    ],
+    "paletteNotes": "Mint elephant, lavender door, Butter key and play-bird, Plum Ink features."
+  },
+  {
+    "name": "admin-locked",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/admin-locked.png",
+    "appFile": "apps/client/assets/illustrations/admin-locked.png",
+    "purpose": "Administrative access restriction",
+    "screensOrSituations": [
+      "Web admin (14–17)",
+      "access restricted"
+    ],
+    "paletteNotes": "Mint elephant, Butter lock, lavender shackle and Plum Ink features."
+  },
+  {
+    "name": "pin-lockout",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/pin-lockout.png",
+    "appFile": "apps/client/assets/illustrations/pin-lockout.png",
+    "purpose": "Temporary PIN lockout",
+    "screensOrSituations": [
+      "Parent unlock (21)",
+      "retry delay"
+    ],
+    "paletteNotes": "Mint elephant, lavender hourglass, Butter sand and Plum Ink features."
+  },
+  {
+    "name": "import-link",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/import-link.png",
+    "appFile": "apps/client/assets/illustrations/import-link.png",
+    "purpose": "Importing a video from a link",
+    "screensOrSituations": [
+      "Shared link preview (11)",
+      "importing a link"
+    ],
+    "paletteNotes": "Butter chick, orange beak, lavender film, Mint chain and Plum Ink features."
+  },
+  {
+    "name": "import-failed",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/import-failed.png",
+    "appFile": "apps/client/assets/illustrations/import-failed.png",
+    "purpose": "Link import failure",
+    "screensOrSituations": [
+      "Import history (12)",
+      "import failure (29)"
+    ],
+    "paletteNotes": "Butter chick, soft orange feet, lavender links, Coral accents and Plum Ink features."
+  },
+  {
+    "name": "offline-saved",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/offline-saved.png",
+    "appFile": "apps/client/assets/illustrations/offline-saved.png",
+    "purpose": "Downloaded videos available offline",
+    "screensOrSituations": [
+      "Offline library (07)",
+      "downloads and cache (23)"
+    ],
+    "paletteNotes": "Mint elephant, lavender box, Butter lid and Plum Ink arrow and features."
+  },
+  {
+    "name": "paired-devices",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/paired-devices.png",
+    "appFile": "apps/client/assets/illustrations/paired-devices.png",
+    "purpose": "Phone and tablet pairing",
+    "screensOrSituations": [
+      "Paired devices (30)",
+      "pairing confirmation"
+    ],
+    "paletteNotes": "Plum device bodies and features, Mint and lavender screens, Butter heart."
+  },
+  {
+    "name": "settings",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/settings.png",
+    "appFile": "apps/client/assets/illustrations/settings.png",
+    "purpose": "Settings overview",
+    "screensOrSituations": [
+      "Settings overview (13)"
+    ],
+    "paletteNotes": "Butter chick, Mint and lavender gears, soft orange and Plum Ink features."
+  },
+  {
+    "name": "language-choice",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/language-choice.png",
+    "appFile": "apps/client/assets/illustrations/language-choice.png",
+    "purpose": "Language selection",
+    "screensOrSituations": [
+      "App language (24)"
+    ],
+    "paletteNotes": "Mint and lavender speech bubbles with abstract Plum Ink strokes."
+  },
+  {
+    "name": "viewing-time",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/viewing-time.png",
+    "appFile": "apps/client/assets/illustrations/viewing-time.png",
+    "purpose": "Viewing-time limit",
+    "screensOrSituations": [
+      "Viewing time (22)",
+      "session limit"
+    ],
+    "paletteNotes": "Mint elephant, Butter clock face, lavender case and Plum Ink hands and features."
+  },
+  {
+    "name": "shapes-colors-collection",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/shapes-colors-collection.png",
+    "appFile": "apps/client/assets/illustrations/shapes-colors-collection.png",
+    "purpose": "Shapes and colors album",
+    "screensOrSituations": [
+      "Album picker (05, 18)",
+      "create album (26)"
+    ],
+    "paletteNotes": "Coral circle, Butter triangle, Mint square and Plum Ink features."
+  },
+  {
+    "name": "vehicles-collection",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/vehicles-collection.png",
+    "appFile": "apps/client/assets/illustrations/vehicles-collection.png",
+    "purpose": "Vehicles album",
+    "screensOrSituations": [
+      "Album picker (05, 18)",
+      "create album (26)"
+    ],
+    "paletteNotes": "Butter vehicle, Mint windows, Coral accent and Plum Ink wheels and features."
+  },
+  {
+    "name": "nature-plants-collection",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/nature-plants-collection.png",
+    "appFile": "apps/client/assets/illustrations/nature-plants-collection.png",
+    "purpose": "Nature and plants album",
+    "screensOrSituations": [
+      "Album picker (05, 18)",
+      "create album (26)"
+    ],
+    "paletteNotes": "Leaf green sprout, lavender pot, Butter blossom and Plum Ink features."
+  },
+  {
+    "name": "family-collection",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/family-collection.png",
+    "appFile": "apps/client/assets/illustrations/family-collection.png",
+    "purpose": "Family album",
+    "screensOrSituations": [
+      "Album picker (05, 18)",
+      "create album (26)"
+    ],
+    "paletteNotes": "Soft orange, Butter and warm cream bears, Coral heart and Plum Ink features."
+  },
+  {
+    "name": "bedtime-collection",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/bedtime-collection.png",
+    "appFile": "apps/client/assets/illustrations/bedtime-collection.png",
+    "purpose": "Bedtime album",
+    "screensOrSituations": [
+      "Album picker (05, 18)",
+      "create album (26)"
+    ],
+    "paletteNotes": "Butter moon, lavender and Mint stars, Plum Ink features."
+  },
+  {
+    "name": "food-collection",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/food-collection.png",
+    "appFile": "apps/client/assets/illustrations/food-collection.png",
+    "purpose": "Food album",
+    "screensOrSituations": [
+      "Album picker (05, 18)",
+      "create album (26)"
+    ],
+    "paletteNotes": "Butter bowl, Coral apple, Mint and leaf-green accents, Plum Ink features."
+  },
+  {
+    "name": "weather-collection",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/weather-collection.png",
+    "appFile": "apps/client/assets/illustrations/weather-collection.png",
+    "purpose": "Weather album",
+    "screensOrSituations": [
+      "Album picker (05, 18)",
+      "create album (26)"
+    ],
+    "paletteNotes": "Lavender cloud, Butter sun, Mint drops and Plum Ink features."
+  },
+  {
+    "name": "ocean-collection",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/ocean-collection.png",
+    "appFile": "apps/client/assets/illustrations/ocean-collection.png",
+    "purpose": "Sea and ocean animals album",
+    "screensOrSituations": [
+      "Album picker (05, 18)",
+      "create album (26)"
+    ],
+    "paletteNotes": "Mint whale, lavender spout, Butter starfish and Plum Ink features."
+  },
+  {
+    "name": "music-instruments-collection",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/music-instruments-collection.png",
+    "appFile": "apps/client/assets/illustrations/music-instruments-collection.png",
+    "purpose": "Musical instruments album",
+    "screensOrSituations": [
+      "Album picker (05, 18)",
+      "create album (26)"
+    ],
+    "paletteNotes": "Lavender and Butter ukulele, Coral drum and Plum Ink details."
+  },
+  {
+    "name": "letters-reading-collection",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/letters-reading-collection.png",
+    "appFile": "apps/client/assets/illustrations/letters-reading-collection.png",
+    "purpose": "Letters and reading album",
+    "screensOrSituations": [
+      "Album picker (05, 18)",
+      "create album (26)"
+    ],
+    "paletteNotes": "Cream pages, Plum Ink and lavender cover, Butter and Mint abstract marks."
+  },
+  {
+    "name": "sports-play-collection",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/sports-play-collection.png",
+    "appFile": "apps/client/assets/illustrations/sports-play-collection.png",
+    "purpose": "Sports and play album",
+    "screensOrSituations": [
+      "Album picker (05, 18)",
+      "create album (26)"
+    ],
+    "paletteNotes": "Butter chick, Coral and Cream ball, lavender rope and Plum Ink features."
+  },
+  {
+    "name": "space-collection",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/space-collection.png",
+    "appFile": "apps/client/assets/illustrations/space-collection.png",
+    "purpose": "Space album",
+    "screensOrSituations": [
+      "Album picker (05, 18)",
+      "create album (26)"
+    ],
+    "paletteNotes": "Lavender rocket, Butter window, Coral fins and Mint planet."
+  },
+  {
+    "name": "avatar-bear",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/avatar-bear.png",
+    "appFile": "apps/client/assets/illustrations/avatar-bear.png",
+    "purpose": "Bear profile avatar",
+    "screensOrSituations": [
+      "Child profile (02)",
+      "avatar picker"
+    ],
+    "paletteNotes": "Soft orange bear, warm cream muzzle and ear insets, Plum Ink features."
+  },
+  {
+    "name": "avatar-cat",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/avatar-cat.png",
+    "appFile": "apps/client/assets/illustrations/avatar-cat.png",
+    "purpose": "Cat profile avatar",
+    "screensOrSituations": [
+      "Child profile (02)",
+      "avatar picker"
+    ],
+    "paletteNotes": "Lavender cat, warm cream cheeks, soft Coral ears and Plum Ink features."
+  },
+  {
+    "name": "avatar-owl",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/avatar-owl.png",
+    "appFile": "apps/client/assets/illustrations/avatar-owl.png",
+    "purpose": "Owl profile avatar",
+    "screensOrSituations": [
+      "Child profile (02)",
+      "avatar picker"
+    ],
+    "paletteNotes": "Lavender owl, Cream face patches, Butter beak and Plum Ink features."
+  },
+  {
+    "name": "avatar-panda",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/avatar-panda.png",
+    "appFile": "apps/client/assets/illustrations/avatar-panda.png",
+    "purpose": "Panda profile avatar",
+    "screensOrSituations": [
+      "Child profile (02)",
+      "avatar picker"
+    ],
+    "paletteNotes": "warm cream panda, lavender eye patches, Plum Ink ears and features."
+  },
+  {
+    "name": "avatar-turtle",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/avatar-turtle.png",
+    "appFile": "apps/client/assets/illustrations/avatar-turtle.png",
+    "purpose": "Turtle profile avatar",
+    "screensOrSituations": [
+      "Child profile (02)",
+      "avatar picker"
+    ],
+    "paletteNotes": "Mint turtle, leaf-green markings and shell detail, Plum Ink features."
+  },
+  {
+    "name": "avatar-penguin",
+    "file": "design-handoff/LittleLoop/assets/illustrations/generated/masters/avatar-penguin.png",
+    "appFile": "apps/client/assets/illustrations/avatar-penguin.png",
+    "purpose": "Penguin profile avatar",
+    "screensOrSituations": [
+      "Child profile (02)",
+      "avatar picker"
+    ],
+    "paletteNotes": "Plum Ink penguin, Cream face and Butter beak."
+  }
+]
