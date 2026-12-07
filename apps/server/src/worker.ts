@@ -12,6 +12,12 @@ import { HouseholdLibrary } from "./library/object.ts";
 import { Media } from "./media/bucket.ts";
 import { makeMediaRoute } from "./media/route.ts";
 
+const devSignIn = {
+  name: "littleloop-dev-sign-in",
+  resolveId: (id: string) =>
+    id === "#dev-auth" ? `${import.meta.dirname}/auth/dev/on.ts` : undefined,
+};
+
 /**
  * The whole server: API, auth, private media and the exported web client, on
  * one origin.
@@ -33,16 +39,9 @@ export default class Server extends Workerd.Worker<Server>()(
       },
       // The only way the development sign-in gets into a bundle. Every other
       // stage resolves `#dev-auth` to the empty module (package.json imports).
-      build:
-        stage === "dev"
-          ? {
-              input: {
-                resolve: {
-                  alias: { "#dev-auth": `${import.meta.dirname}/auth/dev/on.ts` },
-                },
-              },
-            }
-          : undefined,
+      // A plugin, not `resolve.alias`: the bundler writes its defaults into a
+      // `resolve` object, which Alchemy then reads as a change on every pass.
+      build: stage === "dev" ? { input: { plugins: [devSignIn] } } : undefined,
     };
   }),
   Effect.gen(function* () {
