@@ -53,8 +53,14 @@ export default class Server extends Workerd.Worker<Server>()(
       apiLayer({
         member,
         ready: Effect.suspend(() => call(auth().ping())),
-        summary: (id) => call(library(id).summary(id)),
-        rename: (id, name) => call(library(id).rename(id, name)),
+        createHousehold: (email) => call(auth().createHousehold(email)),
+        household: (id) => call(library(id).household(id)),
+        saveChild: (id, profile) => call(library(id).saveChild(id, profile)),
+        albums: (id) => call(library(id).albums()),
+        adults: Effect.suspend(() => call(auth().listAdults())),
+        audit: Effect.suspend(() => call(auth().listAudit())),
+        assignHousehold: (actor, email, householdId) =>
+          call(auth().assignHousehold(actor, email, householdId)),
       }),
     );
 

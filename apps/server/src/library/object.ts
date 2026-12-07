@@ -1,5 +1,6 @@
 import * as Workerd from "@alchemy.run/workerd";
 import { SqliteClient } from "@effect/sql-sqlite-do";
+import type { ChildProfile } from "@littleloop/shared";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import type { SqlClient } from "effect/sql";
@@ -18,13 +19,11 @@ export class HouseholdLibrary extends Workerd.DurableObject<HouseholdLibrary>()(
       const run = <A, E>(effect: Effect.Effect<A, E, SqlClient.SqlClient>) =>
         effect.pipe(Effect.provide(context), Effect.orDie);
 
-      const summary = (householdId: string) =>
-        run(Repository.summary(householdId, migrations.records.length));
-
       return {
-        summary,
-        rename: (householdId: string, name: string) =>
-          run(Repository.rename(householdId, name)).pipe(Effect.andThen(summary(householdId))),
+        household: (householdId: string) => run(Repository.household(householdId)),
+        saveChild: (householdId: string, profile: ChildProfile | null) =>
+          run(Repository.saveChild(householdId, profile)),
+        albums: () => run(Repository.albums()),
         findMedia: (id: string) => run(Repository.findMedia(id)),
         putMedia: (media: Repository.MediaRecord) => run(Repository.putMedia(media)),
       };
