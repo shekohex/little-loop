@@ -1,0 +1,20 @@
+POST /api/admin/sprites on the dev stage, as the server admin unless said otherwise.
+
+atlas-too-large        {"reason":"image-too-large","detail":"big.png is 5000x5000"}  HTTP 422
+bad-schema             {"reason":"bad-manifest","detail":"Expected \"littleloop.spritepack/1\"\n  at [\"format\"]"}  HTTP 422
+bad-slot               {"reason":"bad-manifest","detail":"unknown slot mascot.idel"}  HTTP 422
+fake-image             {"reason":"bad-image","detail":"elephant-idle-blink.webp is not a PNG or WebP picture"}  HTTP 422
+nested-folder          {"reason":"unsafe-path","detail":"evil/inner.webp"}  HTTP 422
+no-manifest            {"reason":"missing-manifest","detail":"no pack.json at the root of the zip"}  HTTP 422
+non-image-file         {"reason":"unexpected-file","detail":"run.sh"}  HTTP 422
+not-a-zip              {"reason":"not-a-zip","detail":""}  HTTP 422
+oversize               {"reason":"too-large","detail":"22020100 bytes"}  HTTP 413
+path-traversal         {"reason":"unsafe-path","detail":"../../etc/escape.webp"}  HTTP 422
+size-mismatch          {"reason":"size-mismatch","detail":"elephant-idle-blink.webp is 2048x1024; idle needs 4096x512"}  HTTP 422
+svg-as-png             {"reason":"bad-image","detail":"art.png is not a PNG or WebP picture"}  HTTP 422
+too-many-files         {"reason":"too-many-files","detail":"62 files"}  HTTP 422
+too-many-frames        {"reason":"bad-manifest","detail":"Expected a value between 1 and 64\n  at [\"animations\"][\"idle\"][\"frames\"]"}  HTTP 422
+zip-bomb-lying         {"reason":"expands-too-much","detail":"elephant-idle-blink.webp lies about its size"}  HTTP 422
+zip-bomb               {"reason":"expands-too-much","detail":"elephant-idle-blink.webp: 1073741824 bytes"}  HTTP 422
+same-version-again     {"reason":"version-exists","detail":"spike-friends@1"}  HTTP 409
+no-session             {"_tag":"Unauthorized"}  HTTP 401
