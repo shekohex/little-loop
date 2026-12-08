@@ -96,8 +96,11 @@ export function SmallButton({
   icon,
   look = "outline",
   disabled = false,
+  describes,
 }: {
   label: string;
+  /** Read aloud instead, when the label alone doesn't say which one. */
+  describes?: string;
   onPress: () => void;
   icon?: IconName;
   look?: "primary" | "outline" | "danger";
@@ -109,7 +112,7 @@ export function SmallButton({
   return (
     <Pressable
       role="button"
-      aria-label={label}
+      aria-label={describes ?? label}
       aria-disabled={disabled}
       disabled={disabled}
       onPress={onPress}
