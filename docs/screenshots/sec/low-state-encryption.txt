@@ -1,0 +1,11 @@
+# Alchemy state encryption. The scan reads the state files and prints counts only.
+## before (prod state as deployed by the old code)
+prod: secrets in plaintext fields: 39, sealed: 0
+  GOOGLE_CLIENT_SECRET readable anywhere in the state: True
+  CLOUDFLARE_API_TOKEN readable anywhere in the state: False
+  ALCHEMY_STATE_PASSPHRASE readable anywhere in the state: False
+## dev after turning it on
+dev: secrets in plaintext fields: 0, sealed: 52
+  GOOGLE_CLIENT_SECRET readable anywhere in the state: False
+  CLOUDFLARE_API_TOKEN readable anywhere in the state: False
+  ALCHEMY_STATE_PASSPHRASE readable anywhere in the state: False

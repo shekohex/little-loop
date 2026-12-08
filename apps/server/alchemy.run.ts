@@ -10,6 +10,7 @@ import * as Docker from "@alchemy.run/docker";
 import * as Workerd from "@alchemy.run/workerd";
 import * as Alchemy from "alchemy";
 import * as Output from "alchemy/Output";
+import { passphraseEncryption } from "alchemy/State/PassphraseEncryption";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -30,7 +31,8 @@ export default Alchemy.Stack(
   "LittleLoop",
   {
     providers: Layer.mergeAll(Docker.providers(), Workerd.providers(), Cloudflare.providers()),
-    state: Alchemy.localState(),
+    // The secrets in it are sealed with `ALCHEMY_STATE_PASSPHRASE`.
+    state: Alchemy.localState().pipe(Layer.provide(passphraseEncryption()), Layer.orDie),
   },
   Effect.gen(function* () {
     const server = yield* Server;
