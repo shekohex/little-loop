@@ -56,10 +56,6 @@ msgstr "{processing, plural, one {# video is being prepared} other {# videos are
 msgid "{publishedCount, plural, one {# published} other {# published}}"
 msgstr "{publishedCount, plural, one {# published} other {# published}}"
 
-#: ../../apps/client/src/importing/words.ts
-msgid "{source} may have changed or be refusing downloads. Try again later, or upload the file yourself."
-msgstr "{source} may have changed or be refusing downloads. Try again later, or upload the file yourself."
-
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "{usedText} used, {freeText} free"
 msgstr "{usedText} used, {freeText} free"
@@ -364,6 +360,10 @@ msgstr "Continue upload"
 #: ../../apps/client/src/app/setup/pin.tsx
 msgid "Continue with Google"
 msgstr "Continue with Google"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Couldn't fetch this one"
+msgstr "Couldn't fetch this one"
 
 #: ../../apps/client/src/components/ChoosePin.tsx
 msgid "Couldn't save the PIN on this device. Try again."
@@ -1345,10 +1345,6 @@ msgstr "The server couldn't store the file. Check its free space and try again."
 msgid "The server dashboard is only for the server administrator."
 msgstr "The server dashboard is only for the server administrator."
 
-#: ../../apps/client/src/importing/words.ts
-msgid "The site didn't give us the video"
-msgstr "The site didn't give us the video"
-
 #: ../../apps/client/src/components/words.ts
 msgid "The video file seems to be damaged. Try another copy of it."
 msgstr "The video file seems to be damaged. Try another copy of it."
@@ -1704,6 +1700,10 @@ msgstr "You can leave this screen. The server carries on."
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 msgid "You can review and edit the details in your Library."
 msgstr "You can review and edit the details in your Library."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "You can save it on your phone and upload it instead. {source} may also let us have it later."
+msgstr "You can save it on your phone and upload it instead. {source} may also let us have it later."
 
 #: ../../apps/client/src/components/Status.tsx
 msgid "You can't open this page"

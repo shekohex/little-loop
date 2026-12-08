@@ -234,7 +234,8 @@ export default function ImportStatus() {
           )}
           {entry.state === "failed" && (
             <>
-              {entry.canRetry && (
+              {/* A site that refuses us: the file itself is the way through. */}
+              {entry.canRetry && entry.failure !== "provider" && (
                 <Button
                   label={<Trans>Try again</Trans>}
                   icon={(color) => <Icon name="replay" color={color} />}
@@ -243,11 +244,20 @@ export default function ImportStatus() {
                 />
               )}
               <Button
-                look={entry.canRetry ? "outline" : "primary"}
+                look={entry.canRetry && entry.failure !== "provider" ? "outline" : "primary"}
                 label={<Trans>Upload a file instead</Trans>}
                 icon={(color) => <Icon name="upload" color={color} />}
                 onPress={() => router.replace("/add-video")}
               />
+              {entry.canRetry && entry.failure === "provider" && (
+                <Button
+                  look="outline"
+                  label={<Trans>Try again</Trans>}
+                  icon={(color) => <Icon name="replay" color={color} />}
+                  busy={busy}
+                  onPress={() => act(() => api.retryImport(householdId, entry.id))}
+                />
+              )}
               <Button look="quiet" label={<Trans>Remove from the list</Trans>} onPress={discard} />
             </>
           )}

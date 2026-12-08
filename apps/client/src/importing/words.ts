@@ -48,8 +48,8 @@ export const useImportFailure = () => {
         };
       case "provider":
         return {
-          title: t`The site didn't give us the video`,
-          detail: t`${source} may have changed or be refusing downloads. Try again later, or upload the file yourself.`,
+          title: t`Couldn't fetch this one`,
+          detail: t`You can save it on your phone and upload it instead. ${source} may also let us have it later.`,
         };
       case "network":
         return {

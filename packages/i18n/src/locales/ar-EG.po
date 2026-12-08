@@ -56,10 +56,6 @@ msgstr "{processing, plural, zero {مفيش فيديوهات بتتجهّز} one
 msgid "{publishedCount, plural, one {# published} other {# published}}"
 msgstr "{publishedCount, plural, zero {ولا واحد منشور} one {واحد منشور} two {اتنين منشورين} few {# منشورين} many {# منشور} other {# منشور}}"
 
-#: ../../apps/client/src/importing/words.ts
-msgid "{source} may have changed or be refusing downloads. Try again later, or upload the file yourself."
-msgstr "ممكن {source} يكون اتغيّر أو رافض التحميل. جرّب بعدين، أو ارفع الملف بنفسك."
-
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "{usedText} used, {freeText} free"
 msgstr "مستخدم {usedText}، وفاضي {freeText}"
@@ -364,6 +360,10 @@ msgstr "كمّل الرفع"
 #: ../../apps/client/src/app/setup/pin.tsx
 msgid "Continue with Google"
 msgstr "المتابعة باستخدام Google"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Couldn't fetch this one"
+msgstr "معرفناش نجيب الفيديو ده"
 
 #: ../../apps/client/src/components/ChoosePin.tsx
 msgid "Couldn't save the PIN on this device. Try again."
@@ -1345,10 +1345,6 @@ msgstr "السيرفر ما قدرش يخزّن الملف. اتأكد من ال
 msgid "The server dashboard is only for the server administrator."
 msgstr "لوحة تحكم السيرفر لمدير السيرفر بس."
 
-#: ../../apps/client/src/importing/words.ts
-msgid "The site didn't give us the video"
-msgstr "الموقع ما ادّاناش الفيديو"
-
 #: ../../apps/client/src/components/words.ts
 msgid "The video file seems to be damaged. Try another copy of it."
 msgstr "ملف الفيديو شكله تالف. جرّب نسخة تانية منه."
@@ -1704,6 +1700,10 @@ msgstr "ممكن تسيب الشاشة دي، السيرفر هيكمّل."
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 msgid "You can review and edit the details in your Library."
 msgstr "تقدر تراجع التفاصيل وتعدّلها من المكتبة."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "You can save it on your phone and upload it instead. {source} may also let us have it later."
+msgstr "تقدر تحفظه على موبايلك وترفعه بدل كده. وممكن {source} يسمح لنا بيه بعدين."
 
 #: ../../apps/client/src/components/Status.tsx
 msgid "You can't open this page"
