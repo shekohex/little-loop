@@ -62,16 +62,16 @@ Links can be imported from YouTube, Instagram and Facebook Reels. Nothing needs
 setting up. Optional, and described in
 [docs/decisions.md](docs/decisions.md#importing-links):
 
-| Variable                | What it does                                                    |
-| ----------------------- | --------------------------------------------------------------- |
-| `IMPORT_MAX_BYTES`      | Largest imported file, 1 GiB                                    |
-| `IMPORT_MAX_SECONDS`    | Longest imported video, 3600                                    |
-| `IMPORT_WALL_SECONDS`   | Longest one download may take, 900                              |
-| `YT_SESSION_ENABLED`    | `1` runs a proof-of-origin token server for YouTube             |
-| `YT_STEPS`              | Restricts and reorders the ways YouTube is asked                |
-| `IMPORT_COOKIES_SECRET` | Name of a Docker secret with cookies for a throwaway account    |
-| `IMPORT_PROXY_SECRET`   | Name of a Docker secret with the address of an outbound proxy   |
-| `IMPORT_DEV_HOSTS`      | `dev` only: HTTPS hosts a file may also be fetched from         |
+| Variable                | What it does                                                  |
+| ----------------------- | ------------------------------------------------------------- |
+| `IMPORT_MAX_BYTES`      | Largest imported file, 1 GiB                                  |
+| `IMPORT_MAX_SECONDS`    | Longest imported video, 3600                                  |
+| `IMPORT_WALL_SECONDS`   | Longest one download may take, 900                            |
+| `YT_SESSION_ENABLED`    | `1` runs a proof-of-origin token server for YouTube           |
+| `YT_STEPS`              | Restricts and reorders the ways YouTube is asked              |
+| `IMPORT_COOKIES_SECRET` | Name of a Docker secret with cookies for a throwaway account  |
+| `IMPORT_PROXY_SECRET`   | Name of a Docker secret with the address of an outbound proxy |
+| `IMPORT_DEV_HOSTS`      | `dev` only: HTTPS hosts a file may also be fetched from       |
 
 After changing UI text: `pnpm --filter @littleloop/i18n run extract`, translate
 the new entries in `packages/i18n/src/locales/ar-EG.po`.
