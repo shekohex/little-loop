@@ -103,6 +103,14 @@ Two things hold state, and a backup needs both:
 - `apps/server/.alchemy/`: Alchemy's state, including generated secrets and the
   names of the resources it owns. Without it, a deploy creates an empty volume.
 
+The store keeps object metadata in extended attributes, so copy the volume with
+them. BusyBox `tar` (Alpine) drops them; GNU `tar` keeps them:
+
+```sh
+docker run --rm -v <volume>:/v:ro -v "$PWD":/out debian:stable-slim \
+  tar --xattrs --xattrs-include='*' -C /v -cf /out/statedata.tar .
+```
+
 `alchemy destroy` deletes the volume.
 
 The swarm publishes the app port and a token-protected admin port on every
