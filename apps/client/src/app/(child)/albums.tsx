@@ -47,7 +47,7 @@ function Gate({ onPlum = false }: { onPlum?: boolean }) {
       onPress={() => router.push("/unlock")}
     >
       <Icon name="lockKeyhole" />
-      <Txt size="supporting" weight="label">
+      <Txt size="supporting" weight="label" style={styles.gateLabel}>
         <Trans>Adult gate</Trans>
       </Txt>
     </Pressable>
@@ -227,7 +227,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.m,
     borderRadius: radii.control,
     backgroundColor: "#FFE58A80",
+    minWidth: 168,
   },
+  // Room to spare: drawn again after the PIN screen, Android can wrap a label
+  // that only just fits, and its second word is lost.
+  gateLabel: { flexGrow: 1, textAlign: "center" },
   gateOnPlum: { backgroundColor: colors.brandButter },
   offline: {
     flexDirection: "row",
