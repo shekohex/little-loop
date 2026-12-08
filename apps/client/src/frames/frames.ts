@@ -6,7 +6,7 @@ export interface Still {
   /** For showing it. */
   readonly uri: string;
   /** What gets sent if the parent picks it. */
-  readonly picture: Blob;
+  readonly picture: Blob | Uint8Array<ArrayBuffer>;
 }
 
 export interface Frames {

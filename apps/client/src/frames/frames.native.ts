@@ -1,13 +1,64 @@
-export interface Still {
-  readonly uri: string;
-  readonly picture: Blob;
-}
+/**
+ * Android: stills from a video, taken by the system's frame reader from the
+ * private stream, which is only read where a frame is wanted.
+ */
+import { File } from "expo-file-system";
+import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
+import { createVideoPlayer, type VideoPlayer } from "expo-video";
+import { privateSource } from "../api/media";
+import type { Frames, Still } from "./frames.ts";
 
-export interface Frames {
-  readonly seconds: number;
-  readonly at: (seconds: number) => Promise<Still | null>;
-  readonly close: () => void;
-}
+export type { Frames, Still };
 
-/** Taking frames in the app comes with the Android build; a picture can be uploaded. */
-export const openFrames = async (_path: string): Promise<Frames | null> => null;
+const longestSide = 720;
+const patienceMs = 20_000;
+
+/** The length, once the player knows it; `null` if the video will not open. */
+const lengthOf = (player: VideoPlayer) =>
+  new Promise<number | null>((done) => {
+    const finish = (seconds: number | null) => {
+      clearTimeout(patience);
+      listener.remove();
+      done(seconds);
+    };
+    const patience = setTimeout(() => finish(null), patienceMs);
+    const listener = player.addListener("statusChange", ({ status }) => {
+      if (status === "readyToPlay") finish(player.duration);
+      else if (status === "error") finish(null);
+    });
+  });
+
+export const openFrames = async (path: string): Promise<Frames | null> => {
+  // Never played or shown: it only holds the source and its credential.
+  const player = createVideoPlayer(null);
+  const length = lengthOf(player);
+  await player.replaceAsync(privateSource(path));
+  const seconds = await length;
+  if (!seconds) {
+    player.release();
+    return null;
+  }
+  const made: File[] = [];
+  let closed = false;
+
+  return {
+    seconds,
+    at: async (at) => {
+      const [frame] = await player.generateThumbnailsAsync(at, {
+        maxWidth: longestSide,
+        maxHeight: longestSide,
+      });
+      if (!frame || closed) return null;
+      const image = await ImageManipulator.manipulate(frame).renderAsync();
+      const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.9 });
+      const file = new File(saved.uri);
+      made.push(file);
+      return { uri: saved.uri, picture: await file.bytes() };
+    },
+    close: () => {
+      closed = true;
+      player.release();
+      for (const file of made) if (file.exists) file.delete();
+    },
+  };
+};

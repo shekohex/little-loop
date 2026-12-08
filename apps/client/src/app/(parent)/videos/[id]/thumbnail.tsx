@@ -29,7 +29,13 @@ interface Moment extends Still {
   readonly seconds: number;
 }
 
-function FramePicker({ video, onUse }: { video: Video; onUse: (picture: Blob) => void }) {
+function FramePicker({
+  video,
+  onUse,
+}: {
+  video: Video;
+  onUse: (picture: Still["picture"]) => void;
+}) {
   const { t } = useLingui();
   const [frames, setFrames] = useState<Frames | "opening" | "unavailable">("opening");
   const [offered, setOffered] = useState<Moment[]>([]);
@@ -124,7 +130,8 @@ function FramePicker({ video, onUse }: { video: Video; onUse: (picture: Blob) =>
         onChange={scrub}
       />
       <Txt size="supporting" style={styles.centred}>
-        {duration(position * 1000)} / {duration(frames.seconds * 1000)}
+        {/* Left to right like the timeline above it, in both languages. */}
+        {`\u2066${duration(position * 1000)} / ${duration(frames.seconds * 1000)}\u2069`}
       </Txt>
       {chosen && (
         <>
