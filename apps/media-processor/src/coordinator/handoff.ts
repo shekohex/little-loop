@@ -84,6 +84,7 @@ const readResult = (value: unknown, received: ReadonlySet<OutputName>): TaskResu
 const outputLimit = (name: OutputName, maxBytes: number) => {
   if (name === "answer.json") return 64 * 1024;
   if (name === "thumbnail.jpg") return 8 * 1024 ** 2;
+  if (name.startsWith("atlas-")) return 20 * 1024 ** 2;
   return maxBytes * 2 + 64 * 1024 ** 2;
 };
 
@@ -201,7 +202,7 @@ export const makeHandoff = async (socket: string) => {
     if (lane && request.method === "GET") return ask(lane, request, response);
 
     const [, id, action, name] =
-      /^\/tasks\/([\w-]+)\/(inputs|result|outputs)(?:\/([\w.]+))?$/.exec(path) ?? [];
+      /^\/tasks\/([\w-]+)\/(inputs|result|outputs)(?:\/([\w.-]+))?$/.exec(path) ?? [];
     const pending = lanes.map((known) => running[known]).find((task) => task?.task.id === id);
     const token = (request.headers.authorization ?? "").replace(/^Bearer /, "");
     if (!pending || !sameToken(token, pending.task.token)) return end(404);

@@ -3,7 +3,7 @@
  * the coordinator, and the coordinator to the decoder.
  */
 
-export type JobKind = "ingest" | "thumbnail" | "probe" | "download";
+export type JobKind = "ingest" | "thumbnail" | "probe" | "download" | "sprites";
 
 export interface Limits {
   readonly maxBytes: number;
@@ -48,9 +48,10 @@ export interface JobSettings {
  *
  * - `video`, `image`: turn an input into what devices can show;
  * - `mux`: put a downloaded picture and sound into one MP4;
- * - `script`: run a piece of a site's script, which only here is harmless.
+ * - `script`: run a piece of a site's script, which only here is harmless;
+ * - `pack`: open a sprite pack's zip and re-encode its pictures.
  */
-export const lanes = ["video", "image", "mux", "script"] as const;
+export const lanes = ["video", "image", "mux", "script", "pack"] as const;
 export type Lane = (typeof lanes)[number];
 
 export interface Task {
@@ -63,8 +64,20 @@ export interface Task {
   readonly limits: Pick<Limits, "maxBytes" | "maxDurationSeconds">;
 }
 
-export const outputNames = ["video.mp4", "thumbnail.jpg", "muxed.mp4", "answer.json"] as const;
-export type OutputName = (typeof outputNames)[number];
+export type OutputName =
+  | "video.mp4"
+  | "thumbnail.jpg"
+  | "muxed.mp4"
+  | "answer.json"
+  | `atlas-${number}.webp`;
+export const outputNames: ReadonlyArray<OutputName> = [
+  "video.mp4",
+  "thumbnail.jpg",
+  "muxed.mp4",
+  "answer.json",
+  // A sprite pack has at most 32 pictures.
+  ...Array.from({ length: 32 }, (_, number) => `atlas-${number}.webp` as const),
+];
 
 export const failures = [
   "unsupported-format",
@@ -105,4 +118,5 @@ export const taskSeconds: Record<Lane, number> = {
   image: 60,
   mux: 10 * 60,
   script: 30,
+  pack: 5 * 60,
 };
