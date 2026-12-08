@@ -1,26 +1,53 @@
-/** What the processor and the server say to each other, and nothing else. */
+/**
+ * What the processor's parts say to each other, and nothing else: the server to
+ * the coordinator, and the coordinator to the decoder.
+ */
 
-export type JobKind = "ingest" | "thumbnail";
+export type JobKind = "ingest" | "thumbnail" | "probe" | "download";
+
+export interface Limits {
+  readonly maxBytes: number;
+  readonly maxDurationSeconds: number;
+  /** For going out to a site: start to end. */
+  readonly wallSeconds: number;
+}
 
 export interface Job {
   readonly kind: JobKind;
   readonly householdId: string;
   readonly videoId: string;
-  /** Proof that this processor still owns the job. */
-  readonly lease: string;
+  /** Opens this job's source and outputs, and nothing else. */
+  readonly token: string;
   readonly sourceBytes: number;
-  readonly limits: { readonly maxBytes: number; readonly maxDurationSeconds: number };
+  readonly limits: Limits;
+  readonly link: { readonly source: string; readonly ref: string } | null;
 }
 
-export type Failure =
-  | "unsupported-format"
-  | "damaged"
-  | "no-video"
-  | "too-large"
-  | "too-long"
-  | "timeout"
-  | "storage"
-  | "internal";
+/** The decoder has one lane per kind, so a long video never holds up a picture. */
+export type Lane = "video" | "image";
+
+export interface Task {
+  readonly id: string;
+  /** Opens this task's source and outputs on the hand-over socket. */
+  readonly token: string;
+  readonly kind: Lane;
+  readonly limits: Pick<Limits, "maxBytes" | "maxDurationSeconds">;
+}
+
+export const outputNames = ["video.mp4", "thumbnail.jpg"] as const;
+export type OutputName = (typeof outputNames)[number];
+
+export const failures = [
+  "unsupported-format",
+  "damaged",
+  "no-video",
+  "too-large",
+  "too-long",
+  "timeout",
+  "storage",
+  "internal",
+] as const;
+export type Failure = (typeof failures)[number];
 
 export interface VideoResult {
   readonly durationMs: number;
@@ -35,8 +62,13 @@ export type TaskResult =
   | {
       readonly ok: true;
       /** Files in the work directory to store, by output name. */
-      readonly outputs: ReadonlyArray<"video.mp4" | "thumbnail.jpg">;
+      readonly outputs: ReadonlyArray<OutputName>;
       readonly video?: VideoResult;
       readonly note: string;
     }
   | { readonly ok: false; readonly failure: Failure; readonly detail: string };
+
+export const handoffSocket = "/handoff/coordinator.sock";
+
+/** Wall-clock limit for one task in the decoder. */
+export const taskSeconds: Record<Lane, number> = { video: 30 * 60, image: 60 };
