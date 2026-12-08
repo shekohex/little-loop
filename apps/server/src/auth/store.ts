@@ -1,7 +1,8 @@
 import { BetterAuth, Database } from "@alchemy.run/better-auth";
 import * as Workerd from "@alchemy.run/workerd";
 import { SqliteClient } from "@effect/sql-sqlite-do";
-import type { Member } from "@littleloop/shared";
+import type { Member, NewDevice, PairRequest } from "@littleloop/shared";
+import type { Locale } from "@littleloop/shared/locale";
 import * as Alchemy from "alchemy";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
@@ -11,6 +12,7 @@ import * as Redacted from "effect/Redacted";
 import type { SqlClient } from "effect/sql";
 import { devAuth } from "#dev-auth";
 import { publicOrigin } from "../config.ts";
+import * as Devices from "../devices/repository.ts";
 import {
   assignHousehold,
   ensureOwnHousehold,
@@ -19,6 +21,8 @@ import {
   listAudit,
   listEntries,
   parseEmailList,
+  readLocale,
+  saveLocale,
   syncEnvAdmins,
 } from "./allowlist.ts";
 import { durableObjectDialect } from "./dialect.ts";
@@ -98,6 +102,18 @@ export class AuthStore extends Workerd.DurableObject<AuthStore>()(
       yield* run(syncEnvAdmins(adminEmails));
       if (dev) yield* run(dev.seed);
 
+      /** The sign-in behind these headers, if its owner is still welcome. */
+      const signedIn = (headers: Array<[string, string]>) =>
+        Effect.gen(function* () {
+          const session = yield* betterAuth.getSession(new Headers(headers)).pipe(Effect.orDie);
+          if (!session) return null;
+          const { user } = session;
+          const entry = yield* Effect.promise(() =>
+            sql.runPromise(admit(user.email, user.emailVerified)),
+          );
+          return entry ? { user, entry, session: session.session } : null;
+        });
+
       return {
         /** `/api/auth/*`, handled by Better Auth. */
         fetch: betterAuth.fetch,
@@ -109,14 +125,10 @@ export class AuthStore extends Workerd.DurableObject<AuthStore>()(
          */
         getMember: (headers: Array<[string, string]>) =>
           Effect.gen(function* () {
-            const session = yield* betterAuth.getSession(new Headers(headers)).pipe(Effect.orDie);
-            if (!session) return null;
-            const { user } = session;
-            const entry = yield* Effect.promise(() =>
-              sql.runPromise(admit(user.email, user.emailVerified)),
-            );
-            if (!entry) return null;
-            const signedInAt = new Date(session.session.createdAt).getTime();
+            const found = yield* signedIn(headers);
+            if (!found) return null;
+            const { user, entry, session } = found;
+            const signedInAt = new Date(session.createdAt).getTime();
             const member: Member = {
               userId: user.id,
               email: entry.email,
@@ -125,9 +137,43 @@ export class AuthStore extends Workerd.DurableObject<AuthStore>()(
               householdId: entry.householdId,
               signedInAt,
               signInAgeSeconds: Math.max(0, Math.round((Date.now() - signedInAt) / 1000)),
+              locale: yield* run(readLocale(entry.email)),
             };
             return member;
           }),
+        saveLocale: (email: string, locale: Locale) => run(saveLocale(email, locale)),
+
+        createPairingCode: (householdId: string, createdBy: string) =>
+          run(Devices.createPairingCode(householdId, createdBy)),
+        claimPairingCode: (request: PairRequest, source: string) =>
+          run(
+            Devices.claimPairingCode(
+              request.code,
+              { name: request.name, platform: request.platform },
+              source,
+            ),
+          ),
+        createOwnDevice: (
+          headers: Array<[string, string]>,
+          householdId: string,
+          device: NewDevice,
+        ) =>
+          Effect.gen(function* () {
+            const found = yield* signedIn(headers);
+            if (found?.entry.householdId !== householdId) return null;
+            return yield* run(Devices.createOwnDevice(householdId, found.session.id, device));
+          }),
+        findDevice: (token: string) => run(Devices.findDevice(token)),
+        forgetDevice: (token: string) => run(Devices.forgetDevice(token)),
+        listDevices: (headers: Array<[string, string]>, householdId: string) =>
+          Effect.gen(function* () {
+            const found = yield* signedIn(headers);
+            return yield* run(Devices.listDevices(householdId, found?.session.id ?? null));
+          }),
+        renameDevice: (householdId: string, deviceId: string, name: string) =>
+          run(Devices.renameDevice(householdId, deviceId, name)),
+        revokeDevice: (householdId: string, deviceId: string) =>
+          run(Devices.revokeDevice(householdId, deviceId)),
 
         createHousehold: (email: string) => run(ensureOwnHousehold(email)),
         listAdults: () => run(listEntries()),

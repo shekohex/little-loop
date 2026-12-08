@@ -1,9 +1,10 @@
 /**
- * The only way private media leaves the server: a session, then a lookup in the
- * caller's own household, then the bytes. Under `/api/child` only published
- * videos exist at all.
+ * The only way private media leaves the server: who is asking, then a lookup in
+ * their own household, then the bytes. Parents use their session. Under
+ * `/api/child` only a device credential counts, and only published videos exist
+ * at all.
  */
-import type { Member } from "@littleloop/shared";
+import type { DeviceSession, Member } from "@littleloop/shared";
 import * as Effect from "effect/Effect";
 import { HttpServerRequest, HttpServerResponse } from "effect/http";
 import type { MediaBackend } from "./backend.ts";
@@ -33,6 +34,7 @@ const problem = (status: number, headers: Record<string, string> = {}) =>
 export const makeMediaRoute = (
   backend: MediaBackend,
   member: Effect.Effect<Member | null, never, HttpServerRequest.HttpServerRequest>,
+  device: Effect.Effect<DeviceSession | null, never, HttpServerRequest.HttpServerRequest>,
 ) => {
   const { bucket, library } = backend;
 
@@ -43,7 +45,7 @@ export const makeMediaRoute = (
         return problem(405, { Allow: "GET, HEAD" });
       }
 
-      const caller = yield* member;
+      const caller = path.audience === "child" ? yield* device : yield* member;
       if (!caller) return problem(401);
       const { householdId } = caller;
       if (!householdId) return problem(403);

@@ -47,3 +47,16 @@ export class ConfirmationRequired extends Schema.TaggedError<ConfirmationRequire
   },
   { httpApiStatus: 409 },
 ) {}
+
+/** Wrong, expired or already used: which of these is not said. */
+export class PairingRejected extends Schema.TaggedError<PairingRejected>()(
+  "PairingRejected",
+  {},
+  { httpApiStatus: 404 },
+) {}
+
+export class TooManyAttempts extends Schema.TaggedError<TooManyAttempts>()(
+  "TooManyAttempts",
+  {},
+  { httpApiStatus: 429 },
+) {}

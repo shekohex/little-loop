@@ -3,18 +3,24 @@ import {
   Authentication,
   type ChildProfile,
   Conflict,
+  CurrentDevice,
   CurrentMember,
+  type Device,
+  DeviceAuthentication,
+  type DeviceSession,
   Forbidden,
   type Household,
   type ListedAdult,
   LittleLoopApi,
   type Member,
   NotFound,
+  type PairingCode,
   serverApiVersion,
   serverName,
   serverVersion,
   Unauthorized,
 } from "@littleloop/shared";
+import type { Locale } from "@littleloop/shared/locale";
 import * as Effect from "effect/Effect";
 import { HttpServer, type HttpServerRequest } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
@@ -25,6 +31,18 @@ import type { Uploads } from "./media/uploads.ts";
 /** What the API needs from the Durable Objects and the media features. */
 export interface ApiBackend {
   readonly member: Effect.Effect<Member | null, never, HttpServerRequest.HttpServerRequest>;
+  readonly device: Effect.Effect<DeviceSession | null, never, HttpServerRequest.HttpServerRequest>;
+  readonly saveLocale: (email: string, locale: Locale) => Effect.Effect<unknown>;
+  readonly pairingCode: (householdId: string, createdBy: string) => Effect.Effect<PairingCode>;
+  readonly devices: (
+    householdId: string,
+  ) => Effect.Effect<ReadonlyArray<Device>, never, HttpServerRequest.HttpServerRequest>;
+  readonly renameDevice: (
+    householdId: string,
+    deviceId: string,
+    name: string,
+  ) => Effect.Effect<boolean>;
+  readonly revokeDevice: (householdId: string, deviceId: string) => Effect.Effect<boolean>;
   readonly ready: Effect.Effect<unknown>;
   readonly createHousehold: (email: string) => Effect.Effect<string>;
   readonly household: (householdId: string) => Effect.Effect<Household>;
@@ -83,6 +101,14 @@ export const apiLayer = (backend: ApiBackend) => {
     }),
   );
 
+  const deviceAuthentication = Layer.succeed(DeviceAuthentication)((httpEffect) =>
+    Effect.gen(function* () {
+      const device = yield* backend.device;
+      if (!device) return yield* new Unauthorized();
+      return yield* Effect.provideService(httpEffect, CurrentDevice, device);
+    }),
+  );
+
   const system = HttpApiBuilder.group(LittleLoopApi, "system", (handlers) =>
     handlers
       .handle("health", () => Effect.as(backend.ready, { status: "ok" as const }))
@@ -96,7 +122,41 @@ export const apiLayer = (backend: ApiBackend) => {
   );
 
   const session = HttpApiBuilder.group(LittleLoopApi, "session", (handlers) =>
-    handlers.handle("me", () => CurrentMember),
+    handlers
+      .handle("me", () => CurrentMember)
+      .handle("saveLocale", ({ payload }) =>
+        Effect.flatMap(CurrentMember, (member) =>
+          Effect.asVoid(backend.saveLocale(member.email, payload.locale)),
+        ),
+      ),
+  );
+
+  const done = (ok: boolean) => (ok ? Effect.void : Effect.fail(new NotFound()));
+
+  const devices = HttpApiBuilder.group(LittleLoopApi, "devices", (handlers) =>
+    handlers
+      .handle("pairingCode", ({ params }) =>
+        Effect.gen(function* () {
+          const id = yield* ownHousehold(params.householdId);
+          const { email } = yield* CurrentMember;
+          return yield* backend.pairingCode(id, email);
+        }),
+      )
+      .handle("list", ({ params }) =>
+        Effect.flatMap(ownHousehold(params.householdId), backend.devices),
+      )
+      .handle("rename", ({ params, payload }) =>
+        ownHousehold(params.householdId).pipe(
+          Effect.flatMap((id) => backend.renameDevice(id, params.deviceId, payload.name)),
+          Effect.flatMap(done),
+        ),
+      )
+      .handle("revoke", ({ params }) =>
+        ownHousehold(params.householdId).pipe(
+          Effect.flatMap((id) => backend.revokeDevice(id, params.deviceId)),
+          Effect.flatMap(done),
+        ),
+      ),
   );
 
   const household = HttpApiBuilder.group(LittleLoopApi, "household", (handlers) =>
@@ -236,11 +296,7 @@ export const apiLayer = (backend: ApiBackend) => {
 
   const child = HttpApiBuilder.group(LittleLoopApi, "child", (handlers) =>
     handlers.handle("feed", () =>
-      Effect.gen(function* () {
-        const { householdId } = yield* CurrentMember;
-        if (!householdId) return yield* new Forbidden();
-        return yield* backend.library(householdId).childFeed();
-      }),
+      Effect.flatMap(CurrentDevice, ({ householdId }) => backend.library(householdId).childFeed()),
     ),
   );
 
@@ -263,8 +319,8 @@ export const apiLayer = (backend: ApiBackend) => {
   );
 
   return HttpApiBuilder.layer(LittleLoopApi).pipe(
-    Layer.provide([system, session, household, videos, uploads, albums, child, admin]),
-    Layer.provide(authentication),
+    Layer.provide([system, session, household, videos, uploads, albums, child, devices, admin]),
+    Layer.provide([authentication, deviceAuthentication]),
     Layer.provide(HttpServer.layerServices),
   );
 };
