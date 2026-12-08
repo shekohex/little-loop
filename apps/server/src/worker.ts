@@ -36,6 +36,15 @@ import { ProcessorToken } from "./media/token.ts";
 import { makeUploads } from "./media/uploads.ts";
 
 /**
+ * What these answers say is private, and the Android HTTP client writes to disk
+ * whatever it is not told to forget, where a revoked device would keep it.
+ */
+const unstored = (response: HttpServerResponse.HttpServerResponse) =>
+  response.headers["cache-control"]
+    ? response
+    : HttpServerResponse.setHeader(response, "Cache-Control", "no-store");
+
+/**
  * The whole server: API, auth, private media and the exported web client, on
  * one origin.
  */
@@ -229,7 +238,7 @@ export default class Server extends Workerd.Worker<Server>()(
         const { pathname } = url;
 
         // Better Auth runs inside its store and applies its own origin checks.
-        if (pathname.startsWith("/api/auth/")) return yield* auth().fetch(request);
+        if (pathname.startsWith("/api/auth/")) return unstored(yield* auth().fetch(request));
         if (pathname.startsWith("/api/internal/")) return yield* processor(url);
 
         // Cookies are `SameSite=Lax`, which still trusts sibling subdomains, so
@@ -244,11 +253,11 @@ export default class Server extends Workerd.Worker<Server>()(
         const wanted = mediaPath(pathname);
         if (wanted) return yield* serveMedia(wanted);
 
-        return (
+        return unstored(
           (yield* adminRoutes(url)) ??
-          (yield* deviceRoutes(url)) ??
-          (yield* receive(url)) ??
-          (yield* api)
+            (yield* deviceRoutes(url)) ??
+            (yield* receive(url)) ??
+            (yield* api),
         );
       }).pipe(Effect.orDie),
     };
