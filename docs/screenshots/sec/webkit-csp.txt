@@ -1,0 +1,30 @@
+# WebKit journeys under the Content-Security-Policy (dev stage, 2026-12-08)
+Playwright WebKit, no bypassCSP, every media element muted with volume 0.
+A securitypolicyviolation listener and the console were recorded on every page.
+
+## The policy as served
+HTTP/1.1 200 OK
+content-security-policy: default-src 'none'; script-src 'self' 'sha256-Q26nWsYbaxBq/bx4Pe/f5o0RgTh+gXSqsRLoNeZ4W64='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' blob: data:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+
+## Journeys (screenshots webkit-01..24)
+parent: sign in, first-run setup, PIN, upload (file picker), custom thumbnail, publish
+child:  albums, watch; video: muted=true volume=0 currentTime 3.01 -> 5.01, readyState 4, no error
+        GET /api/media/<id> 206, GET /api/child/media/<id> 206
+        built-in sprite atlases 200; server pack uploaded, turned on: 14 x GET /api/sprites/atlas/*.webp 200
+admin:  overview, users, libraries (quota dialog: set 0 GB, back to usual), imports, sprites (upload, preview), audit
+offline page: the hashed inline script runs (Arabic -> English); service worker "activated"
+
+## Console errors seen across all journeys
+   2 / Failed to load resource: the server responded with a status of 401 (Unauthorized)
+   1 /add-video Failed to load resource: the server responded with a status of 507 (Insufficient Storage)
+   1 /albums Failed to load resource: the server responded with a status of 401 (Unauthorized)
+CSP violations in the journeys: 0
+
+## Control: the listener does fire (planted on / by hand)
+http://localhost:8788/ Refused to execute a script because its hash, its nonce, or 'unsafe-inline' does not appear in the script-src directive of the Content Security Policy.
+http://localhost:8788/ Refused to load https://example.com/x.png because it does not appear in the img-src directive of the Content Security Policy.
+http://localhost:8788/ CSP-VIOLATION script-src-elem inline 
+http://localhost:8788/ CSP-VIOLATION img-src https://example.com/x.png 
+planted inline script ran: false
+
+The 401 on /albums was seen once, on the first entry into child mode, and did not come back on a repeat; the albums and playback worked. The 401s on / are the signed-out account check.
