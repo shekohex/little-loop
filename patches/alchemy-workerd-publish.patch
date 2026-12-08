@@ -1,0 +1,64 @@
+diff --git a/lib/Docker/SwarmPool.d.ts b/lib/Docker/SwarmPool.d.ts
+index c6e5f7c..d6ca721 100644
+--- a/lib/Docker/SwarmPool.d.ts
++++ b/lib/Docker/SwarmPool.d.ts
+@@ -37,6 +37,11 @@ export interface SwarmPoolOptions extends PoolSettings {
+      * @default the current Docker context
+      */
+     context?: Docker.Docker.EngineRef;
++    /**
++     * Which of the pool's sockets the swarm publishes on its hosts.
++     * @default "all"
++     */
++    publish?: "all" | "workers" | "none";
+ }
+ /**
+  * Run a workerd pool on a Docker swarm: a swarm service whose tasks are
+diff --git a/lib/Docker/SwarmPool.js b/lib/Docker/SwarmPool.js
+index 159dae4..579bffe 100644
+--- a/lib/Docker/SwarmPool.js
++++ b/lib/Docker/SwarmPool.js
+@@ -85,7 +85,9 @@ export const SwarmPool = (id, options = {}) => {
+                     ...(isOnDocker(bucket) ? [{ name: bucket.network.name }] : []),
+                 ],
+                 // Every Worker's socket, published on the same port of the swarm.
+-                ports: sockets.pipe(Output.map((all) => all.map((socket) => ({ external: socket.port, internal: socket.port })))),
++                ports: sockets.pipe(Output.map((all) => all
++                    .filter((socket) => options.publish !== "none" && (options.publish !== "workers" || socket.name !== "alchemy-admin"))
++                    .map((socket) => ({ external: socket.port, internal: socket.port })))),
+                 // workerd hands its objects to the other nodes before it exits.
+                 stopGracePeriod: `${stopGracePeriod}s`,
+                 environment: Output.all(environment, secrets).pipe(Output.map(([env, secret]) => ({
+diff --git a/src/Docker/SwarmPool.ts b/src/Docker/SwarmPool.ts
+index d0a0eb1..7b0c8f0 100644
+--- a/src/Docker/SwarmPool.ts
++++ b/src/Docker/SwarmPool.ts
+@@ -23,6 +23,13 @@ export interface SwarmPoolOptions extends PoolSettings {
+    * @default "localhost"
+    */
+   hostname?: string;
++  /**
++   * Which of the pool's sockets the swarm publishes on its hosts. Publishing
++   * binds every interface. "workers" leaves out the admin Worker (which only
++   * database migrations call); "none" is for a pool reached over its network.
++   * @default "all"
++   */
++  publish?: "all" | "workers" | "none";
+   /**
+    * The overlay network the nodes reach each other on, when the pool was
+    * given a bucket that is on no Docker network (R2, S3): a
+@@ -133,7 +140,13 @@ export const SwarmPool = (
+           // Every Worker's socket, published on the same port of the swarm.
+           ports: sockets.pipe(
+             Output.map((all) =>
+-              all.map((socket) => ({ external: socket.port, internal: socket.port })),
++              all
++                .filter(
++                  (socket) =>
++                    options.publish !== "none" &&
++                    (options.publish !== "workers" || socket.name !== "alchemy-admin"),
++                )
++                .map((socket) => ({ external: socket.port, internal: socket.port })),
+             ),
+           ) as unknown as Docker.Service.PortMapping[],
+           // workerd hands its objects to the other nodes before it exits.

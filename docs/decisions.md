@@ -242,9 +242,9 @@ credential opens nothing else. Parent, admin and parent media routes answer it
   app, which has its own storage. Type the code there. On Android the link opens
   the installed app (see App Links).
 - Wrong codes are limited to 10 per address (per /64 for IPv6) and 1000 in all,
-  each ten minutes. The address is Cloudflare's `cf-connecting-ip`. Someone who
-  reaches the port directly, on the local network, can forge it, and is then held
-  only by the total. Filling the total blocks everyone's pairing for ten minutes.
+  each ten minutes. The address is Cloudflare's `cf-connecting-ip`, which only
+  Cloudflare can set now that no port is published (`dev` excepted). Filling the
+  total blocks everyone's pairing for ten minutes.
 
 ## Development sign-in
 

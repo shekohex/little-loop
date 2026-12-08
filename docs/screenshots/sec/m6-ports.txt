@@ -1,0 +1,11 @@
+# M6: published ports. Before is in before-ports.txt.
+## dev after the change: the app port only, no admin port (38764 before)
+littleloop-dev-pool: [{"Protocol":"tcp","TargetPort":8788,"PublishedPort":8788,"PublishMode":"ingress"}]
+## lsof, listening on this Mac
+COMMAND NAME
+OrbStack *:8788
+OrbStack *:8788
+OrbStack *:34863
+OrbStack *:8787
+OrbStack *:34863
+OrbStack *:8787

@@ -143,8 +143,14 @@ deploy` is given `--yes`.
 
 `prod` runs workerd, its store, the processor's coordinator and `cloudflared` as
 swarm services, and the decoder as a plain container beside them. It creates the Cloudflare Tunnel and the DNS record for
-`PUBLIC_ORIGIN`. Locally the server
-is on <http://localhost:8787>; publicly at `PUBLIC_ORIGIN`.
+`PUBLIC_ORIGIN`, and the server is reached there and nowhere else: no port is
+published on the host. To ask it something from the host itself, go through the
+coordinator, which is on its network:
+
+```sh
+docker exec "$(docker ps -qf name=littleloop-mediaprocessor-prod)" \
+  node -e 'fetch(process.env.SERVER_URL + "/health").then(async (r) => console.log(r.status, await r.text()))'
+```
 
 Logs: `docker service ls`, then `docker service logs -f <name>`.
 
@@ -184,9 +190,11 @@ docker run --rm -v <volume>:/v:ro -v "$PWD":/out debian:stable-slim \
 
 `alchemy destroy` deletes the volume.
 
-The swarm publishes the app port and a token-protected admin port on every
-interface of the host, and Docker bypasses `ufw`. Do not give the host a public
-address.
+Nothing of `prod` listens on the host's interfaces: the tunnel connects outwards
+and everything else talks over Docker networks. `dev` publishes its app port on
+every interface (a swarm cannot publish on 127.0.0.1 alone, and Docker bypasses
+`ufw`), so do not run it on a host with a public address, and destroy it when
+done.
 
 ## Verification
 

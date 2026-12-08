@@ -34,3 +34,6 @@ minimumReleaseAgeExclude:
   - "@better-auth/telemetry@1.7.30"
   - "@effect/sql-sqlite-do@4.2.1"
   - better-auth@1.7.30
+# Lets the stack say which swarm ports are published. See docs/decisions.md.
+patchedDependencies:
+  "@alchemy.run/workerd": patches/alchemy-workerd-publish.patch
