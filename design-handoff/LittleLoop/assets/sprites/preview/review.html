@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LittleLoop Classic · Sprite review</title>
+  <style>
+    :root { color: #47203f; background: #fff9f0; font: 16px/1.4 "Avenir Next", system-ui, sans-serif; }
+    body { margin: 0; }
+    main { max-width: 1260px; padding: 32px clamp(16px, 4vw, 48px) 48px; margin: auto; }
+    header { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: end; margin-bottom: 22px; }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; letter-spacing: -.04em; }
+    h2, p { margin: 0; }
+    header p { margin-top: 6px; }
+    header label { display: flex; align-items: center; gap: 8px; }
+    input { accent-color: #47203f; width: 18px; height: 18px; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 16px; }
+    article { background: #fffdf9; border: 1px solid #e8dce3; border-radius: 20px; padding: 10px; }
+    .stage { min-height: 164px; display: grid; place-items: center; background: #f7ecdd; border-radius: 14px; }
+    .sprite { background-repeat: no-repeat; }
+    .caption { padding: 12px 4px 4px; }
+    h2 { font-size: 1.05rem; }
+    code, .details { font-size: .81rem; color: #604458; }
+    .details { margin-top: 8px; }
+    footer { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-top: 10px; }
+    button, a { color: inherit; font: inherit; font-size: .85rem; font-weight: 650; }
+    button { border: 1px solid #c8adc1; border-radius: 10px; padding: 5px 11px; background: #fff9f0; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: default; }
+    :focus-visible { outline: 2px solid #47203f; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>LittleLoop Classic</h1>
+        <p id="pack-details">Sprite review</p>
+      </div>
+      <label><input id="motion-off" type="checkbox"> Motion off</label>
+    </header>
+    <p id="status" role="status"></p>
+    <div id="gallery" class="gallery"></div>
+  </main>
+  <script type="module">
+    const packRoot = "../packs/littleloop-classic/";
+    const titles = {
+      "mascot.idle": "Breathing and blinking",
+      "mascot.wave": "Trunk wave",
+      "timesup.sleep": "Yawn to sleep",
+      "celebrate.hop": "Chick hop",
+      "pin.wrong": "Sheepish head shake",
+      "pin.success": "Happy ear flap",
+      "album.open": "Chick wing flap",
+      "empty.state": "Curious elephant",
+      loading: "Chick bob",
+      offline: "Watching a cloud",
+      "error.generic": "Gentle shrug",
+      "pairing.waiting": "Listening chick",
+      "parent.done": "Elephant and chick nuzzle",
+      "confetti.burst": "Confetti burst",
+    };
+    const playback = { loop: "Loop", once: "Once", "once-hold": "Once, then hold" };
+    const gallery = document.querySelector("#gallery");
+    const motionOff = document.querySelector("#motion-off");
+    motionOff.checked = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function addCard(slot, animation) {
+      const { atlas, columns, frames, fps, still } = animation;
+      const size = slot === "loading" ? 96 : 156;
+      const card = document.createElement("article");
+      card.innerHTML = `
+        <div class="stage"><div class="sprite" aria-hidden="true"></div></div>
+        <div class="caption">
+          <h2></h2><code></code><p class="details"></p>
+          <footer><button type="button">Replay</button><a>Animated WebP</a></footer>
+        </div>`;
+      card.querySelector("h2").textContent = titles[slot] ?? slot;
+      card.querySelector("code").textContent = slot;
+      card.querySelector(".details").textContent = [
+        `${frames} frames`, `${fps} fps`, playback[animation.playback], ...(slot === "loading" ? ["96 px"] : []),
+      ].join(" · ");
+      card.querySelector("a").href = `littleloop-classic/${atlas}`;
+      const sprite = card.querySelector(".sprite");
+      Object.assign(sprite.style, {
+        width: `${size}px`, height: `${size}px`,
+        backgroundImage: `url(${packRoot}${atlas})`,
+        backgroundSize: `${columns * size}px ${Math.ceil(frames / columns) * size}px`,
+      });
+      let tick;
+      function show(index) {
+        sprite.style.backgroundPosition = `${-(index % columns) * size}px ${-Math.floor(index / columns) * size}px`;
+      }
+      function play() {
+        cancelAnimationFrame(tick);
+        const started = performance.now();
+        show(0);
+        function advance(time) {
+          const index = Math.max(0, Math.floor((time - started) * fps / 1000));
+          if (index < frames || animation.playback === "loop") {
+            show(index % frames);
+            tick = requestAnimationFrame(advance);
+          } else {
+            show(animation.playback === "once" && slot !== "confetti.burst" ? still : frames - 1);
+          }
+        }
+        tick = requestAnimationFrame(advance);
+      }
+      const replay = card.querySelector("button");
+      replay.setAttribute("aria-label", `Replay ${titles[slot] ?? slot}`);
+      replay.addEventListener("click", play);
+      function switchMotion() {
+        cancelAnimationFrame(tick);
+        replay.disabled = motionOff.checked;
+        if (motionOff.checked) show(still);
+        else play();
+      }
+      motionOff.addEventListener("change", switchMotion);
+      gallery.append(card);
+      switchMotion();
+    }
+
+    try {
+      const response = await fetch(`${packRoot}pack.json`);
+      if (!response.ok) throw new Error(`Pack request returned ${response.status}`);
+      const pack = await response.json();
+      document.querySelector("#pack-details").textContent = `Sprite review · Version ${pack.version} · ${Object.keys(pack.slots).length} slots`;
+      for (const [slot, key] of Object.entries(pack.slots)) addCard(slot, pack.animations[key]);
+    } catch (error) {
+      document.querySelector("#status").textContent = "Serve the sprites folder over HTTP to load the pack.";
+      console.error(error);
+    }
+  </script>
+</body>
+</html>
