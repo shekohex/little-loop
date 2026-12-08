@@ -22,6 +22,7 @@ import type {
   VideoDetails,
 } from "@littleloop/shared";
 import type { Locale } from "@littleloop/shared/locale";
+import type { MotionSettings } from "@littleloop/shared/sprites";
 import { request } from "./request";
 
 /** What the server said, when it said no. */
@@ -155,6 +156,11 @@ export const api = {
     read<AlbumDetail>(
       await send("DELETE", `${album(h, key)}/videos/${encodeURIComponent(videoId)}`),
     ),
+
+  motion: async (h: string) => read<MotionSettings>(await request(`${household(h)}/motion`)),
+  saveMotion: async (h: string, settings: MotionSettings) =>
+    read<MotionSettings>(await send("PUT", `${household(h)}/motion`, settings)),
+  childMotion: async () => read<MotionSettings>(await request("/api/child/motion")),
 
   childFeed: async () => read<ChildFeed>(await request("/api/child/feed", soon())),
 
