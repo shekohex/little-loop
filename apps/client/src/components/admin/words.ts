@@ -70,6 +70,11 @@ export const useActionName = () => {
     set_proxy: t`Set the importer proxy`,
     clear_proxy: t`Cleared the importer proxy`,
     set_token_server: t`Changed the YouTube token server`,
+    upload_sprite_pack: t`Uploaded a sprite pack`,
+    seed_sprite_pack: t`Installed the default sprite pack`,
+    activate_sprite_pack: t`Turned on a sprite pack`,
+    reset_sprite_slot: t`Reset a sprite slot`,
+    delete_sprite_pack: t`Deleted a sprite pack`,
   };
   return (entry: Pick<AuditEntry, "action"> | string) => {
     const action = typeof entry === "string" ? entry : entry.action;
@@ -86,6 +91,7 @@ export const useProblemText = () => {
     "own-account": t`You can't do this to your own account.`,
     "not-retryable": t`This import can't be tried again.`,
     "not-ready": t`That isn't possible in its current state.`,
+    "in-use": t`Turn it off everywhere first.`,
     invalid: t`That value isn't in the expected form.`,
   };
   return (error: unknown) => {

@@ -18,7 +18,7 @@ import { Icon, type IconName } from "../Icon.tsx";
 import { LanguageToggle } from "../LanguageToggle.tsx";
 import { Txt } from "../Txt.tsx";
 
-export type Section = "overview" | "users" | "libraries" | "imports" | "audit";
+export type Section = "overview" | "users" | "libraries" | "imports" | "sprites" | "audit";
 
 const wide = 900;
 
@@ -27,7 +27,13 @@ function Navigation({ current, row }: { current: Section; row: boolean }) {
   const { t } = useLingui();
   const items: ReadonlyArray<{
     section: Section;
-    href: "/admin" | "/admin/users" | "/admin/libraries" | "/admin/imports" | "/admin/audit";
+    href:
+      | "/admin"
+      | "/admin/users"
+      | "/admin/libraries"
+      | "/admin/imports"
+      | "/admin/sprites"
+      | "/admin/audit";
     icon: IconName;
     label: string;
   }> = [
@@ -35,6 +41,7 @@ function Navigation({ current, row }: { current: Section; row: boolean }) {
     { section: "users", href: "/admin/users", icon: "users", label: t`Users` },
     { section: "libraries", href: "/admin/libraries", icon: "folders", label: t`Libraries` },
     { section: "imports", href: "/admin/imports", icon: "cloud", label: t`Imports & storage` },
+    { section: "sprites", href: "/admin/sprites", icon: "sparkles", label: t`Sprite packs` },
     { section: "audit", href: "/admin/audit", icon: "history", label: t`Audit log` },
   ];
   return (

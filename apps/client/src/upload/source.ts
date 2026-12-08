@@ -25,3 +25,4 @@ const pick = async (type: string[]): Promise<PickedFile | null> => {
 
 export const pickVideo = () => pick(["video/*", ".mkv"]);
 export const pickPicture = () => pick([...thumbnailTypes]);
+export const pickZip = () => pick(["application/zip", ".zip"]);

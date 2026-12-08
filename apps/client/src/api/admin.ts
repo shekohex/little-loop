@@ -5,6 +5,7 @@ import type {
   AdminImportPage,
   AdminLibrary,
   AdminOverview,
+  AdminSprites,
   AdminStorage,
   AdminUser,
   AuditPage,
@@ -96,6 +97,24 @@ export const adminApi = {
     read<ImporterSettings>(await send("DELETE", secretPath(target))),
   setTokenServer: async (enabled: boolean) =>
     read<ImporterSettings>(await send("PUT", "/api/admin/importer/token-server", { enabled })),
+
+  sprites: async () => read<AdminSprites>(await request("/api/admin/sprites")),
+  /** The server answers once the processor has checked the zip. */
+  uploadSpritePack: async (zip: Blob | Uint8Array<ArrayBuffer>) =>
+    read<{ id: string; version: number }>(
+      await request("/api/admin/sprites", { method: "POST", body: zip }),
+    ),
+  /** `slots` of `null` means every slot the pack draws. */
+  activateSprites: async (packId: string, version: number, slots: string[] | null) =>
+    read<AdminSprites>(await send("PUT", "/api/admin/sprites/active", { packId, version, slots })),
+  resetSpriteSlot: async (slot: string) =>
+    read<AdminSprites>(
+      await send("DELETE", `/api/admin/sprites/active/${encodeURIComponent(slot)}`),
+    ),
+  deleteSpritePack: async (id: string, version: number) =>
+    read<AdminSprites>(
+      await send("DELETE", `/api/admin/sprites/packs/${encodeURIComponent(id)}/${version}`),
+    ),
 
   audit: async (filter: { actor?: string; action?: string; q?: string; before?: string }) =>
     read<AuditPage>(await request(`/api/admin/audit${query(filter)}`)),
