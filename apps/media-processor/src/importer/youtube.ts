@@ -3,14 +3,16 @@
  * YouTube's own apps use. Which of those apps still gets whole files changes
  * from month to month, so they are asked in turn:
  *
- * 1. H.264 up to 1080p with AAC sound, put together by the decoder;
+ * 1. H.264 up to 1080p with AAC sound, put together by the decoder, from the
+ *    iOS, Android, Kids, TV, web and embedded apps in turn;
  * 2. the same with a proof-of-origin token, if the operator runs a token server;
  * 3. an HLS playlist;
  * 4. the single 360p MP4;
  * 5. only then with the operator's cookies, if any were given.
  *
  * Some apps' addresses must be rewritten by a function in YouTube's player
- * script. That is code from outside, so it runs in the decoder, never here.
+ * script. That is code from outside, so it runs in the decoder, never here. The
+ * script is fetched afresh every quarter of an hour, and after it fails.
  */
 import * as Effect from "effect/Effect";
 import { Constants, Innertube, Log, Parser, Platform, type Types, type YT } from "youtubei.js";
@@ -95,9 +97,21 @@ const failed = (error: unknown) => {
   const cause = (error as { cause?: unknown }).cause;
   if (cause instanceof ImportError) return cause;
   const message = error instanceof Error ? error.message : String(error);
-  return /video is (unavailable|private)/i.test(message)
+  if (/video is private/i.test(message)) return importError("private", message);
+  return /video is unavailable/i.test(message)
     ? importError("unavailable", message)
     : importError("provider", asImportError(error).detail);
+};
+
+/** Why an app was not given the video, from what it was told. */
+const refusal = (status: string | undefined, reason: string) => {
+  // Being taken for a robot says nothing about the video.
+  if (!status || /\bbot\b|reload/i.test(reason)) return "provider";
+  if (/^(AGE|CONTENT)_/.test(status) || /\bage\b|inappropriate for some users/i.test(reason)) {
+    return "age-restricted";
+  }
+  if (/private|members.only|join this channel/i.test(reason)) return "private";
+  return /\b(country|region|location)\b/i.test(reason) ? "region-blocked" : "unavailable";
 };
 
 const attempt = <A>(work: () => Promise<A>) => Effect.tryPromise({ try: work, catch: failed });
@@ -107,6 +121,7 @@ interface Answer {
   readonly yt: Innertube;
   readonly info: Info;
   readonly client: Client;
+  readonly identity: Identity;
 }
 
 const ask = (id: string, client: Client, identity: Identity, options: Options) =>
@@ -120,16 +135,12 @@ const ask = (id: string, client: Client, identity: Identity, options: Options) =
     const status = info.playability_status?.status;
     const reason = info.playability_status?.reason ?? "";
     if (status !== "OK") {
-      // Being taken for a robot says nothing about the video.
-      if (!status || /bot|reload/i.test(reason)) {
-        return yield* importError("provider", `${client} refused us: ${reason}`);
-      }
-      return yield* importError("unavailable", `${client}: ${status} ${reason}`);
+      return yield* importError(refusal(status, reason), `${client}: ${status} ${reason}`);
     }
     if (info.basic_info.is_live) return yield* importError("unavailable", "a live stream");
     // Not even with an account that can see it.
-    if (info.basic_info.is_private) return yield* importError("unavailable", "a private video");
-    return { yt, info, client } satisfies Answer;
+    if (info.basic_info.is_private) return yield* importError("private", "a private video");
+    return { yt, info, client, identity } satisfies Answer;
   });
 
 const found = (id: string, { info }: Answer, media: Media): Found => ({
@@ -142,7 +153,11 @@ const found = (id: string, { info }: Answer, media: Media): Found => ({
 
 const download = (answer: Answer, format: Format) =>
   attempt(async () => {
-    const url = await format.decipher(answer.yt.session.player);
+    const url = await format.decipher(answer.yt.session.player).catch((error: unknown) => {
+      // The next try starts with the player script as it is now.
+      sessions.delete(answer.identity);
+      throw error;
+    });
     return {
       url,
       headers: { "user-agent": agents[answer.client] ?? desktopAgent },
@@ -220,12 +235,17 @@ const progressive = (id: string, answer: Answer) =>
 
 type Kind = "adaptive" | "hls" | "360p";
 
+const aboutTheVideo = ["unavailable", "private", "age-restricted", "region-blocked"];
+
 /** Name, app, who is asking, what to take from the answer. */
 const ladder: ReadonlyArray<readonly [string, Client, Identity, Kind]> = [
   ["ios", "IOS", "anonymous", "adaptive"],
   ["android", "ANDROID", "anonymous", "adaptive"],
   ["kids", "YTKIDS", "anonymous", "adaptive"],
   ["tv", "TV", "anonymous", "adaptive"],
+  ["tv-simply", "TV_SIMPLY", "anonymous", "adaptive"],
+  ["web", "WEB", "anonymous", "adaptive"],
+  ["mweb", "MWEB", "anonymous", "adaptive"],
   ["embedded", "WEB_EMBEDDED", "anonymous", "adaptive"],
   ["token-embedded", "WEB_EMBEDDED", "token", "adaptive"],
   ["token-kids", "YTKIDS", "token", "adaptive"],
@@ -233,8 +253,10 @@ const ladder: ReadonlyArray<readonly [string, Client, Identity, Kind]> = [
   ["ios-hls", "IOS", "anonymous", "hls"],
   ["android-360p", "ANDROID", "anonymous", "360p"],
   ["kids-360p", "YTKIDS", "anonymous", "360p"],
+  ["mweb-360p", "MWEB", "anonymous", "360p"],
   ["cookies-kids", "YTKIDS", "cookies", "adaptive"],
   ["cookies-tv", "TV", "cookies", "adaptive"],
+  ["cookies-web", "WEB", "cookies", "adaptive"],
 ];
 
 export const youtube = (options: Options): Source => {
@@ -288,11 +310,11 @@ export const youtube = (options: Options): Source => {
           steps,
           verdict: (failures) =>
             Effect.sync(() =>
-              // One app's "unavailable" means little if another was shown it.
+              // One app's refusal means little if another was shown the video.
               mostTelling(
                 seen
                   ? [
-                      ...failures.filter((error) => error.failure !== "unavailable"),
+                      ...failures.filter((error) => !aboutTheVideo.includes(error.failure)),
                       importError("provider", "no app was given a whole file"),
                     ]
                   : failures,

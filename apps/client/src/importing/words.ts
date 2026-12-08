@@ -41,6 +41,21 @@ export const useImportFailure = () => {
           title: t`Video unavailable`,
           detail: t`This video can't be imported from ${source}. It may be private, removed or only shown to people who sign in.`,
         };
+      case "private":
+        return {
+          title: t`This video is private`,
+          detail: t`Only some people on ${source} can watch it, so LittleLoop can't fetch it. If it's yours, upload the file instead.`,
+        };
+      case "age-restricted":
+        return {
+          title: t`Age-restricted video`,
+          detail: t`${source} only shows this one to grown-ups who sign in, so LittleLoop can't fetch it.`,
+        };
+      case "region-blocked":
+        return {
+          title: t`Not available here`,
+          detail: t`${source} doesn't show this video where your server is.`,
+        };
       case "no-video":
         return {
           title: t`No video there`,

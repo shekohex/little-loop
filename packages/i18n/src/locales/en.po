@@ -56,6 +56,14 @@ msgstr "{processing, plural, one {# video is being prepared} other {# videos are
 msgid "{publishedCount, plural, one {# published} other {# published}}"
 msgstr "{publishedCount, plural, one {# published} other {# published}}"
 
+#: ../../apps/client/src/importing/words.ts
+msgid "{source} doesn't show this video where your server is."
+msgstr "{source} doesn't show this video where your server is."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "{source} only shows this one to grown-ups who sign in, so LittleLoop can't fetch it."
+msgstr "{source} only shows this one to grown-ups who sign in, so LittleLoop can't fetch it."
+
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "{usedText} used, {freeText} free"
 msgstr "{usedText} used, {freeText} free"
@@ -130,6 +138,10 @@ msgstr "Adult gate"
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Advanced"
 msgstr "Advanced"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Age-restricted video"
+msgstr "Age-restricted video"
 
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Album"
@@ -839,6 +851,10 @@ msgid "No videos yet"
 msgstr "No videos yet"
 
 #: ../../apps/client/src/importing/words.ts
+msgid "Not available here"
+msgstr "Not available here"
+
+#: ../../apps/client/src/importing/words.ts
 msgid "Not imported"
 msgstr "Not imported"
 
@@ -887,6 +903,10 @@ msgstr "Only import videos you have the right to keep."
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Only parents can see this video."
 msgstr "Only parents can see this video."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Only some people on {source} can watch it, so LittleLoop can't fetch it. If it's yours, upload the file instead."
+msgstr "Only some people on {source} can watch it, so LittleLoop can't fetch it. If it's yours, upload the file instead."
 
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "Only the album goes. Its videos stay in your library."
@@ -1453,6 +1473,10 @@ msgstr "This video couldn't be added"
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "This video is gone"
 msgstr "This video is gone"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "This video is private"
+msgstr "This video is private"
 
 #: ../../apps/client/src/components/words.ts
 msgid "This video is too long. The limit is one hour."

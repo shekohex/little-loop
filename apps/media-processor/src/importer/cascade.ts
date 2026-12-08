@@ -17,10 +17,16 @@ const settled: ReadonlyArray<ImportFailure> = [
   "storage",
 ];
 
-/** The most telling of what went wrong: a passing trouble before a flat no. */
+/**
+ * The most telling of what went wrong: a reason given before a passing trouble,
+ * and that before a flat no.
+ */
 export const mostTelling = (failures: ReadonlyArray<ImportError>) => {
   const order: ReadonlyArray<ImportFailure> = [
     "too-large",
+    "age-restricted",
+    "region-blocked",
+    "private",
     "network",
     "timeout",
     "provider",
