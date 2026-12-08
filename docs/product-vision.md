@@ -30,7 +30,17 @@ The MVP milestones (M0–M8, POLISH, SEC) come first. Only M8 is left.
   - **full/open-source:** with the importer.
 - The web/PWA build stays as it is.
 - On Play, register the listing as a **mixed audience** app in the Families program. The role choice acts as the neutral gate.
-- Splitting into separate "LittleLoop" and "LittleLoop Kids" listings is a fallback, only if store policy forces it.
+- Owner decision (2026-12-09): **one app only**. No separate kids listing; two apps are too much to maintain.
+
+### What the unlock pays for
+
+- Every household needs **one unlocked parent**. Child devices are free, but they can't do anything until they're paired to an unlocked parent.
+- On a single shared phone or tablet, switching to the grown-up side to add videos or build albums **is** the paid part. Child mode alone only plays what an unlocked parent set up.
+- Adding videos from the child device's own storage is a parent action. It happens behind the PIN and needs the household's unlock.
+- Free tier, so families can try it and so there is something for families who can't pay. This is an option to decide on after the market screening. For example:
+  - one child, one album and up to about 10 videos free;
+  - the unlock removes those limits.
+- Open source means anyone can build an unlocked copy themselves. That's accepted: the people who would do that were never going to pay.
 
 ## Three modes, chosen during parent onboarding and changeable in settings
 
