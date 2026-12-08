@@ -20,6 +20,11 @@ import Server from "./src/worker.ts";
 
 const zoneName = "0iq.xyz";
 const cloudflaredImage = "cloudflare/cloudflared:2026.12.0";
+// BgUtils' token server (github.com/Brainicism/bgutil-ytdlp-pot-provider 2.0.2).
+const tokenServerImage =
+  "brainicism/bgutil-ytdlp-pot-provider@sha256:d7d34108b76e52c7d3b575fe9e797e4bf41c1b2a08f80c5292eff6f851ce8472";
+// It prints every token it makes; this keeps only its warnings and errors.
+const quietNode = "--import=data:text/javascript,console.log=console.debug=()=>{}";
 
 export default Alchemy.Stack(
   "LittleLoop",
@@ -43,18 +48,47 @@ export default Alchemy.Stack(
     // The one thing the two containers share: the coordinator's Unix socket.
     const handoff = yield* Docker.Volume("ProcessorHandoff", {});
     const scratch = yield* Docker.Volume("DecoderScratch", {});
+    const setting = (name: string) => Config.String(name).pipe(Config.withDefault(""));
     // Plain https hosts the importer may also fetch, for checking its guards.
-    const devHosts =
-      stage === "dev" ? yield* Config.String("IMPORT_DEV_HOSTS").pipe(Config.withDefault("")) : "";
+    const devHosts = stage === "dev" ? yield* setting("IMPORT_DEV_HOSTS") : "";
+    // Optional, and off unless the operator asks: see docs/decisions.md.
+    const cookiesSecret = yield* setting("IMPORT_COOKIES_SECRET");
+    const youtubeSteps = yield* setting("YT_STEPS");
+    const useTokens = ["1", "true"].includes(yield* setting("YT_SESSION_ENABLED"));
+
+    // The token server runs Google's attestation script. It shares a network
+    // with the coordinator alone, and publishes nothing.
+    const sessionNetwork = useTokens
+      ? yield* Docker.Network("SessionNetwork", { driver: "overlay" })
+      : null;
+    const session = sessionNetwork
+      ? yield* Docker.Service("YoutubeSession", {
+          image: tokenServerImage,
+          environment: { NODE_OPTIONS: quietNode },
+          networks: [{ name: sessionNetwork.name as unknown as string }],
+          replicas: 1,
+        })
+      : null;
+
     yield* Docker.Service("MediaProcessor", {
       image: processorImage,
       environment: {
         SERVER_URL: Output.interpolate`http://${server.pool}:${server.port}`,
         PROCESSOR_TOKEN: token.text,
         ...(devHosts ? { IMPORT_DEV_HOSTS: devHosts } : {}),
+        ...(youtubeSteps ? { YT_STEPS: youtubeSteps } : {}),
+        ...(session ? { YT_SESSION_SERVER: Output.interpolate`http://${session.name}:4416` } : {}),
+        ...(cookiesSecret ? { IMPORT_COOKIES_FILE: "/run/secrets/cookies.json" } : {}),
       },
+      // Made by the operator with `docker secret create`. Only the coordinator
+      // is given it.
+      secrets: cookiesSecret
+        ? [{ source: cookiesSecret, target: "cookies.json", uid: "10001", mode: 0o400 }]
+        : [],
       volumes: [{ hostPath: handoff.name as unknown as string, containerPath: "/handoff" }],
-      networks: [{ name: network.name as unknown as string }],
+      networks: [network, ...(sessionNetwork ? [sessionNetwork] : [])].map((each) => ({
+        name: each.name as unknown as string,
+      })),
       replicas: 1,
     });
     // A plain container, because Swarm cannot give a service no network and
