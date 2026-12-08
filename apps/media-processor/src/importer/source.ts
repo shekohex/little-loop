@@ -1,33 +1,61 @@
 /**
- * What a site has to answer. Each source is one module: where it may go, and how
- * a video's name becomes a file to download. Adding a site means writing one and
- * listing it in `sources.ts`, and teaching the server to recognise its links.
+ * What a site has to answer. Each source is one module: where it may go, and the
+ * ways it can be asked for a video, best first. Adding a site means writing one
+ * and listing it in `sources.ts`, and teaching the server to recognise its links.
  *
- * Sources look only at what a visitor who is signed in nowhere can see. No
- * accounts, no cookies, no DRM.
+ * No DRM, and nothing private: ways that sign in with an operator's cookies come
+ * last and refuse what the site marks as private.
  */
 import type * as Effect from "effect/Effect";
+import type { Limits } from "../protocol.ts";
 import type { ImportError } from "./errors.ts";
 import type { Download, Http } from "./net.ts";
 
-export interface Resolved {
+/** What there is to download. */
+export type Media =
+  | { readonly kind: "file"; readonly file: Download; readonly bytes: number | null }
+  /** Picture and sound apart, to be put together. */
+  | {
+      readonly kind: "pair";
+      readonly video: Download;
+      readonly audio: Download;
+      readonly bytes: number | null;
+    }
+  /** Playlists of segments. `audio` is `null` when the picture's carry it. */
+  | {
+      readonly kind: "hls";
+      readonly video: string;
+      readonly audio: string | null;
+      readonly headers: Record<string, string>;
+      readonly bytes: null;
+    };
+
+export interface Found {
   /** `null` when the site does not say. Nothing is made up. */
   readonly title: string | null;
   readonly durationSeconds: number | null;
   readonly thumbnailUrl: string | null;
   readonly canonicalUrl: string;
-  /** Which way of asking worked, for the record. */
-  readonly provider: string;
-  /** Best first. A later one is tried when an earlier one is too large. */
-  readonly media: ReadonlyArray<Download>;
-  /** The size of the first, when the site says. */
-  readonly sizeBytes: number | null;
+  readonly media: Media;
+}
+
+export interface Step {
+  /** The provider: which way of asking this is, for the record. */
+  readonly name: string;
+  /** `null` when this way has nothing to offer for this video. */
+  readonly find: Effect.Effect<Found | null, ImportError>;
+}
+
+export interface Plan {
+  readonly steps: ReadonlyArray<Step>;
+  /** Why it did not work, once every step has been tried. */
+  readonly verdict: (failures: ReadonlyArray<ImportError>) => Effect.Effect<ImportError>;
 }
 
 export interface Source {
   /** Every host it may contact: pages, interfaces, pictures and files. */
   readonly hosts: ReadonlyArray<string>;
-  readonly resolve: (ref: string, http: Http) => Effect.Effect<Resolved, ImportError>;
+  readonly plan: (ref: string, http: Http, limits: Limits) => Effect.Effect<Plan, ImportError>;
 }
 
 export const desktopAgent =

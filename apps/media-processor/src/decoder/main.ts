@@ -11,7 +11,14 @@ import { request as httpRequest, type IncomingMessage } from "node:http";
 import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { log, scrub } from "../log.ts";
-import { handoffSocket, type Lane, type Task, type TaskResult, taskSeconds } from "../protocol.ts";
+import {
+  handoffSocket,
+  type Lane,
+  lanes,
+  type Task,
+  type TaskResult,
+  taskSeconds,
+} from "../protocol.ts";
 
 const scratch = "/scratch/tasks";
 const memoryLimit = 1536 * 1024 ** 2;
@@ -85,18 +92,30 @@ const residentBytes = (pid: number) =>
     () => 0,
   );
 
+/** What to run for a task. A site's script also gets no file access of its own. */
+const command = (task: Task, directory: string) => {
+  const here = import.meta.dirname;
+  if (task.kind !== "script") {
+    const limits = JSON.stringify(task.limits);
+    return ["--max-old-space-size=512", join(here, "task.ts"), task.kind, directory, limits];
+  }
+  return [
+    "--max-old-space-size=256",
+    "--permission",
+    `--allow-fs-read=${here}`,
+    `--allow-fs-read=${directory}`,
+    `--allow-fs-write=${directory}`,
+    join(here, "script.ts"),
+    directory,
+  ];
+};
+
 /** Runs the task process, ending it if it takes too long or grows too large. */
 const runTask = (task: Task, directory: string) =>
   new Promise<TaskResult>((resolve) => {
     const child = spawn(
       process.execPath,
-      [
-        "--max-old-space-size=512",
-        join(import.meta.dirname, "task.ts"),
-        task.kind,
-        directory,
-        JSON.stringify(task.limits),
-      ],
+      command(task, directory),
       // A group of its own, so that nothing it starts outlives it.
       { stdio: ["ignore", "inherit", "inherit"], env: { PATH: process.env.PATH }, detached: true },
     );
@@ -143,9 +162,11 @@ const handle = async (task: Task) => {
   const started = Date.now();
   const directory = await mkdtemp(join(scratch, "task-"));
   try {
-    const source = await call("GET", `/tasks/${task.id}/source`, task.token);
-    if (source.statusCode !== 200) throw new Error(`source answered ${source.statusCode}`);
-    await pipeline(source, createWriteStream(join(directory, "source")));
+    for (const name of task.inputs.filter((input) => /^[a-z]+$/.test(input))) {
+      const input = await call("GET", `/tasks/${task.id}/inputs/${name}`, task.token);
+      if (input.statusCode !== 200) throw new Error(`${name} answered ${input.statusCode}`);
+      await pipeline(input, createWriteStream(join(directory, name)));
+    }
     const result = await runTask(task, directory);
     for (const name of result.ok ? result.outputs : []) {
       const path = join(directory, name);
@@ -194,5 +215,4 @@ await rm(scratch, { recursive: true, force: true });
 await mkdir(scratch, { recursive: true });
 log("decoder started", { uid: process.getuid?.() });
 process.on("SIGTERM", () => process.exit(0));
-void lane("video");
-void lane("image");
+for (const kind of lanes) void lane(kind);

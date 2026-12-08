@@ -20,6 +20,8 @@ const leaseMs = 60_000;
 const maxAttempts = 3;
 /** Added before each further try. */
 const backoffMs = 10_000;
+/** A site that just refused a download is given longer before the next go. */
+const blockedBackoffMs = 60_000;
 
 interface Row {
   readonly household_id: string;
@@ -157,11 +159,12 @@ export const failJob = Effect.fn("jobs.fail")(function* (
   retry: boolean,
 ) {
   const sql = yield* SqlClient.SqlClient;
+  const wait = key.kind === "download" && failure === "provider" ? blockedBackoffMs : backoffMs;
   const rows = yield* sql<Row>`
     update job set
       state = case when ${retry ? 1 : 0} = 1 and attempts < ${maxAttempts}
         then 'queued' else 'failed' end,
-      not_before = ${Date.now()} + attempts * ${backoffMs},
+      not_before = ${Date.now()} + attempts * ${wait},
       lease = null, deadline = null, failure = ${failure}, detail = ${detail},
       updated_at = ${Date.now()}
     where household_id = ${key.householdId} and video_id = ${key.videoId} and kind = ${key.kind}

@@ -11,7 +11,8 @@
     "effect": "4.2.1",
     "mediabunny": "1.66.5",
     "node-av": "6.2.0",
-    "sharp": "0.35.6"
+    "sharp": "0.35.6",
+    "youtubei.js": "18.3.0"
   },
   "devDependencies": {
     "@types/node": "24.19.4",

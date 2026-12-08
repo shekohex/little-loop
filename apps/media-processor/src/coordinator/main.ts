@@ -9,15 +9,20 @@ import { join } from "node:path";
 import * as Effect from "effect/Effect";
 import * as Schedule from "effect/Schedule";
 import type { ImportError } from "../importer/errors.ts";
+import { makeSources } from "../importer/sources.ts";
 import { log, scrub } from "../log.ts";
 import { handoffSocket, type Job, type JobKind } from "../protocol.ts";
 import { type Handoff, makeHandoff } from "./handoff.ts";
-import { download, probe } from "./imports.ts";
+import { download, probe, type Tools } from "./imports.ts";
+import { scriptRunner } from "./script.ts";
 import { claim, getSource, Lost, post, putOutput, serverUrl } from "./server.ts";
 
 const workRoot = "/work/jobs";
 
-const contentTypes = { "video.mp4": "video/mp4", "thumbnail.jpg": "image/jpeg" } as const;
+const contentTypes: Record<string, string> = {
+  "video.mp4": "video/mp4",
+  "thumbnail.jpg": "image/jpeg",
+};
 
 /** An uploaded or downloaded file, turned into what devices can show. */
 const prepare = async (job: Job, directory: string, handoff: Handoff, signal: AbortSignal) => {
@@ -25,7 +30,7 @@ const prepare = async (job: Job, directory: string, handoff: Handoff, signal: Ab
   await getSource(job, source, signal);
   const result = await handoff.run(
     job.kind === "thumbnail" ? "image" : "video",
-    source,
+    { source },
     directory,
     job.limits,
     signal,
@@ -42,13 +47,14 @@ const prepare = async (job: Job, directory: string, handoff: Handoff, signal: Ab
     return;
   }
   for (const name of result.outputs) {
-    await putOutput(job, name, join(directory, name), contentTypes[name]);
+    const type = contentTypes[name];
+    if (type) await putOutput(job, name, join(directory, name), type);
   }
   await post(job, "complete", { video: result.video ?? null });
   log("job done", { kind: job.kind, video: job.videoId, note: result.note });
 };
 
-const handle = async (job: Job, handoff: Handoff) => {
+const handle = async (job: Job, tools: Tools) => {
   const about = { kind: job.kind, household: job.householdId, video: job.videoId };
   log("job claimed", { ...about, bytes: job.sourceBytes, source: job.link?.source });
   const directory = await mkdtemp(join(workRoot, "job-"));
@@ -64,13 +70,13 @@ const handle = async (job: Job, handoff: Handoff) => {
 
   try {
     if (job.kind === "ingest" || job.kind === "thumbnail") {
-      await prepare(job, directory, handoff, abort.signal);
+      await prepare(job, directory, tools.handoff, abort.signal);
       return;
     }
     const work =
       job.kind === "probe"
-        ? probe(job, directory, handoff)
-        : download(job, directory, (fraction) => {
+        ? probe(job, directory, tools)
+        : download(job, directory, tools, (fraction) => {
             progress = Math.floor(fraction * 100) / 100;
           });
     await Effect.runPromise(
@@ -109,10 +115,10 @@ const handle = async (job: Job, handoff: Handoff) => {
 };
 
 /** One job at a time in each lane. */
-const lane = (kind: JobKind, handoff: Handoff) =>
+const lane = (kind: JobKind, tools: Tools) =>
   Effect.tryPromise(async () => {
     const job = await claim(kind);
-    if (job) await handle(job, handoff);
+    if (job) await handle(job, tools);
     return job !== null;
   }).pipe(
     // Busy: take the next one at once. Idle: wait a moment.
@@ -128,19 +134,20 @@ const lane = (kind: JobKind, handoff: Handoff) =>
 await rm(workRoot, { recursive: true, force: true });
 await mkdir(workRoot, { recursive: true });
 const handoff = await makeHandoff(handoffSocket);
+const tools: Tools = { handoff, sources: makeSources(scriptRunner(handoff, workRoot)) };
 log("coordinator started", { server: serverUrl, uid: process.getuid?.() });
 
 process.on("SIGTERM", () => process.exit(0));
 Effect.runFork(
   Effect.all(
     [
-      lane("ingest", handoff),
-      lane("thumbnail", handoff),
+      lane("ingest", tools),
+      lane("thumbnail", tools),
       // Two of each, shared fairly: the server gives a household one at a time.
-      lane("probe", handoff),
-      lane("probe", handoff),
-      lane("download", handoff),
-      lane("download", handoff),
+      lane("probe", tools),
+      lane("probe", tools),
+      lane("download", tools),
+      lane("download", tools),
     ],
     { concurrency: "unbounded" },
   ),

@@ -23,18 +23,28 @@ export interface Job {
   readonly link: { readonly source: string; readonly ref: string } | null;
 }
 
-/** The decoder has one lane per kind, so a long video never holds up a picture. */
-export type Lane = "video" | "image";
+/**
+ * What the decoder can be asked to do, each kind in a lane of its own so that a
+ * long video never holds up the others:
+ *
+ * - `video`, `image`: turn an input into what devices can show;
+ * - `mux`: put a downloaded picture and sound into one MP4;
+ * - `script`: run a piece of a site's script, which only here is harmless.
+ */
+export const lanes = ["video", "image", "mux", "script"] as const;
+export type Lane = (typeof lanes)[number];
 
 export interface Task {
   readonly id: string;
-  /** Opens this task's source and outputs on the hand-over socket. */
+  /** Opens this task's inputs and outputs on the hand-over socket. */
   readonly token: string;
   readonly kind: Lane;
+  /** Names of the files to fetch before starting. */
+  readonly inputs: ReadonlyArray<string>;
   readonly limits: Pick<Limits, "maxBytes" | "maxDurationSeconds">;
 }
 
-export const outputNames = ["video.mp4", "thumbnail.jpg"] as const;
+export const outputNames = ["video.mp4", "thumbnail.jpg", "muxed.mp4", "answer.json"] as const;
 export type OutputName = (typeof outputNames)[number];
 
 export const failures = [
@@ -71,4 +81,9 @@ export type TaskResult =
 export const handoffSocket = "/handoff/coordinator.sock";
 
 /** Wall-clock limit for one task in the decoder. */
-export const taskSeconds: Record<Lane, number> = { video: 30 * 60, image: 60 };
+export const taskSeconds: Record<Lane, number> = {
+  video: 30 * 60,
+  image: 60,
+  mux: 10 * 60,
+  script: 30,
+};

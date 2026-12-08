@@ -3,8 +3,8 @@
  * a Unix socket, the decoder's only way to the outside. The decoder asks for a
  * task and gets a token that opens that task's file and outputs.
  *
- * Whatever comes back is a stranger's word: sizes are bounded, only the two
- * expected file names are accepted, and the result is checked field by field.
+ * Whatever comes back is a stranger's word: sizes are bounded, only expected
+ * file names are accepted, and the result is checked field by field.
  */
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
@@ -18,6 +18,7 @@ import {
   type Failure,
   failures,
   type Lane,
+  lanes,
   type OutputName,
   outputNames,
   type Task,
@@ -27,7 +28,8 @@ import {
 
 interface Pending {
   readonly task: Task;
-  readonly source: string;
+  /** Where each of the task's inputs is. */
+  readonly inputs: Record<string, string>;
   readonly directory: string;
   readonly received: Set<OutputName>;
   readonly settle: (result: TaskResult) => void;
@@ -74,13 +76,21 @@ const readResult = (value: unknown, received: ReadonlySet<OutputName>): TaskResu
   };
 };
 
+const outputLimit = (name: OutputName, maxBytes: number) => {
+  if (name === "answer.json") return 64 * 1024;
+  if (name === "thumbnail.jpg") return 8 * 1024 ** 2;
+  return maxBytes * 2 + 64 * 1024 ** 2;
+};
+
 const sameToken = (given: string, expected: string) =>
   given.length === expected.length && timingSafeEqual(Buffer.from(given), Buffer.from(expected));
 
 export const makeHandoff = async (socket: string) => {
-  const waiting: Record<Lane, Pending[]> = { video: [], image: [] };
-  const running: Record<Lane, Pending | null> = { video: null, image: null };
-  const askers: Record<Lane, Array<(task: Pending | null) => void>> = { video: [], image: [] };
+  const each = <A>(make: () => A) =>
+    Object.fromEntries(lanes.map((lane) => [lane, make()])) as Record<Lane, A>;
+  const waiting = each<Pending[]>(() => []);
+  const running = each<Pending | null>(() => null);
+  const askers = each<Array<(task: Pending | null) => void>>(() => []);
 
   /** Gives the next task of a lane to whoever is asking. */
   const dispatch = (lane: Lane) => {
@@ -103,10 +113,10 @@ export const makeHandoff = async (socket: string) => {
     dispatch(lane);
   };
 
-  /** Resolves with what the decoder made of `source`, files in `directory`. */
+  /** Resolves with what the decoder made of `inputs`, files in `directory`. */
   const run = (
     kind: Lane,
-    source: string,
+    inputs: Record<string, string>,
     directory: string,
     limits: Task["limits"],
     signal: AbortSignal,
@@ -114,8 +124,14 @@ export const makeHandoff = async (socket: string) => {
     new Promise<TaskResult>((resolve) => {
       let timer: NodeJS.Timeout | undefined;
       const pending: Pending = {
-        task: { id: randomUUID(), token: randomBytes(32).toString("hex"), kind, limits },
-        source,
+        task: {
+          id: randomUUID(),
+          token: randomBytes(32).toString("hex"),
+          kind,
+          inputs: Object.keys(inputs),
+          limits,
+        },
+        inputs,
         directory,
         received: new Set(),
         settle: (result) => {
@@ -168,24 +184,24 @@ export const makeHandoff = async (socket: string) => {
   const handle = async (request: IncomingMessage, response: ServerResponse) => {
     const end = (status: number) => response.writeHead(status).end();
     const path = request.url ?? "";
-    const lane = /^\/lanes\/(video|image)$/.exec(path)?.[1] as Lane | undefined;
+    const lane = lanes.find((known) => path === `/lanes/${known}`);
     if (lane && request.method === "GET") return ask(lane, response);
 
     const [, id, action, name] =
-      /^\/tasks\/([\w-]+)\/(source|result|outputs)(?:\/([\w.]+))?$/.exec(path) ?? [];
-    const pending = [running.video, running.image].find((task) => task?.task.id === id);
+      /^\/tasks\/([\w-]+)\/(inputs|result|outputs)(?:\/([\w.]+))?$/.exec(path) ?? [];
+    const pending = lanes.map((known) => running[known]).find((task) => task?.task.id === id);
     const token = (request.headers.authorization ?? "").replace(/^Bearer /, "");
     if (!pending || !sameToken(token, pending.task.token)) return end(404);
 
-    if (action === "source" && request.method === "GET") {
-      const { size } = await stat(pending.source);
+    const input = name && Object.hasOwn(pending.inputs, name) ? pending.inputs[name] : undefined;
+    if (action === "inputs" && input && request.method === "GET") {
+      const { size } = await stat(input);
       response.writeHead(200, { "content-length": String(size) });
-      return pipeline(createReadStream(pending.source), response);
+      return pipeline(createReadStream(input), response);
     }
     const output = outputNames.find((known) => known === name);
     if (action === "outputs" && output && request.method === "PUT") {
-      const limit =
-        output === "video.mp4" ? pending.task.limits.maxBytes * 2 + 64 * 1024 ** 2 : 8 * 1024 ** 2;
+      const limit = outputLimit(output, pending.task.limits.maxBytes);
       let total = 0;
       const target = join(pending.directory, output);
       await rm(target, { force: true });

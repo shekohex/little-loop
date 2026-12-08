@@ -23,7 +23,14 @@ export class ImportError extends Data.TaggedError("ImportError")<{
   readonly retry: boolean;
 }> {}
 
-const passing: ReadonlyArray<ImportFailure> = ["network", "timeout", "storage", "internal"];
+/** A site that refuses us today often does not tomorrow. */
+const passing: ReadonlyArray<ImportFailure> = [
+  "provider",
+  "network",
+  "timeout",
+  "storage",
+  "internal",
+];
 
 export const importError = (failure: ImportFailure, detail: string, retry?: boolean) =>
   new ImportError({ failure, detail, retry: retry ?? passing.includes(failure) });
