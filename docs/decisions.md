@@ -56,7 +56,8 @@ Google is the only sign-in method: the redirect flow on web, and Android's own
 account sheet in the app (see Signing in on Android). An email must be
 verified, listed and active in `allowed_email`. The list is checked when an
 account is created, when a session is created and on every API request, so
-suspending someone takes effect immediately.
+suspending someone takes effect immediately. The approval is also tied to one
+Google account: see [Security](#security).
 
 ## Signing in on Android
 
@@ -796,6 +797,112 @@ restarted by Swarm. Tried on `dev` with both a short and a long outage.
   plugin only to keep the session cookie in the keystore.
 - Files named `.native.ts` replace the web ones on Android, so shared code imports
   them without an extension.
+
+## Security
+
+What the security review of 2026-12-07 asked for, the choices made and what is
+accepted. Evidence is in `docs/screenshots/sec/`.
+
+### HTTPS
+
+The app itself turns plain HTTP into a 308 to the public origin, reading what
+Cloudflare says about the visitor, and sends
+`Strict-Transport-Security: max-age=31536000`. A stage other than `dev` does not
+start unless its public origin is `https`, and only `dev` reads
+`DEV_PUBLIC_ORIGIN`.
+
+- Cloudflare's zone-wide **Always Use HTTPS** stays off: other records under
+  `0iq.xyz` would change with it.
+- No `preload` and no `includeSubDomains`, for the same reason.
+- Requests inside Docker (the processor, health checks) say nothing about a
+  visitor and are left alone.
+- A 404 for an unknown `/api/*` path carries no HSTS. Every page and every real
+  answer does.
+
+### Content-Security-Policy
+
+The web app and dashboard are served with `default-src 'none'` and their own
+origin for scripts, pictures, media, fonts and connections. Accepted:
+
+- `style-src` allows inline styles, which React Native Web writes at run time.
+- One inline script, on the offline page, is allowed by its hash. The build
+  computes it (`apps/client/scripts/stamp-assets.mjs`).
+- API and media answers carry no policy; they are never rendered as pages.
+
+### Which sign-in routes exist
+
+Only the Better Auth routes the app calls are passed on
+(`apps/server/src/auth/surface.ts`); everything else, including the
+provider-token and account-linking routes, is a 404. Google's tokens are not
+kept. After upgrading Better Auth or adding a sign-in feature, update that list.
+
+### An approval belongs to one Google account
+
+The first sign-in ties an approved address to Google's `iss` and `sub`. Accounts
+that already existed were tied by the migration, from the account they had signed
+in with.
+
+- Another Google account arriving with the same address is refused and written to
+  the audit log.
+- When Google reports a different address for a bound account, its sessions end
+  and the new address needs its own approval.
+- To approve the same address for a new Google account: **Remove** it on the
+  dashboard and approve it again. For an address in `ADMIN_EMAILS`, first take it
+  out of that list (add another admin there if it is the only one), deploy,
+  remove it, then put it back.
+
+### Quotas and disk
+
+| Limit                          | Default | Change with                           |
+| ------------------------------ | ------- | ------------------------------------- |
+| Stored per household           | 20 GiB  | dashboard, or `HOUSEHOLD_QUOTA_BYTES` |
+| Disk kept free                 | 5 GiB   | `DISK_FLOOR_BYTES`                    |
+| Uploads at once, per household | 5       |                                       |
+| Jobs waiting, per household    | 20      |                                       |
+
+Room is reserved when an upload or import starts and comes back when it fails or
+is cancelled: the reservation is worked out from the unfinished work, so there is
+no counter to drift. Accepted:
+
+- An import whose size is not yet known reserves the import limit. A source that
+  understates its size, or a processed file larger than its source, can pass the
+  quota by up to that one job.
+- If the processor has not reported the disk for 10 minutes, new uploads and
+  imports are refused rather than guessed at.
+- Checking a link and changing a thumbnail are refused the same way.
+- Sprite packs, which only admins upload, are not counted.
+
+### What crashes leave behind
+
+Every multipart upload is written down when it opens. About every 10 minutes the
+server aborts the ones nothing is using and deletes temporary files (import
+staging, pack uploads, thumbnail uploads and overtaken thumbnails). The processor
+asking for work is the clock, so nothing is swept while it is down. A crash
+between opening a multipart upload and writing it down leaves an empty one,
+holding no bytes.
+
+### Ports
+
+Production publishes no port: only `cloudflared` reaches the server, over the
+swarm network. The coordinator keeps outbound access, which importing needs.
+There is no inspector port.
+
+- `dev` publishes its app port on every interface, because swarm cannot publish
+  on `127.0.0.1` alone. Run it only when needed.
+- Publishing nothing needed a patch to a preview package,
+  `patches/alchemy-workerd-swarm.patch`. Check it on every Alchemy upgrade.
+
+### Deploy state
+
+Alchemy's state is encrypted with `ALCHEMY_STATE_PASSPHRASE` from `.env`, and its
+debug logs, which hold secrets in plain text, are removed after `stack:up` and
+`stack:plan`. Accepted:
+
+- The passphrase sits on the same machine as the state. This protects copies and
+  backups, not a machine someone else controls.
+- A deploy that fails leaves its log; delete `apps/server/.alchemy/log`.
+- Anyone who can use Docker on the host can read the services' environment.
+- Backups made before 2026-12-09 hold the state and logs in plain text.
 
 ## Not yet
 
