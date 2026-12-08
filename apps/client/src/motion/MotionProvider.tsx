@@ -16,7 +16,7 @@ import {
 import { useAccount } from "../account/AccountProvider.tsx";
 import { api } from "../api";
 import { useForeground, useOnline, useReducedMotion } from "../child/device.ts";
-import { refreshSprites } from "../sprites/store.ts";
+import { refreshSprites, showKeptSprites } from "../sprites/store.ts";
 import { buzz, type Haptic } from "./haptics";
 import { readMotion, writeMotion } from "./kept.ts";
 
@@ -72,6 +72,12 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       gone = true;
     };
   }, [known, householdId]);
+
+  // Not waiting for a connection: the pack in use is already on the device.
+  // Nothing is kept for anyone who has signed out.
+  useEffect(() => {
+    void showKeptSprites();
+  }, []);
 
   const signedIn = account.status === "member" || paired;
   useEffect(() => {
