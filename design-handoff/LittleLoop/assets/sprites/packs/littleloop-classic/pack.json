@@ -1,0 +1,252 @@
+{
+  "format": "littleloop.spritepack/1",
+  "id": "littleloop-classic",
+  "version": 1,
+  "name": {
+    "ar-EG": "ليتل لوب كلاسيك",
+    "en": "LittleLoop Classic"
+  },
+  "author": "LittleLoop",
+  "animations": {
+    "elephant-idle-blink": {
+      "atlas": "elephant-idle-blink.webp",
+      "cell": {
+        "w": 512,
+        "h": 512
+      },
+      "columns": 4,
+      "frames": 16,
+      "fps": 8,
+      "playback": "loop",
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "still": 0
+    },
+    "elephant-wave": {
+      "atlas": "elephant-wave.webp",
+      "cell": {
+        "w": 512,
+        "h": 512
+      },
+      "columns": 4,
+      "frames": 8,
+      "fps": 8,
+      "playback": "once",
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "still": 0
+    },
+    "elephant-yawn-sleep": {
+      "atlas": "elephant-yawn-sleep.webp",
+      "cell": {
+        "w": 512,
+        "h": 512
+      },
+      "columns": 4,
+      "frames": 12,
+      "fps": 8,
+      "playback": "once-hold",
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "still": 11
+    },
+    "chick-hop-celebrate": {
+      "atlas": "chick-hop-celebrate.webp",
+      "cell": {
+        "w": 512,
+        "h": 512
+      },
+      "columns": 4,
+      "frames": 8,
+      "fps": 10,
+      "playback": "loop",
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "still": 0
+    },
+    "elephant-oops": {
+      "atlas": "elephant-oops.webp",
+      "cell": {
+        "w": 512,
+        "h": 512
+      },
+      "columns": 4,
+      "frames": 8,
+      "fps": 8,
+      "playback": "once",
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "still": 0
+    },
+    "elephant-ear-flap": {
+      "atlas": "elephant-ear-flap.webp",
+      "cell": {
+        "w": 512,
+        "h": 512
+      },
+      "columns": 4,
+      "frames": 8,
+      "fps": 9,
+      "playback": "once",
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "still": 0
+    },
+    "chick-wing-flap": {
+      "atlas": "chick-wing-flap.webp",
+      "cell": {
+        "w": 512,
+        "h": 512
+      },
+      "columns": 4,
+      "frames": 8,
+      "fps": 10,
+      "playback": "once",
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "still": 0
+    },
+    "elephant-look-around": {
+      "atlas": "elephant-look-around.webp",
+      "cell": {
+        "w": 512,
+        "h": 512
+      },
+      "columns": 4,
+      "frames": 8,
+      "fps": 5,
+      "playback": "loop",
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "still": 0
+    },
+    "chick-bob": {
+      "atlas": "chick-bob.webp",
+      "cell": {
+        "w": 512,
+        "h": 512
+      },
+      "columns": 4,
+      "frames": 8,
+      "fps": 8,
+      "playback": "loop",
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "still": 0
+    },
+    "elephant-cloud": {
+      "atlas": "elephant-cloud.webp",
+      "cell": {
+        "w": 512,
+        "h": 512
+      },
+      "columns": 4,
+      "frames": 8,
+      "fps": 5,
+      "playback": "loop",
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "still": 0
+    },
+    "elephant-shrug": {
+      "atlas": "elephant-shrug.webp",
+      "cell": {
+        "w": 512,
+        "h": 512
+      },
+      "columns": 4,
+      "frames": 8,
+      "fps": 7,
+      "playback": "once-hold",
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "still": 7
+    },
+    "chick-listening": {
+      "atlas": "chick-listening.webp",
+      "cell": {
+        "w": 512,
+        "h": 512
+      },
+      "columns": 4,
+      "frames": 8,
+      "fps": 6,
+      "playback": "loop",
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "still": 0
+    },
+    "mascots-nuzzle": {
+      "atlas": "mascots-nuzzle.webp",
+      "cell": {
+        "w": 512,
+        "h": 512
+      },
+      "columns": 4,
+      "frames": 8,
+      "fps": 7,
+      "playback": "once",
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "still": 4
+    },
+    "confetti-burst": {
+      "atlas": "confetti-burst.webp",
+      "cell": {
+        "w": 512,
+        "h": 512
+      },
+      "columns": 4,
+      "frames": 8,
+      "fps": 12,
+      "playback": "once",
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "still": 4
+    }
+  },
+  "slots": {
+    "mascot.idle": "elephant-idle-blink",
+    "mascot.wave": "elephant-wave",
+    "timesup.sleep": "elephant-yawn-sleep",
+    "celebrate.hop": "chick-hop-celebrate",
+    "pin.wrong": "elephant-oops",
+    "pin.success": "elephant-ear-flap",
+    "album.open": "chick-wing-flap",
+    "empty.state": "elephant-look-around",
+    "loading": "chick-bob",
+    "offline": "elephant-cloud",
+    "error.generic": "elephant-shrug",
+    "pairing.waiting": "chick-listening",
+    "parent.done": "mascots-nuzzle",
+    "confetti.burst": "confetti-burst"
+  }
+}

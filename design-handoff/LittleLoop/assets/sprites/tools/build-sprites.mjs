@@ -1,6 +1,10 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { mkdir, mkdtemp, rename, rm, stat, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+import { confettiFrames } from "./confetti.mjs";
 
 // Reuse the workspace's image encoder without adding an app dependency.
 const require = createRequire(new URL("../../../../../apps/media-processor/package.json", import.meta.url));
@@ -9,6 +13,7 @@ const path = (file) => fileURLToPath(new URL(`../${file}`, import.meta.url));
 const cellSize = 512;
 const previewSize = 320;
 const maxAtlasBytes = 400_000;
+const run = promisify(execFile);
 
 const sheets = {
   "elephant-idle-blink": {
@@ -47,6 +52,34 @@ const sheets = {
     grid: [4, 2], fps: 8, loop: true, feet: true, footBand: 0.09, pixelArt: true,
     delays: { 0: 260, 3: 260, 7: 160 },
   },
+};
+
+const classic = {
+  id: "littleloop-classic",
+  version: 1,
+  name: { "ar-EG": "ليتل لوب كلاسيك", en: "LittleLoop Classic" },
+  author: "LittleLoop",
+};
+
+const elephant = { grid: [4, 2], feet: true };
+const chick = { grid: [4, 2], feet: true, footBand: 0.1 };
+const classicSheets = {
+  "mascot.idle": { key: "elephant-idle-blink", fps: 8, playback: "loop", still: 0,
+    order: [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 7] },
+  "mascot.wave": { key: "elephant-wave", fps: 8, playback: "once", still: 0 },
+  "timesup.sleep": { key: "elephant-yawn-sleep", fps: 8, playback: "once-hold", still: 11 },
+  "celebrate.hop": { key: "chick-hop-celebrate", fps: 10, playback: "loop", still: 0 },
+  "pin.wrong": { key: "elephant-oops", source: elephant, fps: 8, playback: "once", still: 0 },
+  "pin.success": { key: "elephant-ear-flap", source: elephant, fps: 9, playback: "once", still: 0 },
+  "album.open": { key: "chick-wing-flap", source: chick, fps: 10, playback: "once", still: 0 },
+  "empty.state": { key: "elephant-look-around", source: elephant, fps: 5, playback: "loop", still: 0 },
+  loading: { key: "chick-bob", source: chick, fps: 8, playback: "loop", still: 0, compact: true },
+  offline: { key: "elephant-cloud", source: elephant, fps: 5, playback: "loop", still: 0 },
+  "error.generic": { key: "elephant-shrug", source: elephant, fps: 7, playback: "once-hold", still: 7 },
+  "pairing.waiting": { key: "chick-listening", source: chick, fps: 6, playback: "loop", still: 0 },
+  "parent.done": { key: "mascots-nuzzle", source: { ...elephant, mintFeet: true },
+    fps: 7, playback: "once", still: 4 },
+  "confetti.burst": { key: "confetti-burst", fps: 12, playback: "once", still: 4, effect: true },
 };
 
 const rgba = (width, height) => ({ width, height, channels: 4 });
@@ -120,13 +153,14 @@ function bounds(data, size, { mintOnly = false, minY = 0 } = {}) {
 function registration(data, size, sheet) {
   const box = bounds(data, size);
   if (!sheet.feet && !sheet.stage) return { box, anchor: box };
-  const body = sheet.stage ? bounds(data, size, { mintOnly: true }) : box;
+  const mintOnly = sheet.stage || sheet.mintFeet;
+  const body = mintOnly ? bounds(data, size, { mintOnly }) : box;
   const minY = body.bottom - Math.floor(body.height * (sheet.footBand ?? 0.22));
-  const anchor = bounds(data, size, { minY, mintOnly: sheet.stage });
+  const anchor = bounds(data, size, { minY, mintOnly });
   return { box, anchor };
 }
 
-async function build(name, sheet) {
+async function alignSheet(name, sheet) {
   const [inputColumns, inputRows] = sheet.grid;
   const source = path(`raw/${name}.png`);
   const input = await sharp(source).metadata();
@@ -153,16 +187,13 @@ async function build(name, sheet) {
     return { data, ...registration(data, nativeSize, sheet) };
   }));
 
-  const columns = sheet.columns ?? inputColumns;
-  const rows = Math.ceil(frameCount / columns);
-  const atlas = Buffer.alloc(columns * rows * cellSize ** 2 * 4);
-  const preview = Buffer.alloc(frameCount * previewSize ** 2 * 4);
   const spriteSize = sheet.drawSize ?? (sheet.stage ? 420 : cellSize);
   const scale = spriteSize / nativeSize;
   const baseline = sheet.stage ? 424 : 442;
   const centre = cellSize / 2;
   const feetOffset = middle(sourceFrames.map(({ box, anchor }) => anchor.x - box.x)) * scale;
   const frameDrift = [];
+  const frames = [];
 
   for (const [index, { data, anchor, box }] of sourceFrames.entries()) {
     // Keep the pair's blocking in screen space, with a short left-to-right
@@ -197,32 +228,12 @@ async function build(name, sheet) {
       baselineError: Math.round(measured.bottom - targetY),
       centreError: sheet.stage ? null : Math.round(measured.x - targetX),
     });
-    for (let y = 0; y < cellSize; y++) {
-      const row = Math.floor(index / columns) * cellSize + y;
-      const column = (index % columns) * cellSize;
-      frame.copy(atlas, (row * columns * cellSize + column) * 4, y * cellSize * 4, (y + 1) * cellSize * 4);
-    }
-
-    const thumbnail = await sharp(frame, { raw: rgba(cellSize, cellSize) })
-      .resize(previewSize, previewSize, { kernel }).raw().toBuffer();
-    thumbnail.copy(preview, index * previewSize ** 2 * 4);
+    frames.push(frame);
   }
 
-  const atlasName = `${name}.webp`;
-  const encoder = sharp(atlas, { raw: rgba(columns * cellSize, rows * cellSize) });
-  let encoded = sheet.pixelArt ? await encoder.clone().webp({ lossless: true, effort: 6 }).toBuffer() : null;
-  for (const quality of [88, 78, 68]) {
-    if (encoded?.length <= maxAtlasBytes) break;
-    encoded = await encoder.clone().webp({ quality, effort: 6, preset: "drawing" }).toBuffer();
-  }
-  if (encoded.length > maxAtlasBytes) console.warn(`${name} exceeds the ${maxAtlasBytes} byte target`);
-
-  const frameDurationsMs = sourceFrames.map((_, index) => sheet.delays?.[index] ?? Math.round(1000 / sheet.fps));
   const normalizedSpan = (pick) => span(sourceFrames.map((frame) => pick(frame) * cellSize / nativeSize));
-  const metadata = {
-    image: atlasName, frameCount, cellWidth: cellSize, cellHeight: cellSize, columns, rows,
-    fps: sheet.fps, loop: sheet.loop, holdLastFrame: !sheet.loop, frameDurationsMs,
-    ...(sheet.beats ? { beats: sheet.beats } : {}),
+  return {
+    frames,
     drift: {
       sourceCellPixels: nativeSize,
       sourceBoxSpanPx: {
@@ -237,24 +248,127 @@ async function build(name, sheet) {
       frames: frameDrift,
     },
   };
+}
 
+async function encodeAtlas(frames, columns, target, { lossless = false, compact = false } = {}) {
+  const rows = Math.ceil(frames.length / columns);
+  const atlas = Buffer.alloc(columns * rows * cellSize ** 2 * 4);
+  for (const [index, frame] of frames.entries()) {
+    for (let y = 0; y < cellSize; y++) {
+      const row = Math.floor(index / columns) * cellSize + y;
+      const column = (index % columns) * cellSize;
+      frame.copy(atlas, (row * columns * cellSize + column) * 4, y * cellSize * 4, (y + 1) * cellSize * 4);
+    }
+  }
+  const encoder = sharp(atlas, { raw: rgba(columns * cellSize, rows * cellSize) });
+  if (lossless) {
+    const encoded = await encoder.clone().webp({ lossless: true, effort: 6 }).toBuffer();
+    if (encoded.length <= target) return encoded;
+  }
+  const qualities = compact ? [55, 48, 40] : [88, 78, 68];
+  let encoded;
+  for (const quality of qualities) {
+    encoded = await encoder.clone().webp({ quality, alphaQuality: compact ? 60 : 100, effort: 6, preset: "drawing" })
+      .toBuffer();
+    if (encoded.length <= target) break;
+  }
+  return encoded;
+}
+
+async function writePreview(file, frames, { loop, frameDurationsMs, size = previewSize, pixelArt = false }) {
+  const thumbnails = await Promise.all(frames.map((frame) => sharp(frame, { raw: rgba(cellSize, cellSize) })
+    .resize(size, size, { kernel: pixelArt ? "nearest" : "lanczos3" }).raw().toBuffer()));
+  await sharp(Buffer.concat(thumbnails), { raw: { ...rgba(size, size * frames.length), pageHeight: size } })
+    .webp({ quality: 86, lossless: pixelArt, loop: loop ? 0 : 1, delay: frameDurationsMs })
+    .toFile(file);
+}
+
+async function buildSpike(name, sheet) {
+  const { frames, drift } = await alignSheet(name, sheet);
+  const frameCount = frames.length;
+  const columns = sheet.columns ?? sheet.grid[0];
+  const rows = Math.ceil(frameCount / columns);
+  const atlasName = `${name}.webp`;
+  const encoded = await encodeAtlas(frames, columns, maxAtlasBytes, { lossless: sheet.pixelArt });
+  if (encoded.length > maxAtlasBytes) console.warn(`${name} exceeds the ${maxAtlasBytes} byte target`);
+  const frameDurationsMs = frames.map((_, index) => sheet.delays?.[index] ?? Math.round(1000 / sheet.fps));
+  const metadata = {
+    image: atlasName, frameCount, cellWidth: cellSize, cellHeight: cellSize, columns, rows,
+    fps: sheet.fps, loop: sheet.loop, holdLastFrame: !sheet.loop, frameDurationsMs,
+    ...(sheet.beats ? { beats: sheet.beats } : {}),
+    drift,
+  };
   await Promise.all([
     writeFile(path(`atlas/${atlasName}`), encoded),
     writeFile(path(`atlas/${name}.json`), `${JSON.stringify(metadata, null, 2)}\n`),
-    sharp(preview, { raw: { ...rgba(previewSize, previewSize * frameCount), pageHeight: previewSize } })
-      .webp({ quality: 86, lossless: sheet.pixelArt ?? false, loop: sheet.loop ? 0 : 1, delay: frameDurationsMs })
-      .toFile(path(`preview/${name}.webp`)),
+    writePreview(path(`preview/${name}.webp`), frames, { ...sheet, frameDurationsMs }),
   ]);
-  const { frames, ...drift } = metadata.drift;
-  return { name, frameCount, bytes: encoded.length, ...drift };
+  const { frames: measurements, ...summary } = drift;
+  return { name, frameCount, bytes: encoded.length, ...summary };
+}
+
+async function buildPack() {
+  const packDir = path(`packs/${classic.id}`);
+  const previewDir = path(`preview/${classic.id}`);
+  const manifest = { format: "littleloop.spritepack/1", ...classic, animations: {}, slots: {} };
+  const entries = Object.entries(classicSheets);
+  if (entries.length > 32) throw new Error("Packs allow up to 32 animations");
+  await Promise.all([packDir, previewDir].map((directory) => mkdir(directory, { recursive: true })));
+
+  for (const [slot, config] of entries) {
+    const { key, fps, playback, still, effect, compact } = config;
+    const aligned = effect ? await confettiFrames(sharp, cellSize) : await alignSheet(key, config.source ?? sheets[key]);
+    const frames = config.order?.map((index) => aligned.frames[index]) ?? aligned.frames;
+    const columns = 4;
+    if (frames.length > 64 || cellSize > 1024 || Math.max(columns, Math.ceil(frames.length / columns)) * cellSize > 4096) {
+      throw new Error(`${key} exceeds the pack frame, cell or atlas limit`);
+    }
+    const atlas = `${key}.webp`;
+    const target = compact ? 60_000 : 300_000;
+    const encoded = await encodeAtlas(frames, columns, target, { lossless: effect, compact });
+    if (encoded.length > target) console.warn(`${key} exceeds the ${target} byte atlas target`);
+    manifest.animations[key] = {
+      atlas, cell: { w: cellSize, h: cellSize }, columns, frames: frames.length, fps, playback,
+      anchor: { x: 0.5, y: 1 }, still,
+    };
+    manifest.slots[slot] = key;
+    await Promise.all([
+      writeFile(join(packDir, atlas), encoded),
+      writePreview(join(previewDir, atlas), frames, {
+        loop: playback === "loop",
+        frameDurationsMs: frames.map((_, index) => Math.round((index + 1) * 1000 / fps) - Math.round(index * 1000 / fps)),
+        size: compact ? 96 : previewSize,
+      }),
+    ]);
+    const { maxCentreErrorPx, maxBaselineErrorPx } = aligned.drift;
+    console.log(JSON.stringify({ slot, frames: frames.length, fps, playback, maxCentreErrorPx, maxBaselineErrorPx,
+      bytes: encoded.length }));
+  }
+
+  await writeFile(join(packDir, "pack.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  // Write a fresh archive so a removed or renamed atlas cannot survive a rebuild.
+  const scratch = await mkdtemp(join(path("packs"), ".pack-"));
+  try {
+    const archive = join(scratch, "pack.zip");
+    await run("zip", ["-q", "-X", "-D", archive, "pack.json",
+      ...Object.values(manifest.animations).map(({ atlas }) => atlas)], { cwd: packDir });
+    const { size } = await stat(archive);
+    if (size > 20 * 1024 * 1024) throw new Error("Pack archive exceeds 20 MiB");
+    await rename(archive, path(`packs/${classic.id}-v${classic.version}.zip`));
+    console.log(`${classic.id}-v${classic.version}.zip: ${size} bytes`);
+  } finally {
+    await rm(scratch, { recursive: true, force: true });
+  }
 }
 
 const requested = process.argv.slice(2);
-const names = requested.length ? requested : Object.keys(sheets);
-for (const name of names) {
-  if (!Object.hasOwn(sheets, name)) throw new Error(`Unknown sheet "${name}"`);
-}
-await Promise.all(["atlas", "preview"].map((directory) => mkdir(path(directory), { recursive: true })));
-for (const name of names) {
-  console.log(JSON.stringify(await build(name, sheets[name])));
+if (requested.length === 0) {
+  await buildPack();
+} else {
+  const names = requested[0] === "--spike" && requested.length === 1 ? Object.keys(sheets) : requested;
+  for (const name of names) {
+    if (!Object.hasOwn(sheets, name)) throw new Error(`Unknown spike sheet "${name}"`);
+  }
+  await Promise.all(["atlas", "preview"].map((directory) => mkdir(path(directory), { recursive: true })));
+  for (const name of names) console.log(JSON.stringify(await buildSpike(name, sheets[name])));
 }
