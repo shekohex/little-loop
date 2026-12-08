@@ -3,6 +3,10 @@
  * a Unix socket, the decoder's only way to the outside. The decoder asks for a
  * task and gets a token that opens that task's file and outputs.
  *
+ * A task process runs as the same user as the decoder that started it, and so
+ * can reach the socket too. Each kind of task is therefore asked for on one
+ * lasting connection, the decoder's, and nobody else is told what is waiting.
+ *
  * Whatever comes back is a stranger's word: sizes are bounded, only expected
  * file names are accepted, and the result is checked field by field.
  */
@@ -10,6 +14,7 @@ import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
 import { chmod, rm, stat } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import type { Socket } from "node:net";
 import { join } from "node:path";
 import { Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -91,6 +96,8 @@ export const makeHandoff = async (socket: string) => {
   const waiting = each<Pending[]>(() => []);
   const running = each<Pending | null>(() => null);
   const askers = each<Array<(task: Pending | null) => void>>(() => []);
+  /** The connection that asks for each kind. */
+  const owners = each<Socket | null>(() => null);
 
   /** Gives the next task of a lane to whoever is asking. */
   const dispatch = (lane: Lane) => {
@@ -151,7 +158,13 @@ export const makeHandoff = async (socket: string) => {
       dispatch(kind);
     });
 
-  const ask = (lane: Lane, response: ServerResponse) => {
+  const ask = (lane: Lane, request: IncomingMessage, response: ServerResponse) => {
+    const owner = owners[lane];
+    if (owner && owner !== request.socket && !owner.destroyed) {
+      log("refused a second asker", { lane });
+      return response.writeHead(409).end();
+    }
+    owners[lane] = request.socket;
     // It asks again only when it is done with what it had, so whatever is still
     // marked as running was lost to a crash or a restart.
     const lost = running[lane];
@@ -185,7 +198,7 @@ export const makeHandoff = async (socket: string) => {
     const end = (status: number) => response.writeHead(status).end();
     const path = request.url ?? "";
     const lane = lanes.find((known) => path === `/lanes/${known}`);
-    if (lane && request.method === "GET") return ask(lane, response);
+    if (lane && request.method === "GET") return ask(lane, request, response);
 
     const [, id, action, name] =
       /^\/tasks\/([\w-]+)\/(inputs|result|outputs)(?:\/([\w.]+))?$/.exec(path) ?? [];
@@ -239,6 +252,8 @@ export const makeHandoff = async (socket: string) => {
   });
   // A large video takes a while to cross.
   server.requestTimeout = 0;
+  // The decoder's lasting connections are never closed for being quiet.
+  server.keepAliveTimeout = 0;
   await rm(socket, { force: true });
   await new Promise<void>((done) => server.listen(socket, done));
   // The directory is the decoder's group's to enter, not to change.
