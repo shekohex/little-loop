@@ -8,8 +8,21 @@ const catalogs = { "ar-EG": arabic, en: english } as const;
 
 export const i18n = setupI18n();
 
+/**
+ * Western digits in both languages (docs/decisions.md): codes, the PIN keypad,
+ * durations and sizes already read that way, so counts and dates do too.
+ */
+export const formattingLocale: Record<Locale, string> = {
+  "ar-EG": "ar-EG-u-nu-latn",
+  en: "en-GB",
+};
+
 export const activateLocale = (locale: Locale) => {
-  i18n.loadAndActivate({ locale, messages: catalogs[locale] });
+  i18n.loadAndActivate({
+    locale,
+    locales: formattingLocale[locale],
+    messages: catalogs[locale],
+  });
 };
 
 export const direction = (locale: Locale) => (locale === "ar-EG" ? "rtl" : "ltr");
