@@ -9,7 +9,7 @@ specified in `design-handoff/LittleLoop/PRD.md`.
 | ---------------------- | ----------------------------------------------------------------------------------------------- |
 | `apps/server`          | Effect v4 server on self-hosted workerd, and `alchemy.run.ts`, which defines all infrastructure |
 | `apps/client`          | One Expo app: Android, iPhone Home Screen (PWA) and the admin web dashboard                     |
-| `apps/media-processor` | The container that checks and converts uploaded videos                                          |
+| `apps/media-processor` | Link importer and video processor: a coordinator and a decoder with no network                  |
 | `packages/shared`      | Domain types and the HTTP API contract                                                          |
 | `packages/ui-tokens`   | Colours, type, spacing                                                                          |
 | `packages/i18n`        | Lingui catalogs, `ar-EG` (default) and `en`                                                     |
@@ -58,6 +58,21 @@ Videos can be up to 1 GiB and one hour. To see abandoned uploads being removed
 without waiting six hours, deploy `dev` with `UPLOAD_IDLE_SECONDS=90`. Under
 Metro, viewing time also offers a 1 minute limit, to try "time's up" quickly.
 
+Links can be imported from YouTube, Instagram and Facebook Reels. Nothing needs
+setting up. Optional, and described in
+[docs/decisions.md](docs/decisions.md#importing-links):
+
+| Variable                | What it does                                                    |
+| ----------------------- | --------------------------------------------------------------- |
+| `IMPORT_MAX_BYTES`      | Largest imported file, 1 GiB                                    |
+| `IMPORT_MAX_SECONDS`    | Longest imported video, 3600                                    |
+| `IMPORT_WALL_SECONDS`   | Longest one download may take, 900                              |
+| `YT_SESSION_ENABLED`    | `1` runs a proof-of-origin token server for YouTube             |
+| `YT_STEPS`              | Restricts and reorders the ways YouTube is asked                |
+| `IMPORT_COOKIES_SECRET` | Name of a Docker secret with cookies for a throwaway account    |
+| `IMPORT_PROXY_SECRET`   | Name of a Docker secret with the address of an outbound proxy   |
+| `IMPORT_DEV_HOSTS`      | `dev` only: HTTPS hosts a file may also be fetched from         |
+
 After changing UI text: `pnpm --filter @littleloop/i18n run extract`, translate
 the new entries in `packages/i18n/src/locales/ar-EG.po`.
 
@@ -71,8 +86,8 @@ pnpm stack:up     # builds the web app and deploys stage `prod`
 `stack:up` asks for approval. From a script it changes nothing unless `alchemy
 deploy` is given `--yes`.
 
-`prod` runs workerd, its store, the media processor and `cloudflared` as swarm
-services, and creates the Cloudflare Tunnel and the DNS record for
+`prod` runs workerd, its store, the processor's coordinator and `cloudflared` as
+swarm services, and the decoder as a plain container beside them. It creates the Cloudflare Tunnel and the DNS record for
 `PUBLIC_ORIGIN`. Locally the server
 is on <http://localhost:8787>; publicly at `PUBLIC_ORIGIN`.
 
