@@ -132,15 +132,17 @@ const checkedAddress = (hostname: string) =>
   });
 
 /** How the connection is made: to a checked address, directly or by proxy. */
-const connection = async (url: URL, signal: AbortSignal) => {
+const connection = async (url: URL, through: URL | null, signal: AbortSignal) => {
   // A new connection each time, so the check covers every one.
-  if (!proxy) return { agent: false as const, lookup: guardedLookup };
-  const socket = await tunnel(proxy, await checkedAddress(url.hostname), signal, idleMs);
+  if (!through) return { agent: false as const, lookup: guardedLookup };
+  const socket = await tunnel(through, await checkedAddress(url.hostname), signal, idleMs);
   return { createConnection: () => tlsConnect({ socket, servername: url.hostname }) };
 };
 
 const once = async (url: URL, request: Request, signal: AbortSignal) => {
-  const how = await connection(url, signal);
+  // Read once: the setting can change while this request is under way.
+  const through = proxy;
+  const how = await connection(url, through, signal);
   return new Promise<IncomingMessage>((done, fail) => {
     const sent = httpsRequest(
       url,
@@ -159,7 +161,7 @@ const once = async (url: URL, request: Request, signal: AbortSignal) => {
         // Through a proxy this is the proxy's address, and the target's was
         // checked before asking for it.
         const address = response.socket.remoteAddress ?? "";
-        if (!proxy && !isPublicAddress(address)) {
+        if (!through && !isPublicAddress(address)) {
           response.destroy();
           return fail(refuse(`connected to ${address}`));
         }

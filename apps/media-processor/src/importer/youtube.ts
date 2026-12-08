@@ -67,6 +67,9 @@ export interface Options {
 
 const sessions = new Map<Identity, { readonly at: number; readonly made: Promise<Innertube> }>();
 
+/** For when the cookies or the token server in use change. */
+export const forgetSessions = () => sessions.clear();
+
 /** One client library session per identity, remade now and then. */
 const sessionFor = (identity: Identity, options: Options): Promise<Innertube> => {
   const known = sessions.get(identity);

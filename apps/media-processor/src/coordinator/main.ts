@@ -4,18 +4,19 @@
  * a job needs; and hands every file that has to be opened to the decoder, which
  * has neither a network nor a credential.
  */
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, statfs } from "node:fs/promises";
 import { join } from "node:path";
 import * as Effect from "effect/Effect";
 import * as Schedule from "effect/Schedule";
 import type { ImportError } from "../importer/errors.ts";
-import { makeSources } from "../importer/sources.ts";
+import { deployProxy } from "../importer/proxy.ts";
+import { deployCookies, hasTokenServer, makeSources } from "../importer/sources.ts";
 import { log, scrub } from "../log.ts";
 import { handoffSocket, type Job, type JobKind } from "../protocol.ts";
 import { type Handoff, makeHandoff } from "./handoff.ts";
 import { download, probe, type Tools } from "./imports.ts";
 import { scriptRunner } from "./script.ts";
-import { claim, getSource, Lost, post, putOutput, serverUrl } from "./server.ts";
+import { claim, getSource, Lost, post, putOutput, report, serverUrl } from "./server.ts";
 
 const workRoot = "/work/jobs";
 
@@ -130,6 +131,24 @@ const lane = (kind: JobKind, tools: Tools) =>
     Effect.forever,
   );
 
+/** Every few seconds, so the dashboard can tell whether this is alive. */
+const sayHowItIs = (handoff: Handoff) =>
+  Effect.tryPromise(async () => {
+    const disk = await statfs(workRoot);
+    await report({
+      disk: { freeBytes: disk.bavail * disk.bsize, totalBytes: disk.blocks * disk.bsize },
+      decoder: handoff.connected(),
+      tokenServer: hasTokenServer,
+      deployCookies: Object.keys(deployCookies),
+      deployProxy: deployProxy !== null,
+    });
+  }).pipe(
+    // The lanes already say when the server is not answering.
+    Effect.ignore,
+    Effect.andThen(Effect.sleep("15 seconds")),
+    Effect.forever,
+  );
+
 // Whatever a previous run left behind, half downloads included.
 await rm(workRoot, { recursive: true, force: true });
 await mkdir(workRoot, { recursive: true });
@@ -141,6 +160,7 @@ process.on("SIGTERM", () => process.exit(0));
 Effect.runFork(
   Effect.all(
     [
+      sayHowItIs(handoff),
       lane("ingest", tools),
       lane("thumbnail", tools),
       // Two of each, shared fairly: the server gives a household one at a time.

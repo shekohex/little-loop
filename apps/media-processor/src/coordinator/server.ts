@@ -2,7 +2,7 @@
 import { createWriteStream, openAsBlob } from "node:fs";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import type { Job, JobKind } from "../protocol.ts";
+import type { Job, JobKind, Status } from "../protocol.ts";
 
 const server = process.env.SERVER_URL;
 const processorToken = process.env.PROCESSOR_TOKEN;
@@ -23,7 +23,15 @@ const request = async (path: string, token: string, init: RequestInit = {}) => {
   return response;
 };
 
-/** The one thing the processor's own token can do. */
+/** The processor's own token can do two things: say how it is, and ask for work. */
+export const report = async (status: Status) => {
+  await request("status", processorToken, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(status),
+  });
+};
+
 export const claim = async (kind: JobKind) => {
   const response = await request(`jobs/claim?kind=${kind}`, processorToken, { method: "POST" });
   return response.status === 204 ? null : ((await response.json()) as Job);

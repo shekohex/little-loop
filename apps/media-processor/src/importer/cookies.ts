@@ -1,12 +1,12 @@
 /**
- * Cookies the operator may provide, one account per site, from the file named by
- * `IMPORT_COOKIES_FILE`:
+ * Cookies the operator may provide, one account per site: set in the dashboard,
+ * or else in the file named by `IMPORT_COOKIES_FILE`:
  *
  *     { "youtube": "a=1; b=2", "instagram": "…", "facebook": "…" }
  *
  * None are needed. They are tried only after every anonymous way has failed,
  * never logged, and what a site changes is kept in memory only: a restart goes
- * back to the file.
+ * back to what was set.
  */
 import { readFileSync } from "node:fs";
 import { log } from "../log.ts";
@@ -22,7 +22,7 @@ const pair = (text: string) => {
   return at > 0 ? ([text.slice(0, at).trim(), text.slice(at + 1).trim()] as const) : null;
 };
 
-const makeJar = (site: string, initial: string): Jar => {
+export const makeJar = (site: string, initial: string): Jar => {
   const values = new Map(initial.split(";").flatMap((part) => [pair(part) ?? []].filter(isPair)));
   return {
     header: () => [...values].map(([name, value]) => `${name}=${value}`).join("; "),
@@ -66,6 +66,6 @@ export const loadCookies = (path: string | undefined): Partial<Record<Site, Jar>
       ? [[site, makeJar(site, value)] as const]
       : [];
   });
-  log("operator cookies loaded", { sites: jars.map(([site]) => site) });
+  log("cookies from the deploy loaded", { sites: jars.map(([site]) => site) });
   return Object.fromEntries(jars);
 };
