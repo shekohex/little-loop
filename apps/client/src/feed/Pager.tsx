@@ -49,7 +49,7 @@ export function Pager({
   onTap,
   onGesture,
   active,
-  reducedMotion,
+  slide,
   renderPage,
   current,
 }: {
@@ -63,7 +63,8 @@ export function Pager({
   onGesture: () => void;
   /** Listen to the keyboard and wheel only while this screen is in front. */
   active: boolean;
-  reducedMotion: boolean;
+  /** How a page turns: with a bounce, plainly, or at once. */
+  slide: "spring" | "ease" | "none";
   renderPage: (index: number) => ReactNode;
   /** Drawn over the current page and moves with it. */
   current: ReactNode;
@@ -76,8 +77,8 @@ export function Pager({
   const node = useRef<ComponentRef<typeof View>>(null);
 
   // Everything the long-lived listeners need, as it is now.
-  const now = useRef({ count, height, reducedMotion, onIndex, onTap, onGesture });
-  now.current = { count, height, reducedMotion, onIndex, onTap, onGesture };
+  const now = useRef({ count, height, slide, onIndex, onTap, onGesture });
+  now.current = { count, height, slide, onIndex, onTap, onGesture };
 
   const moves = useRef(
     (() => {
@@ -89,17 +90,31 @@ export function Pager({
           now.current.onIndex(page);
         };
         position.stopAnimation();
-        if (now.current.reducedMotion) {
+        if (now.current.slide === "none") {
           position.setValue(page);
           arrive();
           return;
         }
-        Animated.timing(position, {
-          toValue: page,
-          duration: slideMs,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: Platform.OS !== "web",
-        }).start(({ finished }) => finished && arrive());
+        const useNativeDriver = Platform.OS !== "web";
+        const motion =
+          now.current.slide === "spring"
+            ? Animated.spring(position, {
+                toValue: page,
+                stiffness: 210,
+                damping: 21,
+                mass: 1,
+                // In pages. Close enough counts as arrived, so the video starts.
+                restDisplacementThreshold: 0.004,
+                restSpeedThreshold: 0.04,
+                useNativeDriver,
+              })
+            : Animated.timing(position, {
+                toValue: page,
+                duration: slideMs,
+                easing: Easing.out(Easing.cubic),
+                useNativeDriver,
+              });
+        motion.start(({ finished }) => finished && arrive());
       };
       return { goTo, step: (by: number) => goTo(target.current + by) };
     })(),

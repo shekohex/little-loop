@@ -61,6 +61,10 @@ msgstr "{count, plural, one {# video on this device} other {# videos on this dev
 msgid "{count, plural, one {# video} other {# videos}}"
 msgstr "{count, plural, one {# video} other {# videos}}"
 
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "{count, plural, one {On for # slot} other {On for # slots}}"
+msgstr "{count, plural, one {On for # slot} other {On for # slots}}"
+
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "{done} of {total} downloaded"
 msgstr "{done} of {total} downloaded"
@@ -129,6 +133,10 @@ msgstr "{source} only shows this one to grown-ups who sign in, so LittleLoop can
 msgid "{staging} belongs to imports still in progress."
 msgstr "{staging} belongs to imports still in progress."
 
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "{total, plural, one {draws # slot} other {draws # slots}}"
+msgstr "{total, plural, one {draws # slot} other {draws # slots}}"
+
 #: ../../apps/client/src/app/(admin)/admin/index.tsx
 msgid "{used} used of {total}"
 msgstr "{used} used of {total}"
@@ -150,6 +158,10 @@ msgstr "{wait, plural, one {Too many wrong tries. Wait # second.} other {Too man
 msgid "A grown-up is signed in here"
 msgstr "A grown-up is signed in here"
 
+#: ../../apps/client/src/app/(settings)/motion.tsx
+msgid "A little party when something goes well."
+msgstr "A little party when something goes well."
+
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "A LittleLoop server answered."
 msgstr "A LittleLoop server answered."
@@ -166,13 +178,29 @@ msgstr "A parent needs to sign in"
 msgid "A parent's own device"
 msgstr "A parent's own device"
 
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "A picture's size doesn't match its cells, columns and frames."
+msgstr "A picture's size doesn't match its cells, columns and frames."
+
 #: ../../apps/client/src/components/GrownUpQuestion.tsx
 msgid "A question for grown-ups"
 msgstr "A question for grown-ups"
 
+#: ../../apps/client/src/app/(settings)/motion.tsx
+msgid "A small tap on phones and tablets."
+msgstr "A small tap on phones and tablets."
+
 #: ../../apps/client/src/importing/words.ts
 msgid "a web address"
 msgstr "a web address"
+
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "A zip of 20 MB or less with pack.json and its pictures. It is checked by the media processor before anything is kept."
+msgstr "A zip of 20 MB or less with pack.json and its pictures. It is checked by the media processor before anything is kept."
+
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+msgid "Access removed"
+msgstr "Access removed"
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/components/admin/AdminShell.tsx
@@ -194,6 +222,10 @@ msgstr "Active ({active})"
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Add"
 msgstr "Add"
+
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "Add a pack"
+msgstr "Add a pack"
 
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "Add a parent (email allowlist)"
@@ -272,6 +304,11 @@ msgstr "Age-restricted video"
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Album"
 msgstr "Album"
+
+#: ../../apps/client/src/app/(parent)/collections/[key]/edit.tsx
+#: ../../apps/client/src/app/(parent)/create-album.tsx
+msgid "Album saved"
+msgstr "Album saved"
 
 #: ../../apps/client/src/components/AlbumForm.tsx
 msgid "Album title (Egyptian Arabic)"
@@ -400,6 +437,18 @@ msgstr "Back to videos"
 msgid "By {0}"
 msgstr "By {0}"
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Calm"
+msgstr "Calm"
+
+#: ../../apps/client/src/app/(settings)/motion.tsx
+msgid "Calm mode"
+msgstr "Calm mode"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Calm mode and animations"
+msgstr "Calm mode and animations"
+
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
 msgid "Can't open the videos"
@@ -428,6 +477,10 @@ msgstr "Cancel import"
 msgid "Cancel upload"
 msgstr "Cancel upload"
 
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "Celebrating a new device"
+msgstr "Celebrating a new device"
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Change PIN"
 msgstr "Change PIN"
@@ -443,6 +496,10 @@ msgstr "Changed household"
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Changed the YouTube token server"
 msgstr "Changed the YouTube token server"
+
+#: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
+msgid "Changes saved"
+msgstr "Changes saved"
 
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Check connection"
@@ -558,6 +615,14 @@ msgstr "Cleared the importer proxy"
 msgid "Close"
 msgstr "Close"
 
+#: ../../apps/client/src/app/(settings)/motion.tsx
+msgid "Confetti and celebrations"
+msgstr "Confetti and celebrations"
+
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "Confetti burst"
+msgstr "Confetti burst"
+
 #: ../../apps/client/src/app/setup/pin.tsx
 msgid "Confirm it's you"
 msgstr "Confirm it's you"
@@ -624,6 +689,7 @@ msgstr "Current thumbnail"
 msgid "Default"
 msgstr "Default"
 
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
 #: ../../apps/client/src/components/PinPad.tsx
 msgid "Delete"
 msgstr "Delete"
@@ -668,10 +734,18 @@ msgstr "Delete this album"
 msgid "Delete this album?"
 msgstr "Delete this album?"
 
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "Delete this pack version?"
+msgstr "Delete this pack version?"
+
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "Delete this video for good?"
 msgstr "Delete this video for good?"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Deleted a sprite pack"
+msgstr "Deleted a sprite pack"
 
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Deleted a video"
@@ -736,6 +810,7 @@ msgstr "Download {title}"
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 #: ../../apps/client/src/components/DownloadsManager.tsx
+#: ../../apps/client/src/components/ImportSteps.tsx
 msgid "Downloading"
 msgstr "Downloading"
 
@@ -847,6 +922,10 @@ msgstr "Failed"
 msgid "Failed imports show which step stopped them. Files are kept only for saved videos."
 msgstr "Failed imports show which step stopped them. Files are kept only for saved videos."
 
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "Falling asleep, when time is up"
+msgstr "Falling asleep, when time is up"
+
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Files no video or import accounts for. Removing them frees space and never deletes a library record. Files changed in the last {minutes} minutes are left alone."
 msgstr "Files no video or import accounts for. Removing them frees space and never deletes a library record. Files changed in the last {minutes} minutes are left alone."
@@ -910,6 +989,10 @@ msgstr "Go back"
 msgid "Google account email"
 msgstr "Google account email"
 
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "Grown-up's job done"
+msgstr "Grown-up's job done"
+
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Hi there!"
 msgstr "Hi there!"
@@ -921,6 +1004,10 @@ msgstr "Hidden"
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Hide from child"
 msgstr "Hide from child"
+
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "Hide preview"
+msgstr "Hide preview"
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "History"
@@ -939,6 +1026,10 @@ msgstr "Household"
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "Households"
 msgstr "Households"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "How lively the app is, for you and your child."
+msgstr "How lively the app is, for you and your child."
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "How long one session on this device lasts."
@@ -975,6 +1066,10 @@ msgstr "Import leftovers"
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Import status"
 msgstr "Import status"
+
+#: ../../apps/client/src/components/ImportSteps.tsx
+msgid "Import steps"
+msgstr "Import steps"
 
 #: ../../apps/client/src/importing/words.ts
 msgid "Import stopped"
@@ -1031,6 +1126,10 @@ msgstr "In use"
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Instagram cookies"
 msgstr "Instagram cookies"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Installed the default sprite pack"
+msgstr "Installed the default sprite pack"
 
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Invited"
@@ -1150,6 +1249,10 @@ msgstr "Library video"
 msgid "Library with no parents"
 msgstr "Library with no parents"
 
+#: ../../apps/client/src/components/ImportSteps.tsx
+msgid "Link checked"
+msgstr "Link checked"
+
 #: ../../apps/client/src/importing/words.ts
 msgid "Link not allowed"
 msgstr "Link not allowed"
@@ -1174,6 +1277,7 @@ msgstr "Load older"
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
+#: ../../apps/client/src/components/admin/sprite-words.ts
 #: ../../apps/client/src/components/Status.tsx
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "Loading"
@@ -1220,6 +1324,18 @@ msgstr "Manage parents"
 msgid "Manage the devices your family uses with LittleLoop."
 msgstr "Manage the devices your family uses with LittleLoop."
 
+#: ../../apps/client/src/app/(settings)/motion.tsx
+msgid "Mascot animations"
+msgstr "Mascot animations"
+
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "Mascot resting"
+msgstr "Mascot resting"
+
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "Mascot waving, when a video ends"
+msgstr "Mascot waving, when a video ends"
+
 #: ../../apps/client/src/app/(admin)/admin/index.tsx
 msgid "Media storage"
 msgstr "Media storage"
@@ -1227,6 +1343,11 @@ msgstr "Media storage"
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Media stored: {total}"
 msgstr "Media stored: {total}"
+
+#: ../../apps/client/src/app/(settings)/motion.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Motion & celebrations"
+msgstr "Motion & celebrations"
 
 #: ../../apps/client/src/components/Arrange.tsx
 msgid "Move {title} down"
@@ -1239,6 +1360,14 @@ msgstr "Move {title} up"
 #: ../../apps/client/src/app/pair.tsx
 msgid "Name for this device"
 msgstr "Name for this device"
+
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+msgid "Name saved"
+msgstr "Name saved"
+
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "New animations for every device, without updating the app."
+msgstr "New animations for every device, without updating the app."
 
 #: ../../apps/client/src/app/(parent)/devices/pair.tsx
 msgid "New code"
@@ -1262,6 +1391,7 @@ msgstr "No albums yet."
 
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
+#: ../../apps/client/src/components/admin/sprite-words.ts
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "No connection"
 msgstr "No connection"
@@ -1314,6 +1444,10 @@ msgstr "No links yet"
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "No name given"
 msgstr "No name given"
+
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "No packs yet. The app shows the art it came with."
+msgstr "No packs yet. The app shows the art it came with."
 
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "No video is deleted. They stay in your library, in their other albums and, if published, in All Videos."
@@ -1375,6 +1509,10 @@ msgstr "Nothing answered at that address."
 msgid "Nothing has been tried yet."
 msgstr "Nothing has been tried yet."
 
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "Nothing here yet"
+msgstr "Nothing here yet"
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Nothing matches these filters"
 msgstr "Nothing matches these filters"
@@ -1387,6 +1525,10 @@ msgstr "Nothing matches."
 msgid "Nothing unused. Storage is tidy."
 msgstr "Nothing unused. Storage is tidy."
 
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "Off"
+msgstr "Off"
+
 #: ../../apps/client/src/app/(settings)/downloads.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/components/DownloadsManager.tsx
@@ -1396,6 +1538,10 @@ msgstr "Offline downloads"
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Oldest"
 msgstr "Oldest"
+
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "On"
+msgstr "On"
 
 #. placeholder {0}: ltr(target)
 #: ../../apps/client/src/app/(admin)/admin/audit.tsx
@@ -1414,13 +1560,29 @@ msgstr "On your child's device, open LittleLoop and choose “This is a child's 
 msgid "On your own device, open Settings, then Paired devices, then Pair a device. Type the code shown there."
 msgstr "On your own device, open Settings, then Paired devices, then Pair a device. Type the code shown there."
 
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "One of the pictures is larger than 4096 × 4096."
+msgstr "One of the pictures is larger than 4096 × 4096."
+
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "One of the pictures isn't a readable WebP or PNG."
+msgstr "One of the pictures isn't a readable WebP or PNG."
+
 #: ../../apps/client/src/components/AlbumForm.tsx
 msgid "One title is enough. Add both to match whichever language the app is in."
 msgstr "One title is enough. Add both to match whichever language the app is in."
 
+#: ../../apps/client/src/app/(settings)/motion.tsx
+msgid "Only gentle fades and still pictures."
+msgstr "Only gentle fades and still pictures."
+
 #: ../../apps/client/src/app/(parent)/import-link.tsx
 msgid "Only import videos you have the right to keep."
 msgstr "Only import videos you have the right to keep."
+
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "Only pack.json and WebP or PNG pictures may be inside."
+msgstr "Only pack.json and WebP or PNG pictures may be inside."
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Only parents can see this video."
@@ -1453,6 +1615,10 @@ msgstr "Open the library"
 #: ../../apps/client/src/app/pair.tsx
 msgid "Open this code on your child's device instead."
 msgstr "Open this code on your child's device instead."
+
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "Opening an album"
+msgstr "Opening an album"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Optional translations show when the app is used in that language."
@@ -1490,6 +1656,14 @@ msgstr "Outbound proxy"
 #: ../../apps/client/src/components/admin/AdminShell.tsx
 msgid "Overview"
 msgstr "Overview"
+
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "Pack uploaded"
+msgstr "Pack uploaded"
+
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "pack.json doesn't follow the pack format."
+msgstr "pack.json doesn't follow the pack format."
 
 #: ../../apps/client/src/app/pair.tsx
 msgid "Pair"
@@ -1551,6 +1725,7 @@ msgid "Position in the video"
 msgstr "Position in the video"
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
+#: ../../apps/client/src/components/ImportSteps.tsx
 msgid "Preparing the video"
 msgstr "Preparing the video"
 
@@ -1561,6 +1736,10 @@ msgstr "Preparing the video…"
 #: ../../apps/client/src/components/words.ts
 msgid "Preparing this video took too long. Try a shorter or smaller one."
 msgstr "Preparing this video took too long. Try a shorter or smaller one."
+
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "Preview"
+msgstr "Preview"
 
 #: ../../apps/client/src/components/AlbumForm.tsx
 msgid "Previous artwork"
@@ -1755,6 +1934,14 @@ msgstr "Renamed a library"
 msgid "Replace"
 msgstr "Replace"
 
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "Reset {name}"
+msgstr "Reset {name}"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Reset a sprite slot"
+msgstr "Reset a sprite slot"
+
 #: ../../apps/client/src/app/reset-pin.tsx
 msgid "Reset parent PIN"
 msgstr "Reset parent PIN"
@@ -1778,6 +1965,10 @@ msgstr "Review the draft"
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Review unused media"
 msgstr "Review unused media"
+
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "Right PIN"
+msgstr "Right PIN"
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Running"
@@ -1817,6 +2008,7 @@ msgid "Saved as a draft"
 msgstr "Saved as a draft"
 
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
+#: ../../apps/client/src/components/ImportSteps.tsx
 #: ../../apps/client/src/importing/words.ts
 msgid "Saved as draft"
 msgstr "Saved as draft"
@@ -1824,6 +2016,18 @@ msgstr "Saved as draft"
 #: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Saved. A new session starts now."
 msgstr "Saved. A new session starts now."
+
+#: ../../apps/client/src/app/(settings)/motion.tsx
+msgid "Saved. Your child's devices will follow."
+msgstr "Saved. Your child's devices will follow."
+
+#: ../../apps/client/src/app/(settings)/motion.tsx
+msgid "Screen transitions"
+msgstr "Screen transitions"
+
+#: ../../apps/client/src/app/(settings)/motion.tsx
+msgid "Screens and cards slide and spring."
+msgstr "Screens and cards slide and spring."
 
 #: ../../apps/client/src/app/(admin)/admin/audit.tsx
 msgid "Search"
@@ -1957,6 +2161,7 @@ msgstr "Signed in as {email}"
 msgid "Skip for now"
 msgstr "Skip for now"
 
+#: ../../apps/client/src/components/admin/sprite-words.ts
 #: ../../apps/client/src/importing/words.ts
 msgid "Something went wrong"
 msgstr "Something went wrong"
@@ -1968,6 +2173,11 @@ msgstr "Something went wrong while preparing this video. Try uploading it again.
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Sort"
 msgstr "Sort"
+
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+#: ../../apps/client/src/components/admin/AdminShell.tsx
+msgid "Sprite packs"
+msgstr "Sprite packs"
 
 #: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Start a new session"
@@ -2074,6 +2284,10 @@ msgstr "That code didn't work. Make a new one and try again."
 msgid "That email is already on the list."
 msgstr "That email is already on the list."
 
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "That file isn't a readable zip."
+msgstr "That file isn't a readable zip."
+
 #: ../../apps/client/src/components/admin/words.ts
 msgid "That isn't an email address."
 msgstr "That isn't an email address."
@@ -2114,9 +2328,17 @@ msgstr "That's not it. Here is another one."
 msgid "The address the importer sends its traffic through, such as http://user:password@host:port."
 msgstr "The address the importer sends its traffic through, such as http://user:password@host:port."
 
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "The app's own art"
+msgstr "The app's own art"
+
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "The cookie header from a signed-in browser, such as name=value; other=value."
 msgstr "The cookie header from a signed-in browser, such as name=value; other=value."
+
+#: ../../apps/client/src/app/(settings)/motion.tsx
+msgid "The elephant and the chick move."
+msgstr "The elephant and the chick move."
 
 #: ../../apps/client/src/importing/words.ts
 msgid "The file from {source} isn't a video LittleLoop can prepare."
@@ -2130,6 +2352,10 @@ msgstr "The file is erased from the server. This can't be undone."
 msgid "The file is erased from your server. This can't be undone."
 msgstr "The file is erased from your server. This can't be undone."
 
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "The files inside are far too large once unpacked."
+msgstr "The files inside are far too large once unpacked."
+
 #: ../../apps/client/src/importing/words.ts
 msgid "The import didn't finish. Try again."
 msgstr "The import didn't finish. Try again."
@@ -2141,6 +2367,14 @@ msgstr "The import ran out of time. Try again."
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "The language of the app, not of the videos."
 msgstr "The language of the app, not of the videos."
+
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "The media processor didn't finish checking it. Try again."
+msgstr "The media processor didn't finish checking it. Try again."
+
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "The pack couldn't be uploaded. Try again."
+msgstr "The pack couldn't be uploaded. Try again."
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "The parents removed this from their list."
@@ -2186,9 +2420,29 @@ msgstr "The video file seems to be damaged. Try another copy of it."
 msgid "The video stays in your library and in its other albums. Nothing is deleted."
 msgstr "The video stays in your library and in its other albums. Nothing is deleted."
 
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "The zip has folders or unsafe file names. Put every file at its root."
+msgstr "The zip has folders or unsafe file names. Put every file at its root."
+
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "The zip holds too many files."
+msgstr "The zip holds too many files."
+
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "The zip is larger than 20 MB."
+msgstr "The zip is larger than 20 MB."
+
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "There are no published videos to download yet."
 msgstr "There are no published videos to download yet."
+
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "There is no pack.json in the zip."
+msgstr "There is no pack.json in the zip."
+
+#: ../../apps/client/src/app/(settings)/motion.tsx
+msgid "These are for your whole household. A device's reduce-motion setting always wins."
+msgstr "These are for your whole household. A device's reduce-motion setting always wins."
 
 #: ../../apps/client/src/components/admin/words.ts
 msgid "This admin comes from ADMIN_EMAILS. Change it in the server's .env file."
@@ -2210,6 +2464,10 @@ msgstr "This code has expired. Make a new one."
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "This device"
 msgstr "This device"
+
+#: ../../apps/client/src/app/(settings)/motion.tsx
+msgid "This device asks for less motion, so it stays calm whatever is chosen here."
+msgstr "This device asks for less motion, so it stays calm whatever is chosen here."
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "This device can't take frames from the video. You can upload a picture."
@@ -2274,6 +2532,10 @@ msgstr "this site"
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "This upload stopped"
 msgstr "This upload stopped"
+
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "This version of the pack is already here. Give it a higher version."
+msgstr "This version of the pack is already here. Give it a higher version."
 
 #: ../../apps/client/src/importing/words.ts
 msgid "This video can't be imported from {source}. It may be private, removed or only shown to people who sign in."
@@ -2363,6 +2625,14 @@ msgstr "Too many wrong codes. Wait ten minutes, then try again."
 msgid "Try again"
 msgstr "Try again"
 
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Turn it off everywhere first."
+msgstr "Turn it off everywhere first."
+
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "Turn on for all its slots"
+msgstr "Turn on for all its slots"
+
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "Turn sound off"
 msgstr "Turn sound off"
@@ -2370,6 +2640,14 @@ msgstr "Turn sound off"
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "Turn sound on"
 msgstr "Turn sound on"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Turned on a sprite pack"
+msgstr "Turned on a sprite pack"
+
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "Turned on. Devices pick it up within a minute."
+msgstr "Turned on. Devices pick it up within a minute."
 
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Type an address that starts with https://"
@@ -2399,9 +2677,21 @@ msgstr "Upload a file instead"
 msgid "Upload a picture"
 msgstr "Upload a picture"
 
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "Upload a zip"
+msgstr "Upload a zip"
+
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "Upload progress"
 msgstr "Upload progress"
+
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "uploaded {uploaded}"
+msgstr "uploaded {uploaded}"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Uploaded a sprite pack"
+msgstr "Uploaded a sprite pack"
 
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "Uploaded file"
@@ -2422,6 +2712,10 @@ msgstr "Use a different LittleLoop server."
 #: ../../apps/client/src/components/ChoosePin.tsx
 msgid "Use a PIN to keep your child in their safe space."
 msgstr "Use a PIN to keep your child in their safe space."
+
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "Use for {slotLabel}"
+msgstr "Use for {slotLabel}"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Use the automatic picture"
@@ -2467,6 +2761,10 @@ msgstr "Using the default server"
 #: ../../apps/client/src/components/DefaultServer.native.tsx
 msgid "Using the server {serverOrigin}"
 msgstr "Using the server {serverOrigin}"
+
+#: ../../apps/client/src/app/(settings)/motion.tsx
+msgid "Vibration feedback"
+msgstr "Vibration feedback"
 
 #: ../../apps/client/src/importing/words.ts
 msgid "Video is too large"
@@ -2537,6 +2835,14 @@ msgstr "Viewing time"
 msgid "Visibility"
 msgstr "Visibility"
 
+#: ../../apps/client/src/components/ImportSteps.tsx
+msgid "Waiting its turn"
+msgstr "Waiting its turn"
+
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "Waiting to pair"
+msgstr "Waiting to pair"
+
 #: ../../apps/client/src/importing/words.ts
 msgid "Waiting to start…"
 msgstr "Waiting to start…"
@@ -2577,6 +2883,7 @@ msgstr "We couldn't reach the server. Check your connection and try again."
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
+#: ../../apps/client/src/app/(settings)/motion.tsx
 #: ../../apps/client/src/components/AlbumForm.tsx
 msgid "We couldn't save the changes. Try again."
 msgstr "We couldn't save the changes. Try again."
@@ -2584,6 +2891,10 @@ msgstr "We couldn't save the changes. Try again."
 #: ../../apps/client/src/app/(child)/albums.tsx
 msgid "What shall we watch?"
 msgstr "What shall we watch?"
+
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "What the app shows now"
+msgstr "What the app shows now"
 
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Which device?"
@@ -2612,6 +2923,10 @@ msgstr "Working"
 #: ../../apps/client/src/app/(parent)/devices/pair.tsx
 msgid "Works once, for {time}"
 msgstr "Works once, for {time}"
+
+#: ../../apps/client/src/components/admin/sprite-words.ts
+msgid "Wrong PIN"
+msgstr "Wrong PIN"
 
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 msgid "You can leave this screen. The server carries on."

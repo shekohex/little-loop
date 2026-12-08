@@ -1,10 +1,10 @@
 /** A video that is not ready yet: still uploading, being prepared, or refused. */
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { Video } from "@littleloop/shared";
-import { colors, radii, spacing } from "@littleloop/ui-tokens";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 import { bytes } from "../media/format.ts";
+import { ProgressBar } from "../motion/ProgressBar.tsx";
 import { cancelUpload, resumeUpload, useTransfer } from "../upload/uploader.ts";
 import { Button } from "./Button.tsx";
 import { Illustrated } from "./Illustrated.tsx";
@@ -59,7 +59,8 @@ export function Uploading({
   const transfer = useTransfer(video.id);
   const sent = transfer?.sent ?? video.storedBytes;
   const percent = Math.floor((sent / Math.max(video.sourceBytes, 1)) * 100);
-  const sending = transfer?.state === "sending";
+  // All sent: the page is only waiting to hear that the server has it.
+  const sending = transfer?.state === "sending" || (!transfer && percent >= 100);
   const done = bytes(sent);
   const total = bytes(video.sourceBytes);
 
@@ -80,16 +81,7 @@ export function Uploading({
         )
       }
     >
-      <View
-        role="progressbar"
-        aria-label={t`Upload progress`}
-        aria-valuenow={percent}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        style={styles.track}
-      >
-        <View style={[styles.fill, { width: `${percent}%` }]} />
-      </View>
+      <ProgressBar percent={percent} label={t`Upload progress`} />
       <Txt weight="label" style={styles.centred}>
         {percent}% · {done} / {total}
       </Txt>
@@ -123,13 +115,5 @@ export function Failed({ video }: { video: Video }) {
 }
 
 const styles = StyleSheet.create({
-  track: {
-    height: 14,
-    overflow: "hidden",
-    borderRadius: radii.control,
-    backgroundColor: colors.surfaceSand,
-    marginTop: spacing.s,
-  },
-  fill: { height: "100%", backgroundColor: colors.brandPlum },
   centred: { textAlign: "center" },
 });

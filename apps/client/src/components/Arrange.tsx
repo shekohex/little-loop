@@ -5,10 +5,17 @@
 import { useLingui } from "@lingui/react/macro";
 import type { Video } from "@littleloop/shared";
 import { colors, radii, spacing, touchTarget } from "@littleloop/ui-tokens";
-import { useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { PanResponder, Pressable, StyleSheet, View } from "react-native";
+import Animated, {
+  LinearTransition,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from "react-native-reanimated";
 import { useLocale } from "../locale/LocaleProvider.tsx";
 import { videoTitle } from "../media/format.ts";
+import { useMotion } from "../motion/MotionProvider.tsx";
 import { Icon, type IconName } from "./Icon.tsx";
 import { StatusChip } from "./StatusChip.tsx";
 import { Txt } from "./Txt.tsx";
@@ -71,6 +78,25 @@ function Control({
   );
 }
 
+const spring = LinearTransition.springify().mass(1).damping(18).stiffness(220);
+
+/** A row that lifts while it is held, and springs to its new place. */
+function Row({ lifted, children }: { lifted: boolean; children: ReactNode }) {
+  const { still } = useMotion();
+  const lift = useSharedValue(0);
+  useEffect(() => {
+    lift.value = still ? 0 : withSpring(lifted ? 1 : 0, { mass: 1, damping: 12, stiffness: 240 });
+  }, [lifted, still, lift]);
+  const raised = useAnimatedStyle(() => ({ transform: [{ scale: 1 + lift.value * 0.035 }] }));
+  return (
+    <Animated.View {...(still ? {} : { layout: spring })} style={lifted && styles.above}>
+      <Animated.View style={[styles.row, lifted && styles.dragged, raised]}>
+        {children}
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
 export function Arrange({
   videos,
   onChange,
@@ -84,6 +110,7 @@ export function Arrange({
   const { locale } = useLocale();
   const [dragged, setDragged] = useState<string | null>(null);
   const start = useRef(0);
+  const { haptic } = useMotion();
 
   const move = (id: string, to: number) => {
     const next = [...videos];
@@ -100,12 +127,13 @@ export function Arrange({
       {videos.map((video, index) => {
         const title = videoTitle(video, locale);
         return (
-          <View key={video.id} style={[styles.row, dragged === video.id && styles.dragged]}>
+          <Row key={video.id} lifted={dragged === video.id}>
             <Handle
               label={t`Drag ${title}`}
               onStart={() => {
                 start.current = index;
                 setDragged(video.id);
+                haptic("pick");
               }}
               onDrag={(rows) => move(video.id, start.current + rows)}
               onEnd={() => setDragged(null)}
@@ -136,7 +164,7 @@ export function Arrange({
               label={t`Remove ${title} from this album`}
               onPress={() => onRemove(video)}
             />
-          </View>
+          </Row>
         );
       })}
     </View>
@@ -156,6 +184,7 @@ const styles = StyleSheet.create({
     borderColor: "#22182714",
     backgroundColor: colors.surfaceCream,
   },
+  above: { zIndex: 1 },
   dragged: { borderColor: colors.brandPlum, backgroundColor: colors.surfaceLavender },
   handle: {
     width: 32,

@@ -1,9 +1,8 @@
 /** A calm, illustrated state on a child screen. The picture says it; the words are for adults. */
 import { colors, spacing } from "@littleloop/ui-tokens";
-import { Image } from "expo-image";
 import type { ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { art } from "../media/artwork.ts";
+import { Picture } from "./Picture.tsx";
 import { Txt } from "./Txt.tsx";
 
 export function ChildNotice({
@@ -22,12 +21,7 @@ export function ChildNotice({
   const short = useWindowDimensions().height < 520;
   return (
     <View style={styles.notice}>
-      <Image
-        source={art(picture)}
-        style={short ? styles.small : styles.picture}
-        contentFit="contain"
-        alt=""
-      />
+      <Picture name={picture} size={short ? 130 : 240} />
       <Txt
         audience="child"
         weight="heading"
@@ -57,8 +51,6 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
     backgroundColor: colors.surfaceCream,
   },
-  picture: { width: 240, height: 220 },
-  small: { width: 130, height: 120 },
   centred: { textAlign: "center" },
   actions: { width: "100%", maxWidth: 320, gap: spacing.s, paddingTop: spacing.m },
 });

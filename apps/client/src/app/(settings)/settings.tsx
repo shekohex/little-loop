@@ -23,6 +23,7 @@ import { downloads } from "../../downloads";
 import { useLocale } from "../../locale/LocaleProvider.tsx";
 import { art } from "../../media/artwork.ts";
 import { bytes } from "../../media/format.ts";
+import { useMotion } from "../../motion/MotionProvider.tsx";
 import { readAllowance } from "../../viewing/allowance.ts";
 
 function ViewingTimeCard() {
@@ -121,6 +122,7 @@ export default function Settings() {
   const { locale } = useLocale();
   const { account, signOut, unpair } = useAccount();
   const [leaving, setLeaving] = useState(false);
+  const { calm } = useMotion().settings;
   const member = account.status === "member" ? account.member : null;
   const device = account.status === "paired" ? account.device : null;
 
@@ -148,6 +150,20 @@ export default function Settings() {
             onPress={() => router.push("/language")}
           />
         </SettingsCard>
+
+        {member && (
+          <SettingsCard
+            icon="sparkles"
+            title={<Trans>Motion & celebrations</Trans>}
+            detail={<Trans>How lively the app is, for you and your child.</Trans>}
+          >
+            <SettingRow
+              label={<Trans>Calm mode and animations</Trans>}
+              value={calm ? <Trans>Calm</Trans> : undefined}
+              onPress={() => router.push("/motion")}
+            />
+          </SettingsCard>
+        )}
 
         {member && (
           <SettingsCard

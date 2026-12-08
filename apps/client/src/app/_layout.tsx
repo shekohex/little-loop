@@ -1,14 +1,21 @@
 import "../locale/intl";
-import { colors, fonts } from "@littleloop/ui-tokens";
+import { fonts } from "@littleloop/ui-tokens";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AccountProvider } from "../account/AccountProvider.tsx";
 import { LocaleProvider } from "../locale/LocaleProvider.tsx";
+import { MotionProvider } from "../motion/MotionProvider.tsx";
+import { useScreenOptions } from "../motion/screenOptions.ts";
+import { ToastProvider } from "../motion/Toast.tsx";
 import { registerOfflineScreen } from "../pwa/register";
 
 registerOfflineScreen();
+
+function Screens() {
+  return <Stack screenOptions={useScreenOptions()} />;
+}
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -27,13 +34,12 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <LocaleProvider>
         <AccountProvider>
-          <StatusBar style="dark" />
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.surfaceCream },
-            }}
-          />
+          <MotionProvider>
+            <ToastProvider>
+              <StatusBar style="dark" />
+              <Screens />
+            </ToastProvider>
+          </MotionProvider>
         </AccountProvider>
       </LocaleProvider>
     </SafeAreaProvider>

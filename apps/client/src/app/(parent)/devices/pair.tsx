@@ -18,7 +18,10 @@ import { Qr } from "../../../components/Qr.tsx";
 import { Loading, Unreachable } from "../../../components/Status.tsx";
 import { Txt } from "../../../components/Txt.tsx";
 import { useBack } from "../../../media/useLoad.ts";
+import { Celebration } from "../../../motion/Celebration.tsx";
+import { Pulse } from "../../../motion/Pulse.tsx";
 import { useSecondsUntil } from "../../../pin/useSecondsUntil.ts";
+import { Sprite } from "../../../sprites/Sprite.tsx";
 
 interface Waiting extends PairingCode {
   readonly expiresAt: number;
@@ -90,7 +93,7 @@ export default function PairADevice() {
     return (
       <Page title={<Trans>Pair a device</Trans>} onBack={back}>
         <Illustrated
-          picture="publish-complete"
+          art={<Celebration slot="celebrate.hop" />}
           title={<Trans>{paired} is paired</Trans>}
           detail={<Trans>Choose its PIN on that device, then hand it over.</Trans>}
         >
@@ -128,7 +131,10 @@ export default function PairADevice() {
           <Text style={styles.code} aria-label={t`Pairing code`} selectable>
             {digits}
           </Text>
-          <Qr text={`${serverOrigin}/pair?code=${code}`} size={208} label={t`Pairing QR code`} />
+          <Pulse>
+            <Qr text={`${serverOrigin}/pair?code=${code}`} size={208} label={t`Pairing QR code`} />
+          </Pulse>
+          <Sprite slot="pairing.waiting" size={96} />
           <Txt size="supporting" style={styles.centred}>
             <Trans>Or scan with the device's camera.</Trans>
           </Txt>

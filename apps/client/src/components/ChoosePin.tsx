@@ -3,7 +3,7 @@
  * first PIN, a new one after a reset and the PIN of a newly paired device.
  */
 import { Trans } from "@lingui/react/macro";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { StyleSheet } from "react-native";
 import { pinLength, setPin } from "../pin/pin.ts";
 import { Button } from "./Button.tsx";
@@ -37,6 +37,9 @@ export function ChoosePin({
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<"mismatch" | "save" | null>(null);
+  const [shaking, setShaking] = useState(false);
+  const later = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(later.current), []);
 
   if (!passed) {
     return (
@@ -52,9 +55,13 @@ export function ChoosePin({
       return;
     }
     if (value !== first) {
-      setFirst(null);
-      setValue("");
       setProblem("mismatch");
+      setShaking(true);
+      later.current = setTimeout(() => {
+        setShaking(false);
+        setFirst(null);
+        setValue("");
+      }, 500);
       return;
     }
     setBusy(true);
@@ -83,7 +90,7 @@ export function ChoosePin({
         <Button
           label={<Trans>Continue</Trans>}
           busy={busy}
-          disabled={value.length < pinLength}
+          disabled={value.length < pinLength || shaking}
           onPress={submit}
         />
       }
@@ -104,7 +111,12 @@ export function ChoosePin({
           )}
         </Problem>
       )}
-      <PinPad value={value} onChange={setValue} disabled={busy} />
+      <PinPad
+        value={value}
+        onChange={setValue}
+        disabled={busy || shaking}
+        result={shaking ? "wrong" : null}
+      />
     </Page>
   );
 }

@@ -1,26 +1,28 @@
 /** A state with a picture: nothing here, working on it, done, or gone wrong. */
 import { spacing } from "@littleloop/ui-tokens";
-import { Image } from "expo-image";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { art } from "../media/artwork.ts";
+import { Picture } from "./Picture.tsx";
 import { Txt } from "./Txt.tsx";
 
 export function Illustrated({
-  picture,
+  picture = "",
+  art,
   title,
   detail,
   children,
 }: {
   /** The artwork's file name; a fallback shows until it exists. */
-  picture: string;
+  picture?: string;
+  /** Drawn instead of a picture, such as a celebration. */
+  art?: ReactNode;
   title: ReactNode;
   detail?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <View style={styles.state}>
-      <Image source={art(picture)} style={styles.picture} contentFit="contain" alt="" />
+      {art ?? <Picture name={picture} size={180} />}
       <Txt size="screenHeading" weight="heading" role="heading" style={styles.centred}>
         {title}
       </Txt>
@@ -32,7 +34,6 @@ export function Illustrated({
 
 const styles = StyleSheet.create({
   state: { alignItems: "center", gap: spacing.m, paddingVertical: spacing.l },
-  picture: { width: 180, height: 160 },
   centred: { textAlign: "center" },
   actions: { alignSelf: "stretch", gap: spacing.s, paddingTop: spacing.s },
 });

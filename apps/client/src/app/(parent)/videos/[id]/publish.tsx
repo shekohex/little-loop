@@ -22,6 +22,7 @@ import { useLanguageName } from "../../../../components/words.ts";
 import { useLocale } from "../../../../locale/LocaleProvider.tsx";
 import { videoTitle } from "../../../../media/format.ts";
 import { useBack, useLoad } from "../../../../media/useLoad.ts";
+import { Celebration } from "../../../../motion/Celebration.tsx";
 
 function Choose({
   householdId,
@@ -57,7 +58,7 @@ function Choose({
     return (
       <Page title={<Trans>Publish settings</Trans>}>
         <Illustrated
-          picture="publish-complete"
+          art={<Celebration />}
           title={<Trans>Published!</Trans>}
           detail={<Trans>Your child can now watch it in child mode.</Trans>}
         >

@@ -21,6 +21,7 @@ import { useLocale } from "../../../locale/LocaleProvider.tsx";
 import { art } from "../../../media/artwork.ts";
 import { date } from "../../../media/format.ts";
 import { useBack, useLoad } from "../../../media/useLoad.ts";
+import { useToast } from "../../../motion/Toast.tsx";
 
 const icons: Record<DevicePlatform, IconName> = {
   android: "smartphone",
@@ -70,6 +71,7 @@ function Details({
 }) {
   const { t } = useLingui();
   const { member } = useMember();
+  const toast = useToast();
   const householdId = member.householdId ?? "";
   const [name, setName] = useState(device.name);
   const [removing, setRemoving] = useState(false);
@@ -82,6 +84,7 @@ function Details({
     try {
       await work();
       await onChanged(removed);
+      toast(removed ? t`Access removed` : t`Name saved`);
       onClose();
     } catch {
       setFailed(true);

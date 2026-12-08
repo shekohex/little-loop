@@ -3,7 +3,7 @@ import type { AlbumSummary, ContentLanguage, Video } from "@littleloop/shared";
 import { contentLanguages, descriptionMaxLength, titleMaxLength } from "@littleloop/shared/library";
 import { colors, radii, spacing } from "@littleloop/ui-tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useMember } from "../../../../account/Guard.tsx";
 import { api } from "../../../../api";
@@ -24,6 +24,8 @@ import { useLanguageName } from "../../../../components/words.ts";
 import { useLocale } from "../../../../locale/LocaleProvider.tsx";
 import { bytes, date, videoTitle } from "../../../../media/format.ts";
 import { useBack, useLoad } from "../../../../media/useLoad.ts";
+import { Celebration } from "../../../../motion/Celebration.tsx";
+import { useToast } from "../../../../motion/Toast.tsx";
 import { useTransfer } from "../../../../upload/uploader.ts";
 
 /** Titles, descriptions, language and albums. Saved together, on request. */
@@ -39,6 +41,7 @@ function Details({
   onSaved: (video: Video) => void;
 }) {
   const { t } = useLingui();
+  const toast = useToast();
   const languageName = useLanguageName();
   const [draft, setDraft] = useState(() => ({
     title: video.title,
@@ -70,6 +73,7 @@ function Details({
         }),
       );
       setState("saved");
+      toast(t`Changes saved`);
     } catch {
       setState("failed");
     }
@@ -246,6 +250,8 @@ export default function VideoPage() {
   const back = useBack("/library");
   const { locale } = useLocale();
   const transfer = useTransfer(id);
+  /** It was arriving while this screen watched, so being ready is news. */
+  const watched = useRef(false);
   const { data, error, reload, setData } = useLoad(
     () => Promise.all([api.video(householdId, id), api.albums(householdId)]),
     ([video]) => (video.status === "uploading" || video.status === "processing" ? 1500 : null),
@@ -269,6 +275,8 @@ export default function VideoPage() {
   const changed = (next: Video) => setData([next, albums]);
   const added = date(video.createdAt, locale);
   const size = bytes(video.storedBytes);
+  const arriving = video.status === "uploading" || video.status === "processing";
+  if (arriving) watched.current = true;
 
   return (
     <Page title={videoTitle(video, locale)} onBack={back}>
@@ -287,6 +295,7 @@ export default function VideoPage() {
         </>
       ) : (
         <>
+          {watched.current && video.status === "draft" && <Celebration size={150} />}
           <Player key={video.thumbnailVersion} video={video} />
           <Txt size="supporting" style={styles.centred}>
             <Trans>

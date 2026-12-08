@@ -9,16 +9,18 @@ import { Image } from "expo-image";
 import { useIsFocused, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { privateSource } from "../api/media";
-import { useForeground, useOnline, useReducedMotion } from "../child/device.ts";
+import { useForeground, useOnline } from "../child/device.ts";
 import { Button } from "../components/Button.tsx";
 import { ChildNotice } from "../components/ChildNotice.tsx";
 import { Icon } from "../components/Icon.tsx";
 import { RoundButton } from "../components/RoundButton.tsx";
 import { useLocale } from "../locale/LocaleProvider.tsx";
 import { videoTitle } from "../media/format.ts";
+import { useMotion } from "../motion/MotionProvider.tsx";
+import { Sprite } from "../sprites/Sprite.tsx";
 import { useCountViewing } from "../viewing/ViewingTime.tsx";
 import { Pager, type PagerHandle } from "./Pager.tsx";
 import { useStage } from "./stage";
@@ -68,13 +70,14 @@ function ClipState({ stage, online }: { stage: Stage; online: boolean }) {
   return (
     <View style={styles.middle}>
       {stage.status === "ended" ? (
-        <RoundButton icon="replay" label={t`Watch again`} size={104} onPress={stage.replay} />
+        <>
+          <Sprite slot="mascot.wave" size={180} />
+          <RoundButton icon="replay" label={t`Watch again`} size={104} onPress={stage.replay} />
+        </>
       ) : stage.status === "paused" ? (
         <RoundButton icon="play" label={t`Play`} size={104} onPress={stage.toggle} />
       ) : (
-        buffering && (
-          <ActivityIndicator size="large" color={colors.brandButter} aria-label={t`Loading`} />
-        )
+        buffering && <Sprite slot="loading" size={120} label={t`Loading`} />
       )}
     </View>
   );
@@ -95,7 +98,7 @@ export function Feed({
   const focused = useIsFocused();
   const foreground = useForeground();
   const online = useOnline();
-  const reducedMotion = useReducedMotion();
+  const { still, transitions } = useMotion();
   const pager = useRef<PagerHandle>(null);
   /** The last gesture turned the sound back on, so it should do nothing else. */
   const unmuted = useRef(false);
@@ -175,6 +178,7 @@ export function Feed({
         style={styles.poster}
         contentFit="contain"
         cachePolicy="memory"
+        transition={280}
         // Not `alt`: expo-image drops that on web.
         accessibilityLabel={videoTitle(video, locale)}
       />
@@ -197,7 +201,7 @@ export function Feed({
           unmuted.current = gesture();
         }}
         active={focused}
-        reducedMotion={reducedMotion}
+        slide={still ? "none" : transitions ? "spring" : "ease"}
         renderPage={renderPage}
         current={
           <>

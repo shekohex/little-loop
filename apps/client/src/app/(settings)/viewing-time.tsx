@@ -15,6 +15,7 @@ import { Loading } from "../../components/Status.tsx";
 import { Txt } from "../../components/Txt.tsx";
 import { art } from "../../media/artwork.ts";
 import { useBack } from "../../media/useLoad.ts";
+import { Tick } from "../../motion/Tick.tsx";
 import {
   type Allowance,
   isUp,
@@ -114,13 +115,16 @@ export default function ViewingTime() {
       footer={
         <>
           {done && (
-            <Txt role="status" weight="label" style={styles.centred}>
-              {done === "saved" ? (
-                <Trans>Saved. A new session starts now.</Trans>
-              ) : (
-                <Trans>A new session starts now.</Trans>
-              )}
-            </Txt>
+            <View style={styles.done}>
+              <Tick key={done} />
+              <Txt role="status" weight="label" style={styles.centred}>
+                {done === "saved" ? (
+                  <Trans>Saved. A new session starts now.</Trans>
+                ) : (
+                  <Trans>A new session starts now.</Trans>
+                )}
+              </Txt>
+            </View>
           )}
           <Button
             label={<Trans>Save</Trans>}
@@ -196,5 +200,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.card,
     backgroundColor: colors.surfaceSand,
   },
+  done: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: spacing.s },
   centred: { textAlign: "center" },
 });
