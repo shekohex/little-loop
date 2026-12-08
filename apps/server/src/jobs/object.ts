@@ -9,11 +9,13 @@ import * as Attempts from "../importing/attempts.ts";
 import type { Link } from "../importing/link.ts";
 import * as Imports from "../importing/repository.ts";
 import * as Settings from "../importing/settings-store.ts";
+import * as Sprites from "../sprites/repository.ts";
 import * as Repository from "./repository.ts";
 
 /**
  * One queue for the whole server: the processor asks one place for work, and the
- * imports that work belongs to are recorded beside it.
+ * imports that work belongs to are recorded beside it, as are the server's own
+ * sprite packs.
  */
 export class MediaJobs extends Workerd.DurableObject<MediaJobs>()(
   "MediaJobs",
@@ -53,7 +55,7 @@ export class MediaJobs extends Workerd.DurableObject<MediaJobs>()(
               if (!claimed) return null;
               const { householdId, videoId } = claimed.key;
               const record = yield* Imports.findImport(householdId, videoId);
-              if (record && kind !== "thumbnail") {
+              if (record && kind !== "thumbnail" && kind !== "sprites") {
                 if (claimed.type === "job") yield* Attempts.startAttempt(claimed.key);
                 else {
                   yield* Attempts.endAttempt(householdId, videoId, "failed", {
@@ -191,6 +193,23 @@ export class MediaJobs extends Workerd.DurableObject<MediaJobs>()(
         adminCancel: (householdId: string, id: string) => run(Admin.adminCancel(householdId, id)),
         importSources: (householdId: string) => run(Imports.importSourcesOf(householdId)),
         summary: () => run(Admin.importSummary()),
+
+        spritePacks: () => run(Sprites.listPacks()),
+        activeSprites: () => run(Sprites.listActive()),
+        addSpritePack: (pack: Sprites.StoredPack) => run(Sprites.addPack(pack)),
+        activateSprites: (
+          slots: ReadonlyArray<string>,
+          packId: string,
+          version: number,
+          actor: string,
+        ) => run(Sprites.activate(slots, packId, version, actor)),
+        resetSpriteSlot: (slot: string) => run(Sprites.resetSlot(slot)),
+        removeSpritePack: (id: string, version: number) => run(Sprites.removePack(id, version)),
+        startSpriteUpload: (id: string, actor: string) => run(Sprites.startUpload(id, actor)),
+        spriteUpload: (id: string) => run(Sprites.findUpload(id)),
+        decideSpriteUpload: (id: string, outcome: Sprites.UploadOutcome) =>
+          run(Sprites.decideUpload(id, outcome)),
+        endSpriteUpload: (id: string) => run(Sprites.endUpload(id)),
 
         settings: () => run(Settings.readSettings()),
         saveSetting: (name: Settings.SettingName, value: string | null, actor: string) =>

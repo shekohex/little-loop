@@ -1,4 +1,9 @@
-import type { ChildProfile, Household } from "@littleloop/shared";
+import {
+  type ChildProfile,
+  defaultMotion,
+  type Household,
+  type MotionSettings,
+} from "@littleloop/shared";
 import * as Effect from "effect/Effect";
 import { SqlClient } from "effect/sql";
 
@@ -45,4 +50,25 @@ export const saveChild = Effect.fn("library.saveChild")(function* (
     update household set child_setup_at = coalesce(child_setup_at, ${Date.now()})
     where id = ${householdId}`;
   return yield* household(householdId);
+});
+
+export const motion = Effect.fn("library.motion")(function* (householdId: string) {
+  const sql = yield* SqlClient.SqlClient;
+  const [row] = yield* sql<{ motion: string | null }>`
+    select motion from household where id = ${householdId}`;
+  // A switch added later starts on its default.
+  return {
+    ...defaultMotion,
+    ...(row?.motion ? (JSON.parse(row.motion) as Partial<MotionSettings>) : {}),
+  } satisfies MotionSettings;
+});
+
+export const saveMotion = Effect.fn("library.saveMotion")(function* (
+  householdId: string,
+  settings: MotionSettings,
+) {
+  const sql = yield* SqlClient.SqlClient;
+  yield* ensureHousehold(householdId);
+  yield* sql`update household set motion = ${JSON.stringify(settings)} where id = ${householdId}`;
+  return yield* motion(householdId);
 });

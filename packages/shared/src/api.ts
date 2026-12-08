@@ -47,6 +47,7 @@ import {
   Unauthorized,
   UploadRejected,
 } from "./errors.ts";
+import { AdminSprites, MotionSettingsSchema, SpriteVersion } from "./sprite-schemas.ts";
 
 export class CurrentMember extends Context.Service<CurrentMember, Member>()(
   "littleloop/CurrentMember",
@@ -113,6 +114,18 @@ export class HouseholdGroup extends HttpApiGroup.make("household")
     HttpApiEndpoint.get("overview", "/api/households/:householdId/overview", {
       params: householdParams,
       success: Overview,
+      error: NotFound,
+    }),
+    // "Motion & celebrations": every device of the household follows it.
+    HttpApiEndpoint.get("motion", "/api/households/:householdId/motion", {
+      params: householdParams,
+      success: MotionSettingsSchema,
+      error: NotFound,
+    }),
+    HttpApiEndpoint.put("saveMotion", "/api/households/:householdId/motion", {
+      params: householdParams,
+      payload: MotionSettingsSchema,
+      success: MotionSettingsSchema,
       error: NotFound,
     }),
   )
@@ -295,7 +308,10 @@ export class AlbumGroup extends HttpApiGroup.make("albums")
  * `POST /api/households/:householdId/devices/self` for a parent's own device.
  */
 export class ChildGroup extends HttpApiGroup.make("child")
-  .add(HttpApiEndpoint.get("feed", "/api/child/feed", { success: ChildFeed }))
+  .add(
+    HttpApiEndpoint.get("feed", "/api/child/feed", { success: ChildFeed }),
+    HttpApiEndpoint.get("motion", "/api/child/motion", { success: MotionSettingsSchema }),
+  )
   .middleware(DeviceAuthentication) {}
 
 const deviceParams = { householdId: Schema.String, deviceId: Schema.String };
@@ -343,11 +359,12 @@ const adminImport = "/api/admin/imports/:householdId/:importId" as const;
 const householdName = Schema.Struct({ name: Schema.Trim.check(Schema.isMaxLength(60)) });
 
 /**
- * The server dashboard. Every change is written to the audit log. Two kinds of
+ * The server dashboard. Every change is written to the audit log. Three kinds of
  * request live outside this contract: the bytes of a video under review
- * (`GET {household}/videos/:videoId/media` and `/thumbnail`), and setting a
- * secret (`PUT /api/admin/importer/cookies/:site` and `/proxy`), whose body
- * must never be echoed by a validation error.
+ * (`GET {household}/videos/:videoId/media` and `/thumbnail`), setting a secret
+ * (`PUT /api/admin/importer/cookies/:site` and `/proxy`), whose body must never
+ * be echoed by a validation error, and a sprite pack's zip
+ * (`POST /api/admin/sprites`).
  */
 export class AdminGroup extends HttpApiGroup.make("admin")
   .add(
@@ -462,6 +479,30 @@ export class AdminGroup extends HttpApiGroup.make("admin")
     HttpApiEndpoint.put("setTokenServer", "/api/admin/importer/token-server", {
       payload: Schema.Struct({ enabled: Schema.Boolean }),
       success: ImporterSettings,
+    }),
+
+    HttpApiEndpoint.get("sprites", "/api/admin/sprites", { success: AdminSprites }),
+    // `slots: null` turns the pack on for every slot it draws.
+    HttpApiEndpoint.put("activateSprites", "/api/admin/sprites/active", {
+      payload: Schema.Struct({
+        packId: Schema.String,
+        version: SpriteVersion,
+        slots: Schema.NullOr(Schema.Array(Schema.String)),
+      }),
+      success: AdminSprites,
+      error: NotFound,
+    }),
+    // Back to the art the app ships with.
+    HttpApiEndpoint.delete("resetSpriteSlot", "/api/admin/sprites/active/:slot", {
+      params: { slot: Schema.String },
+      success: AdminSprites,
+      error: NotFound,
+    }),
+    // Refused while any slot shows it.
+    HttpApiEndpoint.delete("destroySpritePack", "/api/admin/sprites/packs/:packId/:version", {
+      params: { packId: Schema.String, version: Schema.NumberFromString },
+      success: AdminSprites,
+      error: [NotFound, AdminRefused],
     }),
 
     HttpApiEndpoint.get("audit", "/api/admin/audit", {

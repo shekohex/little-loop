@@ -19,6 +19,7 @@ import type { ImporterSettingsStore } from "../importing/settings.ts";
 import type { Auth, MediaBackend } from "../media/backend.ts";
 import { stagingKeys } from "../media/keys.ts";
 import type { Uploads } from "../media/uploads.ts";
+import type { Sprites } from "../sprites/packs.ts";
 import type { Storage } from "./storage.ts";
 
 export interface AdminBackend {
@@ -28,6 +29,7 @@ export interface AdminBackend {
   readonly imports: Imports;
   readonly storage: Storage;
   readonly settings: ImporterSettingsStore;
+  readonly sprites: Sprites;
 }
 
 /** The processor reports every few seconds; this long without is trouble. */
@@ -44,7 +46,7 @@ const answered = <A>(
 };
 
 export const adminGroup = (backend: AdminBackend) => {
-  const { auth, media, uploads, imports, storage, settings } = backend;
+  const { auth, media, uploads, imports, storage, settings, sprites } = backend;
   const { library, jobs, bucket } = media;
 
   const actor = Effect.map(CurrentMember, (member) => member.email);
@@ -345,6 +347,33 @@ export const adminGroup = (backend: AdminBackend) => {
           "youtube",
           payload.enabled ? "on" : "off",
         ),
+      )
+
+      .handle("sprites", () => sprites.report())
+      .handle("activateSprites", ({ payload }) =>
+        Effect.gen(function* () {
+          const { packId, version } = payload;
+          const slots = yield* sprites.activate(packId, version, payload.slots, yield* actor);
+          if (!slots) return yield* new NotFound();
+          yield* record("activate_sprite_pack", `${packId}@${version}`, slots.join(", "));
+          return yield* sprites.report();
+        }),
+      )
+      .handle("resetSpriteSlot", ({ params }) =>
+        Effect.gen(function* () {
+          if (!(yield* jobs.resetSpriteSlot(params.slot))) return yield* new NotFound();
+          yield* record("reset_sprite_slot", params.slot);
+          return yield* sprites.report();
+        }),
+      )
+      .handle("destroySpritePack", ({ params }) =>
+        Effect.gen(function* () {
+          const result = yield* sprites.destroy(params.packId, params.version);
+          if (result === "not-found") return yield* new NotFound();
+          if (result === "in-use") return yield* new AdminRefused({ reason: "in-use" });
+          yield* record("delete_sprite_pack", `${params.packId}@${params.version}`);
+          return yield* sprites.report();
+        }),
       )
 
       .handle("audit", ({ query }) =>

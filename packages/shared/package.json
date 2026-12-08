@@ -10,7 +10,8 @@
     "./importing": "./src/importing.ts",
     "./library": "./src/library.ts",
     "./locale": "./src/locale.ts",
-    "./server": "./src/server.ts"
+    "./server": "./src/server.ts",
+    "./sprites": "./src/sprites.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"

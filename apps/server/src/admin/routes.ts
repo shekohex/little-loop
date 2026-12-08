@@ -1,9 +1,15 @@
 /**
  * The dashboard requests that are outside the API contract: the bytes of a
- * video under review, and setting a secret. Both start with the same check the
- * contract's middleware makes.
+ * video under review, setting a secret, and a sprite pack's zip. All start with
+ * the same check the contract's middleware makes.
  */
-import { cookieSites, Forbidden, type Member, Unauthorized } from "@littleloop/shared";
+import {
+  cookieSites,
+  Forbidden,
+  type Member,
+  spriteLimits,
+  Unauthorized,
+} from "@littleloop/shared";
 import * as Effect from "effect/Effect";
 import { HttpServerRequest, HttpServerResponse } from "effect/http";
 import {
@@ -13,12 +19,14 @@ import {
 } from "../importing/settings.ts";
 import type { Auth, MediaBackend } from "../media/backend.ts";
 import { makeSendMedia } from "../media/serve.ts";
+import type { Sprites } from "../sprites/packs.ts";
 
 export interface AdminRouteBackend {
   readonly member: Effect.Effect<Member | null, never, HttpServerRequest.HttpServerRequest>;
   readonly auth: Auth;
   readonly media: MediaBackend;
   readonly settings: ImporterSettingsStore;
+  readonly sprites: Sprites;
 }
 
 const empty = (status: number, headers: Record<string, string> = {}) =>
@@ -96,12 +104,54 @@ export const makeAdminRoutes = (backend: AdminRouteBackend) => {
       });
     });
 
+  /** The zip is checked by the media processor before anything of it is kept. */
+  const uploadPack = Effect.gen(function* () {
+    const request = yield* HttpServerRequest.HttpServerRequest;
+    const caller = yield* admin;
+    if (!isMember(caller)) return caller;
+    const no = (status: number, reason: string, detail: string) =>
+      HttpServerResponse.jsonUnsafe(
+        { reason, detail },
+        { status, headers: { "Cache-Control": "no-store" } },
+      );
+    const length = Number(request.headers["content-length"] ?? Number.NaN);
+    if (!(length <= spriteLimits.packBytes)) return no(413, "too-large", `${length} bytes`);
+    const bytes = yield* Effect.promise(
+      async () => new Uint8Array(await (request.source as Request).arrayBuffer()),
+    );
+    const outcome = yield* backend.sprites.upload(bytes, caller.email);
+    if (!outcome.ok) {
+      const status =
+        outcome.reason === "too-large"
+          ? 413
+          : outcome.reason === "version-exists"
+            ? 409
+            : outcome.reason === "processor"
+              ? 503
+              : 422;
+      return no(status, outcome.reason, outcome.detail);
+    }
+    yield* backend.auth.audit(
+      caller.email,
+      "upload_sprite_pack",
+      `${outcome.id}@${outcome.version}`,
+      null,
+    );
+    return HttpServerResponse.jsonUnsafe(
+      { id: outcome.id, version: outcome.version },
+      { status: 201, headers: { "Cache-Control": "no-store" } },
+    );
+  });
+
   /** `null` when the request is not one of these. */
   return (url: URL) =>
     Effect.gen(function* () {
       const request = yield* HttpServerRequest.HttpServerRequest;
       const [, householdId, videoId, part] = media.exec(url.pathname) ?? [];
       if (householdId && videoId) return yield* review(householdId, videoId, part === "thumbnail");
+      if (url.pathname === "/api/admin/sprites" && request.method === "POST") {
+        return yield* uploadPack;
+      }
       if (request.method !== "PUT") return null;
       if (url.pathname === proxy) {
         return yield* setSecret(isProxyAddress, backend.settings.setProxy, "set_proxy", "proxy");

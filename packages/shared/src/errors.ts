@@ -81,6 +81,8 @@ export class AdminRefused extends Schema.TaggedError<AdminRefused>()(
       "own-account",
       "not-retryable",
       "not-ready",
+      /** A slot still shows it. */
+      "in-use",
     ]),
   },
   { httpApiStatus: 409 },

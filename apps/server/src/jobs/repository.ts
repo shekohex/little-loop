@@ -7,7 +7,7 @@ import type { MediaFailure } from "@littleloop/shared";
 import * as Effect from "effect/Effect";
 import { SqlClient } from "effect/sql";
 
-export type JobKind = "ingest" | "thumbnail" | "probe" | "download";
+export type JobKind = "ingest" | "thumbnail" | "probe" | "download" | "sprites";
 export type JobState = "receiving" | "queued" | "running" | "done" | "failed";
 
 export interface JobKey {
