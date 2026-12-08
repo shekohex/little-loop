@@ -5,6 +5,11 @@
  * `no-transform` stops Cloudflare injecting its analytics script into our pages,
  * whatever the zone's settings say.
  *
+ * The Content-Security-Policy lets a page load only what this origin serves.
+ * `blob:` is how videos fetched ahead and sprite atlases are shown, styles are
+ * inline because React Native Web writes them at run time, and the one inline
+ * script, the offline screen's, is allowed by its hash.
+ *
  * Besides setting headers, the digest in the first line of `_headers` is what
  * makes a deploy notice a changed web app: Alchemy's workerd provider (preview
  * 1e170df) leaves asset contents out of the node image's hash, but includes
@@ -63,6 +68,30 @@ for (const file of await files()) {
 const build = digest.digest("hex");
 
 await writeFile(join(dist, "sw.js"), worker.replace("__BUILD__", build.slice(0, 16)));
+
+const inlineScripts = [];
+for (const file of (await files()).filter((name) => name.endsWith(".html"))) {
+  const html = await readFile(file, "utf8");
+  for (const [, source] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+    inlineScripts.push(`'sha256-${createHash("sha256").update(source).digest("base64")}'`);
+  }
+}
+const policy = [
+  "default-src 'none'",
+  ["script-src 'self'", ...new Set(inlineScripts)].join(" "),
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "media-src 'self' blob:",
+  "font-src 'self' data:",
+  "connect-src 'self' blob: data:",
+  "manifest-src 'self'",
+  "worker-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 await writeFile(
   join(dist, "_headers"),
   `# web build ${build}
@@ -71,6 +100,7 @@ await writeFile(
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
+  Content-Security-Policy: ${policy}
 /_expo/static/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
