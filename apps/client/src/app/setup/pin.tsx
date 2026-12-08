@@ -4,7 +4,7 @@ import { StyleSheet } from "react-native";
 import { useAccount } from "../../account/AccountProvider.tsx";
 import { Guard, mayChoosePin, useMember } from "../../account/Guard.tsx";
 import { api } from "../../api";
-import { signInWithGoogle } from "../../auth/google.ts";
+import { signInWithGoogle } from "../../auth/google";
 import { Button } from "../../components/Button.tsx";
 import { ChoosePin } from "../../components/ChoosePin.tsx";
 import { GoogleMark } from "../../components/GoogleMark.tsx";

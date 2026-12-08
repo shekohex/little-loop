@@ -9,6 +9,7 @@ import * as Layer from "effect/Layer";
 import { makeAdminRoutes } from "./admin/routes.ts";
 import { makeStorage } from "./admin/storage.ts";
 import { apiLayer } from "./api.ts";
+import { appLinkRoute } from "./app-links.ts";
 import { AuthStore } from "./auth/store.ts";
 import { Pool } from "./cluster.ts";
 import { publicOrigin } from "./config.ts";
@@ -61,7 +62,7 @@ export default class Server extends Workerd.Worker<Server>()(
       assets: {
         directory: "../client/dist",
         notFoundHandling: "single-page-application" as const,
-        runWorkerFirst: ["/api/*", "/health"],
+        runWorkerFirst: ["/api/*", "/health", "/app/auth", "/.well-known/assetlinks.json"],
       },
       // The only way the development sign-in gets into a bundle. Every other
       // stage resolves `#dev-auth` to the empty module (package.json imports).
@@ -76,6 +77,7 @@ export default class Server extends Workerd.Worker<Server>()(
     };
   }),
   Effect.gen(function* () {
+    const stage = yield* Alchemy.Stage;
     const authStores = yield* AuthStore;
     const libraries = yield* HouseholdLibrary;
     const queues = yield* MediaJobs;
@@ -103,7 +105,7 @@ export default class Server extends Workerd.Worker<Server>()(
     };
     // Plain files from named hosts, to try the downloader's guard. `dev` only.
     const devHosts =
-      (yield* Alchemy.Stage) === "dev"
+      stage === "dev"
         ? (yield* Config.String("IMPORT_DEV_HOSTS").pipe(Config.withDefault("")))
             .split(",")
             .map((host) => host.trim())
@@ -237,6 +239,8 @@ export default class Server extends Workerd.Worker<Server>()(
         const url = new URL(request.url, origin);
         const { pathname } = url;
 
+        const appLink = appLinkRoute(stage, url);
+        if (appLink) return appLink;
         // Better Auth runs inside its store and applies its own origin checks.
         if (pathname.startsWith("/api/auth/")) return unstored(yield* auth().fetch(request));
         if (pathname.startsWith("/api/internal/")) return yield* processor(url);
