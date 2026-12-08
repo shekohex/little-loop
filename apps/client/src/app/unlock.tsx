@@ -11,6 +11,7 @@ import { Page } from "../components/Page.tsx";
 import { PinPad } from "../components/PinPad.tsx";
 import { Problem } from "../components/Status.tsx";
 import { Txt } from "../components/Txt.tsx";
+import { stagedLink } from "../importing/staged.ts";
 import { deviceOwner } from "../pin/owner.ts";
 import { checkPin, pinLength, pinLockedUntil } from "../pin/pin.ts";
 import { useSecondsUntil } from "../pin/useSecondsUntil.ts";
@@ -45,7 +46,11 @@ function ParentUnlock({ owner }: { owner: string }) {
   return (
     <Page
       title={<Trans>Parent unlock</Trans>}
-      onBack={() => router.replace("/albums")}
+      onBack={() => {
+        // Turning back here also says no to a link that was waiting.
+        void stagedLink.drop();
+        router.replace("/albums");
+      }}
       footer={
         <Button
           look="quiet"
@@ -112,7 +117,8 @@ function Unlock() {
   }
   if (account.status !== "member") return <Redirect href="/" />;
   if (!unlocked) return <ParentUnlock owner={account.member.userId} />;
-  return <Redirect href={next === "/admin" || next === "/viewing-time" ? next : "/parent"} />;
+  const known = next === "/admin" || next === "/viewing-time" || next === "/import-link";
+  return <Redirect href={known ? next : "/parent"} />;
 }
 
 export default function UnlockScreen() {

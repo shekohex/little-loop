@@ -9,6 +9,7 @@ import type {
   Device,
   DeviceSession,
   Household,
+  Import,
   IssuedDevice,
   Member,
   NewDevice,
@@ -68,6 +69,7 @@ const household = (id: string) => `/api/households/${encodeURIComponent(id)}`;
 const video = (h: string, id: string) => `${household(h)}/videos/${encodeURIComponent(id)}`;
 const upload = (h: string, id: string) => `${household(h)}/uploads/${encodeURIComponent(id)}`;
 const album = (h: string, key: string) => `${household(h)}/albums/${encodeURIComponent(key)}`;
+const link = (h: string, id: string) => `${household(h)}/imports/${encodeURIComponent(id)}`;
 
 export const api = {
   /** `null` without a session, or when the account is not on the allowlist. */
@@ -123,6 +125,19 @@ export const api = {
     read<Video>(await send("POST", `${upload(h, id)}/complete`)),
   cancelUpload: async (h: string, id: string) => {
     await accept(await send("DELETE", upload(h, id)));
+  },
+
+  imports: async (h: string) => read<Import[]>(await request(`${household(h)}/imports`)),
+  import: async (h: string, id: string) => read<Import>(await request(link(h, id))),
+  /** Looks the link up. Nothing is downloaded until `startImport`. */
+  checkLink: async (h: string, url: string) =>
+    read<Import>(await send("POST", `${household(h)}/imports`, { url })),
+  startImport: async (h: string, id: string) =>
+    read<Import>(await send("POST", `${link(h, id)}/start`)),
+  retryImport: async (h: string, id: string) =>
+    read<Import>(await send("POST", `${link(h, id)}/retry`)),
+  discardImport: async (h: string, id: string) => {
+    await accept(await send("DELETE", link(h, id)));
   },
 
   albums: async (h: string) => read<AlbumSummary[]>(await request(`${household(h)}/albums`)),

@@ -7,6 +7,10 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: ar-EG\n"
 
+#: ../../apps/client/src/app/(parent)/parent.tsx
+msgid "{arriving, plural, one {# link is being imported} other {# links are being imported}}"
+msgstr "{arriving, plural, zero {مفيش لينكات بتتحمّل} one {فيه لينك بيتحمّل} two {فيه لينكين بيتحمّلوا} few {فيه # لينكات بتتحمّل} many {فيه # لينك بيتحمّل} other {فيه # لينك بيتحمّل}}"
+
 #: ../../apps/client/src/app/unlock.tsx
 msgid "{attemptsLeft, plural, one {# try left.} other {# tries left.}}"
 msgstr "{attemptsLeft, plural, zero {مفيش محاولات.} one {فاضل محاولة واحدة.} two {فاضل محاولتين.} few {فاضل # محاولات.} many {فاضل # محاولة.} other {فاضل # محاولة.}}"
@@ -52,6 +56,10 @@ msgstr "{processing, plural, zero {مفيش فيديوهات بتتجهّز} one
 msgid "{publishedCount, plural, one {# published} other {# published}}"
 msgstr "{publishedCount, plural, zero {ولا واحد منشور} one {واحد منشور} two {اتنين منشورين} few {# منشورين} many {# منشور} other {# منشور}}"
 
+#: ../../apps/client/src/importing/words.ts
+msgid "{source} may have changed or be refusing downloads. Try again later, or upload the file yourself."
+msgstr "ممكن {source} يكون اتغيّر أو رافض التحميل. جرّب بعدين، أو ارفع الملف بنفسك."
+
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "{usedText} used, {freeText} free"
 msgstr "مستخدم {usedText}، وفاضي {freeText}"
@@ -77,6 +85,10 @@ msgstr "سيرفر LittleLoop رد."
 msgid "A new session starts now."
 msgstr "جلسة جديدة بتبدأ دلوقتي."
 
+#: ../../apps/client/src/app/share.tsx
+msgid "A parent needs to sign in"
+msgstr "لازم واحد من الأهل يسجّل دخول"
+
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "A parent's own device"
 msgstr "جهاز حد من الأهل"
@@ -84,6 +96,10 @@ msgstr "جهاز حد من الأهل"
 #: ../../apps/client/src/components/GrownUpQuestion.tsx
 msgid "A question for grown-ups"
 msgstr "سؤال للكبار"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "a web address"
+msgstr "عنوان على الإنترنت"
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Account"
@@ -211,12 +227,18 @@ msgstr "مش عارفين نفتح الفيديوهات"
 
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
 #: ../../apps/client/src/app/(settings)/server.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/reset-pin.tsx
+#: ../../apps/client/src/app/share.tsx
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Cancel"
 msgstr "إلغاء"
+
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "Cancel import"
+msgstr "إلغاء الاستيراد"
 
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "Cancel upload"
@@ -234,9 +256,17 @@ msgstr "غيّر الصورة المصغّرة"
 msgid "Check connection"
 msgstr "جرّب الاتصال"
 
+#: ../../apps/client/src/app/(parent)/import-link.tsx
+msgid "Check link"
+msgstr "افحص اللينك"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "Check that this is the language spoken in the video."
 msgstr "اتأكد إن دي اللغة اللي بتتقال في الفيديو."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Check the server's free space, then try again."
+msgstr "اتأكد إن فيه مساحة فاضية على السيرفر وجرّب تاني."
 
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "Check your connection, then continue where it left off."
@@ -245,6 +275,10 @@ msgstr "اتأكد من الإنترنت وكمّل من مكان ما وقف."
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "Checking the file…"
 msgstr "بنفحص الملف…"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Checking the link…"
+msgstr "بنفحص اللينك…"
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Child devices"
@@ -306,11 +340,16 @@ msgstr "امسح الملفات المؤقتة"
 msgid "Confirm it's you"
 msgstr "أكّد إنك إنت"
 
+#: ../../apps/client/src/importing/words.ts
+msgid "Connection problem"
+msgstr "مشكلة في الاتصال"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "Content language"
 msgstr "لغة المحتوى"
 
 #: ../../apps/client/src/app/setup/child.tsx
+#: ../../apps/client/src/app/share.tsx
 #: ../../apps/client/src/components/ChoosePin.tsx
 #: ../../apps/client/src/components/GrownUpQuestion.tsx
 msgid "Continue"
@@ -435,6 +474,14 @@ msgstr "نزّل {title}"
 msgid "Downloading"
 msgstr "بينزّل"
 
+#: ../../apps/client/src/importing/words.ts
+msgid "Downloading…"
+msgstr "بنحمّل…"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Downloading… {percent}%"
+msgstr "بنحمّل… {percent}%"
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Downloads and cache"
 msgstr "التنزيلات والملفات المؤقتة"
@@ -510,6 +557,10 @@ msgstr "كل فيديو منشور بيظهر كمان في كل الفيديو�
 msgid "Failed"
 msgstr "فشل"
 
+#: ../../apps/client/src/app/(parent)/imports/index.tsx
+msgid "Follow your recent link imports and act where needed."
+msgstr "تابع آخر اللينكات اللي استوردتها واتصرّف لو فيه حاجة."
+
 #: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/components/GrownUpsBadge.tsx
 #: ../../apps/client/src/viewing/ViewingTime.tsx
@@ -569,6 +620,34 @@ msgstr "الجلسة الواحدة على الجهاز ده مدتها قد إ�
 msgid "HTTPS address"
 msgstr "عنوان HTTPS"
 
+#: ../../apps/client/src/app/(parent)/import-link.tsx
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+#: ../../apps/client/src/app/(parent)/imports/index.tsx
+#: ../../apps/client/src/app/(parent)/parent.tsx
+#: ../../apps/client/src/app/share.tsx
+msgid "Import a link"
+msgstr "استيراد لينك"
+
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "Import another link"
+msgstr "استورد لينك تاني"
+
+#: ../../apps/client/src/app/(parent)/import-link.tsx
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+#: ../../apps/client/src/app/(parent)/imports/index.tsx
+#: ../../apps/client/src/app/(parent)/library.tsx
+#: ../../apps/client/src/app/(parent)/parent.tsx
+msgid "Import status"
+msgstr "حالة الاستيراد"
+
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "Import video"
+msgstr "استورد الفيديو"
+
+#: ../../apps/client/src/app/(parent)/imports/index.tsx
+msgid "Imported from {source}. Review it before your child sees it."
+msgstr "اتجاب من {source}. راجعه قبل ما طفلك يشوفه."
+
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "It is not in any album."
 msgstr "مش موجود في أي ألبوم."
@@ -584,6 +663,10 @@ msgstr "مش هيشغّل فيديوهاتك تاني، وهيتعمل له تس
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "It stops playing your videos as soon as it is online. Videos already downloaded there are removed then too."
 msgstr "هيبطّل يشغّل فيديوهاتك أول ما يتصل بالنت. والفيديوهات المتنزّلة عليه هتتمسح ساعتها كمان."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "It took too long"
+msgstr "أخد وقت طويل قوي"
 
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "It was started somewhere else or before the page was reloaded. Cancel it and add the video again."
@@ -644,9 +727,21 @@ msgstr "يلا ننادي حد كبير"
 msgid "Library"
 msgstr "المكتبة"
 
+#: ../../apps/client/src/importing/words.ts
+msgid "Link not allowed"
+msgstr "اللينك ده مش مسموح"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Link not supported"
+msgstr "اللينك ده مش مدعوم"
+
 #: ../../apps/client/src/components/Avatar.tsx
 msgid "Lion"
 msgstr "أسد"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "LittleLoop imports one video at a time from YouTube, Instagram or Facebook Reels. Check that the link opens a single video."
+msgstr "LittleLoop بيستورد فيديو واحد في المرة من يوتيوب أو إنستجرام أو ريلز فيسبوك. اتأكد إن اللينك بيفتح فيديو واحد."
 
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
@@ -723,13 +818,29 @@ msgstr "من غير لغة"
 msgid "No limit"
 msgstr "من غير حد"
 
+#: ../../apps/client/src/app/share.tsx
+msgid "No link to import"
+msgstr "مفيش لينك نستورده"
+
+#: ../../apps/client/src/app/(parent)/imports/index.tsx
+msgid "No links yet"
+msgstr "لسه مفيش لينكات"
+
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "No video is deleted. They stay in your library, in their other albums and, if published, in All Videos."
 msgstr "مفيش أي فيديو هيتمسح. هيفضلوا في مكتبتك وفي ألبوماتهم التانية، والمنشور منهم هيفضل في كل الفيديوهات."
 
+#: ../../apps/client/src/importing/words.ts
+msgid "No video there"
+msgstr "مفيش فيديو هناك"
+
 #: ../../apps/client/src/app/(child)/albums.tsx
 msgid "No videos yet"
 msgstr "لسه مفيش فيديوهات"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Not imported"
+msgstr "ما اتستوردش"
 
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Not in an album"
@@ -769,6 +880,10 @@ msgstr "من جهازك، افتح الإعدادات، وبعدين الأجه�
 msgid "One title is enough. Add both to match whichever language the app is in."
 msgstr "اسم واحد كفاية. لو كتبت الاتنين هيظهر حسب لغة التطبيق."
 
+#: ../../apps/client/src/app/(parent)/import-link.tsx
+msgid "Only import videos you have the right to keep."
+msgstr "استورد بس الفيديوهات اللي من حقك تحتفظ بيها."
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Only parents can see this video."
 msgstr "الأهل بس هما اللي يقدروا يشوفوا الفيديو ده."
@@ -796,6 +911,10 @@ msgstr "الترجمة اختيارية، وبتظهر لما التطبيق ي�
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Or choose the exact moment"
 msgstr "أو اختار اللحظة بالظبط"
+
+#: ../../apps/client/src/app/(parent)/add-video.tsx
+msgid "Or import from a link"
+msgstr "أو استورد من لينك"
 
 #: ../../apps/client/src/app/(parent)/devices/pair.tsx
 msgid "Or scan with the device's camera."
@@ -844,6 +963,10 @@ msgstr "كود QR للربط"
 msgid "Parent unlock"
 msgstr "دخول الأهل"
 
+#: ../../apps/client/src/app/(parent)/import-link.tsx
+msgid "Paste a link to a video from YouTube, Instagram or Facebook Reels."
+msgstr "الزق لينك فيديو من يوتيوب أو إنستجرام أو ريلز فيسبوك."
+
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "Play"
 msgstr "شغّل"
@@ -855,6 +978,10 @@ msgstr "شغّل المعاينة"
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Position in the video"
 msgstr "المكان في الفيديو"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Preparing the video…"
+msgstr "بنجهّز الفيديو…"
 
 #: ../../apps/client/src/components/words.ts
 msgid "Preparing this video took too long. Try a shorter or smaller one."
@@ -897,6 +1024,11 @@ msgstr "اتنشر!"
 msgid "Rabbit"
 msgstr "أرنب"
 
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+#: ../../apps/client/src/importing/words.ts
+msgid "Ready to import"
+msgstr "جاهز للاستيراد"
+
 #: ../../apps/client/src/components/Arrange.tsx
 msgid "Remove {title} from this album"
 msgstr "شيل {title} من الألبوم ده"
@@ -930,6 +1062,10 @@ msgstr "شيله من الألبوم"
 msgid "Remove from library"
 msgstr "شيله من المكتبة"
 
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "Remove from the list"
+msgstr "شيله من القايمة"
+
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Remove from this album?"
 msgstr "تشيله من الألبوم ده؟"
@@ -958,6 +1094,10 @@ msgstr "ارجع للأساسي"
 msgid "Review and publish"
 msgstr "راجع وانشر"
 
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "Review the draft"
+msgstr "راجع المسودة"
+
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 #: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Save"
@@ -979,6 +1119,15 @@ msgstr "احفظ الترتيب"
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Saved"
 msgstr "اتحفظ"
+
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "Saved as a draft"
+msgstr "هيتحفظ كمسودة"
+
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+#: ../../apps/client/src/importing/words.ts
+msgid "Saved as draft"
+msgstr "اتحفظ كمسودة"
 
 #: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Saved. A new session starts now."
@@ -1020,6 +1169,18 @@ msgstr "جهّز مكتبة العيلة"
 msgid "Settings"
 msgstr "الإعدادات"
 
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "Several videos are already importing. Wait for one to finish."
+msgstr "فيه كذا فيديو بيتستوردوا دلوقتي. استنى لما واحد يخلص."
+
+#: ../../apps/client/src/app/share.tsx
+msgid "Share a video's link from YouTube, Instagram or Facebook."
+msgstr "شارك لينك فيديو من يوتيوب أو إنستجرام أو فيسبوك."
+
+#: ../../apps/client/src/app/share.tsx
+msgid "Sign in first, then open \"Import a link\" to continue."
+msgstr "سجّل دخول الأول، وبعدين افتح \"استيراد لينك\" عشان تكمّل."
+
 #: ../../apps/client/src/app/setup/pin.tsx
 msgid "Sign in with Google again before setting a PIN on this device."
 msgstr "سجّل دخول بحساب Google تاني قبل ما تعمل رقم سري على الجهاز ده."
@@ -1047,6 +1208,10 @@ msgstr "داخل بحساب {email}"
 #: ../../apps/client/src/app/setup/child.tsx
 msgid "Skip for now"
 msgstr "تخطّي دلوقتي"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Something went wrong"
+msgstr "حصلت مشكلة"
 
 #: ../../apps/client/src/components/words.ts
 msgid "Something went wrong while preparing this video. Try uploading it again."
@@ -1116,6 +1281,10 @@ msgstr "الكود ده ما اشتغلش. اعمل كود جديد وجرّب �
 msgid "That PIN isn't right."
 msgstr "الرقم السري ده غلط."
 
+#: ../../apps/client/src/importing/words.ts
+msgid "That post has no video to import."
+msgstr "البوست ده مفيهوش فيديو نستورده."
+
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "That server needs a different version of this app."
 msgstr "السيرفر ده محتاج نسخة تانية من التطبيق."
@@ -1132,9 +1301,21 @@ msgstr "خلصت الفيديوهات"
 msgid "That's not it. Here is another one."
 msgstr "مش هي دي. خد سؤال تاني."
 
+#: ../../apps/client/src/importing/words.ts
+msgid "The file from {source} isn't a video LittleLoop can prepare."
+msgstr "الملف اللي جه من {source} مش فيديو LittleLoop يقدر يجهّزه."
+
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "The file is erased from your server. This can't be undone."
 msgstr "الملف هيتمسح من السيرفر بتاعك، ومش هتقدر ترجّعه."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "The import didn't finish. Try again."
+msgstr "الاستيراد ما كملش. جرّب تاني."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "The import ran out of time. Try again."
+msgstr "وقت الاستيراد خلص. جرّب تاني."
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "The language of the app, not of the videos."
@@ -1148,6 +1329,14 @@ msgstr "الصورة كبيرة قوي. الحد الأقصى 5 MB."
 msgid "The PINs don't match. Start again."
 msgstr "الرقمين مش زي بعض. ابدأ من الأول."
 
+#: ../../apps/client/src/importing/words.ts
+msgid "The server couldn't reach {source}. Check its internet connection and try again."
+msgstr "السيرفر معرفش يوصل لـ {source}. اتأكد من الإنترنت عنده وجرّب تاني."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "The server couldn't save it"
+msgstr "السيرفر معرفش يحفظه"
+
 #: ../../apps/client/src/components/words.ts
 msgid "The server couldn't store the file. Check its free space and try again."
 msgstr "السيرفر ما قدرش يخزّن الملف. اتأكد من المساحة الفاضية وجرّب تاني."
@@ -1155,6 +1344,10 @@ msgstr "السيرفر ما قدرش يخزّن الملف. اتأكد من ال
 #: ../../apps/client/src/components/Status.tsx
 msgid "The server dashboard is only for the server administrator."
 msgstr "لوحة تحكم السيرفر لمدير السيرفر بس."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "The site didn't give us the video"
+msgstr "الموقع ما ادّاناش الفيديو"
 
 #: ../../apps/client/src/components/words.ts
 msgid "The video file seems to be damaged. Try another copy of it."
@@ -1209,13 +1402,25 @@ msgstr "الملف كبير قوي. الحد الأقصى 1 GB."
 msgid "This Google account isn't approved for this server. Ask its owner to add you."
 msgstr "حساب Google ده مش متوافق عليه على السيرفر ده. اطلب من صاحب السيرفر يضيفك."
 
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "This import is gone"
+msgstr "الاستيراد ده مبقاش موجود"
+
 #: ../../apps/client/src/app/index.tsx
 msgid "This is a child's device"
 msgstr "ده جهاز طفل"
 
+#: ../../apps/client/src/app/share.tsx
+msgid "This is a child's device. Import links from a parent's phone."
+msgstr "ده جهاز طفل. استورد اللينكات من موبايل واحد من الأهل."
+
 #: ../../apps/client/src/app/pair.tsx
 msgid "This isn't a child's device"
 msgstr "ده مش جهاز طفل"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "This isn't a safe public web address, so LittleLoop didn't open it."
+msgstr "ده مش عنوان آمن ومتاح للكل، عشان كده LittleLoop ما فتحوش."
 
 #: ../../apps/client/src/components/words.ts
 msgid "This kind of file isn't supported. Choose an MP4, MOV or WebM video."
@@ -1225,9 +1430,21 @@ msgstr "نوع الملف ده مش مدعوم. اختار فيديو MP4 أو M
 msgid "This part of LittleLoop is not built yet."
 msgstr "الجزء ده من LittleLoop لسه ما اتعملش."
 
+#: ../../apps/client/src/importing/words.ts
+msgid "this site"
+msgstr "الموقع ده"
+
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "This upload stopped"
 msgstr "الرفع وقف"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "This video can't be imported from {source}. It may be private, removed or only shown to people who sign in."
+msgstr "مش هينفع نستورد الفيديو ده من {source}. ممكن يكون خاص أو اتمسح أو بيظهر للي مسجّلين دخول بس."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "This video can't be played"
+msgstr "الفيديو ده مش هينفع يتشغّل"
 
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "This video can't play now"
@@ -1296,6 +1513,7 @@ msgstr "أكواد غلط كتير. استنى عشر دقايق وجرّب تا
 
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
 #: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/components/DownloadsManager.tsx
 #: ../../apps/client/src/components/Status.tsx
@@ -1318,6 +1536,10 @@ msgstr "اكتب عنوان بيبدأ بـ https://"
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Unpublish (back to draft)"
 msgstr "الغي النشر (ارجعه مسودة)"
+
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "Upload a file instead"
+msgstr "ارفع ملف بدل كده"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Upload a picture"
@@ -1375,20 +1597,48 @@ msgstr "شغال على السيرفر الأساسي"
 msgid "Using the server {serverOrigin}"
 msgstr "شغال على السيرفر {serverOrigin}"
 
+#: ../../apps/client/src/importing/words.ts
+msgid "Video is too large"
+msgstr "الفيديو كبير قوي"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Video is too long"
+msgstr "الفيديو طويل قوي"
+
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 #: ../../apps/client/src/app/(parent)/library.tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Video language"
 msgstr "لغة الفيديو"
 
+#: ../../apps/client/src/app/(parent)/import-link.tsx
+msgid "Video link"
+msgstr "لينك الفيديو"
+
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Video name"
 msgstr "اسم الفيديو"
 
+#: ../../apps/client/src/importing/words.ts
+msgid "Video unavailable"
+msgstr "الفيديو مش متاح"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Videos can be up to 1 GB."
+msgstr "أقصى حجم للفيديو 1 GB."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Videos can be up to one hour."
+msgstr "أقصى مدة للفيديو ساعة."
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Videos kept on this device, to watch without a connection."
 msgstr "فيديوهات محفوظة على الجهاز، تتشاف من غير نت."
+
+#: ../../apps/client/src/app/(parent)/imports/index.tsx
+msgid "Videos you import from a link appear here."
+msgstr "الفيديوهات اللي تستوردها من لينك هتظهر هنا."
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/(settings)/viewing-time.tsx
@@ -1398,6 +1648,10 @@ msgstr "وقت المشاهدة"
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Visibility"
 msgstr "الظهور"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Waiting to start…"
+msgstr "مستني دوره…"
 
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "Watch again"
@@ -1409,6 +1663,8 @@ msgstr "ما قدرناش ننشر الفيديو. جرّب تاني."
 
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
+#: ../../apps/client/src/app/(parent)/import-link.tsx
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/app/pair.tsx
@@ -1441,9 +1697,22 @@ msgstr "أنهي جهاز؟"
 msgid "Works once, for {time}"
 msgstr "بيشتغل مرة واحدة، لمدة {time}"
 
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "You can leave this screen. The server carries on."
+msgstr "ممكن تسيب الشاشة دي، السيرفر هيكمّل."
+
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "You can review and edit the details in your Library."
+msgstr "تقدر تراجع التفاصيل وتعدّلها من المكتبة."
+
 #: ../../apps/client/src/components/Status.tsx
 msgid "You can't open this page"
 msgstr "مش مسموح تفتح الصفحة دي"
+
+#: ../../apps/client/src/app/(parent)/import-link.tsx
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "You've checked a lot of links. Wait a little, then try again."
+msgstr "فحصت لينكات كتير. استنى شوية وجرّب تاني."
 
 #: ../../apps/client/src/components/GrownUpQuestion.tsx
 msgid "Your answer"
@@ -1461,6 +1730,10 @@ msgstr "طفلك يقدر يتفرّج على الفيديو ده."
 msgid "Your child sees an album once something in it is published."
 msgstr "الألبوم بيظهر لطفلك أول ما يبقى فيه حاجة منشورة."
 
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "Your child sees it only after you review it and publish it to an album."
+msgstr "طفلك مش هيشوفه غير لما تراجعه وتنشره في ألبوم."
+
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Your curated learning space"
 msgstr "مساحة التعلّم اللي إنت مختارها"
@@ -1468,6 +1741,10 @@ msgstr "مساحة التعلّم اللي إنت مختارها"
 #: ../../apps/client/src/app/setup/household.tsx
 msgid "Your family library"
 msgstr "مكتبة عيلتك"
+
+#: ../../apps/client/src/app/(parent)/imports/index.tsx
+msgid "Your import history"
+msgstr "سجل الاستيراد"
 
 #: ../../apps/client/src/app/(parent)/library.tsx
 #: ../../apps/client/src/app/(parent)/parent.tsx

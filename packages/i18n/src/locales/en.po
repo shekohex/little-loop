@@ -7,6 +7,10 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#: ../../apps/client/src/app/(parent)/parent.tsx
+msgid "{arriving, plural, one {# link is being imported} other {# links are being imported}}"
+msgstr "{arriving, plural, one {# link is being imported} other {# links are being imported}}"
+
 #: ../../apps/client/src/app/unlock.tsx
 msgid "{attemptsLeft, plural, one {# try left.} other {# tries left.}}"
 msgstr "{attemptsLeft, plural, one {# try left.} other {# tries left.}}"
@@ -52,6 +56,10 @@ msgstr "{processing, plural, one {# video is being prepared} other {# videos are
 msgid "{publishedCount, plural, one {# published} other {# published}}"
 msgstr "{publishedCount, plural, one {# published} other {# published}}"
 
+#: ../../apps/client/src/importing/words.ts
+msgid "{source} may have changed or be refusing downloads. Try again later, or upload the file yourself."
+msgstr "{source} may have changed or be refusing downloads. Try again later, or upload the file yourself."
+
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "{usedText} used, {freeText} free"
 msgstr "{usedText} used, {freeText} free"
@@ -77,6 +85,10 @@ msgstr "A LittleLoop server answered."
 msgid "A new session starts now."
 msgstr "A new session starts now."
 
+#: ../../apps/client/src/app/share.tsx
+msgid "A parent needs to sign in"
+msgstr "A parent needs to sign in"
+
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "A parent's own device"
 msgstr "A parent's own device"
@@ -84,6 +96,10 @@ msgstr "A parent's own device"
 #: ../../apps/client/src/components/GrownUpQuestion.tsx
 msgid "A question for grown-ups"
 msgstr "A question for grown-ups"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "a web address"
+msgstr "a web address"
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Account"
@@ -211,12 +227,18 @@ msgstr "Can't open the videos"
 
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
 #: ../../apps/client/src/app/(settings)/server.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/reset-pin.tsx
+#: ../../apps/client/src/app/share.tsx
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Cancel"
 msgstr "Cancel"
+
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "Cancel import"
+msgstr "Cancel import"
 
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "Cancel upload"
@@ -234,9 +256,17 @@ msgstr "Change thumbnail"
 msgid "Check connection"
 msgstr "Check connection"
 
+#: ../../apps/client/src/app/(parent)/import-link.tsx
+msgid "Check link"
+msgstr "Check link"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "Check that this is the language spoken in the video."
 msgstr "Check that this is the language spoken in the video."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Check the server's free space, then try again."
+msgstr "Check the server's free space, then try again."
 
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "Check your connection, then continue where it left off."
@@ -245,6 +275,10 @@ msgstr "Check your connection, then continue where it left off."
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "Checking the file…"
 msgstr "Checking the file…"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Checking the link…"
+msgstr "Checking the link…"
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Child devices"
@@ -306,11 +340,16 @@ msgstr "Clear temporary cache"
 msgid "Confirm it's you"
 msgstr "Confirm it's you"
 
+#: ../../apps/client/src/importing/words.ts
+msgid "Connection problem"
+msgstr "Connection problem"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "Content language"
 msgstr "Content language"
 
 #: ../../apps/client/src/app/setup/child.tsx
+#: ../../apps/client/src/app/share.tsx
 #: ../../apps/client/src/components/ChoosePin.tsx
 #: ../../apps/client/src/components/GrownUpQuestion.tsx
 msgid "Continue"
@@ -435,6 +474,14 @@ msgstr "Download {title}"
 msgid "Downloading"
 msgstr "Downloading"
 
+#: ../../apps/client/src/importing/words.ts
+msgid "Downloading…"
+msgstr "Downloading…"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Downloading… {percent}%"
+msgstr "Downloading… {percent}%"
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Downloads and cache"
 msgstr "Downloads and cache"
@@ -510,6 +557,10 @@ msgstr "Every published video also appears in All Videos."
 msgid "Failed"
 msgstr "Failed"
 
+#: ../../apps/client/src/app/(parent)/imports/index.tsx
+msgid "Follow your recent link imports and act where needed."
+msgstr "Follow your recent link imports and act where needed."
+
 #: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/components/GrownUpsBadge.tsx
 #: ../../apps/client/src/viewing/ViewingTime.tsx
@@ -569,6 +620,34 @@ msgstr "How long one session on this device lasts."
 msgid "HTTPS address"
 msgstr "HTTPS address"
 
+#: ../../apps/client/src/app/(parent)/import-link.tsx
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+#: ../../apps/client/src/app/(parent)/imports/index.tsx
+#: ../../apps/client/src/app/(parent)/parent.tsx
+#: ../../apps/client/src/app/share.tsx
+msgid "Import a link"
+msgstr "Import a link"
+
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "Import another link"
+msgstr "Import another link"
+
+#: ../../apps/client/src/app/(parent)/import-link.tsx
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+#: ../../apps/client/src/app/(parent)/imports/index.tsx
+#: ../../apps/client/src/app/(parent)/library.tsx
+#: ../../apps/client/src/app/(parent)/parent.tsx
+msgid "Import status"
+msgstr "Import status"
+
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "Import video"
+msgstr "Import video"
+
+#: ../../apps/client/src/app/(parent)/imports/index.tsx
+msgid "Imported from {source}. Review it before your child sees it."
+msgstr "Imported from {source}. Review it before your child sees it."
+
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "It is not in any album."
 msgstr "It is not in any album."
@@ -584,6 +663,10 @@ msgstr "It stops playing your videos and is signed out."
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "It stops playing your videos as soon as it is online. Videos already downloaded there are removed then too."
 msgstr "It stops playing your videos as soon as it is online. Videos already downloaded there are removed then too."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "It took too long"
+msgstr "It took too long"
 
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "It was started somewhere else or before the page was reloaded. Cancel it and add the video again."
@@ -644,9 +727,21 @@ msgstr "Let's ask a grown-up"
 msgid "Library"
 msgstr "Library"
 
+#: ../../apps/client/src/importing/words.ts
+msgid "Link not allowed"
+msgstr "Link not allowed"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Link not supported"
+msgstr "Link not supported"
+
 #: ../../apps/client/src/components/Avatar.tsx
 msgid "Lion"
 msgstr "Lion"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "LittleLoop imports one video at a time from YouTube, Instagram or Facebook Reels. Check that the link opens a single video."
+msgstr "LittleLoop imports one video at a time from YouTube, Instagram or Facebook Reels. Check that the link opens a single video."
 
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
@@ -723,13 +818,29 @@ msgstr "No language"
 msgid "No limit"
 msgstr "No limit"
 
+#: ../../apps/client/src/app/share.tsx
+msgid "No link to import"
+msgstr "No link to import"
+
+#: ../../apps/client/src/app/(parent)/imports/index.tsx
+msgid "No links yet"
+msgstr "No links yet"
+
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "No video is deleted. They stay in your library, in their other albums and, if published, in All Videos."
 msgstr "No video is deleted. They stay in your library, in their other albums and, if published, in All Videos."
 
+#: ../../apps/client/src/importing/words.ts
+msgid "No video there"
+msgstr "No video there"
+
 #: ../../apps/client/src/app/(child)/albums.tsx
 msgid "No videos yet"
 msgstr "No videos yet"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Not imported"
+msgstr "Not imported"
 
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Not in an album"
@@ -769,6 +880,10 @@ msgstr "On your own device, open Settings, then Paired devices, then Pair a devi
 msgid "One title is enough. Add both to match whichever language the app is in."
 msgstr "One title is enough. Add both to match whichever language the app is in."
 
+#: ../../apps/client/src/app/(parent)/import-link.tsx
+msgid "Only import videos you have the right to keep."
+msgstr "Only import videos you have the right to keep."
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Only parents can see this video."
 msgstr "Only parents can see this video."
@@ -796,6 +911,10 @@ msgstr "Optional translations show when the app is used in that language."
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Or choose the exact moment"
 msgstr "Or choose the exact moment"
+
+#: ../../apps/client/src/app/(parent)/add-video.tsx
+msgid "Or import from a link"
+msgstr "Or import from a link"
 
 #: ../../apps/client/src/app/(parent)/devices/pair.tsx
 msgid "Or scan with the device's camera."
@@ -844,6 +963,10 @@ msgstr "Pairing QR code"
 msgid "Parent unlock"
 msgstr "Parent unlock"
 
+#: ../../apps/client/src/app/(parent)/import-link.tsx
+msgid "Paste a link to a video from YouTube, Instagram or Facebook Reels."
+msgstr "Paste a link to a video from YouTube, Instagram or Facebook Reels."
+
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "Play"
 msgstr "Play"
@@ -855,6 +978,10 @@ msgstr "Play preview"
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Position in the video"
 msgstr "Position in the video"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Preparing the video…"
+msgstr "Preparing the video…"
 
 #: ../../apps/client/src/components/words.ts
 msgid "Preparing this video took too long. Try a shorter or smaller one."
@@ -897,6 +1024,11 @@ msgstr "Published!"
 msgid "Rabbit"
 msgstr "Rabbit"
 
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+#: ../../apps/client/src/importing/words.ts
+msgid "Ready to import"
+msgstr "Ready to import"
+
 #: ../../apps/client/src/components/Arrange.tsx
 msgid "Remove {title} from this album"
 msgstr "Remove {title} from this album"
@@ -930,6 +1062,10 @@ msgstr "Remove from album"
 msgid "Remove from library"
 msgstr "Remove from library"
 
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "Remove from the list"
+msgstr "Remove from the list"
+
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Remove from this album?"
 msgstr "Remove from this album?"
@@ -958,6 +1094,10 @@ msgstr "Reset to default"
 msgid "Review and publish"
 msgstr "Review and publish"
 
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "Review the draft"
+msgstr "Review the draft"
+
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 #: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Save"
@@ -979,6 +1119,15 @@ msgstr "Save order"
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Saved"
 msgstr "Saved"
+
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "Saved as a draft"
+msgstr "Saved as a draft"
+
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+#: ../../apps/client/src/importing/words.ts
+msgid "Saved as draft"
+msgstr "Saved as draft"
 
 #: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Saved. A new session starts now."
@@ -1020,6 +1169,18 @@ msgstr "Set up your household"
 msgid "Settings"
 msgstr "Settings"
 
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "Several videos are already importing. Wait for one to finish."
+msgstr "Several videos are already importing. Wait for one to finish."
+
+#: ../../apps/client/src/app/share.tsx
+msgid "Share a video's link from YouTube, Instagram or Facebook."
+msgstr "Share a video's link from YouTube, Instagram or Facebook."
+
+#: ../../apps/client/src/app/share.tsx
+msgid "Sign in first, then open \"Import a link\" to continue."
+msgstr "Sign in first, then open \"Import a link\" to continue."
+
 #: ../../apps/client/src/app/setup/pin.tsx
 msgid "Sign in with Google again before setting a PIN on this device."
 msgstr "Sign in with Google again before setting a PIN on this device."
@@ -1047,6 +1208,10 @@ msgstr "Signed in as {email}"
 #: ../../apps/client/src/app/setup/child.tsx
 msgid "Skip for now"
 msgstr "Skip for now"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Something went wrong"
+msgstr "Something went wrong"
 
 #: ../../apps/client/src/components/words.ts
 msgid "Something went wrong while preparing this video. Try uploading it again."
@@ -1116,6 +1281,10 @@ msgstr "That code didn't work. Make a new one and try again."
 msgid "That PIN isn't right."
 msgstr "That PIN isn't right."
 
+#: ../../apps/client/src/importing/words.ts
+msgid "That post has no video to import."
+msgstr "That post has no video to import."
+
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "That server needs a different version of this app."
 msgstr "That server needs a different version of this app."
@@ -1132,9 +1301,21 @@ msgstr "That's all the videos"
 msgid "That's not it. Here is another one."
 msgstr "That's not it. Here is another one."
 
+#: ../../apps/client/src/importing/words.ts
+msgid "The file from {source} isn't a video LittleLoop can prepare."
+msgstr "The file from {source} isn't a video LittleLoop can prepare."
+
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "The file is erased from your server. This can't be undone."
 msgstr "The file is erased from your server. This can't be undone."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "The import didn't finish. Try again."
+msgstr "The import didn't finish. Try again."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "The import ran out of time. Try again."
+msgstr "The import ran out of time. Try again."
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "The language of the app, not of the videos."
@@ -1148,6 +1329,14 @@ msgstr "The picture is too large. The limit is 5 MB."
 msgid "The PINs don't match. Start again."
 msgstr "The PINs don't match. Start again."
 
+#: ../../apps/client/src/importing/words.ts
+msgid "The server couldn't reach {source}. Check its internet connection and try again."
+msgstr "The server couldn't reach {source}. Check its internet connection and try again."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "The server couldn't save it"
+msgstr "The server couldn't save it"
+
 #: ../../apps/client/src/components/words.ts
 msgid "The server couldn't store the file. Check its free space and try again."
 msgstr "The server couldn't store the file. Check its free space and try again."
@@ -1155,6 +1344,10 @@ msgstr "The server couldn't store the file. Check its free space and try again."
 #: ../../apps/client/src/components/Status.tsx
 msgid "The server dashboard is only for the server administrator."
 msgstr "The server dashboard is only for the server administrator."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "The site didn't give us the video"
+msgstr "The site didn't give us the video"
 
 #: ../../apps/client/src/components/words.ts
 msgid "The video file seems to be damaged. Try another copy of it."
@@ -1209,13 +1402,25 @@ msgstr "This file is too large. The limit is 1 GB."
 msgid "This Google account isn't approved for this server. Ask its owner to add you."
 msgstr "This Google account isn't approved for this server. Ask its owner to add you."
 
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "This import is gone"
+msgstr "This import is gone"
+
 #: ../../apps/client/src/app/index.tsx
 msgid "This is a child's device"
 msgstr "This is a child's device"
 
+#: ../../apps/client/src/app/share.tsx
+msgid "This is a child's device. Import links from a parent's phone."
+msgstr "This is a child's device. Import links from a parent's phone."
+
 #: ../../apps/client/src/app/pair.tsx
 msgid "This isn't a child's device"
 msgstr "This isn't a child's device"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "This isn't a safe public web address, so LittleLoop didn't open it."
+msgstr "This isn't a safe public web address, so LittleLoop didn't open it."
 
 #: ../../apps/client/src/components/words.ts
 msgid "This kind of file isn't supported. Choose an MP4, MOV or WebM video."
@@ -1225,9 +1430,21 @@ msgstr "This kind of file isn't supported. Choose an MP4, MOV or WebM video."
 msgid "This part of LittleLoop is not built yet."
 msgstr "This part of LittleLoop is not built yet."
 
+#: ../../apps/client/src/importing/words.ts
+msgid "this site"
+msgstr "this site"
+
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "This upload stopped"
 msgstr "This upload stopped"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "This video can't be imported from {source}. It may be private, removed or only shown to people who sign in."
+msgstr "This video can't be imported from {source}. It may be private, removed or only shown to people who sign in."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "This video can't be played"
+msgstr "This video can't be played"
 
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "This video can't play now"
@@ -1296,6 +1513,7 @@ msgstr "Too many wrong codes. Wait ten minutes, then try again."
 
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
 #: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/components/DownloadsManager.tsx
 #: ../../apps/client/src/components/Status.tsx
@@ -1318,6 +1536,10 @@ msgstr "Type an address that starts with https://"
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Unpublish (back to draft)"
 msgstr "Unpublish (back to draft)"
+
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "Upload a file instead"
+msgstr "Upload a file instead"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Upload a picture"
@@ -1375,20 +1597,48 @@ msgstr "Using the default server"
 msgid "Using the server {serverOrigin}"
 msgstr "Using the server {serverOrigin}"
 
+#: ../../apps/client/src/importing/words.ts
+msgid "Video is too large"
+msgstr "Video is too large"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Video is too long"
+msgstr "Video is too long"
+
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 #: ../../apps/client/src/app/(parent)/library.tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Video language"
 msgstr "Video language"
 
+#: ../../apps/client/src/app/(parent)/import-link.tsx
+msgid "Video link"
+msgstr "Video link"
+
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Video name"
 msgstr "Video name"
 
+#: ../../apps/client/src/importing/words.ts
+msgid "Video unavailable"
+msgstr "Video unavailable"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Videos can be up to 1 GB."
+msgstr "Videos can be up to 1 GB."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Videos can be up to one hour."
+msgstr "Videos can be up to one hour."
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Videos kept on this device, to watch without a connection."
 msgstr "Videos kept on this device, to watch without a connection."
+
+#: ../../apps/client/src/app/(parent)/imports/index.tsx
+msgid "Videos you import from a link appear here."
+msgstr "Videos you import from a link appear here."
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/(settings)/viewing-time.tsx
@@ -1398,6 +1648,10 @@ msgstr "Viewing time"
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Visibility"
 msgstr "Visibility"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Waiting to start…"
+msgstr "Waiting to start…"
 
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "Watch again"
@@ -1409,6 +1663,8 @@ msgstr "We couldn't publish the video. Try again."
 
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
+#: ../../apps/client/src/app/(parent)/import-link.tsx
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/app/pair.tsx
@@ -1441,9 +1697,22 @@ msgstr "Which device?"
 msgid "Works once, for {time}"
 msgstr "Works once, for {time}"
 
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "You can leave this screen. The server carries on."
+msgstr "You can leave this screen. The server carries on."
+
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "You can review and edit the details in your Library."
+msgstr "You can review and edit the details in your Library."
+
 #: ../../apps/client/src/components/Status.tsx
 msgid "You can't open this page"
 msgstr "You can't open this page"
+
+#: ../../apps/client/src/app/(parent)/import-link.tsx
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "You've checked a lot of links. Wait a little, then try again."
+msgstr "You've checked a lot of links. Wait a little, then try again."
 
 #: ../../apps/client/src/components/GrownUpQuestion.tsx
 msgid "Your answer"
@@ -1461,6 +1730,10 @@ msgstr "Your child can watch this video."
 msgid "Your child sees an album once something in it is published."
 msgstr "Your child sees an album once something in it is published."
 
+#: ../../apps/client/src/app/(parent)/imports/[id].tsx
+msgid "Your child sees it only after you review it and publish it to an album."
+msgstr "Your child sees it only after you review it and publish it to an album."
+
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Your curated learning space"
 msgstr "Your curated learning space"
@@ -1468,6 +1741,10 @@ msgstr "Your curated learning space"
 #: ../../apps/client/src/app/setup/household.tsx
 msgid "Your family library"
 msgstr "Your family library"
+
+#: ../../apps/client/src/app/(parent)/imports/index.tsx
+msgid "Your import history"
+msgstr "Your import history"
 
 #: ../../apps/client/src/app/(parent)/library.tsx
 #: ../../apps/client/src/app/(parent)/parent.tsx

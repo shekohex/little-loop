@@ -11,6 +11,7 @@ export function Field({
   maxLength,
   language,
   multiline = false,
+  address = false,
 }: {
   label: string;
   value: string;
@@ -18,9 +19,11 @@ export function Field({
   maxLength: number;
   language?: "ar-EG" | "en";
   multiline?: boolean;
+  /** A web address: typed left to right, as it is. */
+  address?: boolean;
 }) {
   const { locale } = useLocale();
-  const arabic = (language ?? locale) === "ar-EG";
+  const arabic = !address && (language ?? locale) === "ar-EG";
   return (
     <View style={styles.field}>
       <Txt weight="label">{label}</Txt>
@@ -31,6 +34,9 @@ export function Field({
         multiline={multiline}
         aria-label={label}
         autoComplete="off"
+        {...(address
+          ? { autoCapitalize: "none", autoCorrect: false, inputMode: "url" as const }
+          : {})}
         style={[
           styles.input,
           multiline && styles.tall,

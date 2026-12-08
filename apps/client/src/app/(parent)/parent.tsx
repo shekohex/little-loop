@@ -15,6 +15,7 @@ import { ParentTabs } from "../../components/ParentTabs.tsx";
 import { Screen } from "../../components/Screen.tsx";
 import { Loading, Unreachable } from "../../components/Status.tsx";
 import { Txt } from "../../components/Txt.tsx";
+import { isMoving } from "../../importing/words.ts";
 import { art } from "../../media/artwork.ts";
 import { bytes } from "../../media/format.ts";
 import { useLoad } from "../../media/useLoad.ts";
@@ -55,6 +56,11 @@ export default function ParentHome() {
     () => api.overview(household?.id ?? ""),
     (overview) => (overview.processing > 0 ? 3000 : null),
   );
+  const imports = useLoad(
+    () => api.imports(household?.id ?? ""),
+    (entries) => (entries.some(isMoving) ? 3000 : null),
+  );
+  const arriving = imports.data?.filter(isMoving).length ?? 0;
 
   if (!data) return error ? <Unreachable onRetry={reload} /> : <Loading />;
   const videos = data.published + data.draft + data.hidden + data.processing + data.failed;
@@ -123,10 +129,35 @@ export default function ParentHome() {
           </Pressable>
         )}
 
+        {(imports.data?.length ?? 0) > 0 && (
+          <Pressable role="button" style={styles.notice} onPress={() => router.push("/imports")}>
+            <Icon name="download" />
+            <View style={styles.greeting}>
+              <Txt weight="label">
+                {arriving > 0 ? (
+                  <Plural
+                    value={arriving}
+                    one="# link is being imported"
+                    other="# links are being imported"
+                  />
+                ) : (
+                  <Trans>Import status</Trans>
+                )}
+              </Txt>
+            </View>
+          </Pressable>
+        )}
+
         <Button
           label={<Trans>Add a video</Trans>}
           icon={(color) => <Icon name="plus" color={color} />}
           onPress={() => router.push("/add-video")}
+        />
+        <Button
+          look="outline"
+          label={<Trans>Import a link</Trans>}
+          icon={(color) => <Icon name="link" color={color} />}
+          onPress={() => router.push("/import-link")}
         />
         <Button
           look="outline"
