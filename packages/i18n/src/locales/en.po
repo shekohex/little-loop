@@ -33,24 +33,10 @@ msgstr "{0, plural, one {Last # day} other {Last # days}}"
 msgid "{0, plural, one {Removed # file.} other {Removed # files.}}"
 msgstr "{0, plural, one {Removed # file.} other {Removed # files.}}"
 
-#. placeholder {0}: users.active
-#. placeholder {1}: users.invited
-#. placeholder {2}: users.suspended
-#: ../../apps/client/src/app/(admin)/admin/index.tsx
-msgid "{0} active, {1} invited, {2} suspended adults"
-msgstr "{0} active, {1} invited, {2} suspended adults"
-
 #. placeholder {0}: ltr(added)
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "{0} can now sign in."
 msgstr "{0} can now sign in."
-
-#. placeholder {0}: videos.published
-#. placeholder {1}: videos.draft
-#. placeholder {2}: videos.hidden
-#: ../../apps/client/src/app/(admin)/admin/index.tsx
-msgid "{0} published, {1} drafts, {2} hidden"
-msgstr "{0} published, {1} drafts, {2} hidden"
 
 #. placeholder {0}: imports.running
 #. placeholder {1}: imports.queued
@@ -267,6 +253,13 @@ msgstr "Administrator"
 #: ../../apps/client/src/app/(child)/albums.tsx
 msgid "Adult gate"
 msgstr "Adult gate"
+
+#. placeholder {0}: users.active
+#. placeholder {1}: users.invited
+#. placeholder {2}: users.suspended
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Adults: {0} active, {1} invited, {2} suspended"
+msgstr "Adults: {0} active, {1} invited, {2} suspended"
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Advanced"
@@ -1610,6 +1603,13 @@ msgstr "Publish video"
 #: ../../apps/client/src/components/words.ts
 msgid "Published"
 msgstr "Published"
+
+#. placeholder {0}: videos.published
+#. placeholder {1}: videos.draft
+#. placeholder {2}: videos.hidden
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Published: {0} · Drafts: {1} · Hidden: {2}"
+msgstr "Published: {0} · Drafts: {1} · Hidden: {2}"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "Published!"

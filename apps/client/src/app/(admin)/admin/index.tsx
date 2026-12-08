@@ -157,7 +157,7 @@ function Activity({ entries }: { entries: AdminOverview["activity"] }) {
           <View style={styles.grow}>
             <Txt weight="label">{action(entry)}</Txt>
             <Txt size="supporting" numberOfLines={1}>
-              {ltr(entry.actor)} ← {ltr(entry.target)}
+              {ltr(entry.actor)} · {ltr(entry.target)}
             </Txt>
           </View>
           <Txt size="supporting">{when(entry.at)}</Txt>
@@ -194,7 +194,7 @@ export default function Overview() {
           label={<Trans>Households</Trans>}
           detail={
             <Trans>
-              {users.active} active, {users.invited} invited, {users.suspended} suspended adults
+              Adults: {users.active} active, {users.invited} invited, {users.suspended} suspended
             </Trans>
           }
         />
@@ -204,7 +204,7 @@ export default function Overview() {
           label={<Trans>Videos</Trans>}
           detail={
             <Trans>
-              {videos.published} published, {videos.draft} drafts, {videos.hidden} hidden
+              Published: {videos.published} · Drafts: {videos.draft} · Hidden: {videos.hidden}
             </Trans>
           }
         />
@@ -265,7 +265,8 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: "#2218271A",
   },
-  grow: { flex: 1 },
+  // Titles and addresses keep to the page's reading side.
+  grow: { flex: 1, alignItems: "flex-start" },
   calm: { flexDirection: "row", alignItems: "center", gap: spacing.m },
   calmArt: { width: 64, height: 64 },
 });

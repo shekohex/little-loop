@@ -174,7 +174,10 @@ function Manage({
       <Confirm
         title={question.title}
         confirm={question.confirm}
-        onConfirm={() => apply(question.change)}
+        onConfirm={async () => {
+          await apply(question.change);
+          onClose();
+        }}
         onCancel={() => setAsking(null)}
       >
         <Txt>{question.detail}</Txt>
@@ -360,9 +363,11 @@ export default function Users() {
                   <View style={styles.cell}>
                     <Pill tone={tones[user.status]} label={statusName(user.status)} />
                   </View>
-                  <Txt size="supporting" style={styles.who} numberOfLines={2}>
-                    {household ? nameOf(household) : "—"}
-                  </Txt>
+                  <View style={styles.who}>
+                    <Txt size="supporting" numberOfLines={2}>
+                      {household ? nameOf(household) : "—"}
+                    </Txt>
+                  </View>
                   <Txt size="supporting" style={styles.cell}>
                     {added}
                   </Txt>
@@ -416,9 +421,10 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: "#2218271A",
   },
-  who: { flex: 2, gap: spacing.xs },
+  // Addresses keep to the page's reading side.
+  who: { flex: 2, gap: spacing.xs, alignItems: "flex-start" },
   cell: { flex: 1 },
-  grow: { flex: 1, gap: spacing.xs },
-  stack: { gap: spacing.xs },
+  grow: { flex: 1, gap: spacing.xs, alignItems: "flex-start" },
+  stack: { gap: spacing.xs, alignItems: "flex-start" },
   end: { width: 44 },
 });

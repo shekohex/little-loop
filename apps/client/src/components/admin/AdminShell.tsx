@@ -148,9 +148,7 @@ export function AdminShell({
       ) : (
         <View style={styles.topbar}>
           <Brand compact />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            <Navigation current={section} row />
-          </ScrollView>
+          <Navigation current={section} row />
         </View>
       )}
       <ScrollView style={styles.main} contentContainerStyle={styles.content}>
@@ -188,7 +186,8 @@ const styles = StyleSheet.create({
   logoSmall: { width: 40, height: 40, borderRadius: radii.control },
   badge: { paddingHorizontal: spacing.m, borderRadius: 999, backgroundColor: "#FFF9F033" },
   nav: { gap: spacing.xs },
-  navRow: { flexDirection: "row", gap: spacing.xs },
+  // Wraps, so the page being shown is never off the screen.
+  navRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   item: {
     minHeight: touchTarget.minimum,
     flexDirection: "row",
