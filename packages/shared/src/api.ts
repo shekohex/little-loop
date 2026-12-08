@@ -8,13 +8,18 @@ import {
   ChildFeed,
   ChildProfile,
   ContentLanguage,
+  Device,
+  DeviceName,
+  type DeviceSession,
   Health,
   Household,
   ListedAdult,
   Member,
   NewUpload,
   Overview,
+  PairingCode,
   ServerInfo,
+  UiLocale,
   Upload,
   Video,
   VideoDetails,
@@ -40,6 +45,22 @@ export class Authentication extends HttpApiMiddleware.Service<
   error: Unauthorized,
 }) {}
 
+export class CurrentDevice extends Context.Service<CurrentDevice, DeviceSession>()(
+  "littleloop/CurrentDevice",
+) {}
+
+/**
+ * Resolves a device credential: a bearer token, or the cookie only sent under
+ * `/api/child`. An adult session is not one, and a device credential is
+ * accepted by nothing that uses {@link Authentication}.
+ */
+export class DeviceAuthentication extends HttpApiMiddleware.Service<
+  DeviceAuthentication,
+  { provides: CurrentDevice }
+>()("littleloop/DeviceAuthentication", {
+  error: Unauthorized,
+}) {}
+
 /** Public. Neither says anything about anyone. */
 export class SystemGroup extends HttpApiGroup.make("system").add(
   HttpApiEndpoint.get("health", "/health", { success: Health }),
@@ -47,7 +68,12 @@ export class SystemGroup extends HttpApiGroup.make("system").add(
 ) {}
 
 export class SessionGroup extends HttpApiGroup.make("session")
-  .add(HttpApiEndpoint.get("me", "/api/me", { success: Member }))
+  .add(
+    HttpApiEndpoint.get("me", "/api/me", { success: Member }),
+    HttpApiEndpoint.put("saveLocale", "/api/me/locale", {
+      payload: Schema.Struct({ locale: UiLocale }),
+    }),
+  )
   .middleware(Authentication) {}
 
 const householdParams = { householdId: Schema.String };
@@ -204,15 +230,41 @@ export class AlbumGroup extends HttpApiGroup.make("albums")
   .middleware(Authentication) {}
 
 /**
- * What child mode reads. The household comes from the credential, so a paired
- * child device (not built yet) needs only these and `/api/child/media`.
+ * What child mode reads, with a device credential and nothing else. The
+ * household comes from the credential. Media is under `/api/child/media`.
+ *
+ * Three more requests live outside this contract because they set cookies:
+ * `POST /api/child/pair`, `GET` and `DELETE /api/child/session`, and
+ * `POST /api/households/:householdId/devices/self` for a parent's own device.
  */
 export class ChildGroup extends HttpApiGroup.make("child")
+  .add(HttpApiEndpoint.get("feed", "/api/child/feed", { success: ChildFeed }))
+  .middleware(DeviceAuthentication) {}
+
+const deviceParams = { householdId: Schema.String, deviceId: Schema.String };
+const device = "/api/households/:householdId/devices/:deviceId" as const;
+
+/** The parents' control over which devices can watch. */
+export class DeviceGroup extends HttpApiGroup.make("devices")
   .add(
-    HttpApiEndpoint.get("feed", "/api/child/feed", {
-      success: ChildFeed,
-      error: Forbidden,
+    // Replaces any code the household had waiting.
+    HttpApiEndpoint.post("pairingCode", "/api/households/:householdId/pairing-codes", {
+      params: householdParams,
+      success: PairingCode,
+      error: NotFound,
     }),
+    HttpApiEndpoint.get("list", "/api/households/:householdId/devices", {
+      params: householdParams,
+      success: Schema.Array(Device),
+      error: NotFound,
+    }),
+    HttpApiEndpoint.patch("rename", device, {
+      params: deviceParams,
+      payload: Schema.Struct({ name: DeviceName }),
+      error: NotFound,
+    }),
+    // Its next request gets 401. A parent's own device is signed out too.
+    HttpApiEndpoint.delete("revoke", device, { params: deviceParams, error: NotFound }),
   )
   .middleware(Authentication) {}
 
@@ -248,4 +300,5 @@ export class LittleLoopApi extends HttpApi.make("littleloop")
   .add(UploadGroup)
   .add(AlbumGroup)
   .add(ChildGroup)
+  .add(DeviceGroup)
   .add(AdminGroup) {}

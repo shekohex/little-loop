@@ -9,6 +9,8 @@ import { apiLayer } from "./api.ts";
 import { AuthStore } from "./auth/store.ts";
 import { Pool } from "./cluster.ts";
 import { publicOrigin } from "./config.ts";
+import { readDeviceToken } from "./devices/credential.ts";
+import { makeDeviceRoutes } from "./devices/routes.ts";
 import { MediaJobs } from "./jobs/object.ts";
 import { HouseholdLibrary } from "./library/object.ts";
 import {
@@ -76,22 +78,46 @@ export default class Server extends Workerd.Worker<Server>()(
     const library = (householdId: string): Library =>
       client(() => libraries.getByName(householdId));
     const jobs: Jobs = client(() => queues.getByName("media"));
+    const headersOf = (request: HttpServerRequest.HttpServerRequest) =>
+      Object.entries(request.headers) as Array<[string, string]>;
     const member = Effect.gen(function* () {
       const request = yield* HttpServerRequest.HttpServerRequest;
-      return yield* call(
-        auth().getMember(Object.entries(request.headers) as Array<[string, string]>),
-      );
+      return yield* call(auth().getMember(headersOf(request)));
+    });
+    const findDevice = (token: string) => call(auth().findDevice(token));
+    const device = Effect.gen(function* () {
+      const credential = readDeviceToken(yield* HttpServerRequest.HttpServerRequest);
+      return credential ? yield* findDevice(credential.token) : null;
     });
 
     const media: MediaBackend = { bucket, library, jobs };
     const uploads = makeUploads(media, abandonAfterSeconds * 1000);
     const thumbnails = makeThumbnails(media);
-    const serveMedia = makeMediaRoute(media, member);
+    const serveMedia = makeMediaRoute(media, member, device);
+    const deviceRoutes = makeDeviceRoutes(origin, {
+      member,
+      claim: (request, source) => call(auth().claimPairingCode(request, source)),
+      createOwn: (headers, householdId, input) =>
+        call(auth().createOwnDevice(headers, householdId, input)),
+      find: findDevice,
+      forget: (token) => call(auth().forgetDevice(token)),
+    });
     const processor = makeProcessorRoute(media, uploads, token);
 
     const api = yield* HttpRouter.toHttpEffect(
       apiLayer({
         member,
+        device,
+        saveLocale: (email, locale) => call(auth().saveLocale(email, locale)),
+        pairingCode: (householdId, createdBy) =>
+          call(auth().createPairingCode(householdId, createdBy)),
+        devices: (householdId) =>
+          Effect.flatMap(HttpServerRequest.HttpServerRequest, (request) =>
+            call(auth().listDevices(headersOf(request), householdId)),
+          ),
+        renameDevice: (householdId, deviceId, name) =>
+          call(auth().renameDevice(householdId, deviceId, name)),
+        revokeDevice: (householdId, deviceId) => call(auth().revokeDevice(householdId, deviceId)),
         ready: Effect.suspend(() => call(auth().ping())),
         createHousehold: (email) => call(auth().createHousehold(email)),
         household: (id) => library(id).household(id),
@@ -176,7 +202,7 @@ export default class Server extends Workerd.Worker<Server>()(
         const wanted = mediaPath(pathname);
         if (wanted) return yield* serveMedia(wanted);
 
-        return (yield* receive(url)) ?? (yield* api);
+        return (yield* deviceRoutes(url)) ?? (yield* receive(url)) ?? (yield* api);
       }).pipe(Effect.orDie),
     };
   }).pipe(Effect.provide(Layer.mergeAll(Pool, Workerd.R2.ReadWriteBucketBinding))),

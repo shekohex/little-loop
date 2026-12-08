@@ -1,4 +1,5 @@
 import type { AdminSource, AuditEntry, ListedAdult } from "@littleloop/shared";
+import type { Locale } from "@littleloop/shared/locale";
 import { Effect, Schema } from "effect";
 import { SqlClient } from "effect/sql";
 
@@ -65,6 +66,23 @@ export const addEntry = Effect.fn("allowlist.addEntry")(function* (email: string
     INSERT INTO allowed_email (email, status, created_at)
     VALUES (${normalizeEmail(email)}, 'active', ${Date.now()})
     ON CONFLICT (email) DO NOTHING`;
+});
+
+/** The adult's chosen UI language, kept with their account. */
+export const readLocale = Effect.fn("allowlist.readLocale")(function* (email: string) {
+  const sql = yield* SqlClient.SqlClient;
+  const [row] = yield* sql<{ ui_locale: Locale | null }>`
+    SELECT ui_locale FROM allowed_email WHERE email = ${normalizeEmail(email)}`;
+  return row?.ui_locale ?? null;
+});
+
+export const saveLocale = Effect.fn("allowlist.saveLocale")(function* (
+  email: string,
+  locale: Locale,
+) {
+  const sql = yield* SqlClient.SqlClient;
+  yield* sql`
+    UPDATE allowed_email SET ui_locale = ${locale} WHERE email = ${normalizeEmail(email)}`;
 });
 
 const audit = Effect.fn("allowlist.audit")(function* (

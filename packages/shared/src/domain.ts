@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { deviceKinds, deviceNameMaxLength, devicePlatforms, pairingCodeDigits } from "./devices.ts";
 import { avatars, childNameMaxLength } from "./household.ts";
 import {
   albumTitleMaxLength,
@@ -9,6 +10,7 @@ import {
   titleMaxLength,
   videoStatuses,
 } from "./library.ts";
+import { locales } from "./locale.ts";
 
 /** Language of the content itself. */
 export const ContentLanguage = Schema.Literals(contentLanguages);
@@ -158,6 +160,9 @@ export const ChildFeed = Schema.Struct({
 });
 export type ChildFeed = typeof ChildFeed.Type;
 
+/** The language of the app's own words. Never that of a video. */
+export const UiLocale = Schema.Literals(locales);
+
 /** A signed-in adult who is currently on the allowlist. */
 export const Member = Schema.Struct({
   userId: Schema.String,
@@ -171,6 +176,8 @@ export const Member = Schema.Struct({
   signedInAt: Schema.Number,
   /** Measured on the server, so a wrong device clock cannot stretch it. */
   signInAgeSeconds: Schema.Number,
+  /** The UI language this adult chose, if they ever did. */
+  locale: Schema.NullOr(UiLocale),
 });
 export type Member = typeof Member.Type;
 
@@ -214,6 +221,68 @@ export const AuditEntry = Schema.Struct({
   at: Schema.Number,
 });
 export type AuditEntry = typeof AuditEntry.Type;
+
+export const DevicePlatformName = Schema.Literals(devicePlatforms);
+export const DeviceKind = Schema.Literals(deviceKinds);
+export const DeviceName = Schema.Trim.check(
+  Schema.isNonEmpty(),
+  Schema.isMaxLength(deviceNameMaxLength),
+);
+
+/** A device that can watch the household's published videos. */
+export const Device = Schema.Struct({
+  id: Schema.String,
+  name: Schema.String,
+  platform: DevicePlatformName,
+  kind: DeviceKind,
+  /** The one the request came from. */
+  current: Schema.Boolean,
+  pairedAt: Schema.Number,
+  lastSeenAt: Schema.Number,
+});
+export type Device = typeof Device.Type;
+
+/** What a device credential says about itself. */
+export const DeviceSession = Schema.Struct({
+  deviceId: Schema.String,
+  householdId: Schema.String,
+  name: Schema.String,
+  kind: DeviceKind,
+  /** Measured on the server. A PIN is chosen only soon after pairing. */
+  pairedSecondsAgo: Schema.Number,
+});
+export type DeviceSession = typeof DeviceSession.Type;
+
+export const PairingCode = Schema.Struct({
+  code: Schema.String,
+  expiresInSeconds: Schema.Number,
+});
+export type PairingCode = typeof PairingCode.Type;
+
+const credentialDelivery = {
+  /** `cookie` for browsers, which never see the secret; `token` for Android. */
+  credential: Schema.Literals(["cookie", "token"]),
+};
+
+export const NewDevice = Schema.Struct({
+  name: DeviceName,
+  platform: DevicePlatformName,
+  ...credentialDelivery,
+});
+export type NewDevice = typeof NewDevice.Type;
+
+export const PairRequest = Schema.Struct({
+  code: Schema.String.check(Schema.isPattern(new RegExp(`^\\d{${pairingCodeDigits}}$`))),
+  ...NewDevice.fields,
+});
+export type PairRequest = typeof PairRequest.Type;
+
+export const IssuedDevice = Schema.Struct({
+  session: DeviceSession,
+  /** `null` when it went into a cookie instead. */
+  token: Schema.NullOr(Schema.String),
+});
+export type IssuedDevice = typeof IssuedDevice.Type;
 
 export const ServerInfo = Schema.Struct({
   name: Schema.String,
