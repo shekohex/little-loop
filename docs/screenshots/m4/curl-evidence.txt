@@ -1,0 +1,125 @@
+M4 curl evidence: real requests against a dev stage (http://localhost:8788), 2026-12-08.
+Tokens and pairing codes are never printed.
+
+# pairing codes
+new code, signed out (expect 401)                                              401
+new code, another household's parent (expect 404)                              404
+a code replaced by a newer one is refused (expect 404)                         404
+wrong code (expect 404)                                                        404
+malformed code (expect 400)                                                    400
+right code from a foreign Origin (expect 403)                                  403
+right code -> token (expect lld_ token, kind paired)                           lld_<redacted> paired Tablet
+the same code again (expect 404)                                               404
+  body: {"_tag":"PairingRejected"}
+
+# the cookie a browser gets
+HTTP/1.1 200 OK
+Set-Cookie: littleloop.device=lld_<redacted>; Max-Age=34560000; Path=/api/child; HttpOnly; SameSite=Strict
+token in the body of a cookie pairing (expect None)                            None
+browser cookie on the child feed (expect 200)                                  200
+GET /api/child/session renews it: 1
+
+# device credential ACCEPTED: feed and published media
+GET /api/child/session, bearer (expect 200)                                    200
+GET /api/child/feed, bearer (expect 200)                                       200
+GET /api/child/feed, cookie (expect 200)                                       200
+published video (expect 200)                                                   200
+published video, range (expect 206)                                            206
+published thumbnail (expect 200)                                               200
+titles in the feed (draft absent)                                              Cat friends, Count to five, Sing along
+
+# device credential REFUSED: draft media
+draft on the child route (expect 404)                                          404
+draft thumbnail on the child route (expect 404)                                404
+draft on the parent route, bearer (expect 401)                                 401
+draft on the parent route, cookie (expect 401)                                 401
+draft thumbnail on the parent route (expect 401)                               401
+published video on the parent route (expect 401)                               401
+
+# device credential REFUSED: parent and admin routes (bearer and cookie)
+GET  /api/me (expect 401 401)                                                  401 401
+PUT  /api/me/locale (expect 401 401)                                           401 401
+POST /api/household (expect 401 401)                                           401 401
+GET  /api/households/:id (expect 401 401)                                      401 401
+PUT  /api/households/:id/child (expect 401 401)                                401 401
+GET  /api/households/:id/overview (expect 401 401)                             401 401
+GET  /api/households/:id/videos (expect 401 401)                               401 401
+GET  /api/households/:id/videos/:draft (expect 401 401)                        401 401
+POST /api/households/:id/videos/:draft/publish (expect 401 401)                401 401
+DELETE /api/households/:id/videos/:published?confirm=permanent (expect 401 401) 401 401
+PUT  /api/households/:id/videos/:id/thumbnail (expect 401 401)                 401 401
+POST /api/households/:id/uploads (expect 401 401)                              401 401
+GET  /api/households/:id/albums (expect 401 401)                               401 401
+GET  /api/households/:id/devices (expect 401 401)                              401 401
+POST /api/households/:id/pairing-codes (expect 401 401)                        401 401
+POST /api/households/:id/devices/self (expect 401 401)                         401 401
+GET  /api/admin/adults (expect 401 401)                                        401 401
+GET  /api/admin/audit (expect 401 401)                                         401 401
+PUT  /api/admin/adults/household (expect 401 401)                              401 401
+bearer device token on Better Auth get-session (expect 200, null)              200
+  body: null
+and a parent session is NOT a device credential: child feed (expect 401)       401
+parent session: published video on the child route (expect 401)                401
+no credential: child feed (expect 401)                                         401
+
+# the device list: own household only
+list, own parent (expect 200)                                                  200
+list, another household's parent (expect 404)                                  404
+list, server admin from outside (expect 404)                                   404
+revoke, another household's parent (expect 404)                                404
+rename (expect 204)                                                            204
+rename to blank (expect 400)                                                   400
+list now                                                                       Nour tablet [paired]; Browser [paired]
+
+# revoked
+feed before revoking (expect 200)                                              200
+revoke (expect 204)                                                            204
+revoked: feed (expect 401)                                                     401
+revoked: session (expect 401)                                                  401
+revoked: published video (expect 401)                                          401
+revoked: thumbnail (expect 401)                                                401
+revoke it again (expect 404)                                                   404
+
+# a device giving up its own access
+DELETE /api/child/session (expect 204)                                         204
+the jar's cookie afterwards (expect 0)                                         0
+
+# a parent's own device
+devices/self, another household's parent (expect 404)                          404
+session kind (expect own)                                                      own
+own device: feed (expect 200)                                                  200
+own device: published video (expect 200)                                       200
+own device: parent route (expect 401)                                          401
+parent signs out (expect 200)                                                  200
+own device after sign-out: feed (expect 401)                                   401
+own device after sign-out: video (expect 401)                                  401
+revoking a parent's own device (expect 204)                                    204
+its credential (expect 401)                                                    401
+and that sign-in is gone too: /api/me (expect 401)                             401
+
+# account language
+GET /api/me locale before                                                      None
+PUT /api/me/locale en (expect 204)                                             204
+GET /api/me locale after (expect en)                                           en
+PUT an unknown locale (expect 400)                                             400
+back to ar-EG (expect 204)                                                     204
+
+# the limit on wrong codes (one network)
+11 wrong codes (expect ten 404 then 429)                                        404 404 404 404 404 404 404 404 404 404 429
+a right code from that network is also held (expect 429)                       429
+another network still pairs (expect 200)                                       200
+ten IPv6 addresses of one /64 (404s)                                            404 404 404 404 404 404 404 404 404 404
+an eleventh address of that /64 (expect 429)                                   429
+  body: {"_tag":"TooManyAttempts"}
+
+# an expired pairing code
+code made 15:04:06, expiresInSeconds=300
+claimed 15:09:14, after it expired (expect 404)                                404
+  body: {"_tag":"PairingRejected"}
+
+# a parent's own device after its sign-in EXPIRES (session lifetime cut to 45 s on dev for this run only)
+session cookie Max-Age on this run                                             45
+own credential on the feed while signed in (expect 200)                        200
+the parent session after 55 s (expect 401)                                     401
+own credential on the feed after the session expired (expect 401)              401
+and on media (expect 401)                                                      401

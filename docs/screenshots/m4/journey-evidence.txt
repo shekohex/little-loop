@@ -1,0 +1,42 @@
+M4 browser journeys: Playwright WebKit against Expo web (localhost:8081) and a
+dev stage, 2026-12-08. Media muted (volume 0; the sample clips have no audio).
+Google is replaced by the dev stage's sign-in. Screenshots are in this folder.
+
+Parent, first run
+  grown-up question: wrong answer gives another one; right answer, then PIN twice
+  language chosen on Welcome (English) reached the account: en
+
+Settings and language
+  typed /settings while locked -> /unlock
+  Arabic: dir=rtl lang=ar-EG; account locale ar-EG. Back to English: ltr; en
+  a fresh browser (default ar-EG) signing in to that account switched to en
+  downloads on web: "Downloads work in the Android app" (23-downloads-web-*)
+
+Pairing
+  QR on 31-pairing-code-en decodes to http://localhost:8081/pair?code=<the code shown>
+  tablet: wrong code refused; right code -> grown-up question -> PIN -> its settings
+  opening /pair?code= alone paired nothing (/api/child/session 401) until tapped
+  tablet video playing from /api/child/media/..., volume 0
+
+Removing a device
+  parent renamed and removed the tablet; on reload: feed 401, "ask a grown-up" screen
+  typed /albums on the removed tablet -> /
+  new code -> /reset-pin, old PIN still stored until the new one was saved
+
+Parent's own phone
+  before child mode: /api/child/session 401 (a parent session is not a device)
+  after: 200, kind own; listed as "This device"; video playing, volume 0
+  after sign-out: replaying its old cookie on /api/child/feed -> 401
+
+PIN reset
+  Forgot PIN -> "Continue with Google" -> left for accounts.google.com
+  after a newer sign-in: question; three misses pause it, also across a reload
+  old PIN kept after one entry and after abandoning half way; replaced on confirm
+  old PIN refused, new PIN accepted; the next reset asks Google again
+
+Child device after the ten minute window
+  Forgot PIN -> "Pair this device again"
+  PIN storage cleared, adult gate -> "Pair this device again", no keypad
+
+Browser console and network: only the expected 401s (signed-out and removed
+probes) and the 404 of the deliberate wrong code. No page errors.

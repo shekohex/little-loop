@@ -100,9 +100,15 @@ household's Durable Object.
 | No household                | Setup: household, child profile, PIN |
 | Set up, last in parent mode | Parent area, behind the PIN          |
 | Set up, last in child mode  | Child mode                           |
+| Paired child device         | Child mode                           |
+| Paired, access removed      | "Ask a grown-up", then pairing again |
 
 Every route is wrapped in `account/Guard.tsx`. That is for navigation; the server
-checks the session and household again on every request.
+checks the session or device credential, and the household, on every request.
+
+If the server does not answer, the app opens as it last was (kept in the device's
+storage) and asks again when the network returns. Parent controls still need the
+PIN.
 
 `/admin` is on the same origin. Signed out goes to Welcome, a signed-in adult who
 is not a server admin is told so, and the admin API answers them 403. On a device
@@ -114,23 +120,66 @@ Six digits. It never reaches the server and is not authentication.
 
 - Kept as salted PBKDF2-SHA256 only: 600,000 rounds in browser storage on web,
   100,000 rounds in the keystore on Android, where it runs in JavaScript.
-- Stored per signed-in adult, and removed on sign-out.
+- Stored per signed-in adult, or for the device on a child's device, and removed
+  on sign-out.
 - After five wrong tries the keypad pauses for 30 seconds, doubling with each
   further miss up to 15 minutes. Reloading does not reset it.
 - Unlocked state is only in memory. Child mode locks every time it comes into
   view, and a reload starts locked.
-- Choosing a PIN needs a Google sign-in less than ten minutes old, so a session
-  left on a device is not enough if browser storage gets cleared.
-- Reset and change both send the adult to Google; the old PIN is dropped only
-  when the same adult comes back with a newer sign-in.
+- Every time a PIN is chosen there is first a grown-up question: a number from 12
+  to 19 times one from 3 to 9. Three misses pause it for a minute, which a reload
+  does not skip.
+- An adult may choose a PIN only with a Google sign-in less than ten minutes old.
+  Reset and change both send them to Google again.
+- A child's device may choose one only within ten minutes of its pairing code.
+  After that, a forgotten or cleared PIN needs a new code, so clearing storage
+  buys no new attempts.
+- The old PIN stays until the new one is saved.
 
 Limits worth knowing:
 
 - Six digits can be brute-forced by anyone who can read the device's storage.
-- Google decides what "signing in again" asks for. If the device's browser is
-  already signed in to Google, picking the account may be enough, with no
-  password. On a child's device, keep the parent signed out of Google in that
-  browser.
+- Google cannot be made to ask for the password: its
+  [docs](https://developers.google.com/identity/siwg/security-bundle) say
+  reauthentication requests are not supported, and `prompt=login` and `max_age`
+  are not parameters. A device whose browser is signed in to Google may only ask
+  which account. The question stops a small child, not an older one who can
+  multiply. Keep the parent signed out of Google on a child's device; better,
+  pair it, so it never has a parent session at all.
+
+## Child devices have their own credential
+
+`/api/child/*` accepts only a device credential, never a parent's session, and the
+credential opens nothing else. Parent, admin and parent media routes answer it
+401; a draft on the child route is 404.
+
+- A credential is 32 random bytes with an `lld_` prefix. Only its SHA-256 is
+  stored, in `AuthStore`.
+- A browser gets it as a cookie scripts cannot read: `HttpOnly`,
+  `SameSite=Strict`, `Secure` on HTTPS, sent only under `/api/child`, kept 400
+  days and renewed when the app opens. Android gets a bearer token it keeps in the
+  keystore.
+- **Paired** devices are the child's. They work while their household has an
+  active adult, until a parent removes them.
+- A parent's **own** device shows child mode with a credential too. It is only as
+  good as the sign-in that made it: sign-out, expiry, suspension or leaving the
+  household ends it. Removing it from the list also ends that sign-in, or it would
+  simply ask again.
+- Looking a credential up writes nothing but "last seen", at most once a minute.
+  Dead own devices are deleted when devices are listed or made.
+
+### Pairing
+
+- A parent makes an eight digit code. It works once, for five minutes; a new one
+  replaces it, and it dies if its maker is no longer an active member.
+- The screen also shows a QR code of `<origin>/pair?code=…`. The link only fills
+  the code in: pairing takes a tap, and a signed-in adult's device refuses.
+- The camera opens the link in the browser, not in an installed iPhone Home Screen
+  app, which has its own storage. Type the code there. Android app links are M7.
+- Wrong codes are limited to 10 per address (per /64 for IPv6) and 1000 in all,
+  each ten minutes. The address is Cloudflare's `cf-connecting-ip`. Someone who
+  reaches the port directly, on the local network, can forge it, and is then held
+  only by the total. Filling the total blocks everyone's pairing for ten minutes.
 
 ## Development sign-in
 
@@ -176,9 +225,8 @@ caller's own household library, then a ranged read. Responses are
 - `/api/media/:id[/thumbnail]`: parents, any status that has a file.
 - `/api/child/media/:id[/thumbnail]`: published videos only; anything else is 404.
 
-`/api/child/*` is what a child's device needs, and nothing more. Today it takes
-the parent's session; M4's device credentials should be accepted there and
-nowhere else.
+`/api/child/*` is what a child's device needs, and nothing more, and takes only a
+device credential (below).
 
 ## Uploads: parts, because of Cloudflare
 
@@ -295,10 +343,51 @@ used. A development build also offers 1 minute.
 - It is not tamper-proof. Clearing the browser's storage resets it, and removes
   the PIN too.
 
-## Offline, before downloads
+## Settings
 
-The picker and feed say there is no connection and recover when it returns. The
-web app has no service worker, so it cannot be reloaded offline.
+One screen behind the PIN: a tab for parents, and all that a grown-up gets on a
+child's device (no library, devices or account there). It differs from the
+mockup in two ways:
+
+- "Session limit", not "Daily limit": the limit has no daily reset.
+- No "Download for offline" switch. Nothing is downloaded without being asked, so
+  the row opens the download screen instead.
+
+## Downloads: Android only
+
+The web app and iPhone play online only and say so.
+
+- A grown-up picks all videos, an album or one video. Videos published later are
+  not downloaded by themselves.
+- A file is downloaded under another name, checked against the server's length,
+  then renamed. Anything the index does not list is swept at start, so a half
+  file is never played. One download runs at a time, and 200 MB is left free.
+- Each time the feed arrives, copies of videos no longer in it are deleted. Loss
+  of access, sign-out, another household or another server deletes everything.
+- Offline, child mode offers the downloaded videos. A removed device or video is
+  only learned about once it is online again.
+
+The web app has no service worker, so it cannot be reloaded offline.
+
+## Server address: Android only
+
+The web app stays with the server that served it. Android can be pointed at
+another one: HTTPS only (development builds allow HTTP), and only after it
+answers `/api/server-info` with this name and API version.
+
+Switching carries nothing over: sign-in, device credential, PINs, downloads and
+caches are removed, then the new address is stored and the app restarts. A server
+that has since stopped answering cannot trap anyone: Welcome, pairing and the
+"can't reach the server" screen offer **Use the default server**.
+
+## Language
+
+An adult's choice is saved on their account and wins on every device they sign in
+on, unless this device holds a choice that has not reached the server yet. A
+child's device keeps its own. Video titles and spoken language are not affected.
+
+On Android a change between right-to-left and left-to-right restarts the app,
+which also locks parent controls.
 
 ## Migrations: SQL files, applied by each object
 
@@ -317,23 +406,41 @@ so the web session is an HTTP-only cookie with no CORS. Writes with a foreign
 - One Expo app with route groups `(child)`, `(parent)` and `(admin)`.
 - Fonts are static weights cut from the handoff's variable files, because React
   Native picks a custom weight by family name.
-- Web gets right-to-left from the document direction. Native RTL
-  (`I18nManager`) and remembering the language on native are still to do.
+- Web gets right-to-left from the document direction, Android from `I18nManager`
+  (see Language).
 - The PIN keypad and the video scrubber stay left to right in both languages.
 - Android does not check a file before uploading it yet; the server does.
 - The native auth client (`src/auth/client.native.ts`) uses the Better Auth Expo
   plugin and returns through `littleloop://`. The server accepts those callbacks
   and the Android bundle compiles; it has not run on a device yet.
+- Files named `.native.ts` replace the web ones on Android, so shared code imports
+  them without an extension.
+
+## Android flows to verify in M7
+
+Written and bundled (`expo export --platform android`), never run on a device:
+
+1. **Pairing.** Welcome, "This is a child's device", type the code, answer the
+   question, set the PIN. Child requests carry `Authorization: Bearer` from the
+   keystore and no cookie; everything else carries the session cookie.
+2. **Media.** The player and pictures send those headers. The session header for
+   parent previews was built wrongly before M4 (a promise in place of the cookie);
+   check a parent can preview a draft.
+3. **Downloads.** Download an album, turn on aeroplane mode, close and reopen:
+   child mode opens with the downloaded videos. Remove a video or the device on
+   the parent's side, reconnect: the copies go. Kill the app mid-download: no
+   broken video appears.
+4. **Server.** Switch to another server and back; nothing from the first remains.
+   Switch to one, stop it, and recover with "Use the default server".
+5. **Language.** Switching restarts once, mirrored correctly, with no loop.
+6. **Offline start.** A signed-in or paired device with no network opens as it
+   last was.
 
 ## Not yet
 
 Adding or suspending an approved email (until the dashboard, only addresses in
-`ADMIN_EMAILS` can sign in on a new install), link import, offline downloads and
-Android builds. The native player has not run on a device.
-
-Child mode still holds the parent's session. The screens ask for the PIN, but the
-browser itself could call parent routes until M4 gives devices their own
-credentials.
+`ADMIN_EMAILS` can sign in on a new install), link import and Android builds.
+The native player and downloads have not run on a device.
 
 ## Manual checks for the user
 
@@ -386,3 +493,19 @@ least three published videos:
 6. On mobile data, open a long video. It should start within a few seconds.
 7. Set 10 minutes under **وقت المشاهدة**, watch until time's up, close the app and
    open it again. It should still say time's up until you type the PIN.
+
+### Devices and settings (M4)
+
+On <https://little-loop.0iq.xyz>, with your phone and the child's device:
+
+1. Press **ادخل وضع الأطفال** on your phone. The videos should play as before.
+2. Under **الإعدادات**, **الأجهزة المربوطة**, press **اربط جهاز**. On the child's
+   device choose **ده جهاز طفل** and type the code, then answer the question and
+   set a PIN. Try the QR code with the camera too.
+3. On the child's device, open an album and check sound. Its adult gate should
+   open only that device's settings, not your library.
+4. On your phone, remove the child's device. Within a swipe or a reopen it should
+   say to ask a grown-up, and pairing it again should work.
+5. Change the language on your phone, then sign in on another browser: it should
+   follow.
+6. Forget the PIN and reset it. Note whether Google asked for your password.
