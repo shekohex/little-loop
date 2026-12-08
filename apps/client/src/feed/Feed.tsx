@@ -79,7 +79,14 @@ function ClipState({ stage, online }: { stage: Stage; online: boolean }) {
   );
 }
 
-export function Feed({ videos }: { videos: ReadonlyArray<ChildVideo> }) {
+export function Feed({
+  videos,
+  onUnavailable,
+}: {
+  videos: ReadonlyArray<ChildVideo>;
+  /** A clip would not play: it may be gone, or this device's access may be. */
+  onUnavailable: () => void;
+}) {
   const { t } = useLingui();
   const router = useRouter();
   const { locale, isRtl } = useLocale();
@@ -121,6 +128,11 @@ export function Feed({ videos }: { videos: ReadonlyArray<ChildVideo> }) {
     }
     wasOnline.current = online;
   }, [online, status, retry]);
+
+  const clipId = clip?.id;
+  useEffect(() => {
+    if (clipId && status === "failed" && online) onUnavailable();
+  }, [clipId, status, online, onUnavailable]);
 
   const leave = useCallback(() => router.dismissTo("/albums"), [router]);
 

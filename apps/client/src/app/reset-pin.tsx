@@ -1,27 +1,46 @@
 import { Trans } from "@lingui/react/macro";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet } from "react-native";
 import { useAccount } from "../account/AccountProvider.tsx";
 import { Guard, useMember } from "../account/Guard.tsx";
+import { api } from "../api";
 import { signInWithGoogle } from "../auth/google.ts";
 import { Button } from "../components/Button.tsx";
+import { ChoosePin } from "../components/ChoosePin.tsx";
 import { GoogleMark } from "../components/GoogleMark.tsx";
 import { GrownUpsBadge } from "../components/GrownUpsBadge.tsx";
+import { NeedsNewCode } from "../components/NeedsNewCode.tsx";
 import { Page } from "../components/Page.tsx";
-import { Problem } from "../components/Status.tsx";
+import { Loading, Problem } from "../components/Status.tsx";
 import { Txt } from "../components/Txt.tsx";
-import { cancelPinReset, requestPinReset } from "../pin/reset.ts";
+import { deviceOwner, pairingGraceSeconds } from "../pin/owner.ts";
+import {
+  cancelPinReset,
+  freshSignInSeconds,
+  pinResetReady,
+  requestPinReset,
+} from "../pin/reset.ts";
+
+/** `null` while looking. */
+const useResetReady = (owner: string, signedInAt: number) => {
+  const [ready, setReady] = useState<boolean | null>(null);
+  useEffect(() => {
+    void pinResetReady(owner, signedInAt).then(setReady);
+  }, [owner, signedInAt]);
+  return [ready, setReady] as const;
+};
 
 /** Changing or forgetting the PIN both go through Google first. */
-function ResetPin() {
+function ResetAdultPin() {
   const router = useRouter();
   const { member } = useMember();
-  const { unlocked, refresh } = useAccount();
+  const { unlocked, unlock, refresh } = useAccount();
   // Better Auth returns here with `?error=` when sign-in is refused.
   const { error } = useLocalSearchParams<{ error?: string }>();
   const [busy, setBusy] = useState(false);
   const [unreachable, setUnreachable] = useState(false);
+  const [ready, setReady] = useResetReady(member.userId, member.signedInAt);
 
   const reauthenticate = async () => {
     setBusy(true);
@@ -40,8 +59,28 @@ function ResetPin() {
 
   const cancel = async () => {
     await cancelPinReset();
-    router.replace(unlocked ? "/parent" : "/unlock");
+    router.replace(unlocked ? "/settings" : "/unlock");
   };
+
+  if (ready === null) return <Loading />;
+  if (ready) {
+    return (
+      <ChoosePin
+        owner={member.userId}
+        onBack={cancel}
+        stillAllowed={async () => {
+          const current = await api.me();
+          return current !== null && current.signInAgeSeconds <= freshSignInSeconds;
+        }}
+        onRefused={() => setReady(false)}
+        onChosen={async () => {
+          await cancelPinReset();
+          await unlock();
+          router.replace("/settings");
+        }}
+      />
+    );
+  }
 
   return (
     <Page
@@ -79,6 +118,36 @@ function ResetPin() {
       )}
     </Page>
   );
+}
+
+/** On a child device the proof is a new pairing code, entered just now. */
+function ResetDevicePin() {
+  const router = useRouter();
+  const { unlock } = useAccount();
+  const [ready, setReady] = useResetReady(deviceOwner, 1);
+  if (ready === null) return <Loading />;
+  if (!ready) return <NeedsNewCode />;
+  return (
+    <ChoosePin
+      owner={deviceOwner}
+      onBack={() => router.replace("/albums")}
+      stillAllowed={async () => {
+        const device = await api.deviceSession();
+        return device !== null && device.pairedSecondsAgo < pairingGraceSeconds;
+      }}
+      onRefused={() => setReady(false)}
+      onChosen={async () => {
+        await cancelPinReset();
+        await unlock();
+        router.replace("/settings");
+      }}
+    />
+  );
+}
+
+function ResetPin() {
+  const { account } = useAccount();
+  return account.status === "paired" ? <ResetDevicePin /> : <ResetAdultPin />;
 }
 
 export default function ResetPinScreen() {

@@ -83,7 +83,7 @@ function Session({ allowance, onRestart }: { allowance: Allowance; onRestart: ()
 export default function ViewingTime() {
   const { t } = useLingui();
   const router = useRouter();
-  const back = useBack("/parent");
+  const back = useBack("/settings");
   const [allowance, setAllowance] = useState<Allowance | null>(null);
   const [choice, setChoice] = useState<number | null>(null);
   const [done, setDone] = useState<"saved" | "restarted" | null>(null);

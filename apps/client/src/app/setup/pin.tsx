@@ -2,17 +2,17 @@ import { Trans } from "@lingui/react/macro";
 import { useState } from "react";
 import { StyleSheet } from "react-native";
 import { useAccount } from "../../account/AccountProvider.tsx";
-import { Guard, useMember } from "../../account/Guard.tsx";
+import { Guard, mayChoosePin, useMember } from "../../account/Guard.tsx";
 import { api } from "../../api";
 import { signInWithGoogle } from "../../auth/google.ts";
 import { Button } from "../../components/Button.tsx";
+import { ChoosePin } from "../../components/ChoosePin.tsx";
 import { GoogleMark } from "../../components/GoogleMark.tsx";
 import { GrownUpsBadge } from "../../components/GrownUpsBadge.tsx";
+import { NeedsNewCode } from "../../components/NeedsNewCode.tsx";
 import { Page } from "../../components/Page.tsx";
-import { PinPad } from "../../components/PinPad.tsx";
-import { Problem } from "../../components/Status.tsx";
 import { Txt } from "../../components/Txt.tsx";
-import { pinLength, setPin } from "../../pin/pin.ts";
+import { deviceOwner, pairingGraceSeconds } from "../../pin/owner.ts";
 import { freshSignInSeconds } from "../../pin/reset.ts";
 
 /**
@@ -56,88 +56,52 @@ function ConfirmItIsYou() {
   );
 }
 
-/** Screen 03: choose six digits, then type them once more. */
-function ChoosePin() {
+function AdultPin() {
   const { member } = useMember();
   const { unlock } = useAccount();
-  const [first, setFirst] = useState<string | null>(null);
-  const [value, setValue] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<"mismatch" | "save" | null>(null);
   const [stale, setStale] = useState(member.signInAgeSeconds > freshSignInSeconds);
-
   if (stale) return <ConfirmItIsYou />;
-
-  const submit = async () => {
-    if (first === null) {
-      setFirst(value);
-      setValue("");
-      setProblem(null);
-      return;
-    }
-    if (value !== first) {
-      setFirst(null);
-      setValue("");
-      setProblem("mismatch");
-      return;
-    }
-    setBusy(true);
-    try {
-      const current = await api.me();
-      if (!current || current.signInAgeSeconds > freshSignInSeconds) return setStale(true);
-      await setPin(member.userId, value);
-      await unlock();
-    } catch {
-      setProblem("save");
-      setBusy(false);
-    }
-  };
-
   return (
-    <Page
+    <ChoosePin
+      owner={member.userId}
       step={3}
-      onBack={
-        first === null
-          ? undefined
-          : () => {
-              setFirst(null);
-              setValue("");
-            }
-      }
-      footer={
-        <Button
-          label={<Trans>Continue</Trans>}
-          busy={busy}
-          disabled={value.length < pinLength}
-          onPress={submit}
-        />
-      }
-    >
-      <Txt size="screenHeading" weight="heading" role="heading" style={styles.centred}>
-        {first === null ? <Trans>Set a parent PIN</Trans> : <Trans>Enter the PIN again</Trans>}
-      </Txt>
-      <GrownUpsBadge />
-      <Txt style={styles.centred}>
-        <Trans>Use a PIN to keep your child in their safe space.</Trans>
-      </Txt>
-      {problem && (
-        <Problem>
-          {problem === "mismatch" ? (
-            <Trans>The PINs don't match. Start again.</Trans>
-          ) : (
-            <Trans>Couldn't save the PIN on this device. Try again.</Trans>
-          )}
-        </Problem>
-      )}
-      <PinPad value={value} onChange={setValue} disabled={busy} />
-    </Page>
+      stillAllowed={async () => {
+        const current = await api.me();
+        return current !== null && current.signInAgeSeconds <= freshSignInSeconds;
+      }}
+      onRefused={() => setStale(true)}
+      onChosen={unlock}
+    />
   );
+}
+
+/** The PIN of a child device, chosen on it right after pairing. */
+function DevicePin({ allowed }: { allowed: boolean }) {
+  const { unlock } = useAccount();
+  const [refused, setRefused] = useState(!allowed);
+  if (refused) return <NeedsNewCode />;
+  return (
+    <ChoosePin
+      owner={deviceOwner}
+      stillAllowed={async () => {
+        const device = await api.deviceSession();
+        return device !== null && device.pairedSecondsAgo < pairingGraceSeconds;
+      }}
+      onRefused={() => setRefused(true)}
+      onChosen={unlock}
+    />
+  );
+}
+
+function PinForThisDevice() {
+  const { account } = useAccount();
+  return account.status === "paired" ? <DevicePin allowed={mayChoosePin(account)} /> : <AdultPin />;
 }
 
 export default function PinStep() {
   return (
     <Guard area="pin">
-      <ChoosePin />
+      <PinForThisDevice />
     </Guard>
   );
 }

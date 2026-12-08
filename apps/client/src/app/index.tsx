@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { colors, fontSize, fonts, spacing } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
-import { Redirect, useLocalSearchParams } from "expo-router";
+import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Svg, { Ellipse } from "react-native-svg";
@@ -9,7 +9,10 @@ import { useAccount } from "../account/AccountProvider.tsx";
 import { homeFor } from "../account/Guard.tsx";
 import { signInWithGoogle } from "../auth/google.ts";
 import { Button } from "../components/Button.tsx";
+import { ChildNotice } from "../components/ChildNotice.tsx";
+import { DefaultServer } from "../components/DefaultServer";
 import { GoogleMark } from "../components/GoogleMark.tsx";
+import { Icon } from "../components/Icon.tsx";
 import { LanguageToggle } from "../components/LanguageToggle.tsx";
 import { Screen } from "../components/Screen.tsx";
 import { Loading, Problem } from "../components/Status.tsx";
@@ -18,6 +21,7 @@ import { Txt } from "../components/Txt.tsx";
 /** Screen 01: the only way in for an adult is an approved Google account. */
 function Welcome() {
   const { t } = useLingui();
+  const router = useRouter();
   const { account, refresh, signOut } = useAccount();
   // Better Auth returns here with `?error=` when sign-in is refused.
   const { error } = useLocalSearchParams<{ error?: string }>();
@@ -96,6 +100,14 @@ function Welcome() {
               onPress={signIn}
             />
           )}
+          {!email && (
+            <Button
+              look="quiet"
+              label={<Trans>This is a child's device</Trans>}
+              onPress={() => router.push("/pair")}
+            />
+          )}
+          <DefaultServer />
           <LanguageToggle />
         </View>
       </ScrollView>
@@ -103,10 +115,34 @@ function Welcome() {
   );
 }
 
+/** A device whose access was taken away. Calm: the child may be the one looking. */
+function PairAgain() {
+  const router = useRouter();
+  return (
+    <Screen>
+      <ChildNotice
+        picture="pending-access"
+        title={<Trans>Let's ask a grown-up</Trans>}
+        detail={<Trans>This device needs to be paired again before videos can play.</Trans>}
+      >
+        <Button
+          look="outline"
+          label={<Trans>For grown-ups</Trans>}
+          icon={(color) => <Icon name="lockKeyhole" color={color} />}
+          onPress={() => router.push("/pair")}
+        />
+      </ChildNotice>
+    </Screen>
+  );
+}
+
 export default function Index() {
   const { account } = useAccount();
   if (account.status === "loading") return <Loading />;
-  if (account.status === "member") return <Redirect href={homeFor(account)} />;
+  if (account.status === "revoked") return <PairAgain />;
+  if (account.status === "member" || account.status === "paired") {
+    return <Redirect href={homeFor(account)} />;
+  }
   return <Welcome />;
 }
 

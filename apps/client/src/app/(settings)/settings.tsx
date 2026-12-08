@@ -1,0 +1,252 @@
+/**
+ * Screen 13, behind the PIN. On a parent's device it is a tab; on a child's
+ * device it is all a grown-up gets: nothing about the library.
+ */
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { localeNames } from "@littleloop/i18n";
+import { spacing } from "@littleloop/ui-tokens";
+import { Image } from "expo-image";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState, useSyncExternalStore } from "react";
+import { Platform, ScrollView, StyleSheet, View } from "react-native";
+import { useAccount } from "../../account/AccountProvider.tsx";
+import { defaultOrigin, serverOrigin } from "../../auth/origin";
+import { Button } from "../../components/Button.tsx";
+import { Dialog } from "../../components/Dialog.tsx";
+import { Icon } from "../../components/Icon.tsx";
+import { ParentTabs } from "../../components/ParentTabs.tsx";
+import { Screen } from "../../components/Screen.tsx";
+import { SettingRow, SettingsCard } from "../../components/Settings.tsx";
+import { Problem } from "../../components/Status.tsx";
+import { Txt } from "../../components/Txt.tsx";
+import { downloads } from "../../downloads";
+import { useLocale } from "../../locale/LocaleProvider.tsx";
+import { art } from "../../media/artwork.ts";
+import { bytes } from "../../media/format.ts";
+import { readAllowance } from "../../viewing/allowance.ts";
+
+function ViewingTimeCard() {
+  const router = useRouter();
+  const [limit, setLimit] = useState<number | null | undefined>(undefined);
+  useFocusEffect(
+    useCallback(() => {
+      void readAllowance().then((allowance) => setLimit(allowance.limitMinutes));
+    }, []),
+  );
+  return (
+    <SettingsCard
+      icon="clock"
+      title={<Trans>Viewing time</Trans>}
+      detail={<Trans>How long one session on this device lasts.</Trans>}
+    >
+      <SettingRow
+        label={<Trans>Session limit</Trans>}
+        value={
+          limit === undefined ? (
+            ""
+          ) : limit === null ? (
+            <Trans>No limit</Trans>
+          ) : (
+            <Plural value={limit} one="# minute" other="# minutes" />
+          )
+        }
+        onPress={() => router.push("/viewing-time")}
+      />
+    </SettingsCard>
+  );
+}
+
+function DownloadsCard() {
+  const router = useRouter();
+  const { files } = useSyncExternalStore(downloads.subscribe, downloads.state);
+  const used = [...files.values()].reduce((sum, size) => sum + size, 0);
+  return (
+    <SettingsCard
+      icon="download"
+      title={<Trans>Downloads and cache</Trans>}
+      detail={<Trans>Videos kept on this device, to watch without a connection.</Trans>}
+    >
+      <SettingRow
+        label={<Trans>Offline downloads</Trans>}
+        value={downloads.supported ? bytes(used) : <Trans>Android only</Trans>}
+        onPress={() => router.push("/downloads")}
+      />
+    </SettingsCard>
+  );
+}
+
+/** What can take this device's access away, asked about before it happens. */
+function Leave({
+  title,
+  detail,
+  confirm,
+  onConfirm,
+  onCancel,
+}: {
+  title: string;
+  detail: string;
+  confirm: string;
+  onConfirm: () => Promise<boolean>;
+  onCancel: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  return (
+    <Dialog title={title} onDismiss={onCancel}>
+      <Txt>{detail}</Txt>
+      {failed && (
+        <Problem>
+          <Trans>We couldn't reach the server. Check your connection and try again.</Trans>
+        </Problem>
+      )}
+      <Button
+        label={confirm}
+        busy={busy}
+        onPress={async () => {
+          setBusy(true);
+          setFailed(false);
+          if (await onConfirm()) return;
+          setBusy(false);
+          setFailed(true);
+        }}
+      />
+      <Button look="quiet" label={<Trans>Cancel</Trans>} onPress={onCancel} />
+    </Dialog>
+  );
+}
+
+export default function Settings() {
+  const { t } = useLingui();
+  const router = useRouter();
+  const { locale } = useLocale();
+  const { account, signOut, unpair } = useAccount();
+  const [leaving, setLeaving] = useState(false);
+  const member = account.status === "member" ? account.member : null;
+  const device = account.status === "paired" ? account.device : null;
+
+  return (
+    <Screen>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.head}>
+          <Txt size="screenHeading" weight="heading" role="heading" style={styles.grow}>
+            <Trans>Settings</Trans>
+          </Txt>
+          <Image source={art("settings")} style={styles.picture} contentFit="contain" alt="" />
+        </View>
+
+        <ViewingTimeCard />
+        <DownloadsCard />
+
+        <SettingsCard
+          icon="globe"
+          title={<Trans>Language</Trans>}
+          detail={<Trans>The language of the app, not of the videos.</Trans>}
+        >
+          <SettingRow
+            label={<Trans>App language</Trans>}
+            value={localeNames[locale]}
+            onPress={() => router.push("/language")}
+          />
+        </SettingsCard>
+
+        {member && (
+          <SettingsCard
+            icon="tablet"
+            title={<Trans>Child devices</Trans>}
+            detail={<Trans>Pair a device for your child, or take its access away.</Trans>}
+          >
+            <SettingRow
+              label={<Trans>Paired devices</Trans>}
+              onPress={() => router.push("/devices")}
+            />
+          </SettingsCard>
+        )}
+
+        {Platform.OS !== "web" && (
+          <SettingsCard
+            icon="database"
+            title={<Trans>Advanced</Trans>}
+            detail={<Trans>Use a different LittleLoop server.</Trans>}
+          >
+            <SettingRow
+              label={<Trans>Server</Trans>}
+              value={
+                serverOrigin === defaultOrigin ? (
+                  <Trans>Default</Trans>
+                ) : (
+                  serverOrigin.replace(/^https?:\/\//, "")
+                )
+              }
+              onPress={() => router.push("/server")}
+            />
+          </SettingsCard>
+        )}
+
+        {member && (
+          <SettingsCard icon="userRound" title={<Trans>Account</Trans>} detail={member.email}>
+            <SettingRow
+              label={<Trans>Change PIN</Trans>}
+              onPress={() => router.push("/reset-pin")}
+            />
+            {member.isServerAdmin && (
+              <SettingRow
+                label={<Trans>Server admin</Trans>}
+                onPress={() => router.push("/admin")}
+              />
+            )}
+            <SettingRow label={<Trans>Sign out</Trans>} danger onPress={() => setLeaving(true)} />
+          </SettingsCard>
+        )}
+
+        {device && (
+          <SettingsCard icon="tablet" title={<Trans>This device</Trans>} detail={device.name}>
+            <SettingRow
+              label={<Trans>Change PIN</Trans>}
+              onPress={() => router.push("/reset-pin")}
+            />
+            <SettingRow
+              label={<Trans>Stop using as a child's device</Trans>}
+              danger
+              onPress={() => setLeaving(true)}
+            />
+          </SettingsCard>
+        )}
+
+        <Button
+          look="mint"
+          label={<Trans>Enter child mode</Trans>}
+          icon={(color) => <Icon name="play" color={color} />}
+          // Child mode locks these controls as it opens.
+          onPress={() => router.replace("/albums")}
+        />
+      </ScrollView>
+      {member && <ParentTabs current="settings" />}
+
+      {leaving &&
+        (member ? (
+          <Leave
+            title={t`Sign out of this device?`}
+            detail={t`Its PIN and any downloads are removed. Your library stays.`}
+            confirm={t`Sign out`}
+            onConfirm={signOut}
+            onCancel={() => setLeaving(false)}
+          />
+        ) : (
+          <Leave
+            title={t`Stop using this device for your child?`}
+            detail={t`It will no longer play your videos, and its downloads are removed.`}
+            confirm={t`Remove access`}
+            onConfirm={unpair}
+            onCancel={() => setLeaving(false)}
+          />
+        ))}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { flexGrow: 1, padding: spacing.l, gap: spacing.m },
+  head: { flexDirection: "row", alignItems: "center", gap: spacing.m },
+  grow: { flex: 1 },
+  picture: { width: 88, height: 72 },
+});

@@ -41,7 +41,7 @@ export const useLoad = <T>(load: () => Promise<T>, every?: (data: T) => number |
 };
 
 /** Back, or somewhere sensible when the screen was opened by its address. */
-export const useBack = (fallback: "/parent" | "/library" | "/collections") => {
+export const useBack = (fallback: "/parent" | "/library" | "/collections" | "/settings") => {
   const router = useRouter();
   return useCallback(
     () => (router.canGoBack() ? router.back() : router.replace(fallback)),

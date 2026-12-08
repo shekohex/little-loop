@@ -24,7 +24,7 @@ export default function Watch() {
       key === allVideos ? feed.allVideos : feed.albums.find((album) => album.key === key)?.videos;
     // Nothing published here (any more): back to the choices.
     if (!videos?.length) return <Redirect href="/albums" />;
-    return <Feed key={key} videos={videos} />;
+    return <Feed key={key} videos={videos} onUnavailable={refresh} />;
   }
 
   return (
