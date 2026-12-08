@@ -1,0 +1,47 @@
+# H2: quotas (dev stage, HOUSEHOLD_QUOTA_BYTES=4000000)
+library: stored 622647, reserved 0, quota 4000000 (usual)
+## an upload that fits reserves its size
+{"videoId":"f6432621-be19-47a5-a4a7-600adc0882e8","size":2000000,"partBytes":8388608,"partCount":1,"received":[]} [200]
+library: stored 622647, reserved 2000000, quota 4000000 (usual)
+## the next one would pass the quota
+{"_tag":"NoRoom","reason":"library-full"} [507]
+## cancelling gives the space back
+ [204]
+library: stored 622647, reserved 0, quota 4000000 (usual)
+{"videoId":"53ed24da-d332-49f4-b7e9-d36202512fac","size":2000000,"partBytes":8388608,"partCount":1,"received":[]} [200]
+## a wrong file (failure) gives it back too
+{"_tag":"UploadRejected","reason":"unsupported-format"} [422]
+library: stored 622647, reserved 0, quota 4000000 (usual)
+## at most 5 uploads arriving at once
+1: {"size":1000,"partBytes":8388608,"partCount":1,"received":[]} [200]
+2: {"size":1000,"partBytes":8388608,"partCount":1,"received":[]} [200]
+3: {"size":1000,"partBytes":8388608,"partCount":1,"received":[]} [200]
+4: {"size":1000,"partBytes":8388608,"partCount":1,"received":[]} [200]
+5: {"size":1000,"partBytes":8388608,"partCount":1,"received":[]} [200]
+6: {"_tag":"TooManyUploads","reason":"uploads-busy"} [429]
+library: stored 622647, reserved 0, quota 4000000 (usual)
+## two requests at once cannot both take the last space
+{"_tag":"NoRoom","reason":"library-full"} [507]
+{"size":3000000,"partBytes":8388608,"partCount":1,"received":[]} [200]
+## the administrator changes this library's quota
+"storageBytes":622647,"reservedBytes":0,"quotaBytes":1000000000,"customQuota":true [200]
+{"videoId":"bc4c1677-668a-4a40-8b92-61a4a7376cbc","size":3000000,"partBytes":8388608,"partCount":1,"received":[]} [200]
+PUT quota -1:  [400]
+PUT quota unknown library: {"_tag":"NotFound"} [404]
+PUT quota, signed in but not an admin: {"_tag":"Forbidden"} [403]
+## audit
+"action":"set_quota","target":"144c425a-1093-434e-a277-43c8f414b36a","detail":"1000000000 bytes"
+library: stored 622647, reserved 0, quota 4000000 (usual)
+## imports (HOUSEHOLD_QUOTA_BYTES=700000): the link is checked, the import itself does not fit
+library: stored 622647, reserved 0, quota 700000 (usual)
+start: {"_tag":"NoRoom","reason":"library-full"} [507]
+after the administrator raises the quota:
+start: "state":"queued" [200] 
+library: stored 622647, reserved 2848208, quota 3000000000 (own)
+later: "state":"draft"
+library: stored 3591591, reserved 0, quota 3000000000 (own)
+## the free-disk floor (DISK_FLOOR_BYTES set above what the disk has): nothing new comes in
+upload: {"_tag":"NoRoom","reason":"disk-full"} [507]
+link: {"_tag":"NoRoom","reason":"disk-full"} [507]
+thumbnail: {"_tag":"NoRoom","reason":"disk-full"} [507]
+watching what is already there still works: GET /api/media/<id> -> 200

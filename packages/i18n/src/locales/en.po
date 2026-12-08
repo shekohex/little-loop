@@ -121,6 +121,10 @@ msgstr "{processing, plural, one {# video is being prepared} other {# videos are
 msgid "{publishedCount, plural, one {# published} other {# published}}"
 msgstr "{publishedCount, plural, one {# published} other {# published}}"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "{reserved} more on the way"
+msgstr "{reserved} more on the way"
+
 #: ../../apps/client/src/importing/words.ts
 msgid "{source} doesn't show this video where your server is."
 msgstr "{source} doesn't show this video where your server is."
@@ -136,6 +140,10 @@ msgstr "{staging} belongs to imports still in progress."
 #: ../../apps/client/src/app/(admin)/admin/sprites.tsx
 msgid "{total, plural, one {draws # slot} other {draws # slots}}"
 msgstr "{total, plural, one {draws # slot} other {draws # slots}}"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "{used} of {quota}"
+msgstr "{used} of {quota}"
 
 #: ../../apps/client/src/app/(admin)/admin/index.tsx
 msgid "{used} used of {total}"
@@ -489,9 +497,17 @@ msgstr "Celebrating a new device"
 msgid "Change PIN"
 msgstr "Change PIN"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Change quota"
+msgstr "Change quota"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Change thumbnail"
 msgstr "Change thumbnail"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Changed a storage quota"
+msgstr "Changed a storage quota"
 
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Changed household"
@@ -1377,6 +1393,10 @@ msgstr "New animations for every device, without updating the app."
 msgid "New code"
 msgstr "New code"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "New uploads and imports stop when the library reaches this. Nothing already saved is removed."
+msgstr "New uploads and imports stop when the library reaches this. Nothing already saved is removed."
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Newest"
 msgstr "Newest"
@@ -1799,6 +1819,10 @@ msgstr "Published: {0} · Drafts: {1} · Hidden: {2}"
 msgid "Published!"
 msgstr "Published!"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Quota in GB"
+msgstr "Quota in GB"
+
 #: ../../apps/client/src/components/Avatar.tsx
 msgid "Rabbit"
 msgstr "Rabbit"
@@ -2098,6 +2122,10 @@ msgstr "Set a parent PIN"
 msgid "Set a session limit"
 msgstr "Set a session limit"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Set for this library"
+msgstr "Set for this library"
+
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Set importer cookies"
 msgstr "Set importer cookies"
@@ -2225,8 +2253,13 @@ msgid "Stopped an import"
 msgstr "Stopped an import"
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "Storage"
 msgstr "Storage"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Storage quota"
+msgstr "Storage quota"
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Stored encrypted. It is never shown again."
@@ -2425,6 +2458,22 @@ msgid "The server dashboard is only for the server administrator."
 msgstr "The server dashboard is only for the server administrator."
 
 #: ../../apps/client/src/components/words.ts
+msgid "The server is nearly out of space. Ask whoever runs it to free some up."
+msgstr "The server is nearly out of space. Ask whoever runs it to free some up."
+
+#: ../../apps/client/src/components/words.ts
+msgid "The server is still working through your videos. Try again in a little while."
+msgstr "The server is still working through your videos. Try again in a little while."
+
+#: ../../apps/client/src/components/words.ts
+msgid "The server isn't ready for new videos yet. Try again in a minute."
+msgstr "The server isn't ready for new videos yet. Try again in a minute."
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "The usual quota"
+msgstr "The usual quota"
+
+#: ../../apps/client/src/components/words.ts
 msgid "The video file seems to be damaged. Try another copy of it."
 msgstr "The video file seems to be damaged. Try another copy of it."
 
@@ -2451,6 +2500,10 @@ msgstr "There are no published videos to download yet."
 #: ../../apps/client/src/components/admin/sprite-words.ts
 msgid "There is no pack.json in the zip."
 msgstr "There is no pack.json in the zip."
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "There isn't room for it: the library or the server's disk is full."
+msgstr "There isn't room for it: the library or the server's disk is full."
 
 #: ../../apps/client/src/app/(settings)/motion.tsx
 msgid "These are for your whole household. A device's reduce-motion setting always wins."
@@ -2622,6 +2675,10 @@ msgstr "To set a new PIN, sign in with Google again as the owner of this account
 msgid "To set a PIN here, make a new pairing code on your own device, under Settings, then Paired devices."
 msgstr "To set a PIN here, make a new pairing code on your own device, under Settings, then Paired devices."
 
+#: ../../apps/client/src/components/words.ts
+msgid "Too many videos are uploading. Wait for one to finish, or cancel it."
+msgstr "Too many videos are uploading. Wait for one to finish, or cancel it."
+
 #: ../../apps/client/src/app/pair.tsx
 msgid "Too many wrong codes. Wait ten minutes, then try again."
 msgstr "Too many wrong codes. Wait ten minutes, then try again."
@@ -2740,6 +2797,10 @@ msgstr "Use the automatic picture"
 #: ../../apps/client/src/components/DefaultServer.native.tsx
 msgid "Use the default server"
 msgstr "Use the default server"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Use the usual quota"
+msgstr "Use the usual quota"
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Use the YouTube token server"
@@ -3005,6 +3066,10 @@ msgstr "Your import history"
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Your library is empty"
 msgstr "Your library is empty"
+
+#: ../../apps/client/src/components/words.ts
+msgid "Your library is full. Delete some videos, or ask the server admin for more space."
+msgstr "Your library is full. Delete some videos, or ask the server admin for more space."
 
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Your paired devices"

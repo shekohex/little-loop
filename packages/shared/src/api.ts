@@ -42,8 +42,10 @@ import {
   ConfirmationRequired,
   Conflict,
   Forbidden,
+  NoRoom,
   NotFound,
   TooManyImports,
+  TooManyUploads,
   Unauthorized,
   UploadRejected,
 } from "./errors.ts";
@@ -196,7 +198,7 @@ export class UploadGroup extends HttpApiGroup.make("uploads")
       params: householdParams,
       payload: NewUpload,
       success: Upload,
-      error: [NotFound, UploadRejected],
+      error: [NotFound, UploadRejected, NoRoom, TooManyUploads],
     }),
     HttpApiEndpoint.get("status", upload, {
       params: uploadParams,
@@ -232,7 +234,7 @@ export class ImportGroup extends HttpApiGroup.make("imports")
       params: householdParams,
       payload: NewImport,
       success: Import,
-      error: [NotFound, TooManyImports],
+      error: [NotFound, TooManyImports, NoRoom, TooManyUploads],
     }),
     HttpApiEndpoint.get("read", oneImport, {
       params: importParams,
@@ -242,12 +244,12 @@ export class ImportGroup extends HttpApiGroup.make("imports")
     HttpApiEndpoint.post("start", `${oneImport}/start`, {
       params: importParams,
       success: Import,
-      error: [NotFound, Conflict, TooManyImports],
+      error: [NotFound, Conflict, TooManyImports, NoRoom, TooManyUploads],
     }),
     HttpApiEndpoint.post("retry", `${oneImport}/retry`, {
       params: importParams,
       success: Import,
-      error: [NotFound, Conflict, TooManyImports],
+      error: [NotFound, Conflict, TooManyImports, NoRoom, TooManyUploads],
     }),
     // Stops it and forgets it. A draft it already made stays in the library.
     HttpApiEndpoint.delete("discard", oneImport, { params: importParams, error: NotFound }),
@@ -413,6 +415,21 @@ export class AdminGroup extends HttpApiGroup.make("admin")
     HttpApiEndpoint.patch("renameHousehold", oneHousehold, {
       params: householdParams,
       payload: householdName,
+      success: AdminHousehold,
+      error: NotFound,
+    }),
+    /** `null` goes back to the server's usual quota. */
+    HttpApiEndpoint.put("setQuota", `${oneHousehold}/quota`, {
+      params: householdParams,
+      payload: Schema.Struct({
+        bytes: Schema.NullOr(
+          Schema.Number.check(
+            Schema.isInt(),
+            Schema.isGreaterThanOrEqualTo(0),
+            Schema.isLessThanOrEqualTo(2 ** 50),
+          ),
+        ),
+      }),
       success: AdminHousehold,
       error: NotFound,
     }),

@@ -7,15 +7,19 @@ import {
   Conflict,
   type ContentLanguage,
   type Import,
+  type NoRoom,
   NotFound,
   TooManyImports,
+  type TooManyUploads,
   titleMaxLength,
 } from "@littleloop/shared";
 import * as Effect from "effect/Effect";
 import type { JobKey } from "../jobs/repository.ts";
+import type { Refusal } from "../jobs/room.ts";
 import type { ProcessedMedia } from "../library/videos.ts";
 import type { MediaBackend } from "../media/backend.ts";
 import { mediaKeys, stagingKeys } from "../media/keys.ts";
+import { refusedFor } from "../media/refusals.ts";
 import { readLink } from "./link.ts";
 import { type ImportRow, toImport } from "./repository.ts";
 
@@ -57,13 +61,19 @@ export const makeImports = (backend: MediaBackend, devHosts: ReadonlyArray<strin
   });
 
   const answer = (
-    result: ImportRow | "not-found" | "not-ready" | "busy" | "too-many-checks",
-  ): Effect.Effect<Import, NotFound | Conflict | TooManyImports> => {
+    result: ImportRow | Refusal | "not-found" | "not-ready" | "busy" | "too-many-checks",
+  ): Effect.Effect<Import, NotFound | Conflict | TooManyImports | NoRoom | TooManyUploads> => {
     if (typeof result !== "string") return Effect.succeed(toImport(result));
     if (result === "not-found") return Effect.fail(new NotFound());
     if (result === "not-ready") return Effect.fail(new Conflict({ reason: "not-ready" }));
-    return Effect.fail(new TooManyImports({ reason: result }));
+    if (result === "busy" || result === "too-many-checks") {
+      return Effect.fail(new TooManyImports({ reason: result }));
+    }
+    return Effect.fail(refusedFor(result));
   };
+
+  const used = (householdId: string) =>
+    Effect.map(library(householdId).overview(), (counts) => counts.storageBytes);
 
   const create = Effect.fn("imports.create")(function* (
     householdId: string,
@@ -72,8 +82,9 @@ export const makeImports = (backend: MediaBackend, devHosts: ReadonlyArray<strin
   ) {
     yield* sweep();
     const link = readLink(url, devHosts);
-    const result = yield* jobs.createImport(householdId, link, language);
-    if (typeof result === "string") return yield* new TooManyImports({ reason: result });
+    const result = yield* jobs.createImport(householdId, link, language, yield* used(householdId));
+    if (result === "too-many-checks") return yield* new TooManyImports({ reason: result });
+    if (typeof result === "string") return yield* refusedFor(result);
     // The category, never the address.
     yield* Effect.logInfo("link added", {
       householdId,
@@ -86,10 +97,16 @@ export const makeImports = (backend: MediaBackend, devHosts: ReadonlyArray<strin
   });
 
   const start = (householdId: string, id: string) =>
-    Effect.flatMap(jobs.startImport(householdId, id), answer);
+    used(householdId).pipe(
+      Effect.flatMap((bytes) => jobs.startImport(householdId, id, bytes)),
+      Effect.flatMap(answer),
+    );
 
   const retry = (householdId: string, id: string) =>
-    Effect.flatMap(jobs.retryImport(householdId, id), answer);
+    used(householdId).pipe(
+      Effect.flatMap((bytes) => jobs.retryImport(householdId, id, bytes)),
+      Effect.flatMap(answer),
+    );
 
   const discard = Effect.fn("imports.discard")(function* (householdId: string, id: string) {
     if (!(yield* jobs.discardImport(householdId, id))) return yield* new NotFound();

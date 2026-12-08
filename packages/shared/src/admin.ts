@@ -39,6 +39,11 @@ export const AdminHousehold = Schema.Struct({
   published: Schema.Number,
   albums: Schema.Number,
   storageBytes: Schema.Number,
+  /** What uploads and imports on the way have set aside. */
+  reservedBytes: Schema.Number,
+  quotaBytes: Schema.Number,
+  /** Set for this household, rather than the server's usual one. */
+  customQuota: Schema.Boolean,
   devices: Schema.Number,
 });
 export type AdminHousehold = typeof AdminHousehold.Type;

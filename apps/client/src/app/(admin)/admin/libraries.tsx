@@ -65,6 +65,67 @@ function NameDialog({
   );
 }
 
+const gigabyte = 1024 ** 3;
+
+/** Whole or fractional gigabytes, typed with either kind of digits. */
+const gigabytes = (typed: string) => {
+  const western = typed
+    .trim()
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x660))
+    .replace("٫", ".");
+  return /^\d{1,6}(\.\d{1,2})?$/.test(western) ? Number(western) : null;
+};
+
+function QuotaDialog({
+  household,
+  onChanged,
+  onClose,
+}: {
+  household: AdminHousehold;
+  onChanged: () => void;
+  onClose: () => void;
+}) {
+  const { t } = useLingui();
+  const [typed, setTyped] = useState(String(Math.round(household.quotaBytes / gigabyte)));
+  const { busy, problem, run } = useChange();
+  const value = gigabytes(typed);
+  const save = async (bytes: number | null) => {
+    const saved = await run(async () => {
+      await adminApi.setQuota(household.id, bytes);
+      onChanged();
+    });
+    if (saved) onClose();
+  };
+  return (
+    <Dialog title={t`Storage quota`} onDismiss={onClose}>
+      <Field label={t`Quota in GB`} value={typed} onChange={setTyped} maxLength={9} />
+      <Txt size="supporting">
+        <Trans>
+          New uploads and imports stop when the library reaches this. Nothing already saved is
+          removed.
+        </Trans>
+      </Txt>
+      {problem && <Problem>{problem}</Problem>}
+      <Button
+        label={<Trans>Save</Trans>}
+        busy={busy}
+        disabled={value === null}
+        onPress={() => {
+          if (value !== null) void save(Math.round(value * gigabyte));
+        }}
+      />
+      {household.customQuota && (
+        <Button
+          look="outline"
+          label={<Trans>Use the usual quota</Trans>}
+          onPress={() => void save(null)}
+        />
+      )}
+      <Button look="quiet" label={<Trans>Cancel</Trans>} onPress={onClose} />
+    </Dialog>
+  );
+}
+
 function Households({
   households,
   chosen,
@@ -114,7 +175,11 @@ function Details({ library, onChanged }: { library: AdminLibrary; onChanged: () 
   const router = useRouter();
   const nameOf = useHouseholdName();
   const [renaming, setRenaming] = useState(false);
+  const [limiting, setLimiting] = useState(false);
   const { household } = library;
+  const used = bytes(household.storageBytes);
+  const quota = bytes(household.quotaBytes);
+  const reserved = bytes(household.reservedBytes);
   const child = household.child;
   return (
     <Card
@@ -165,9 +230,34 @@ function Details({ library, onChanged }: { library: AdminLibrary; onChanged: () 
           <Txt>
             <Plural value={household.devices} one="# paired device" other="# paired devices" />
           </Txt>
-          <Txt>{bytes(household.storageBytes)}</Txt>
+        </View>
+        <View style={styles.fact}>
+          <Txt size="supporting" weight="heading">
+            <Trans>Storage</Trans>
+          </Txt>
+          <Txt>
+            <Trans>
+              {used} of {quota}
+            </Trans>
+          </Txt>
+          {household.reservedBytes > 0 && (
+            <Txt>
+              <Trans>{reserved} more on the way</Trans>
+            </Txt>
+          )}
+          <Txt size="supporting">
+            {household.customQuota ? t`Set for this library` : t`The usual quota`}
+          </Txt>
+          <SmallButton label={t`Change quota`} onPress={() => setLimiting(true)} />
         </View>
       </View>
+      {limiting && (
+        <QuotaDialog
+          household={household}
+          onChanged={onChanged}
+          onClose={() => setLimiting(false)}
+        />
+      )}
       {renaming && (
         <NameDialog
           title={t`Rename library`}

@@ -58,6 +58,7 @@ export const adminGroup = (backend: AdminBackend) => {
       const own = library(household.id);
       const counts = yield* own.overview();
       const { child } = yield* own.household(household.id);
+      const room = yield* jobs.room(household.id);
       return {
         id: household.id,
         name: household.name,
@@ -68,6 +69,9 @@ export const adminGroup = (backend: AdminBackend) => {
         published: counts.published,
         albums: counts.albums,
         storageBytes: counts.storageBytes,
+        reservedBytes: room.reservedBytes,
+        quotaBytes: room.quotaBytes,
+        customQuota: room.customQuota,
         devices: household.devices,
       } satisfies AdminHousehold;
     });
@@ -218,6 +222,18 @@ export const adminGroup = (backend: AdminBackend) => {
           return yield* Effect.flatMap(Effect.orDie(known(id)), describe);
         }),
       )
+      .handle("setQuota", ({ params, payload }) =>
+        Effect.gen(function* () {
+          yield* known(params.householdId);
+          yield* jobs.setQuota(params.householdId, payload.bytes, yield* actor);
+          yield* record(
+            "set_quota",
+            params.householdId,
+            payload.bytes === null ? "default" : `${payload.bytes} bytes`,
+          );
+          return yield* Effect.flatMap(known(params.householdId), describe);
+        }),
+      )
       .handle("renameHousehold", ({ params, payload }) =>
         Effect.gen(function* () {
           const done = yield* auth.renameHousehold(yield* actor, params.householdId, payload.name);
@@ -296,8 +312,10 @@ export const adminGroup = (backend: AdminBackend) => {
       .handle("readImport", ({ params }) => importDetail(params.householdId, params.importId))
       .handle("retryImport", ({ params }) =>
         Effect.gen(function* () {
-          const result = yield* jobs.adminRetry(params.householdId, params.importId);
+          const { storageBytes } = yield* library(params.householdId).overview();
+          const result = yield* jobs.adminRetry(params.householdId, params.importId, storageBytes);
           if (result === "not-found") return yield* new NotFound();
+          if (result === "no-room") return yield* new AdminRefused({ reason: "no-room" });
           if (result === "not-retryable") {
             return yield* new AdminRefused({ reason: "not-retryable" });
           }

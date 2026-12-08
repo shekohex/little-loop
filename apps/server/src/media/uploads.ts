@@ -19,6 +19,7 @@ import type { R2Error } from "alchemy/Workers/Workerd/R2";
 import * as Effect from "effect/Effect";
 import type { MediaBackend } from "./backend.ts";
 import { mediaKeys } from "./keys.ts";
+import { refusedFor } from "./refusals.ts";
 
 const partCount = (size: number) => Math.ceil(size / uploadPartBytes);
 
@@ -97,21 +98,30 @@ export const makeUploads = (backend: MediaBackend, abandonAfterMs: number) => {
     if (input.size === 0) return yield* new UploadRejected({ reason: "damaged" });
 
     const videoId = crypto.randomUUID();
-    const upload = yield* bucket
-      .createMultipartUpload(mediaKeys(householdId, videoId).source)
-      .pipe(stored);
-    yield* jobs.recordMultipart(householdId, videoId, upload.uploadId);
-    // The deadline is recorded first, so even a crash here gets cleaned up.
-    yield* jobs.add(ingest(householdId, videoId), input.size, abandonAfterMs);
-    yield* library(householdId).createVideo({
-      id: videoId,
-      fileName: input.fileName,
-      title: (input.title || input.fileName.replace(/\.[^.]*$/, "")).slice(0, titleMaxLength),
-      contentLanguage: input.contentLanguage,
-      sourceBytes: input.size,
-      uploadId: upload.uploadId,
-      albumKeys: input.albumKeys,
-    });
+    // The room, and the deadline with it, are recorded first, so even a crash
+    // after this gets cleaned up.
+    const refused = yield* jobs.admitUpload(
+      ingest(householdId, videoId),
+      input.size,
+      (yield* library(householdId).overview()).storageBytes,
+      abandonAfterMs,
+    );
+    if (refused) return yield* refusedFor(refused);
+    yield* Effect.gen(function* () {
+      const upload = yield* bucket
+        .createMultipartUpload(mediaKeys(householdId, videoId).source)
+        .pipe(stored);
+      yield* jobs.recordMultipart(householdId, videoId, upload.uploadId);
+      yield* library(householdId).createVideo({
+        id: videoId,
+        fileName: input.fileName,
+        title: (input.title || input.fileName.replace(/\.[^.]*$/, "")).slice(0, titleMaxLength),
+        contentLanguage: input.contentLanguage,
+        sourceBytes: input.size,
+        uploadId: upload.uploadId,
+        albumKeys: input.albumKeys,
+      });
+    }).pipe(Effect.onError(() => jobs.forgetVideo(householdId, videoId)));
     return describe(videoId, input.size, []);
   });
 

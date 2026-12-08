@@ -1,8 +1,15 @@
 import * as Workerd from "@alchemy.run/workerd";
 import { SqliteClient } from "@effect/sql-sqlite-do";
-import type { ContentLanguage, ImportFailure, MediaFailure } from "@littleloop/shared";
+import {
+  type ContentLanguage,
+  type ImportFailure,
+  type MediaFailure,
+  maxUploadBytes,
+} from "@littleloop/shared";
+import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Semaphore from "effect/Semaphore";
 import { SqlClient } from "effect/sql";
 import * as Admin from "../importing/admin.ts";
 import * as Attempts from "../importing/attempts.ts";
@@ -12,6 +19,7 @@ import * as Settings from "../importing/settings-store.ts";
 import * as Sprites from "../sprites/repository.ts";
 import * as Multipart from "./multipart.ts";
 import * as Repository from "./repository.ts";
+import * as Room from "./room.ts";
 
 /**
  * One queue for the whole server: the processor asks one place for work, and the
@@ -23,6 +31,17 @@ export class MediaJobs extends Workerd.DurableObject<MediaJobs>()(
   Effect.gen(function* () {
     const state = yield* Workerd.DurableObjectState;
     const migrations = yield* Workerd.SqlMigrations("./migrations/jobs");
+    const limits: Room.RoomLimits = {
+      quotaBytes: yield* Config.Number("HOUSEHOLD_QUOTA_BYTES").pipe(
+        Config.withDefault(Room.defaultQuotaBytes),
+      ),
+      diskFloorBytes: yield* Config.Number("DISK_FLOOR_BYTES").pipe(
+        Config.withDefault(Room.defaultDiskFloorBytes),
+      ),
+      importMaxBytes: yield* Config.Number("IMPORT_MAX_BYTES").pipe(
+        Config.withDefault(maxUploadBytes),
+      ),
+    };
 
     return Effect.gen(function* () {
       yield* migrations.apply().pipe(Effect.orDie);
@@ -33,6 +52,10 @@ export class MediaJobs extends Workerd.DurableObject<MediaJobs>()(
       // so again every few seconds.
       let processor: Settings.ProcessorStatus | null = null;
       let reconciledAt = 0;
+      // Asking for room and taking it happen one request at a time.
+      const gate = yield* Semaphore.make(1);
+      const oneAtATime = <A, E>(effect: Effect.Effect<A, E, SqlClient.SqlClient>) =>
+        gate.withPermits(1)(run(effect));
 
       return {
         recordMultipart: (householdId: string, videoId: string, uploadId: string) =>
@@ -49,6 +72,38 @@ export class MediaJobs extends Workerd.DurableObject<MediaJobs>()(
             return true;
           }),
 
+        /** Books room for an upload: its job is the reservation. */
+        admitUpload: (
+          key: Repository.JobKey,
+          bytes: number,
+          usedBytes: number,
+          abandonAfterMs: number,
+        ) =>
+          oneAtATime(
+            Effect.gen(function* () {
+              const refused = yield* Room.refusal(limits, key.householdId, {
+                bytes,
+                usedBytes,
+                upload: true,
+              });
+              if (!refused) yield* Repository.addJob(key, bytes, abandonAfterMs);
+              return refused;
+            }),
+          ),
+        /** For smaller work that books nothing. */
+        roomFor: (householdId: string, bytes: number, usedBytes: number) =>
+          oneAtATime(Room.refusal(limits, householdId, { bytes, usedBytes })),
+        room: (householdId: string) =>
+          run(
+            Effect.gen(function* () {
+              return {
+                ...(yield* Room.quotaOf(limits, householdId)),
+                reservedBytes: yield* Room.reservedBytes(limits, householdId),
+              };
+            }),
+          ),
+        setQuota: (householdId: string, bytes: number | null, actor: string) =>
+          run(Room.setQuota(householdId, bytes, actor)),
         add: (
           key: Repository.JobKey,
           sourceBytes: number,
@@ -143,10 +198,49 @@ export class MediaJobs extends Workerd.DurableObject<MediaJobs>()(
         imports: (householdId: string) => run(Imports.listImports(householdId)),
         findImport: (householdId: string, id: string) =>
           run(Imports.visibleImport(householdId, id)),
-        createImport: (householdId: string, link: Link, language: ContentLanguage) =>
-          run(Imports.createImport(householdId, link, language)),
-        startImport: (householdId: string, id: string) => run(Imports.startImport(householdId, id)),
-        retryImport: (householdId: string, id: string) => run(Imports.retryImport(householdId, id)),
+        createImport: (
+          householdId: string,
+          link: Link,
+          language: ContentLanguage,
+          usedBytes: number,
+        ) =>
+          oneAtATime(
+            Effect.gen(function* () {
+              // A link we will not follow takes no room, and says why.
+              const refused = link.ok
+                ? yield* Room.refusal(limits, householdId, { bytes: 1, usedBytes })
+                : null;
+              return refused ?? (yield* Imports.createImport(householdId, link, language));
+            }),
+          ),
+        startImport: (householdId: string, id: string, usedBytes: number) =>
+          oneAtATime(
+            Effect.gen(function* () {
+              const row = yield* Imports.visibleImport(householdId, id);
+              const refused =
+                row?.state === "ready"
+                  ? yield* Room.refusal(limits, householdId, {
+                      bytes: row.size_bytes ?? limits.importMaxBytes,
+                      usedBytes,
+                    })
+                  : null;
+              return refused ?? (yield* Imports.startImport(householdId, id));
+            }),
+          ),
+        retryImport: (householdId: string, id: string, usedBytes: number) =>
+          oneAtATime(
+            Effect.gen(function* () {
+              const row = yield* Imports.visibleImport(householdId, id);
+              const refused =
+                row && Imports.toImport(row).canRetry
+                  ? yield* Room.refusal(limits, householdId, {
+                      bytes: row.confirmed_at ? (row.size_bytes ?? limits.importMaxBytes) : 1,
+                      usedBytes,
+                    })
+                  : null;
+              return refused ?? (yield* Imports.retryImport(householdId, id));
+            }),
+          ),
         discardImport: (householdId: string, id: string) =>
           run(
             Effect.gen(function* () {
@@ -210,7 +304,20 @@ export class MediaJobs extends Workerd.DurableObject<MediaJobs>()(
               };
             }),
           ),
-        adminRetry: (householdId: string, id: string) => run(Admin.adminRetry(householdId, id)),
+        adminRetry: (householdId: string, id: string, usedBytes: number) =>
+          oneAtATime(
+            Effect.gen(function* () {
+              const row = yield* Imports.findImport(householdId, id);
+              const refused =
+                row?.state === "failed"
+                  ? yield* Room.refusal(limits, householdId, {
+                      bytes: row.size_bytes ?? limits.importMaxBytes,
+                      usedBytes,
+                    })
+                  : null;
+              return refused ? ("no-room" as const) : yield* Admin.adminRetry(householdId, id);
+            }),
+          ),
         adminCancel: (householdId: string, id: string) => run(Admin.adminCancel(householdId, id)),
         importSources: (householdId: string) => run(Imports.importSourcesOf(householdId)),
         summary: () => run(Admin.importSummary()),
@@ -237,12 +344,16 @@ export class MediaJobs extends Workerd.DurableObject<MediaJobs>()(
         saveSetting: (name: Settings.SettingName, value: string | null, actor: string) =>
           run(Settings.saveSetting(name, value, actor)),
         reportProcessor: (status: Omit<Settings.ProcessorStatus, "at">) =>
-          Effect.sync(() => {
-            processor = { ...status, at: Date.now() };
-          }),
+          run(
+            Effect.gen(function* () {
+              processor = { ...status, at: Date.now() };
+              if (status.disk) yield* Room.saveDisk(status.disk);
+            }),
+          ),
         processorStatus: () => Effect.sync(() => processor),
         sweepImports: () => run(Imports.sweepImports()),
       };
     });
-  }),
+    // A setting that is not a number stops the deploy.
+  }).pipe(Effect.orDie),
 ) {}

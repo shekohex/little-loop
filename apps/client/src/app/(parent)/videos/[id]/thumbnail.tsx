@@ -17,6 +17,7 @@ import { Scrubber } from "../../../../components/Scrubber.tsx";
 import { Loading, Problem, Unreachable } from "../../../../components/Status.tsx";
 import { Txt } from "../../../../components/Txt.tsx";
 import { hasMedia } from "../../../../components/VideoThumb.tsx";
+import { useRoomText } from "../../../../components/words.ts";
 import { type Frames, openFrames, type Still } from "../../../../frames/frames";
 import { duration } from "../../../../media/format.ts";
 import { useBack, useLoad } from "../../../../media/useLoad.ts";
@@ -155,6 +156,7 @@ export default function Thumbnail() {
   const householdId = household?.id ?? "";
   const back = useBack("/library");
   const { t } = useLingui();
+  const roomText = useRoomText();
   const { data: video, error, reload, setData } = useLoad(() => api.video(householdId, id));
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
   const [problem, setProblem] = useState<string | null>(null);
@@ -184,11 +186,12 @@ export default function Thumbnail() {
       setState("idle");
       const reason = cause instanceof ApiError ? cause.refusal.reason : undefined;
       setProblem(
-        reason === "too-large"
-          ? tooBig
-          : reason === "unsupported-format" || reason === "damaged"
-            ? notAPicture
-            : t`We couldn't save the changes. Try again.`,
+        roomText(reason) ??
+          (reason === "too-large"
+            ? tooBig
+            : reason === "unsupported-format" || reason === "damaged"
+              ? notAPicture
+              : t`We couldn't save the changes. Try again.`),
       );
     }
   };

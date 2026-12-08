@@ -1,5 +1,13 @@
 import * as Workerd from "@alchemy.run/workerd";
-import { maxDurationSeconds, maxUploadBytes } from "@littleloop/shared";
+import {
+  type Conflict,
+  maxDurationSeconds,
+  maxUploadBytes,
+  type NoRoom,
+  type NotFound,
+  type TooManyUploads,
+  type UploadRejected,
+} from "@littleloop/shared";
 import * as Alchemy from "alchemy";
 import type { RuntimeContext } from "alchemy/RuntimeContext";
 import { WorkerEnvironment } from "alchemy/Workers/WorkerEnvironment";
@@ -247,7 +255,10 @@ export default class Server extends Workerd.Worker<Server>()(
         const body = Effect.promise(async () => {
           return new Uint8Array(await (request.source as Request).arrayBuffer());
         });
-        const handled =
+        const handled: Effect.Effect<
+          HttpServerResponse.HttpServerResponse,
+          NotFound | Conflict | UploadRejected | NoRoom | TooManyUploads
+        > =
           part && request.method === "PUT"
             ? uploads
                 .part(householdId, videoId, Number(partNumber), length, body)
@@ -270,6 +281,10 @@ export default class Server extends Workerd.Worker<Server>()(
               Effect.succeed(HttpServerResponse.jsonUnsafe(error, { status: 409 })),
             UploadRejected: (error) =>
               Effect.succeed(HttpServerResponse.jsonUnsafe(error, { status: 422 })),
+            NoRoom: (error) =>
+              Effect.succeed(HttpServerResponse.jsonUnsafe(error, { status: 507 })),
+            TooManyUploads: (error) =>
+              Effect.succeed(HttpServerResponse.jsonUnsafe(error, { status: 429 })),
           }),
         );
       });

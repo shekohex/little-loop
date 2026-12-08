@@ -20,7 +20,7 @@ import { Page } from "../../components/Page.tsx";
 import { Select } from "../../components/Select.tsx";
 import { Problem } from "../../components/Status.tsx";
 import { Txt } from "../../components/Txt.tsx";
-import { useFailureText, useLanguageName } from "../../components/words.ts";
+import { useFailureText, useLanguageName, useRoomText } from "../../components/words.ts";
 import { useLocale } from "../../locale/LocaleProvider.tsx";
 import { bytes, duration } from "../../media/format.ts";
 import { useBack, useLoad } from "../../media/useLoad.ts";
@@ -51,6 +51,7 @@ export default function AddVideo() {
   const { locale } = useLocale();
   const languageName = useLanguageName();
   const failureText = useFailureText();
+  const roomText = useRoomText();
   const albums = useLoad(() => api.albums(householdId));
   const [chosen, setChosen] = useState<Chosen | null>(null);
   const [title, setTitle] = useState("");
@@ -87,7 +88,7 @@ export default function AddVideo() {
       setBusy(null);
       setProblem(
         error instanceof ApiError && error.refusal.reason
-          ? failureText(error.refusal.reason)
+          ? (roomText(error.refusal.reason) ?? failureText(error.refusal.reason))
           : t`We couldn't reach the server. Check your connection and try again.`,
       );
     }
