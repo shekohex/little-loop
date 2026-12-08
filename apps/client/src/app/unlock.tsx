@@ -33,12 +33,11 @@ function ParentUnlock({ owner }: { owner: string }) {
   const { mascot } = useMotion();
   const [result, setResult] = useState<Verdict>(null);
   /** The elephant's reaction, which outlasts the shake. */
-  const [mood, setMood] = useState<{ result: Verdict; turn: number }>({ result: null, turn: 0 });
+  const [mood, setMood] = useState<Verdict>(null);
   const later = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(later.current), []);
   const face = short ? 96 : 150;
-  const shown =
-    mood.result === "right" ? "pin.success" : mood.result === "wrong" ? "pin.wrong" : "mascot.idle";
+  const shown = mood === "right" ? "pin.success" : mood === "wrong" ? "pin.wrong" : "mascot.idle";
 
   useEffect(() => {
     void pinLockedUntil(owner).then(setLockedUntil);
@@ -46,13 +45,13 @@ function ParentUnlock({ owner }: { owner: string }) {
 
   const enter = async (next: string) => {
     setValue(next);
-    setMood((last) => (last.result ? { result: null, turn: last.turn + 1 } : last));
+    setMood(null);
     if (next.length < pinLength) return;
     setBusy(true);
     const checked = await checkPin(owner, next);
     const verdict = checked.ok ? "right" : "wrong";
     setResult(verdict);
-    setMood((last) => ({ result: verdict, turn: last.turn + 1 }));
+    setMood(verdict);
     setAttemptsLeft(checked.ok ? null : checked.attemptsLeft);
     if (!checked.ok) setLockedUntil(checked.lockedUntil);
     // Long enough to be seen, then on with it.
@@ -86,10 +85,10 @@ function ParentUnlock({ owner }: { owner: string }) {
       <GrownUpsBadge />
       <View style={styles.scene}>
         <View style={{ width: face, height: face }}>
+          {/* All stay loaded; one that is waiting starts over when shown. */}
           {reactions.map((slot) => (
             <Sprite
-              // Each stays loaded, and starts over when its turn comes again.
-              key={slot === shown ? `${slot}:${mood.turn}` : slot}
+              key={slot}
               slot={slot}
               size={face}
               waiting={slot !== shown}

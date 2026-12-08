@@ -15,8 +15,8 @@ import {
   touchTarget,
 } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useChildFeed } from "../../child/useChildFeed.ts";
 import { AlbumCard, allVideos } from "../../components/AlbumCard.tsx";
@@ -73,6 +73,9 @@ export default function AlbumPicker() {
   const [opening, setOpening] = useState(false);
   const later = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(later.current), []);
+  // Cleared on the way back, not on the way out: the list must not flash up
+  // again while the video's screen is still arriving.
+  useFocusEffect(useCallback(() => setOpening(false), []));
 
   const open = (key: string) => {
     if (opening) return;
@@ -82,10 +85,7 @@ export default function AlbumPicker() {
     const go = () => router.push({ pathname: "/watch/[key]", params: { key } });
     if (!mascot && !celebrations) return go();
     setOpening(true);
-    later.current = setTimeout(() => {
-      setOpening(false);
-      go();
-    }, 800);
+    later.current = setTimeout(go, 800);
   };
   const card = (album: Album, order: number) => (
     <Arrival key={album.key} order={order} style={grid && styles.cell}>
