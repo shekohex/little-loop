@@ -28,8 +28,14 @@ export const importFailures = [
   "unsupported-link",
   /** Not HTTPS, or it points somewhere the server will not go. */
   "unsafe-link",
-  /** Private, restricted, removed, or only for signed-in people. */
+  /** Removed, never there, or not shown to us for a reason it does not give. */
   "unavailable",
+  /** Only its owner, followers or members may see it. */
+  "private",
+  /** The site shows it to adults who sign in, and to nobody else. */
+  "age-restricted",
+  /** Not shown where the server is. */
+  "region-blocked",
   /** The post has no video in it. */
   "no-video",
   /** The site answered with something we could not use. */

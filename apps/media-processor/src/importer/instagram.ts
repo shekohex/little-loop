@@ -9,7 +9,7 @@ import { randomBytes } from "node:crypto";
 import * as Effect from "effect/Effect";
 import type { Jar } from "./cookies.ts";
 import { type ImportError, importError } from "./errors.ts";
-import type { Http, Request } from "./net.ts";
+import type { Http } from "./net.ts";
 import {
   at,
   browserHeaders,
@@ -42,15 +42,6 @@ const postQuery = { doc: "8845758582119845", name: "PolarisPostActionLoadPostQue
 
 const canonical = (code: string) => `https://www.instagram.com/reel/${code}/`;
 
-/** A request that carries the operator's cookies and keeps what changes. */
-const page = (http: Http, url: string, jar: Jar | null, request: Request = {}) =>
-  http
-    .page(url, {
-      ...request,
-      headers: { ...request.headers, ...(jar ? { cookie: jar.header() } : {}) },
-    })
-    .pipe(Effect.tap((answer) => Effect.sync(() => jar?.keep(answer.headers["set-cookie"]))));
-
 const result = (
   code: string,
   video: string,
@@ -68,9 +59,22 @@ const result = (
 });
 
 const refusePrivate = (owner: Json) =>
-  at(owner, "is_private") === true
-    ? importError("unavailable", "from a private account")
-    : undefined;
+  at(owner, "is_private") === true ? importError("private", "from a private account") : undefined;
+
+/**
+ * What the embed description service says of a post it will not describe: gone
+ * or private (404, no telling which), or held back by age or by country (400).
+ */
+const heldBack = (status: number, body: string) => {
+  if (status !== 400 && status !== 404) return null;
+  const said = `${text(at(parse(body), "message"))} ${text(at(parse(body), "title"))}`;
+  const failure = /\bunder \d+|\bage\b|restricted/i.test(said)
+    ? "age-restricted"
+    : /geoblock|country/i.test(said)
+      ? "region-blocked"
+      : "unavailable";
+  return importError(failure, `oembed answered ${status}`);
+};
 
 /** The shape the app's interface and the post page use. */
 const fromItem = (code: string, item: Json) =>
@@ -116,20 +120,19 @@ const fromPost = (code: string, post: Json) =>
 
 /** The embed description service: the post's number, or why there is none. */
 const describe = (code: string, http: Http, jar: Jar | null) =>
-  page(
-    http,
-    `https://i.instagram.com/api/v1/oembed/?url=${encodeURIComponent(canonical(code))}`,
+  http.page(`https://i.instagram.com/api/v1/oembed/?url=${encodeURIComponent(canonical(code))}`, {
+    headers: appHeaders,
     jar,
-    { headers: appHeaders },
-  );
+  });
 
 const mobile = (code: string, http: Http, jar: Jar | null) =>
   Effect.gen(function* () {
     const about = yield* describe(code, http, jar);
     const id = text(at(parse(about.text), "media_id"));
     if (!id || !/^[\d_]+$/.test(id)) return null;
-    const answer = yield* page(http, `https://i.instagram.com/api/v1/media/${id}/info/`, jar, {
+    const answer = yield* http.page(`https://i.instagram.com/api/v1/media/${id}/info/`, {
       headers: appHeaders,
+      jar,
     });
     if (answer.status !== 200) {
       const message = text(at(parse(answer.text), "message")) ?? "no message";
@@ -139,8 +142,9 @@ const mobile = (code: string, http: Http, jar: Jar | null) =>
   });
 
 const embedPage = (code: string, http: Http, jar: Jar | null) =>
-  page(http, `https://www.instagram.com/p/${code}/embed/captioned/`, jar, {
+  http.page(`https://www.instagram.com/p/${code}/embed/captioned/`, {
     headers: browserHeaders,
+    jar,
   });
 
 const embed = (code: string, http: Http) =>
@@ -186,8 +190,9 @@ const graphql = (code: string, http: Http, jar: Jar | null) =>
         "x-fb-lsd": lsd,
         "x-fb-friendly-name": postQuery.name,
         "x-csrftoken": own ? (/csrftoken=([\w-]+)/.exec(own)?.[1] ?? csrf) : csrf,
-        cookie: own ?? anonymous,
+        ...(own ? {} : { cookie: anonymous }),
       },
+      jar,
       body: new URLSearchParams({
         lsd,
         fb_api_caller_class: "RelayModern",
@@ -197,7 +202,9 @@ const graphql = (code: string, http: Http, jar: Jar | null) =>
         doc_id: postQuery.doc,
       }).toString(),
     });
-    jar?.keep(answer.headers["set-cookie"]);
+    if (answer.text.includes('"tracePolicy":"polaris.privatePostPage"')) {
+      return yield* importError("private", "the web query says it is private");
+    }
     const data = at(parse(answer.text), "data");
     const post = at(data, "xdt_shortcode_media") ?? at(data, "shortcode_media");
     if (!post) {
@@ -248,12 +255,12 @@ export const instagram = (jar: Jar | null): Source => ({
         steps,
         verdict: (failures: ReadonlyArray<ImportError>) =>
           describe(code, http, null).pipe(
-            Effect.map((about) =>
-              // 404: gone or private. 400: not for everyone, by age or country.
-              about.status === 404 || about.status === 400
-                ? importError("unavailable", `oembed answered ${about.status}`)
-                : (failures.find((error) => error.failure === "network") ??
-                  importError("provider", `every way refused (oembed ${about.status})`)),
+            Effect.map(
+              (about) =>
+                failures.find((error) => error.failure === "private") ??
+                heldBack(about.status, about.text) ??
+                failures.find((error) => error.failure === "network") ??
+                importError("provider", `every way refused (oembed ${about.status})`),
             ),
             Effect.catch((error: ImportError) => Effect.succeed(error)),
           ),
