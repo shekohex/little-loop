@@ -339,8 +339,10 @@ from the public request path. `apps/media-processor` is one image run twice:
 - The coordinator never parses media. Sizes and names the decoder sends back are
   bounded and checked.
 - No port is published. The coordinator asks `/api/internal/jobs/*`, which answers
-  404 to anything that came through Cloudflare. The processor token only claims
-  work; everything about a job needs that job's own token.
+  404 to anything that came through Cloudflare. The processor token claims work
+  and can give an empty server its first sprite pack
+  (see [Sprite packs](#sprite-packs)); everything about a job needs that job's
+  own token.
 - Job state lives in one Durable Object (`MediaJobs`). A job is leased for a
   minute at a time; a processor that stops sending heartbeats loses it, and three
   tries end it.
@@ -693,6 +695,87 @@ Every admin change, and every grant from `ADMIN_EMAILS`, records who, what, the
 target and when. The database refuses updates and deletes on that table. It can
 be filtered by admin and action and searched by target, 50 entries at a time.
 
+## Sprite packs
+
+New animations ship from the dashboard, with no app release. The format is
+`design-handoff/LittleLoop/assets/sprites/PACK-FORMAT.md`.
+
+### Taking a zip in
+
+- The server never opens a zip. It stores it, queues a job of kind `sprites`, and
+  the decoder, which has no network, takes it apart. The upload request waits up
+  to two minutes for the answer, which the server checks again before keeping it.
+- The ZIP reader is our own and small: a flat archive of stored or deflated
+  files. Folders, `..`, ZIP64, encryption and links are refused, and no entry may
+  grow past the size it declares.
+- Limits: 20 MB zipped, 64 MiB unpacked, 40 files, 32 animations, atlases of
+  4096×4096, 64 frames, cells of 1024 px.
+- A picture must start like a PNG or a WebP before the image library sees it.
+  Every atlas is decoded and written again as WebP, and its size must equal
+  `columns × cell` by the number of rows its frames need.
+
+### Keeping and choosing
+
+- Pack records live in the `MediaJobs` object, next to the queue. Atlases are in
+  the object store under their own SHA-256, so equal sheets are kept once.
+- A version never changes: sending the same `id` and `version` again is refused,
+  and a fix is a new version.
+- Each slot is chosen on its own. A pack in use cannot be deleted. Uploading,
+  choosing, resetting and deleting are all in the audit log.
+- A server with no pack at all can be given one from inside the coordinator
+  (README, "Sprite packs"). That route refuses once any pack exists, so the
+  processor token cannot change what people see.
+
+### Reading them
+
+- `/api/sprites/manifest` says what each slot shows. The same pair is repeated
+  under `/api/child/sprites`, because a paired browser sends its cookie only
+  under `/api/child`.
+- Atlases are `immutable` for a year with an ETag; the manifest is revalidated.
+  Both need a signed-in adult or a paired device.
+- The app keeps the manifest and atlases for offline use: the Cache API on the
+  web, files beside the downloads on Android. They go when the household's data
+  is removed from the device. The service worker now deletes only its own caches.
+- Anything missing falls back to the classic pack built into the app.
+- While open and online, the app asks again every 30 seconds, for packs and for
+  motion settings.
+
+### Drawing them
+
+- A cell is clipped out of the atlas and stepped on the UI thread with
+  Reanimated.
+- `once` ends on the `still` frame, and `once-hold` on the last one.
+- The elephant is mirrored in Arabic so it faces the way the page reads. Slots
+  without a direction are not.
+
+## Motion and celebrations
+
+Household settings, kept on the server so paired devices follow: calm mode,
+mascot, celebrations, haptics, screen transitions. All are on and calm mode off
+until a parent changes them, under **Settings**. A paired child device can read
+them but not change them.
+
+| Switch           | Governs                                                          |
+| ---------------- | ---------------------------------------------------------------- |
+| Mascot           | every sprite except the three below                              |
+| Celebrations     | `celebrate.hop`, `parent.done`, `confetti.burst`, drawn confetti |
+| Haptics          | vibration on the PIN pad and on successes                        |
+| Transitions      | sliding between screens, staggered cards, the feed's spring      |
+| Calm mode        | all of the above off: fades and still frames                     |
+
+- The system's reduce-motion setting wins over every switch and calm mode. It
+  does not govern haptics; the haptics switch and calm mode do.
+- Celebrations show in child mode too. Nothing there moves on to another video by
+  itself, and "time's up" runs at half speed.
+- Opening an album holds for 0.8 s to show it, and not at all with motion off.
+- Android haptics use `performAndroidHapticsAsync`, which needs no permission, so
+  `VIBRATE` stays blocked.
+- Confetti and the drawn tick are code, not packs. Confetti uses the palette.
+- Screen transitions are the native stack's slides on Android, mirrored in
+  Arabic. On the web a screen fades in.
+- A thumbnail growing into the player was left out: shared element transitions
+  are still experimental in Reanimated, and the feed's pager would need its own.
+
 ## When the store is down
 
 Nothing can be saved, so a request that writes answers 500 and changes nothing.
@@ -853,3 +936,17 @@ Then, with the APK installed on a real phone:
    the home indicator.
 3. Turn on aeroplane mode, close the app fully and open it: the offline screen
    should appear, and **جرّب تاني** should bring the app back once online.
+
+### Motion and sprite packs
+
+Emulators and desktop WebKit cannot show how it feels. On real devices:
+
+1. Type a wrong PIN: the dots shake and the phone buzzes once. Type the right
+   one: they hop.
+2. Open an album on the child's device and let a video finish. Judge whether the
+   celebration and the wave are calm enough.
+3. Turn on calm mode on your phone. Within half a minute the child's device
+   should show still pictures.
+4. On the iPhone, turn on **Reduce Motion**: nothing should slide or jump.
+5. Under <https://little-loop.0iq.xyz/admin/sprites>, check the classic pack is
+   in use on every slot.

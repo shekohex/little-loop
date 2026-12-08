@@ -82,6 +82,24 @@ media without waiting an hour, deploy `dev` with `ORPHAN_GRACE_SECONDS=60`.
 After changing UI text: `pnpm --filter @littleloop/i18n run extract`, translate
 the new entries in `packages/i18n/src/locales/ar-EG.po`.
 
+## Sprite packs
+
+Animations are uploaded as a zip on the dashboard, `/admin/sprites`, and chosen
+per slot there; devices follow within half a minute, with no app release. The
+format is `design-handoff/LittleLoop/assets/sprites/PACK-FORMAT.md`; see
+[docs/decisions.md](docs/decisions.md#sprite-packs).
+
+A server with no pack yet can be given one without signing in. The app has the
+classic pack built in, so this only matters for the dashboard:
+
+```sh
+docker exec -i "$(docker ps -qf name=<stage's coordinator>)" node src/seed.ts \
+  < design-handoff/LittleLoop/assets/sprites/packs/littleloop-classic-v1.zip
+```
+
+To change the pack built into the app, replace the files in
+`apps/client/assets/sprites/` and rebuild.
+
 ## Android app
 
 Needs JDK 17 and the Android SDK (`JAVA_HOME`, `ANDROID_HOME`).
