@@ -20,8 +20,8 @@ interface PinRecord {
   readonly lockedUntil: number;
 }
 
-/** `userId` keeps one adult's PIN from opening another's session. */
-const key = (userId: string) => `littleloop.pin.${userId}`;
+/** `owner` is an adult's user id, or the paired device itself (see `owner.ts`). */
+const key = (owner: string) => `littleloop.pin.${owner}`;
 
 const toHex = (bytes: Uint8Array) =>
   Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -29,21 +29,21 @@ const toHex = (bytes: Uint8Array) =>
 const fromHex = (hex: string) =>
   Uint8Array.from(hex.match(/../g) ?? [], (byte) => Number.parseInt(byte, 16));
 
-const readRecord = async (userId: string) => {
-  const value = await deviceStore.get(key(userId));
+const readRecord = async (owner: string) => {
+  const value = await deviceStore.get(key(owner));
   return value === null ? null : (JSON.parse(value) as PinRecord);
 };
 
-const writeRecord = (userId: string, record: PinRecord) =>
-  deviceStore.set(key(userId), JSON.stringify(record));
+const writeRecord = (owner: string, record: PinRecord) =>
+  deviceStore.set(key(owner), JSON.stringify(record));
 
-export const hasPin = async (userId: string) => (await readRecord(userId)) !== null;
+export const hasPin = async (owner: string) => (await readRecord(owner)) !== null;
 
-export const clearPin = (userId: string) => deviceStore.remove(key(userId));
+export const clearPin = (owner: string) => deviceStore.remove(key(owner));
 
-export const setPin = async (userId: string, pin: string) => {
+export const setPin = async (owner: string, pin: string) => {
   const salt = randomSalt();
-  await writeRecord(userId, {
+  await writeRecord(owner, {
     salt: toHex(salt),
     hash: toHex(await derive(pin, salt, iterations)),
     iterations,
@@ -53,8 +53,7 @@ export const setPin = async (userId: string, pin: string) => {
 };
 
 /** When the next try is allowed, in epoch milliseconds; in the past if now. */
-export const pinLockedUntil = async (userId: string) =>
-  (await readRecord(userId))?.lockedUntil ?? 0;
+export const pinLockedUntil = async (owner: string) => (await readRecord(owner))?.lockedUntil ?? 0;
 
 export type PinCheck =
   | { readonly ok: true }
@@ -64,8 +63,8 @@ export type PinCheck =
  * Wrong tries slow down: after five, wait 30 seconds, doubling with each one
  * after that up to 15 minutes. The count survives reloads and restarts.
  */
-export const checkPin = async (userId: string, pin: string): Promise<PinCheck> => {
-  const record = await readRecord(userId);
+export const checkPin = async (owner: string, pin: string): Promise<PinCheck> => {
+  const record = await readRecord(owner);
   if (!record) return { ok: false, lockedUntil: 0, attemptsLeft: 0 };
   if (Date.now() < record.lockedUntil) {
     return { ok: false, lockedUntil: record.lockedUntil, attemptsLeft: 0 };
@@ -77,12 +76,12 @@ export const checkPin = async (userId: string, pin: string): Promise<PinCheck> =
     failures < freeAttempts
       ? 0
       : Date.now() + Math.min(firstLockMs * 2 ** (failures - freeAttempts), longestLockMs);
-  await writeRecord(userId, { ...record, failures, lockedUntil });
+  await writeRecord(owner, { ...record, failures, lockedUntil });
 
   const hash = toHex(await derive(pin, fromHex(record.salt), record.iterations));
   if (hash !== record.hash) {
     return { ok: false, lockedUntil, attemptsLeft: Math.max(freeAttempts - failures, 0) };
   }
-  await writeRecord(userId, { ...record, failures: 0, lockedUntil: 0 });
+  await writeRecord(owner, { ...record, failures: 0, lockedUntil: 0 });
   return { ok: true };
 };
