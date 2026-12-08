@@ -154,6 +154,10 @@ msgstr "{videoCount, plural, one {# video} other {# videos}}"
 msgid "{wait, plural, one {Too many wrong tries. Wait # second.} other {Too many wrong tries. Wait # seconds.}}"
 msgstr "{wait, plural, one {Too many wrong tries. Wait # second.} other {Too many wrong tries. Wait # seconds.}}"
 
+#: ../../apps/client/src/components/admin/words.ts
+msgid "A Google account changed its email"
+msgstr "A Google account changed its email"
+
 #: ../../apps/client/src/app/pair.tsx
 msgid "A grown-up is signed in here"
 msgstr "A grown-up is signed in here"
@@ -1819,6 +1823,10 @@ msgstr "Recent activity"
 #: ../../apps/client/src/app/(admin)/admin/index.tsx
 msgid "Recent failures"
 msgstr "Recent failures"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Refused a different Google account"
+msgstr "Refused a different Google account"
 
 #: ../../apps/client/src/components/Arrange.tsx
 msgid "Remove {title} from this album"

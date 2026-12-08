@@ -26,6 +26,7 @@ import {
 } from "./allowlist.ts";
 import { appHandoff, keepHandoff, takeHandoff } from "./app-handoff.ts";
 import * as Audit from "./audit.ts";
+import { bindingCounts, claimApproval, holdsApproval, noticeEmailChange } from "./binding.ts";
 import { durableObjectDialect } from "./dialect.ts";
 import { googleKeys, googleNonce, keepNonce, takeNonce, verifyIdToken } from "./google-id-token.ts";
 import { authOptions } from "./options.ts";
@@ -74,6 +75,14 @@ export class AuthStore extends Workerd.DurableObject<AuthStore>()(
         Effect.orDie,
       );
 
+    /** `admit`, for a user whose sign-in must be the bound Google account. */
+    const admitUser = (userId: string, email: string, emailVerified: boolean) =>
+      Effect.gen(function* () {
+        const entry = yield* admit(email, emailVerified);
+        if (!entry) return null;
+        return (yield* holdsApproval(userId, email).pipe(Effect.orDie)) ? entry : null;
+      });
+
     // A key of our own for trying the ID-token checks, which no other stage reads.
     // Asked by stage: while Alchemy plans, `dev` is still the empty module.
     const devJwk =
@@ -94,6 +103,10 @@ export class AuthStore extends Workerd.DurableObject<AuthStore>()(
         googleClientSecret: Redacted.value(googleClientSecret),
         isAllowed: (email, emailVerified) =>
           sql.runPromise(admit(email, emailVerified)).then((entry) => entry !== null),
+        claimApproval: (identity) => sql.runPromise(Effect.orDie(claimApproval(identity))),
+        noticeEmailChange: (identity) => sql.runPromise(Effect.orDie(noticeEmailChange(identity))),
+        mayHaveSession: (userId, email, emailVerified) =>
+          sql.runPromise(admitUser(userId, email, emailVerified)).then((entry) => entry !== null),
         verifyIdToken: verifyIdToken(idToken),
         plugins: [
           googleNonce(idToken),
@@ -126,6 +139,11 @@ export class AuthStore extends Workerd.DurableObject<AuthStore>()(
         Effect.promise(() => sql.runPromise(Effect.orDie(effect)));
       yield* run(syncEnvAdmins(adminEmails));
       if (dev) yield* run(dev.seed);
+      const counts = yield* run(bindingCounts());
+      yield* Effect.logInfo(
+        `approvals bound to a Google account: ${counts?.bound}, not yet: ${counts?.unbound}, ` +
+          `users signed up without a binding: ${counts?.without}`,
+      );
 
       /** The sign-in behind these headers, if its owner is still welcome. */
       const signedIn = (headers: Array<[string, string]>) =>
@@ -134,7 +152,7 @@ export class AuthStore extends Workerd.DurableObject<AuthStore>()(
           if (!session) return null;
           const { user } = session;
           const entry = yield* Effect.promise(() =>
-            sql.runPromise(admit(user.email, user.emailVerified)),
+            sql.runPromise(admitUser(user.id, user.email, user.emailVerified)),
           );
           return entry ? { user, entry, session: session.session } : null;
         });

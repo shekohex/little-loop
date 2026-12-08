@@ -95,7 +95,7 @@ export const addUser = Effect.fn("admin.addUser")(function* (
 });
 
 /** Every sign-in of theirs, and the child mode of their own devices with it. */
-const endSessions = Effect.fn("admin.endSessions")(function* (email: string) {
+export const endSessions = Effect.fn("admin.endSessions")(function* (email: string) {
   const sql = yield* SqlClient.SqlClient;
   const ended = yield* sql`
     DELETE FROM "session"

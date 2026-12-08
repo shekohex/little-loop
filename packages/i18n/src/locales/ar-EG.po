@@ -154,6 +154,10 @@ msgstr "{videoCount, plural, zero {مفيش فيديوهات} one {فيديو و
 msgid "{wait, plural, one {Too many wrong tries. Wait # second.} other {Too many wrong tries. Wait # seconds.}}"
 msgstr "{wait, plural, zero {محاولات غلط كتير. استنى شوية.} one {محاولات غلط كتير. استنى ثانية.} two {محاولات غلط كتير. استنى ثانيتين.} few {محاولات غلط كتير. استنى # ثواني.} many {محاولات غلط كتير. استنى # ثانية.} other {محاولات غلط كتير. استنى # ثانية.}}"
 
+#: ../../apps/client/src/components/admin/words.ts
+msgid "A Google account changed its email"
+msgstr "حساب جوجل غيّر الإيميل بتاعه"
+
 #: ../../apps/client/src/app/pair.tsx
 msgid "A grown-up is signed in here"
 msgstr "في حد كبير مسجّل دخول هنا"
@@ -1819,6 +1823,10 @@ msgstr "آخر النشاط"
 #: ../../apps/client/src/app/(admin)/admin/index.tsx
 msgid "Recent failures"
 msgstr "آخر الأعطال"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Refused a different Google account"
+msgstr "رفض حساب جوجل مختلف"
 
 #: ../../apps/client/src/components/Arrange.tsx
 msgid "Remove {title} from this album"

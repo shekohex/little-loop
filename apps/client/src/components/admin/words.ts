@@ -48,6 +48,8 @@ export const useActionName = () => {
   const { t } = useLingui();
   const names: Record<string, string> = {
     approve_email: t`Approved an email`,
+    email_changed: t`A Google account changed its email`,
+    refused_other_account: t`Refused a different Google account`,
     suspend: t`Suspended an account`,
     reactivate: t`Reactivated an account`,
     sign_out: t`Signed an account out everywhere`,
