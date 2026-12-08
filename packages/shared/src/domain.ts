@@ -1,6 +1,7 @@
 import { Schema } from "effect";
 import { deviceKinds, deviceNameMaxLength, devicePlatforms, pairingCodeDigits } from "./devices.ts";
 import { avatars, childNameMaxLength } from "./household.ts";
+import { importFailures, importSources, importStates, linkMaxLength } from "./importing.ts";
 import {
   albumTitleMaxLength,
   artworkPattern,
@@ -116,6 +117,45 @@ export const Upload = Schema.Struct({
   received: Schema.Array(Schema.Number),
 });
 export type Upload = typeof Upload.Type;
+
+export const ImportSource = Schema.Literals(importSources);
+export type ImportSource = typeof ImportSource.Type;
+
+export const ImportState = Schema.Literals(importStates);
+export type ImportState = typeof ImportState.Type;
+
+export const ImportFailure = Schema.Literals(importFailures);
+export type ImportFailure = typeof ImportFailure.Type;
+
+export const NewImport = Schema.Struct({
+  url: Schema.Trim.check(Schema.isNonEmpty(), Schema.isMaxLength(linkMaxLength)),
+});
+export type NewImport = typeof NewImport.Type;
+
+/**
+ * A link a parent asked for. Whatever the probe did not learn is `null`; nothing
+ * is made up. Once it is a `draft`, `id` is also the video's id.
+ */
+export const Import = Schema.Struct({
+  id: Schema.String,
+  /** `null` when the link is not on a supported site. */
+  source: Schema.NullOr(ImportSource),
+  /** The link without its tracking parameters. */
+  url: Schema.String,
+  state: ImportState,
+  failure: Schema.NullOr(ImportFailure),
+  title: Schema.NullOr(Schema.String),
+  durationMs: Schema.NullOr(Schema.Number),
+  /** There is a picture of it at `/api/media/imports/:id`. */
+  hasPreview: Schema.Boolean,
+  /** How far the download is, from 0 to 1, when the size is known. */
+  progress: Schema.NullOr(Schema.Number),
+  /** Asking again may help. */
+  canRetry: Schema.Boolean,
+  createdAt: Schema.Number,
+  updatedAt: Schema.Number,
+});
+export type Import = typeof Import.Type;
 
 export const AlbumDetail = Schema.Struct({
   album: AlbumSummary,

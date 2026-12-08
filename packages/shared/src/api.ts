@@ -13,8 +13,10 @@ import {
   type DeviceSession,
   Health,
   Household,
+  Import,
   ListedAdult,
   Member,
+  NewImport,
   NewUpload,
   Overview,
   PairingCode,
@@ -29,6 +31,7 @@ import {
   Conflict,
   Forbidden,
   NotFound,
+  TooManyImports,
   Unauthorized,
   UploadRejected,
 } from "./errors.ts";
@@ -184,6 +187,48 @@ export class UploadGroup extends HttpApiGroup.make("uploads")
   )
   .middleware(Authentication) {}
 
+const importParams = { householdId: Schema.String, importId: Schema.String };
+const imports = "/api/households/:householdId/imports" as const;
+const oneImport = "/api/households/:householdId/imports/:importId" as const;
+
+/**
+ * Links. Adding one only looks at it; `start` is the parent's explicit
+ * confirmation that downloads it. The picture is at `/api/media/imports/:id`.
+ */
+export class ImportGroup extends HttpApiGroup.make("imports")
+  .add(
+    HttpApiEndpoint.get("list", imports, {
+      params: householdParams,
+      success: Schema.Array(Import),
+      error: NotFound,
+    }),
+    // The same link again, while it is still going, answers with that import.
+    HttpApiEndpoint.post("create", imports, {
+      params: householdParams,
+      payload: NewImport,
+      success: Import,
+      error: [NotFound, TooManyImports],
+    }),
+    HttpApiEndpoint.get("read", oneImport, {
+      params: importParams,
+      success: Import,
+      error: NotFound,
+    }),
+    HttpApiEndpoint.post("start", `${oneImport}/start`, {
+      params: importParams,
+      success: Import,
+      error: [NotFound, Conflict, TooManyImports],
+    }),
+    HttpApiEndpoint.post("retry", `${oneImport}/retry`, {
+      params: importParams,
+      success: Import,
+      error: [NotFound, Conflict, TooManyImports],
+    }),
+    // Stops it and forgets it. A draft it already made stays in the library.
+    HttpApiEndpoint.delete("discard", oneImport, { params: importParams, error: NotFound }),
+  )
+  .middleware(Authentication) {}
+
 const albumParams = { householdId: Schema.String, albumKey: Schema.String };
 const album = "/api/households/:householdId/albums/:albumKey" as const;
 
@@ -298,6 +343,7 @@ export class LittleLoopApi extends HttpApi.make("littleloop")
   .add(HouseholdGroup)
   .add(VideoGroup)
   .add(UploadGroup)
+  .add(ImportGroup)
   .add(AlbumGroup)
   .add(ChildGroup)
   .add(DeviceGroup)

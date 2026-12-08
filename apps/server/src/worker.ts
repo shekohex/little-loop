@@ -1,4 +1,5 @@
 import * as Workerd from "@alchemy.run/workerd";
+import { maxDurationSeconds, maxUploadBytes } from "@littleloop/shared";
 import * as Alchemy from "alchemy";
 import type { RuntimeContext } from "alchemy/RuntimeContext";
 import * as Config from "effect/Config";
@@ -11,6 +12,7 @@ import { Pool } from "./cluster.ts";
 import { publicOrigin } from "./config.ts";
 import { readDeviceToken } from "./devices/credential.ts";
 import { makeDeviceRoutes } from "./devices/routes.ts";
+import { makeImports } from "./importing/imports.ts";
 import { MediaJobs } from "./jobs/object.ts";
 import { HouseholdLibrary } from "./library/object.ts";
 import {
@@ -22,7 +24,7 @@ import {
 } from "./media/backend.ts";
 import { Media } from "./media/bucket.ts";
 import { makeProcessorRoute } from "./media/processor-route.ts";
-import { makeMediaRoute, mediaPath } from "./media/serve.ts";
+import { makeMediaRoute, makePreviewRoute, mediaPath, previewPath } from "./media/serve.ts";
 import { makeThumbnails } from "./media/thumbnails.ts";
 import { ProcessorToken } from "./media/token.ts";
 import { makeUploads } from "./media/uploads.ts";
@@ -71,6 +73,23 @@ export default class Server extends Workerd.Worker<Server>()(
       Config.withDefault(6 * 60 * 60),
     );
 
+    // What an imported video may weigh and last, and how long fetching it may take.
+    const importBounds = {
+      maxBytes: yield* Config.Number("IMPORT_MAX_BYTES").pipe(Config.withDefault(maxUploadBytes)),
+      maxDurationSeconds: yield* Config.Number("IMPORT_MAX_SECONDS").pipe(
+        Config.withDefault(maxDurationSeconds),
+      ),
+      wallSeconds: yield* Config.Number("IMPORT_WALL_SECONDS").pipe(Config.withDefault(15 * 60)),
+    };
+    // Plain files from named hosts, to try the downloader's guard. `dev` only.
+    const devHosts =
+      (yield* Alchemy.Stage) === "dev"
+        ? (yield* Config.String("IMPORT_DEV_HOSTS").pipe(Config.withDefault("")))
+            .split(",")
+            .map((host) => host.trim())
+            .filter(Boolean)
+        : [];
+
     const call = <A, E>(effect: Effect.Effect<A, E, RuntimeContext>) =>
       Effect.orDie(effect) as Effect.Effect<A>;
 
@@ -102,7 +121,9 @@ export default class Server extends Workerd.Worker<Server>()(
       find: findDevice,
       forget: (token) => call(auth().forgetDevice(token)),
     });
-    const processor = makeProcessorRoute(media, uploads, token);
+    const imports = makeImports(media, devHosts);
+    const servePreview = makePreviewRoute(media, member);
+    const processor = makeProcessorRoute(media, uploads, imports, importBounds, token);
 
     const api = yield* HttpRouter.toHttpEffect(
       apiLayer({
@@ -124,6 +145,7 @@ export default class Server extends Workerd.Worker<Server>()(
         saveChild: (id, profile) => library(id).saveChild(id, profile),
         library,
         uploads,
+        imports,
         adults: Effect.suspend(() => call(auth().listAdults())),
         audit: Effect.suspend(() => call(auth().listAudit())),
         assignHousehold: (actor, email, householdId) =>
@@ -199,6 +221,8 @@ export default class Server extends Workerd.Worker<Server>()(
           return HttpServerResponse.empty({ status: 403 });
         }
 
+        const preview = previewPath(pathname);
+        if (preview) return yield* servePreview(preview);
         const wanted = mediaPath(pathname);
         if (wanted) return yield* serveMedia(wanted);
 

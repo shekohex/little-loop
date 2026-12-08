@@ -8,7 +8,7 @@ import type { DeviceSession, Member } from "@littleloop/shared";
 import * as Effect from "effect/Effect";
 import { HttpServerRequest, HttpServerResponse } from "effect/http";
 import type { MediaBackend } from "./backend.ts";
-import { mediaKeys } from "./keys.ts";
+import { mediaKeys, stagingKeys } from "./keys.ts";
 import { resolveRange } from "./range.ts";
 
 export interface MediaPath {
@@ -30,6 +30,44 @@ export const mediaPath = (pathname: string): MediaPath | null => {
 
 const problem = (status: number, headers: Record<string, string> = {}) =>
   HttpServerResponse.empty({ status, headers: { "Cache-Control": "no-store", ...headers } });
+
+/** The picture of a link not yet imported. */
+export const previewPath = (pathname: string) =>
+  /^\/api\/media\/imports\/([A-Za-z0-9_-]+)$/.exec(pathname)?.[1] ?? null;
+
+/** For the household's parents, like the rest of their library. */
+export const makePreviewRoute = (
+  backend: MediaBackend,
+  member: Effect.Effect<Member | null, never, HttpServerRequest.HttpServerRequest>,
+) => {
+  const { bucket, jobs } = backend;
+
+  return (importId: string) =>
+    Effect.gen(function* () {
+      const request = yield* HttpServerRequest.HttpServerRequest;
+      if (request.method !== "GET") return problem(405, { Allow: "GET" });
+      const caller = yield* member;
+      if (!caller) return problem(401);
+      const { householdId } = caller;
+      if (!householdId) return problem(403);
+      const record = yield* jobs.findImport(householdId, importId);
+      if (!record?.has_preview) return problem(404);
+      const object = yield* bucket
+        .get(stagingKeys(householdId, importId).preview)
+        .pipe(Effect.orDie);
+      if (!object?.readable) return problem(404);
+      return HttpServerResponse.raw(
+        new Response(object.readable, {
+          headers: {
+            "Cache-Control": "private, no-store",
+            "Content-Type": "image/jpeg",
+            "Content-Length": String(object.size),
+            "X-Content-Type-Options": "nosniff",
+          },
+        }),
+      );
+    });
+};
 
 export const makeMediaRoute = (
   backend: MediaBackend,

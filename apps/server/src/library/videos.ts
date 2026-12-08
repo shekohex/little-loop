@@ -137,6 +137,27 @@ export const createVideo = Effect.fn("videos.create")(function* (input: {
   yield* setVideoAlbums(input.id, input.albumKeys);
 });
 
+/** A video that arrived from a link, already processed: a draft from the start. */
+export const createImported = Effect.fn("videos.createImported")(function* (input: {
+  readonly id: string;
+  readonly fileName: string;
+  readonly title: string;
+  readonly contentLanguage: ContentLanguage;
+  readonly sourceBytes: number;
+  readonly media: ProcessedMedia;
+}) {
+  const sql = yield* SqlClient.SqlClient;
+  const now = Date.now();
+  const { media } = input;
+  yield* sql`
+    insert into video (id, file_name, title, content_language, status, source_bytes,
+      stored_bytes, duration_ms, width, height, video_codec, audio_codec, created_at, updated_at)
+    values (${input.id}, ${input.fileName}, ${input.title}, ${input.contentLanguage}, 'draft',
+      ${input.sourceBytes}, ${media.storedBytes}, ${media.durationMs}, ${media.width},
+      ${media.height}, ${media.videoCodec}, ${media.audioCodec}, ${now}, ${now})
+    on conflict (id) do nothing`;
+});
+
 export const findUpload = Effect.fn("videos.findUpload")(function* (id: string) {
   const sql = yield* SqlClient.SqlClient;
   const row = yield* findRow(id);

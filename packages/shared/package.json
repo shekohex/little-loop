@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./devices": "./src/devices.ts",
     "./household": "./src/household.ts",
+    "./importing": "./src/importing.ts",
     "./library": "./src/library.ts",
     "./locale": "./src/locale.ts",
     "./server": "./src/server.ts"

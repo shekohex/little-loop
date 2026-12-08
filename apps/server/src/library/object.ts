@@ -36,6 +36,8 @@ export class HouseholdLibrary extends Workerd.DurableObject<HouseholdLibrary>()(
         video: (id: string) => run(Videos.findVideo(id)),
         createVideo: (input: Parameters<typeof Videos.createVideo>[0]) =>
           run(Videos.createVideo(input)),
+        createImported: (input: Parameters<typeof Videos.createImported>[0]) =>
+          run(Videos.createImported(input)),
         upload: (id: string) => run(Videos.findUpload(id)),
         recordPart: (id: string, partNumber: number, etag: string, size: number) =>
           run(Videos.recordPart(id, partNumber, etag, size)),

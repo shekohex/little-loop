@@ -1,12 +1,13 @@
 /**
- * The media processor's queue. A job is claimed with a lease; a processor that
- * stops saying it is alive loses the job to the next claim.
+ * The media processor's queue. A job is claimed with a token that opens that
+ * job and nothing else; a processor that stops saying it is alive loses the job
+ * to the next claim.
  */
 import type { MediaFailure } from "@littleloop/shared";
 import * as Effect from "effect/Effect";
 import { SqlClient } from "effect/sql";
 
-export type JobKind = "ingest" | "thumbnail";
+export type JobKind = "ingest" | "thumbnail" | "probe" | "download";
 export type JobState = "receiving" | "queued" | "running" | "done" | "failed";
 
 export interface JobKey {
@@ -17,6 +18,8 @@ export interface JobKey {
 
 const leaseMs = 60_000;
 const maxAttempts = 3;
+/** Added before each further try. */
+const backoffMs = 10_000;
 
 interface Row {
   readonly household_id: string;
@@ -26,7 +29,13 @@ interface Row {
   readonly source_bytes: number;
   readonly attempts: number;
   readonly lease: string | null;
+  readonly claimed_at: number | null;
 }
+
+const randomToken = () =>
+  [...crypto.getRandomValues(new Uint8Array(32))]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
 
 /** Replaces any earlier job of this kind for the video. */
 export const addJob = Effect.fn("jobs.add")(function* (
@@ -82,17 +91,24 @@ export const takeAbandoned = Effect.fn("jobs.takeAbandoned")(function* () {
 });
 
 export type Claim =
-  | { readonly type: "job"; readonly key: JobKey; readonly lease: string; readonly bytes: number }
-  /** It was tried too often. The caller marks the video as failed. */
+  | { readonly type: "job"; readonly key: JobKey; readonly token: string; readonly bytes: number }
+  /** It was tried too often. The caller settles what it was for. */
   | { readonly type: "exhausted"; readonly key: JobKey }
   | null;
 
 export const claimJob = Effect.fn("jobs.claim")(function* (kind: JobKind) {
   const sql = yield* SqlClient.SqlClient;
   const now = Date.now();
+  // One household's links are looked at and fetched one at a time, so it cannot
+  // hold up everyone else's.
+  const oneEach = kind === "probe" || kind === "download";
   const [row] = yield* sql<Row>`
-    select * from job where kind = ${kind}
-      and (state = 'queued' or (state = 'running' and deadline < ${now}))
+    select * from job as next where kind = ${kind}
+      and ((state = 'queued' and not_before <= ${now}) or (state = 'running' and deadline < ${now}))
+      and (${oneEach ? 0 : 1} = 1 or not exists (
+        select 1 from job as other where other.kind = next.kind
+          and other.household_id = next.household_id and other.video_id != next.video_id
+          and other.state = 'running' and other.deadline >= ${now}))
     order by created_at limit 1`;
   if (!row) return null;
   const key: JobKey = { householdId: row.household_id, videoId: row.video_id, kind };
@@ -100,42 +116,43 @@ export const claimJob = Effect.fn("jobs.claim")(function* (kind: JobKind) {
     and kind = ${kind}`;
   if (row.attempts >= maxAttempts) {
     yield* sql`
-      update job set state = 'failed', lease = null, failure = 'internal', updated_at = ${now}
+      update job set state = 'failed', lease = null, failure = coalesce(failure, 'internal'),
+        updated_at = ${now}
       where ${where}`;
     return { type: "exhausted", key } as const;
   }
-  const lease = crypto.randomUUID();
+  const token = randomToken();
   yield* sql`
-    update job set state = 'running', lease = ${lease}, deadline = ${now + leaseMs},
-      attempts = attempts + 1, updated_at = ${now}
+    update job set state = 'running', lease = ${token}, deadline = ${now + leaseMs},
+      claimed_at = ${now}, attempts = attempts + 1, updated_at = ${now}
     where ${where}`;
-  return { type: "job", key, lease, bytes: row.source_bytes } as const;
+  return { type: "job", key, token, bytes: row.source_bytes } as const;
 });
 
-/** `true` while this lease owns the job, which also extends it. */
-export const holdLease = Effect.fn("jobs.holdLease")(function* (key: JobKey, lease: string) {
+/** `null` unless this token owns the job. Holding it also extends it. */
+export const holdLease = Effect.fn("jobs.holdLease")(function* (key: JobKey, token: string) {
   const sql = yield* SqlClient.SqlClient;
-  const rows = yield* sql<Row>`
+  const [row] = yield* sql<Row>`
     update job set deadline = ${Date.now() + leaseMs}, updated_at = ${Date.now()}
     where household_id = ${key.householdId} and video_id = ${key.videoId} and kind = ${key.kind}
-      and state = 'running' and lease = ${lease}
+      and state = 'running' and lease = ${token}
     returning *`;
-  return rows.length > 0;
+  return row ? { claimedAt: row.claimed_at ?? Date.now() } : null;
 });
 
-export const finishJob = Effect.fn("jobs.finish")(function* (key: JobKey, lease: string) {
+export const finishJob = Effect.fn("jobs.finish")(function* (key: JobKey, token: string) {
   const sql = yield* SqlClient.SqlClient;
   yield* sql`
     update job set state = 'done', lease = null, deadline = null, updated_at = ${Date.now()}
     where household_id = ${key.householdId} and video_id = ${key.videoId} and kind = ${key.kind}
-      and lease = ${lease}`;
+      and lease = ${token}`;
 });
 
 /** `queued` when it will be tried again, `failed` when this was the end. */
 export const failJob = Effect.fn("jobs.fail")(function* (
   key: JobKey,
-  lease: string,
-  failure: MediaFailure,
+  token: string,
+  failure: MediaFailure | string,
   detail: string,
   retry: boolean,
 ) {
@@ -144,10 +161,11 @@ export const failJob = Effect.fn("jobs.fail")(function* (
     update job set
       state = case when ${retry ? 1 : 0} = 1 and attempts < ${maxAttempts}
         then 'queued' else 'failed' end,
+      not_before = ${Date.now()} + attempts * ${backoffMs},
       lease = null, deadline = null, failure = ${failure}, detail = ${detail},
       updated_at = ${Date.now()}
     where household_id = ${key.householdId} and video_id = ${key.videoId} and kind = ${key.kind}
-      and lease = ${lease}
+      and lease = ${token}
     returning *`;
   return rows[0]?.state ?? null;
 });
