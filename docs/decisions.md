@@ -248,13 +248,13 @@ before the body is read.
 PRD §7 asks for untrusted files to be inspected in a constrained process apart
 from the public request path. `apps/media-processor` is one image run twice:
 
-| | Coordinator (swarm service) | Decoder (plain container) |
-| --- | --- | --- |
-| User | 10001 | 10002 |
-| Network | the server, and the internet for imports | none (`network=none`) |
-| Credentials | the processor token, job tokens, optional cookies and proxy | none |
-| Does | claims jobs, moves bytes | opens, probes, joins and converts files |
-| Limits | | 2 CPUs, 2 GiB, 256 processes, read-only system, no capabilities, per-task time limit |
+|             | Coordinator (swarm service)                                 | Decoder (plain container)                                                            |
+| ----------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| User        | 10001                                                       | 10002                                                                                |
+| Network     | the server, and the internet for imports                    | none (`network=none`)                                                                |
+| Credentials | the processor token, job tokens, optional cookies and proxy | none                                                                                 |
+| Does        | claims jobs, moves bytes                                    | opens, probes, joins and converts files                                              |
+| Limits      |                                                             | 2 CPUs, 2 GiB, 256 processes, read-only system, no capabilities, per-task time limit |
 
 - The decoder is a plain container because Swarm cannot give a service no network
   and these limits together. It shares a volume with the coordinator, so both
@@ -371,11 +371,11 @@ had. The log line `step worked` names it (`provider`), and the import records it
 
 As of 2026-12-08, from the development network (this moves often):
 
-| Source | Worked | Did not |
-| --- | --- | --- |
-| YouTube | Kids (1080p); HLS (`visionos-hls`) for videos Kids does not show; 360p from Android and mobile web | iOS and TV Simply give only the start without a token; Android has no adaptive addresses; TV asks to reload; web has no addresses (SABR only); embedded says unavailable |
-| Instagram | embed | media interface wants a login; web query is rate limited |
-| Facebook | page, HD | |
+| Source    | Worked                                                                                             | Did not                                                                                                                                                                  |
+| --------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| YouTube   | Kids (1080p); HLS (`visionos-hls`) for videos Kids does not show; 360p from Android and mobile web | iOS and TV Simply give only the start without a token; Android has no adaptive addresses; TV asks to reload; web has no addresses (SABR only); embedded says unavailable |
+| Instagram | embed                                                                                              | media interface wants a login; web query is rate limited                                                                                                                 |
+| Facebook  | page, HD                                                                                           |                                                                                                                                                                          |
 
 `YT_STEPS` (comma separated step names without `youtube-`) restricts and reorders
 YouTube's ways, to adapt without a new build.
