@@ -3,14 +3,15 @@ import type { Import } from "@littleloop/shared";
 import { colors, radii, spacing } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { useRef, useState } from "react";
+import { StyleSheet, View } from "react-native";
 import { useMember } from "../../../account/Guard.tsx";
 import { ApiError, api } from "../../../api";
 import { previewPath, privateSource } from "../../../api/media";
 import { Button } from "../../../components/Button.tsx";
 import { Icon } from "../../../components/Icon.tsx";
 import { Illustrated } from "../../../components/Illustrated.tsx";
+import { ImportSteps } from "../../../components/ImportSteps.tsx";
 import { Page } from "../../../components/Page.tsx";
 import { SourceRow } from "../../../components/SourceRow.tsx";
 import { Loading, Problem, Unreachable } from "../../../components/Status.tsx";
@@ -21,9 +22,11 @@ import {
   useSourceName,
   useStageName,
 } from "../../../importing/words.ts";
-import { art } from "../../../media/artwork.ts";
 import { duration } from "../../../media/format.ts";
 import { useBack, useLoad } from "../../../media/useLoad.ts";
+import { Celebration } from "../../../motion/Celebration.tsx";
+import { ProgressBar } from "../../../motion/ProgressBar.tsx";
+import { Sprite } from "../../../sprites/Sprite.tsx";
 
 /** Screen 11: what the link holds, as far as the site says. */
 function Preview({ entry }: { entry: Import }) {
@@ -74,12 +77,7 @@ function Failure({ entry }: { entry: Import }) {
           {entry.title ?? sourceName(entry.source)}
         </Txt>
       )}
-      <Image
-        source={art(entry.failure === "unavailable" ? "video-unavailable" : "import-failed")}
-        style={styles.art}
-        contentFit="contain"
-        alt=""
-      />
+      <Sprite slot="error.generic" size={180} style={styles.art} />
       <View role="alert" style={styles.failure}>
         <View style={styles.line}>
           <Icon name="alert" color={colors.alertCoral} />
@@ -108,20 +106,10 @@ function Working({ entry }: { entry: Import }) {
           )
         }
       />
-      {entry.state === "downloading" && entry.progress !== null ? (
-        <View
-          role="progressbar"
-          aria-label={stage}
-          aria-valuenow={percent}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          style={styles.track}
-        >
-          <View style={[styles.done, { width: `${percent}%` }]} />
-        </View>
-      ) : (
-        <ActivityIndicator size="large" color={colors.brandPlum} />
+      {entry.state === "downloading" && entry.progress !== null && (
+        <ProgressBar percent={percent} label={stage} />
       )}
+      <ImportSteps state={entry.state} />
       {entry.title && (
         <Txt weight="label" numberOfLines={2} style={styles.centred}>
           {entry.title}
@@ -140,6 +128,8 @@ export default function ImportStatus() {
   const { t } = useLingui();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  /** It was under way while this screen watched, so finishing is news. */
+  const watched = useRef(false);
   const {
     data: entry,
     error,
@@ -160,6 +150,8 @@ export default function ImportStatus() {
     }
     return error ? <Unreachable onRetry={reload} /> : <Loading />;
   }
+
+  if (isMoving(entry)) watched.current = true;
 
   const act = async (work: () => Promise<Import>) => {
     setBusy(true);
@@ -278,13 +270,16 @@ export default function ImportStatus() {
       {isMoving(entry) && <Working entry={entry} />}
       {entry.state === "failed" && <Failure entry={entry} />}
       {entry.state === "draft" && (
-        <Illustrated
-          picture="mascot-elephant-proud"
-          title={<Trans>Saved as draft</Trans>}
-          detail={
-            <Trans>Your child sees it only after you review it and publish it to an album.</Trans>
-          }
-        />
+        <>
+          <Illustrated
+            art={watched.current ? <Celebration /> : <Sprite slot="parent.done" size={180} />}
+            title={<Trans>Saved as draft</Trans>}
+            detail={
+              <Trans>Your child sees it only after you review it and publish it to an album.</Trans>
+            }
+          />
+          {watched.current && <ImportSteps state="draft" />}
+        </>
       )}
     </Page>
   );
@@ -329,13 +324,6 @@ const styles = StyleSheet.create({
   },
   line: { flexDirection: "row", alignItems: "center", gap: spacing.m },
   grow: { flex: 1 },
-  art: { alignSelf: "center", width: 180, height: 150 },
+  art: { alignSelf: "center" },
   centred: { textAlign: "center" },
-  track: {
-    height: 14,
-    overflow: "hidden",
-    borderRadius: 7,
-    backgroundColor: colors.surfaceSand,
-  },
-  done: { height: 14, backgroundColor: colors.brandPlum },
 });

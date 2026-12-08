@@ -20,6 +20,7 @@ import { hasMedia } from "../../../../components/VideoThumb.tsx";
 import { type Frames, openFrames, type Still } from "../../../../frames/frames";
 import { duration } from "../../../../media/format.ts";
 import { useBack, useLoad } from "../../../../media/useLoad.ts";
+import { Tick } from "../../../../motion/Tick.tsx";
 import { pickPicture } from "../../../../upload/source";
 
 /** Spread across the video, away from the very start and end. */
@@ -226,9 +227,12 @@ export default function Thumbnail() {
         </Txt>
         {state === "saving" && <ActivityIndicator color={colors.brandPlum} />}
         {state === "saved" && (
-          <Txt role="status" weight="label" style={styles.saved}>
-            <Trans>Thumbnail updated</Trans>
-          </Txt>
+          <View style={styles.done}>
+            <Tick />
+            <Txt role="status" weight="label" style={styles.saved}>
+              <Trans>Thumbnail updated</Trans>
+            </Txt>
+          </View>
         )}
         {problem && <Problem>{problem}</Problem>}
       </View>
@@ -277,6 +281,7 @@ const styles = StyleSheet.create({
   selected: { borderColor: colors.brandPlum },
   fill: { width: "100%", height: "100%" },
   centred: { textAlign: "center" },
+  done: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: spacing.s },
   saved: {
     alignSelf: "center",
     paddingHorizontal: spacing.l,

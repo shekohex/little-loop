@@ -16,15 +16,8 @@ import {
 } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useChildFeed } from "../../child/useChildFeed.ts";
 import { AlbumCard, allVideos } from "../../components/AlbumCard.tsx";
 import { Button } from "../../components/Button.tsx";
@@ -34,7 +27,9 @@ import { RoundButton } from "../../components/RoundButton.tsx";
 import { Screen } from "../../components/Screen.tsx";
 import { Txt } from "../../components/Txt.tsx";
 import { primeStage } from "../../feed/stage";
-import { art } from "../../media/artwork.ts";
+import { Arrival } from "../../motion/Arrival.tsx";
+import { useMotion } from "../../motion/MotionProvider.tsx";
+import { Sprite } from "../../sprites/Sprite.tsx";
 
 const rowsOf = (albums: ReadonlyArray<Album>, columns: number) =>
   Array.from({ length: Math.ceil(albums.length / columns) }, (_, row) =>
@@ -74,13 +69,28 @@ export default function AlbumPicker() {
       ]
     : [];
 
+  const { mascot, celebrations, haptic } = useMotion();
+  const [opening, setOpening] = useState(false);
+  const later = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(later.current), []);
+
   const open = (key: string) => {
+    if (opening) return;
     // From the tap itself, so the first video may start with sound.
     primeStage();
-    router.push({ pathname: "/watch/[key]", params: { key } });
+    haptic("tap");
+    const go = () => router.push({ pathname: "/watch/[key]", params: { key } });
+    if (!mascot && !celebrations) return go();
+    setOpening(true);
+    later.current = setTimeout(() => {
+      setOpening(false);
+      go();
+    }, 800);
   };
-  const card = (album: Album) => (
-    <AlbumCard key={album.key} album={album} tile={grid} onPress={() => open(album.key)} />
+  const card = (album: Album, order: number) => (
+    <Arrival key={album.key} order={order} style={grid && styles.cell}>
+      <AlbumCard album={album} tile={grid} onPress={() => open(album.key)} />
+    </Arrival>
   );
   // A phone on its side fits three across; a big screen only once there are many.
   const short = height < 500;
@@ -119,7 +129,7 @@ export default function AlbumPicker() {
       {downloadedOnly && (
         // Screen 07: what can still be watched, and no wall in the way.
         <View style={styles.offline} role="status">
-          <Image source={art("offline-saved")} style={styles.offlineArt} alt="" />
+          <Sprite slot="offline" size={64} />
           <Txt audience="child" size="childLabel" weight="label" style={styles.offlineText}>
             <Trans>No connection. These videos are on this device.</Trans>
           </Txt>
@@ -129,7 +139,7 @@ export default function AlbumPicker() {
 
       {state === "loading" ? (
         <View style={styles.waiting}>
-          <ActivityIndicator size="large" color={colors.brandPlum} aria-label={t`Loading`} />
+          <Sprite slot="loading" size={160} label={t`Loading`} />
         </View>
       ) : state ? (
         <ChildNotice
@@ -158,9 +168,9 @@ export default function AlbumPicker() {
         />
       ) : grid ? (
         <ScrollView contentContainerStyle={styles.grid}>
-          {rows.map((row) => (
+          {rows.map((row, line) => (
             <View key={row[0]?.key} style={[styles.gridRow, { height: rowHeight }]}>
-              {row.map(card)}
+              {row.map((album, place) => card(album, line * columns + place))}
               {Array.from({ length: columns - row.length }, (_, spare) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: empty cells have only a position
                 <View key={spare} style={styles.spare} />
@@ -170,6 +180,19 @@ export default function AlbumPicker() {
         </ScrollView>
       ) : (
         <ScrollView contentContainerStyle={styles.list}>{albums.map(card)}</ScrollView>
+      )}
+
+      {opening && (
+        <View style={styles.opening} pointerEvents="none">
+          {celebrations && (
+            <Sprite
+              slot="confetti.burst"
+              size={Math.min(width, height, 480)}
+              style={styles.burst}
+            />
+          )}
+          <Sprite slot="album.open" size={200} />
+        </View>
       )}
     </Screen>
   );
@@ -216,11 +239,22 @@ const styles = StyleSheet.create({
     borderRadius: radii.card,
     backgroundColor: "#A5F3D366",
   },
-  offlineArt: { width: 64, height: 56 },
   offlineText: { flex: 1 },
   waiting: { flex: 1, alignItems: "center", justifyContent: "center" },
   list: { paddingHorizontal: spacing.l, paddingBottom: spacing.l, gap: spacing.l },
   grid: { padding: spacing.xl, gap: spacing.l },
   gridRow: { flexDirection: "row", gap: spacing.l },
   spare: { flex: 1 },
+  cell: { flex: 1 },
+  opening: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#FFF9F0B3",
+  },
+  burst: { position: "absolute" },
 });

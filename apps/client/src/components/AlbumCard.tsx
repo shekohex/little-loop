@@ -1,10 +1,11 @@
 import type { Album } from "@littleloop/shared";
 import { colors, radii, spacing, touchTarget } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useLocale } from "../locale/LocaleProvider.tsx";
 import { albumArt, art } from "../media/artwork.ts";
 import { albumLabel } from "../media/format.ts";
+import { Squishy } from "../motion/Squishy.tsx";
 import { Icon } from "./Icon.tsx";
 import { Txt } from "./Txt.tsx";
 
@@ -59,15 +60,12 @@ export function AlbumCard({
   const label = albumLabel(album, locale);
 
   return (
-    <Pressable
+    <Squishy
       role="button"
       aria-label={label}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.card,
-        tile ? styles.tile : styles.row,
-        { backgroundColor: look.surface, opacity: pressed ? 0.85 : 1 },
-      ]}
+      outer={tile && styles.fill}
+      style={[styles.card, tile ? styles.tile : styles.row, { backgroundColor: look.surface }]}
     >
       <Image
         source={everything ? art("awake-elephant") : albumArt(album.artwork)}
@@ -87,7 +85,7 @@ export function AlbumCard({
         </Txt>
         <Icon name={isRtl ? "chevronLeft" : "chevronRight"} size={28} color={look.ink} />
       </View>
-    </Pressable>
+    </Squishy>
   );
 }
 
@@ -95,6 +93,7 @@ const styles = StyleSheet.create({
   card: { borderRadius: radii.illustratedTile, overflow: "hidden", minHeight: touchTarget.child },
   row: { flexDirection: "row", alignItems: "center", height: 124, paddingHorizontal: spacing.m },
   tile: { flex: 1, padding: spacing.l },
+  fill: { flex: 1 },
   rowArt: { width: 140, height: 116 },
   tileArt: { flex: 1, width: "100%", minHeight: 0 },
   caption: {

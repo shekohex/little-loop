@@ -1,4 +1,4 @@
-import { Plural, Trans } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import type { AlbumDetail, Video } from "@littleloop/shared";
 import { colors, radii, spacing, touchTarget } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
@@ -20,6 +20,7 @@ import { useLocale } from "../../../../locale/LocaleProvider.tsx";
 import { albumArt } from "../../../../media/artwork.ts";
 import { albumLabel, videoTitle } from "../../../../media/format.ts";
 import { useBack, useLoad } from "../../../../media/useLoad.ts";
+import { useToast } from "../../../../motion/Toast.tsx";
 
 /** Screen 27: the order a child will see, and what belongs in the album. */
 export default function ArrangeAlbum() {
@@ -28,6 +29,8 @@ export default function ArrangeAlbum() {
   const householdId = household?.id ?? "";
   const router = useRouter();
   const back = useBack("/collections");
+  const { t } = useLingui();
+  const toast = useToast();
   const { locale, isRtl } = useLocale();
   const { data, error, reload, setData } = useLoad(() => api.album(householdId, key));
   /** The order being arranged, until it is saved. */
@@ -57,6 +60,7 @@ export default function ArrangeAlbum() {
         ),
       );
       setState("saved");
+      toast(t`Order saved`);
     } catch {
       // The album changed elsewhere: show what is there now.
       setOrder(null);

@@ -2,7 +2,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { colors, spacing } from "@littleloop/ui-tokens";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useChildFeed } from "../../../child/useChildFeed.ts";
 import { allVideos } from "../../../components/AlbumCard.tsx";
@@ -11,6 +11,7 @@ import { ChildNotice } from "../../../components/ChildNotice.tsx";
 import { RoundButton } from "../../../components/RoundButton.tsx";
 import { Feed } from "../../../feed/Feed.tsx";
 import { useLocale } from "../../../locale/LocaleProvider.tsx";
+import { Sprite } from "../../../sprites/Sprite.tsx";
 
 export default function Watch() {
   const { key } = useLocalSearchParams<{ key: string }>();
@@ -46,7 +47,7 @@ export default function Watch() {
         </ChildNotice>
       ) : (
         <View style={styles.waiting}>
-          <ActivityIndicator size="large" color={colors.brandPlum} aria-label={t`Loading`} />
+          <Sprite slot="loading" size={160} label={t`Loading`} />
         </View>
       )}
     </SafeAreaView>

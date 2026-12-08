@@ -1,7 +1,8 @@
 import { colors } from "@littleloop/ui-tokens";
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, StyleSheet } from "react-native";
+import { KeyboardAvoidingView, Platform, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Arrival } from "../motion/Arrival.tsx";
 
 /**
  * The cream page every screen sits on, held to a readable width. An app drawn
@@ -12,7 +13,8 @@ export function Screen({ children, maxWidth = 480 }: { children: ReactNode; maxW
   return (
     <SafeAreaView style={styles.page}>
       <KeyboardAvoidingView behavior="padding" style={[styles.column, { maxWidth }]}>
-        {children}
+        {/* The web's stack swaps screens at once, so each page arrives by itself. */}
+        {Platform.OS === "web" ? <Arrival style={styles.column}>{children}</Arrival> : children}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

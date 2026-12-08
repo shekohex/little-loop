@@ -3,8 +3,10 @@ import { colors, spacing } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { art } from "../media/artwork.ts";
+import { SkeletonRows } from "../motion/Skeleton.tsx";
+import { Sprite } from "../sprites/Sprite.tsx";
 import { Button } from "./Button.tsx";
 import { DefaultServer } from "./DefaultServer";
 import { Screen } from "./Screen.tsx";
@@ -14,8 +16,9 @@ export function Loading() {
   const { t } = useLingui();
   return (
     <Screen>
-      <View style={styles.centre}>
-        <ActivityIndicator size="large" color={colors.brandPlum} aria-label={t`Loading`} />
+      <View style={styles.centre} role="progressbar" aria-label={t`Loading`}>
+        <Sprite slot="loading" size={120} />
+        <SkeletonRows />
       </View>
     </Screen>
   );
@@ -25,6 +28,7 @@ export function Unreachable({ onRetry }: { onRetry: () => void }) {
   return (
     <Screen>
       <View style={styles.centre}>
+        <Sprite slot="offline" size={180} />
         <Txt role="alert" size="childLabel" style={styles.text}>
           <Trans>We couldn't reach the server. Check your connection and try again.</Trans>
         </Txt>
