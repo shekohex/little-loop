@@ -59,6 +59,11 @@ Videos can be up to 1 GiB and one hour. To see abandoned uploads being removed
 without waiting six hours, deploy `dev` with `UPLOAD_IDLE_SECONDS=90`. Under
 Metro, viewing time also offers a 1 minute limit, to try "time's up" quickly.
 
+Each household may hold 20 GiB, which an administrator can change per library on
+the dashboard, and nothing new is taken while the disk has less than 5 GiB free;
+see [docs/decisions.md](docs/decisions.md#security). Set
+`HOUSEHOLD_QUOTA_BYTES` or `DISK_FLOOR_BYTES` to change either default.
+
 Links can be imported from YouTube, Instagram and Facebook Reels. Nothing needs
 setting up. Optional, and described in
 [docs/decisions.md](docs/decisions.md#importing-links):

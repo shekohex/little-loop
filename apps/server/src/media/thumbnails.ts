@@ -7,6 +7,7 @@ import { maxThumbnailBytes, NotFound, UploadRejected } from "@littleloop/shared"
 import * as Effect from "effect/Effect";
 import type { MediaBackend } from "./backend.ts";
 import { mediaKeys } from "./keys.ts";
+import { refusedFor } from "./refusals.ts";
 
 const isImage = (bytes: Uint8Array) => {
   const ascii = (from: number, to: number) => String.fromCharCode(...bytes.subarray(from, to));
@@ -38,6 +39,13 @@ export const makeThumbnails = (backend: MediaBackend) => {
     }
     const bytes = yield* read;
     if (!isImage(bytes)) return yield* new UploadRejected({ reason: "unsupported-format" });
+
+    const refused = yield* jobs.roomFor(
+      householdId,
+      bytes.byteLength,
+      (yield* library(householdId).overview()).storageBytes,
+    );
+    if (refused) return yield* refusedFor(refused);
 
     const key = { householdId, videoId, kind: "thumbnail" } as const;
     const generation = [...crypto.getRandomValues(new Uint8Array(16))]

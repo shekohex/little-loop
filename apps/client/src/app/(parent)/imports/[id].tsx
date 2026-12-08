@@ -16,6 +16,7 @@ import { Page } from "../../../components/Page.tsx";
 import { SourceRow } from "../../../components/SourceRow.tsx";
 import { Loading, Problem, Unreachable } from "../../../components/Status.tsx";
 import { Txt } from "../../../components/Txt.tsx";
+import { useRoomText } from "../../../components/words.ts";
 import {
   isMoving,
   useImportFailure,
@@ -126,6 +127,7 @@ export default function ImportStatus() {
   const router = useRouter();
   const back = useBack("/imports");
   const { t } = useLingui();
+  const roomText = useRoomText();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   /** It was under way while this screen watched, so finishing is news. */
@@ -159,12 +161,14 @@ export default function ImportStatus() {
     try {
       setData(await work());
     } catch (cause) {
+      const reason = cause instanceof ApiError ? cause.refusal.reason : undefined;
       setProblem(
-        cause instanceof ApiError && cause.refusal.reason === "busy"
-          ? t`Several videos are already importing. Wait for one to finish.`
-          : cause instanceof ApiError && cause.status === 429
-            ? t`You've checked a lot of links. Wait a little, then try again.`
-            : t`We couldn't reach the server. Check your connection and try again.`,
+        roomText(reason) ??
+          (reason === "busy"
+            ? t`Several videos are already importing. Wait for one to finish.`
+            : cause instanceof ApiError && cause.status === 429
+              ? t`You've checked a lot of links. Wait a little, then try again.`
+              : t`We couldn't reach the server. Check your connection and try again.`),
       );
     }
     setBusy(false);

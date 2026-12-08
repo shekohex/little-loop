@@ -1,6 +1,12 @@
 /** Names for the server's states and reasons, said the way a parent would. */
 import { useLingui } from "@lingui/react/macro";
-import type { ContentLanguage, MediaFailure, VideoStatus } from "@littleloop/shared";
+import type {
+  ContentLanguage,
+  MediaFailure,
+  NoRoom,
+  TooManyUploads,
+  VideoStatus,
+} from "@littleloop/shared";
 
 export const useStatusName = () => {
   const { t } = useLingui();
@@ -40,4 +46,18 @@ export const useFailureText = () => {
   };
   return (failure: string | null | undefined) =>
     texts[(failure ?? "internal") as MediaFailure] ?? texts.internal;
+};
+
+/** Why the server has no room for more just now; `null` for any other refusal. */
+export const useRoomText = () => {
+  const { t } = useLingui();
+  const texts: Record<NoRoom["reason"] | TooManyUploads["reason"], string> = {
+    "library-full": t`Your library is full. Delete some videos, or ask the server admin for more space.`,
+    "disk-full": t`The server is nearly out of space. Ask whoever runs it to free some up.`,
+    "disk-unknown": t`The server isn't ready for new videos yet. Try again in a minute.`,
+    "uploads-busy": t`Too many videos are uploading. Wait for one to finish, or cancel it.`,
+    "jobs-busy": t`The server is still working through your videos. Try again in a little while.`,
+  };
+  return (reason: string | undefined): string | null =>
+    (reason && texts[reason as keyof typeof texts]) || null;
 };

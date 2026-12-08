@@ -68,6 +68,23 @@ export class TooManyImports extends Schema.TaggedError<TooManyImports>()(
   { httpApiStatus: 429 },
 ) {}
 
+/**
+ * There is no space for more: this household's library is full, or the server's
+ * disk is nearly so, or the server does not yet know how full its disk is.
+ */
+export class NoRoom extends Schema.TaggedError<NoRoom>()(
+  "NoRoom",
+  { reason: Schema.Literals(["library-full", "disk-full", "disk-unknown"]) },
+  { httpApiStatus: 507 },
+) {}
+
+/** The household has enough on the way; some of it has to finish first. */
+export class TooManyUploads extends Schema.TaggedError<TooManyUploads>()(
+  "TooManyUploads",
+  { reason: Schema.Literals(["uploads-busy", "jobs-busy"]) },
+  { httpApiStatus: 429 },
+) {}
+
 /** The administrator asked for something the server will not do. */
 export class AdminRefused extends Schema.TaggedError<AdminRefused>()(
   "AdminRefused",
@@ -81,6 +98,8 @@ export class AdminRefused extends Schema.TaggedError<AdminRefused>()(
       "own-account",
       "not-retryable",
       "not-ready",
+      /** The library or the disk has no space for it. */
+      "no-room",
       /** A slot still shows it. */
       "in-use",
     ]),

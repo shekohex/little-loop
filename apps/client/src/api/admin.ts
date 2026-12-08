@@ -61,6 +61,8 @@ export const adminApi = {
   renameHousehold: async (id: string, name: string) =>
     read<AdminHousehold>(await send("PATCH", household(id), { name })),
   library: async (id: string) => read<AdminLibrary>(await request(household(id))),
+  setQuota: async (id: string, bytes: number | null) =>
+    read<AdminHousehold>(await send("PUT", `${household(id)}/quota`, { bytes })),
   unpublish: async (h: string, id: string) =>
     read<Video>(await send("POST", `${video(h, id)}/unpublish`)),
   /** Without `permanent` nothing is deleted: the answer lists the affected albums. */

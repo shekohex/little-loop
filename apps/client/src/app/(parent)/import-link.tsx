@@ -13,6 +13,7 @@ import { Icon } from "../../components/Icon.tsx";
 import { Page } from "../../components/Page.tsx";
 import { Problem } from "../../components/Status.tsx";
 import { Txt } from "../../components/Txt.tsx";
+import { useRoomText } from "../../components/words.ts";
 import { stagedLink } from "../../importing/staged.ts";
 import { art } from "../../media/artwork.ts";
 import { useBack } from "../../media/useLoad.ts";
@@ -23,6 +24,7 @@ export default function ImportLink() {
   const router = useRouter();
   const back = useBack("/parent");
   const { t } = useLingui();
+  const roomText = useRoomText();
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -41,9 +43,10 @@ export default function ImportLink() {
     } catch (error) {
       setBusy(false);
       setProblem(
-        error instanceof ApiError && error.status === 429
-          ? t`You've checked a lot of links. Wait a little, then try again.`
-          : t`We couldn't reach the server. Check your connection and try again.`,
+        (error instanceof ApiError && roomText(error.refusal.reason)) ||
+          (error instanceof ApiError && error.status === 429
+            ? t`You've checked a lot of links. Wait a little, then try again.`
+            : t`We couldn't reach the server. Check your connection and try again.`),
       );
     }
   };
