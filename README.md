@@ -49,7 +49,8 @@ curl -c cookies.txt -X POST http://localhost:8788/api/auth/dev/sign-in \
 ```
 
 In a browser, run the same `fetch` from the page's console and reload. Personas:
-`admin`, `parent-a`, `parent-b`, and `unlisted`, which is refused. Its admin list
+`admin`, `parent-a`, `parent-b`, and `unlisted`, which is refused until an admin
+approves `unlisted@dev.littleloop.test`. Its admin list
 is `DEV_ADMIN_EMAILS`, `admin@dev.littleloop.test` unless you set it. See
 [docs/decisions.md](docs/decisions.md#development-sign-in) before leaving it
 running.
@@ -72,6 +73,11 @@ setting up. Optional, and described in
 | `IMPORT_COOKIES_SECRET` | Name of a Docker secret with cookies for a throwaway account  |
 | `IMPORT_PROXY_SECRET`   | Name of a Docker secret with the address of an outbound proxy |
 | `IMPORT_DEV_HOSTS`      | `dev` only: HTTPS hosts a file may also be fetched from       |
+
+The server dashboard is at `/admin`, for the addresses in `ADMIN_EMAILS` and
+those they make admins; see
+[docs/decisions.md](docs/decisions.md#server-dashboard). To try removing unused
+media without waiting an hour, deploy `dev` with `ORPHAN_GRACE_SECONDS=60`.
 
 After changing UI text: `pnpm --filter @littleloop/i18n run extract`, translate
 the new entries in `packages/i18n/src/locales/ar-EG.po`.
@@ -116,7 +122,8 @@ Two things hold state, and a backup needs both:
 - the store's Docker volume (`docker volume ls`, name contains `statedata`):
   every account, library and media file;
 - `apps/server/.alchemy/`: Alchemy's state, including generated secrets and the
-  names of the resources it owns. Without it, a deploy creates an empty volume.
+  names of the resources it owns. Without it, a deploy creates an empty volume,
+  and cookies or a proxy saved on the dashboard can no longer be read.
 
 The store keeps object metadata in extended attributes, so copy the volume with
 them. BusyBox `tar` (Alpine) drops them; GNU `tar` keeps them:

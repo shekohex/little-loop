@@ -66,10 +66,8 @@ source (`admin_from_env`, `admin_from_dashboard`), so a role granted from the
 dashboard later survives. Every change is written to `admin_audit`.
 
 - Removing an address from the list does **not** block sign-in: it stays an
-  approved adult. Blocking someone is suspension, which arrives with the
-  dashboard.
-- An env admin cannot be suspended for longer than until the next start. The
-  dashboard should refuse to try.
+  approved adult. Blocking someone is suspension, on the dashboard.
+- The dashboard refuses to suspend, remove or demote an env admin.
 - An empty list stops the deploy.
 - The `dev` stage reads `DEV_ADMIN_EMAILS` first, which its script sets to
   `admin@dev.littleloop.test`. No other stage reads that name.
@@ -79,8 +77,7 @@ dashboard later survives. Every change is written to `admin_audit`.
 Membership is `allowed_email.household_id`: one household per adult, keyed by
 email so the administrator can assign someone before they ever sign in. An
 approved adult without one creates it during setup. A second parent is assigned
-to the same household with `PUT /api/admin/adults/household` (the screen for it
-comes with the dashboard).
+to the same household from the dashboard's Users screen.
 
 Being a server admin gives no access to a household. Every household route takes
 the id in its path and answers 404 unless it is the caller's own.
@@ -384,7 +381,8 @@ YouTube's ways, to adapt without a new build.
 
 `unsupported-link`, `unsafe-link`, `unavailable`, `private`, `age-restricted`,
 `region-blocked`, `no-video`, `provider`, `network`, `timeout`, `too-large`,
-`too-long`, `format`, `storage`, `internal`. Every failure screen offers
+`too-long`, `format`, `storage`, `internal`, and `cancelled` when the server
+admin stopped it. Every failure screen offers
 uploading the file instead. `provider` means the site refused us for no reason
 about the video: it is tried three times (a minute apart when downloading), can
 be retried by the parent, and leads with the upload button. Private, age-restricted and region-blocked are only said when the
@@ -392,7 +390,8 @@ site says so; private videos are refused even to an account that can see them.
 
 ### Optional: token server, cookies, proxy
 
-All three are off by default and set when deploying.
+All three are off by default. The token server is chosen when deploying; cookies
+and the proxy can be saved on the dashboard or given as Docker secrets.
 
 - **`YT_SESSION_ENABLED=1`** runs a proof-of-origin token server beside the
   coordinator, on a network of their own with no published port, and adds the
@@ -409,8 +408,7 @@ All three are off by default and set when deploying.
   Sites ban accounts they see automating, and an account of yours or your family's
   could be locked with everything in it. The PRD rules out account-only
   extraction, so private videos stay refused; cookies are for sites that ask a
-  signed-out server to log in. Not tried with a real account. Managing them in the
-  dashboard is M6.
+  signed-out server to log in. Not tried with a real account.
 - **`IMPORT_PROXY_SECRET=<name>`** sends the importer's requests through an HTTP
   or HTTPS proxy (`http://user:password@host:port`). The coordinator still
   resolves and checks every target and asks the proxy for a tunnel to that
@@ -526,6 +524,88 @@ The Worker serves the API, auth, media and the exported web app on one origin,
 so the web session is an HTTP-only cookie with no CORS. Writes with a foreign
 `Origin` are refused, because `SameSite=Lax` still trusts sibling subdomains.
 
+## Server dashboard
+
+`/admin` in the same web app, for server admins only: overview, users,
+libraries, imports and storage, and the audit log. Every `/api/admin/*` route
+checks for an admin's session on each request: no session and a device
+credential get 401, a signed-in parent gets 403. An admin who is also a parent
+types their PIN first.
+
+### Accounts
+
+- **Approving is adding the address.** There is no request queue and no
+  invitation email. Until the first sign-in the adult shows as **invited**,
+  then **active**; **suspended** is refused until reactivated.
+- Suspending, removing and **Sign out everywhere** end every session at once,
+  and with them the child mode of that adult's own devices and any pairing code
+  they made. Devices paired with a code belong to the household and stay.
+- Removing an address also forgets the account. The household and its videos
+  stay.
+- Admins from `ADMIN_EMAILS` show as managed by env and cannot be suspended,
+  removed or demoted. Nobody can do those to their own account, so the server
+  cannot be left without an admin from the dashboard.
+- The Users screen is how a second parent joins: approve the address and choose
+  the household. **Add library** makes an empty one with a name; names are the
+  admin's labels and parents never see them. Without one, a household is listed
+  by its parents' addresses.
+
+### Libraries
+
+The admin may watch a video, unpublish it, take it out of an album, delete an
+album (videos stay) or delete a video, which erases its files after the albums
+that lose it have been shown. Publishing, editing, uploading and importing stay
+with the parents, and the design's notification bell is not built.
+
+Watching is private-media access by someone outside the household, so it is
+audited, at most once an hour for each video. Thumbnails are not.
+
+### Imports and storage
+
+- The admin may retry a failed import more freely than a parent, since cookies
+  or a proxy set meanwhile can change the answer, but not one that cannot change
+  (unsupported or unsafe link, no video, too long, too large), and 5 times at
+  most.
+- Stopping one ends it as `cancelled`; the parent sees that and may try again.
+- A stored file is unused when no video, upload or import needs it. Files
+  younger than `ORPHAN_GRACE_SECONDS` (3600) are never listed. Only the files
+  the admin picks are removed, each checked again at that moment. No record is
+  ever deleted by this.
+- Disk figures are those of the processor's work volume, on the same disk as the
+  store on one host. The processor reports them, and what it was deployed with,
+  every 15 seconds; the server keeps that in memory.
+
+### Importer settings
+
+Cookies (one `Cookie` header per site) and the proxy address can be saved,
+replaced and cleared, and never read back: the dashboard only says **Set** or
+**Not set**. They are never logged or audited.
+
+- At rest they are sealed with AES-256-GCM, under a key derived from a secret
+  Alchemy generates and keeps in its state, not in the data volume. A copy of
+  the volume alone does not reveal them; restoring without
+  `apps/server/.alchemy/` loses them.
+- They leave the server only with a job for the media processor that needs them,
+  over the internal network and its token. Whoever holds that token could read
+  them.
+- A value saved here replaces the one from a Docker secret (below).
+- The token server switch only decides whether a deployed token server is used.
+  Starting or stopping the container needs a deploy.
+
+### Audit log
+
+Every admin change, and every grant from `ADMIN_EMAILS`, records who, what, the
+target and when. The database refuses updates and deletes on that table. It can
+be filtered by admin and action and searched by target, 50 entries at a time.
+
+## When the store is down
+
+Nothing can be saved, so a request that writes answers 500 and changes nothing.
+An import the parent was about to start stays `ready`, the screen says the
+server could not be reached, and pressing **Import video** again works once the
+store is back. After a longer outage workerd gives up its lease, exits and is
+restarted by Swarm. Tried on `dev` with both a short and a long outage.
+
 ## Client
 
 - One Expo app with route groups `(child)`, `(parent)` and `(admin)`.
@@ -566,10 +646,8 @@ Written and bundled (`expo export --platform android`), never run on a device:
 
 ## Not yet
 
-Adding or suspending an approved email (until the dashboard, only addresses in
-`ADMIN_EMAILS` can sign in on a new install), the admin's view of import history
-and Android builds.
-The native player and downloads have not run on a device.
+Android builds. The native player and downloads have not run on a device. The
+dashboard is a web screen only.
 
 ## Manual checks for the user
 
@@ -587,7 +665,7 @@ client must list `https://little-loop.0iq.xyz/api/auth/callback/google`.
    continue with Google. You should be asked for a new PIN. Note whether Google
    asked for your password.
 6. Open `https://little-loop.0iq.xyz/admin`. After the PIN you should see the
-   server admin placeholder.
+   server dashboard.
 7. In another private window, sign in with a Google account that is not listed.
    You should be back on welcome with "this account isn't approved".
 8. On the iPhone, add the site to the Home Screen and repeat steps 2 to 4 inside
@@ -650,3 +728,17 @@ On <https://little-loop.0iq.xyz>:
    **معرفناش نجيب الفيديو ده**.
 3. On the iPhone, copy a link in YouTube or Instagram and paste it in the Home
    Screen app.
+
+### Server dashboard (M6)
+
+On <https://little-loop.0iq.xyz/admin>, with your `ADMIN_EMAILS` account:
+
+1. Under **المستخدمين**, approve the second parent's Google address and choose
+   your household. Sign in with it on their phone: it should show your library.
+2. Suspend that account while their app is open. Their next tap should land on
+   the welcome screen. Reactivate it.
+3. Under **المكتبات**, watch one of your videos from the dashboard.
+4. Under **الاستيراد والتخزين**, import a link as a parent and check its history
+   appears with the step that worked.
+5. Only if a site refuses your server: save that site's cookies from an account
+   made for this, and retry the import.
