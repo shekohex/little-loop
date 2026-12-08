@@ -20,11 +20,12 @@ import {
   serverVersion,
   Unauthorized,
 } from "@littleloop/shared";
-import type { Locale } from "@littleloop/shared/locale";
+import { defaultLocale, type Locale } from "@littleloop/shared/locale";
 import * as Effect from "effect/Effect";
 import { HttpServer, type HttpServerRequest } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import * as Layer from "effect/Layer";
+import type { Imports } from "./importing/imports.ts";
 import type { Library } from "./media/backend.ts";
 import type { Uploads } from "./media/uploads.ts";
 
@@ -52,6 +53,7 @@ export interface ApiBackend {
   ) => Effect.Effect<Household>;
   readonly library: (householdId: string) => Library;
   readonly uploads: Uploads;
+  readonly imports: Imports;
   readonly adults: Effect.Effect<ReadonlyArray<ListedAdult>>;
   readonly audit: Effect.Effect<ReadonlyArray<AuditEntry>>;
   readonly assignHousehold: (
@@ -250,6 +252,41 @@ export const apiLayer = (backend: ApiBackend) => {
       ),
   );
 
+  const imports = HttpApiBuilder.group(LittleLoopApi, "imports", (handlers) =>
+    handlers
+      .handle("list", ({ params }) =>
+        Effect.flatMap(ownHousehold(params.householdId), (id) => backend.imports.list(id)),
+      )
+      .handle("create", ({ params, payload }) =>
+        Effect.gen(function* () {
+          const id = yield* ownHousehold(params.householdId);
+          const { locale } = yield* CurrentMember;
+          // The draft's spoken language starts as the parent's; publishing asks again.
+          return yield* backend.imports.create(id, payload.url, locale ?? defaultLocale);
+        }),
+      )
+      .handle("read", ({ params }) =>
+        Effect.flatMap(ownHousehold(params.householdId), (id) =>
+          backend.imports.read(id, params.importId),
+        ),
+      )
+      .handle("start", ({ params }) =>
+        Effect.flatMap(ownHousehold(params.householdId), (id) =>
+          backend.imports.start(id, params.importId),
+        ),
+      )
+      .handle("retry", ({ params }) =>
+        Effect.flatMap(ownHousehold(params.householdId), (id) =>
+          backend.imports.retry(id, params.importId),
+        ),
+      )
+      .handle("discard", ({ params }) =>
+        Effect.flatMap(ownHousehold(params.householdId), (id) =>
+          backend.imports.discard(id, params.importId),
+        ),
+      ),
+  );
+
   const albums = HttpApiBuilder.group(LittleLoopApi, "albums", (handlers) =>
     handlers
       .handle("list", ({ params }) =>
@@ -319,7 +356,18 @@ export const apiLayer = (backend: ApiBackend) => {
   );
 
   return HttpApiBuilder.layer(LittleLoopApi).pipe(
-    Layer.provide([system, session, household, videos, uploads, albums, child, devices, admin]),
+    Layer.provide([
+      system,
+      session,
+      household,
+      videos,
+      uploads,
+      imports,
+      albums,
+      child,
+      devices,
+      admin,
+    ]),
     Layer.provide([authentication, deviceAuthentication]),
     Layer.provide(HttpServer.layerServices),
   );

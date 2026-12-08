@@ -60,3 +60,10 @@ export class TooManyAttempts extends Schema.TaggedError<TooManyAttempts>()(
   {},
   { httpApiStatus: 429 },
 ) {}
+
+/** The household has enough imports going; one has to finish first. */
+export class TooManyImports extends Schema.TaggedError<TooManyImports>()(
+  "TooManyImports",
+  { reason: Schema.Literals(["busy", "too-many-checks"]) },
+  { httpApiStatus: 429 },
+) {}

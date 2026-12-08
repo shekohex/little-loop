@@ -1,35 +1,60 @@
 /**
- * `/api/internal/jobs/*`, for the media processor alone. It shares a generated
- * token with the server and reaches it on the private network; anything that
- * arrived through Cloudflare is refused before the token is even looked at.
+ * `/api/internal/jobs/*`, for the media processor's coordinator alone, on the
+ * private network: anything that arrived through Cloudflare is refused before a
+ * token is looked at.
+ *
+ * Two kinds of token. The processor's own, which Alchemy generates, can only
+ * ask for work. Each job comes with a token of its own that opens that job's
+ * source and outputs and nothing else, for as long as the job is held.
  */
-import { MediaFailure, maxDurationSeconds, maxUploadBytes } from "@littleloop/shared";
+import {
+  ImportFailure,
+  MediaFailure,
+  maxDurationSeconds,
+  maxUploadBytes,
+} from "@littleloop/shared";
 import * as Effect from "effect/Effect";
 import { HttpServerRequest, HttpServerResponse } from "effect/http";
 import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
+import type { Imports } from "../importing/imports.ts";
+import { canonical, scrub } from "../importing/link.ts";
 import type { JobKey, JobKind } from "../jobs/repository.ts";
 import type { MediaBackend } from "./backend.ts";
-import { mediaKeys } from "./keys.ts";
+import { mediaKeys, stagingKeys } from "./keys.ts";
 import type { Uploads } from "./uploads.ts";
 
+const Found = Schema.Struct({
+  title: Schema.NullOr(Schema.String),
+  durationMs: Schema.NullOr(Schema.Number),
+  canonicalUrl: Schema.NullOr(Schema.String),
+  provider: Schema.String,
+  sizeBytes: Schema.NullOr(Schema.Number),
+});
+
 const Completion = Schema.Struct({
-  video: Schema.NullOr(
-    Schema.Struct({
-      durationMs: Schema.Number,
-      width: Schema.Number,
-      height: Schema.Number,
-      videoCodec: Schema.String,
-      audioCodec: Schema.NullOr(Schema.String),
-    }),
+  video: Schema.optional(
+    Schema.NullOr(
+      Schema.Struct({
+        durationMs: Schema.Number,
+        width: Schema.Number,
+        height: Schema.Number,
+        videoCodec: Schema.String,
+        audioCodec: Schema.NullOr(Schema.String),
+      }),
+    ),
   ),
+  /** What a look or a download learned. */
+  found: Schema.optional(Found),
 });
 
 const Failure = Schema.Struct({
-  failure: MediaFailure,
+  failure: Schema.Union([MediaFailure, ImportFailure]),
   detail: Schema.String,
   retry: Schema.Boolean,
 });
+
+const Heartbeat = Schema.Struct({ progress: Schema.optional(Schema.Number) });
 
 const answer = (status: number) => HttpServerResponse.empty({ status });
 
@@ -44,69 +69,124 @@ const sameSecret = (given: string, expected: string) => {
   return a.byteLength === b.byteLength && subtle.timingSafeEqual(a, b);
 };
 
-const jobKinds: ReadonlyArray<string> = ["ingest", "thumbnail"] satisfies JobKind[];
+const jobKinds: ReadonlyArray<string> = [
+  "ingest",
+  "thumbnail",
+  "probe",
+  "download",
+] satisfies JobKind[];
+
+export interface ImportBounds {
+  readonly maxBytes: number;
+  readonly maxDurationSeconds: number;
+  /** How long one look or download may take, start to end. */
+  readonly wallSeconds: number;
+}
 
 export const makeProcessorRoute = (
   backend: MediaBackend,
   uploads: Uploads,
+  imports: Imports,
+  bounds: ImportBounds,
   token: Effect.Effect<Redacted.Redacted<string>>,
 ) => {
   const { bucket, library, jobs } = backend;
 
-  /** Gives up on a video or picture: its bytes go, and the parent is told why. */
-  const settle = Effect.fn("processor.settle")(function* (key: JobKey, failure: MediaFailure) {
+  const remove = (keys: string | string[]) => bucket.delete(keys).pipe(Effect.orDie);
+
+  /** Gives up on a job's subject: its bytes go, and the parent is told why. */
+  const settle = Effect.fn("processor.settle")(function* (
+    key: JobKey,
+    failure: MediaFailure | ImportFailure,
+    imported: boolean,
+  ) {
     const keys = mediaKeys(key.householdId, key.videoId);
-    if (key.kind === "thumbnail") {
-      yield* bucket.delete(keys.image).pipe(Effect.orDie);
-      return;
+    if (key.kind === "thumbnail") return yield* remove(keys.image);
+    if (imported || key.kind !== "ingest") {
+      // Nothing of a failed import ever reaches the library.
+      yield* remove(stagingKeys(key.householdId, key.videoId).work);
+      return yield* jobs.failImport(key.householdId, key.videoId, failure);
     }
-    yield* bucket.delete([keys.source, keys.video, keys.thumbnail]).pipe(Effect.orDie);
-    yield* library(key.householdId).failProcessing(key.videoId, failure);
+    yield* remove([keys.source, keys.video, keys.thumbnail]);
+    yield* library(key.householdId).failProcessing(key.videoId, failure as MediaFailure);
   });
 
   const claim = Effect.fn("processor.claim")(function* (kind: JobKind) {
-    // The processor asking for work is also the clock for forgotten uploads.
+    // The processor asking for work is also the clock for forgotten things.
     for (const upload of yield* jobs.takeAbandoned()) {
       yield* uploads.destroy(upload.householdId, upload.videoId);
       yield* Effect.logInfo("abandoned upload removed", upload);
     }
+    yield* imports.sweep();
     const claimed = yield* jobs.claim(kind);
     if (!claimed) return answer(204);
+    const { record } = claimed;
     if (claimed.type === "exhausted") {
-      yield* settle(claimed.key, "internal");
+      yield* Effect.logWarning("media job given up", { ...claimed.key });
+      yield* settle(claimed.key, "internal", record !== null);
       return answer(204);
     }
     return HttpServerResponse.jsonUnsafe({
       ...claimed.key,
-      lease: claimed.lease,
+      token: claimed.token,
       sourceBytes: claimed.bytes,
-      limits: { maxBytes: maxUploadBytes, maxDurationSeconds },
+      limits: record
+        ? bounds
+        : { maxBytes: maxUploadBytes, maxDurationSeconds, wallSeconds: bounds.wallSeconds },
+      // Which video to look for. Only for the jobs that go and look.
+      link:
+        record && (kind === "probe" || kind === "download")
+          ? { source: record.source, ref: record.ref }
+          : null,
     });
   });
 
-  /** Everything stored for a video that was deleted while it was processed. */
+  /** Everything stored for a job whose video or import is gone. */
   const sweepIfGone = Effect.fn("processor.sweepIfGone")(function* (key: JobKey) {
+    const staged = stagingKeys(key.householdId, key.videoId);
+    const record = yield* jobs.findImport(key.householdId, key.videoId);
+    if (!record) yield* remove(staged.all);
+    if (key.kind === "probe" || key.kind === "download" || record) return;
     if (yield* library(key.householdId).video(key.videoId)) return;
-    yield* bucket.delete(mediaKeys(key.householdId, key.videoId).all).pipe(Effect.orDie);
+    yield* remove(mediaKeys(key.householdId, key.videoId).all);
   });
+
+  const size = (object: string) =>
+    bucket.head(object).pipe(
+      Effect.orDie,
+      // Sizes come from storage, not from what the processor says.
+      Effect.map((head) => head?.size ?? 0),
+    );
 
   const complete = Effect.fn("processor.complete")(function* (
     key: JobKey,
     lease: string,
     result: typeof Completion.Type,
+    imported: boolean,
   ) {
     const keys = mediaKeys(key.householdId, key.videoId);
-    // Sizes come from storage, not from what the processor says.
-    const size = (object: string) =>
-      bucket.head(object).pipe(
-        Effect.orDie,
-        Effect.map((head) => head?.size ?? 0),
-      );
-    if (key.kind === "thumbnail") {
+    const found = result.found && {
+      ...result.found,
+      title: result.found.title?.slice(0, 300) ?? null,
+      canonicalUrl: result.found.canonicalUrl && canonical(result.found.canonicalUrl),
+    };
+
+    if (key.kind === "probe") {
+      if (!found) return answer(409);
+      const preview = yield* size(stagingKeys(key.householdId, key.videoId).preview);
+      yield* jobs.probed(key, lease, found, preview > 0);
+    } else if (key.kind === "download") {
+      const bytes = yield* size(stagingKeys(key.householdId, key.videoId).source);
+      if (!found || bytes === 0) return answer(409);
+      yield* jobs.downloaded(key, lease, found, bytes);
+    } else if (key.kind === "thumbnail") {
       const bytes = yield* size(keys.customThumbnail);
       if (bytes === 0) return answer(409);
       yield* library(key.householdId).setThumbnail(key.videoId, bytes);
-      yield* bucket.delete(keys.image).pipe(Effect.orDie);
+      yield* remove(keys.image);
+      yield* jobs.finish(key, lease);
+    } else if (imported) {
+      if (!result.video || !(yield* imports.promote(key, lease, result.video))) return answer(409);
     } else {
       const video = yield* size(keys.video);
       const thumbnail = yield* size(keys.thumbnail);
@@ -115,41 +195,49 @@ export const makeProcessorRoute = (
         ...result.video,
         storedBytes: video + thumbnail,
       });
-      yield* bucket.delete(keys.source).pipe(Effect.orDie);
+      yield* remove(keys.source);
+      yield* sweepIfGone(key);
+      yield* jobs.finish(key, lease);
     }
-    yield* sweepIfGone(key);
-    yield* jobs.finish(key, lease);
     return answer(204);
   });
 
   /** Which object a job reads, and which it may write. */
-  const sourceKey = (key: JobKey) => {
-    const keys = mediaKeys(key.householdId, key.videoId);
-    return key.kind === "ingest" ? keys.source : keys.image;
+  const sourceKey = (key: JobKey, imported: boolean) => {
+    if (key.kind === "thumbnail") return mediaKeys(key.householdId, key.videoId).image;
+    if (key.kind !== "ingest") return null;
+    return imported
+      ? stagingKeys(key.householdId, key.videoId).source
+      : mediaKeys(key.householdId, key.videoId).source;
   };
-  const outputKey = (key: JobKey, name: string) => {
+  const outputKey = (key: JobKey, name: string, imported: boolean) => {
+    const staged = stagingKeys(key.householdId, key.videoId);
     const keys = mediaKeys(key.householdId, key.videoId);
+    if (key.kind === "probe") return name === "preview.jpg" ? staged.preview : null;
+    if (key.kind === "download") return name === "source" ? staged.source : null;
     if (key.kind === "thumbnail") {
       return name === "thumbnail.jpg" ? keys.customThumbnail : null;
     }
-    return name === "video.mp4" ? keys.video : name === "thumbnail.jpg" ? keys.thumbnail : null;
+    const target = imported ? staged : keys;
+    return name === "video.mp4" ? target.video : name === "thumbnail.jpg" ? target.thumbnail : null;
   };
 
   return (url: URL) =>
     Effect.gen(function* () {
       const request = yield* HttpServerRequest.HttpServerRequest;
       if (request.headers["cf-ray"] || request.headers["cf-connecting-ip"]) return answer(404);
-      const given = request.headers.authorization ?? "";
-      if (!sameSecret(given, `Bearer ${Redacted.value(yield* token)}`)) return answer(401);
+      const given = (request.headers.authorization ?? "").replace(/^Bearer /, "");
 
       if (url.pathname === "/api/internal/jobs/claim" && request.method === "POST") {
+        if (!sameSecret(given, Redacted.value(yield* token))) return answer(401);
         const kind = url.searchParams.get("kind") ?? "";
         return jobKinds.includes(kind) ? yield* claim(kind as JobKind) : answer(404);
       }
 
-      const match = /^\/api\/internal\/jobs\/(ingest|thumbnail)\/([\w-]+)\/([\w-]+)\/(.+)$/.exec(
-        url.pathname,
-      );
+      const match =
+        /^\/api\/internal\/jobs\/(ingest|thumbnail|probe|download)\/([\w-]+)\/([\w-]+)\/(.+)$/.exec(
+          url.pathname,
+        );
       if (!match) return answer(404);
       const [, kind, householdId, videoId, action] = match as unknown as [
         string,
@@ -159,37 +247,61 @@ export const makeProcessorRoute = (
         string,
       ];
       const key: JobKey = { kind, householdId, videoId };
-      const lease = url.searchParams.get("lease") ?? "";
-      // A processor that lost the job, or whose video was deleted, gets nothing.
-      if (!(yield* jobs.holdLease(key, lease))) {
+
+      const progress =
+        action === "heartbeat"
+          ? yield* request.json.pipe(
+              Effect.flatMap(Schema.decodeUnknownEffect(Heartbeat)),
+              Effect.map((body) => body.progress ?? null),
+              Effect.orElseSucceed(() => null),
+            )
+          : null;
+      // Without this job's token, or once the job was taken away: nothing.
+      const held = given ? yield* jobs.holdLease(key, given, progress) : null;
+      if (!held) {
         yield* sweepIfGone(key);
         return answer(409);
       }
+      const imported = (yield* jobs.findImport(householdId, videoId)) !== null;
 
-      if (action === "heartbeat") return answer(204);
-      if (action === "source") {
-        const object = yield* bucket.get(sourceKey(key)).pipe(Effect.orDie);
+      if (action === "heartbeat") {
+        const late = Date.now() - held.claimedAt > (bounds.wallSeconds + 60) * 1000;
+        // The coordinator stops itself; this is for one that did not.
+        if (late && (kind === "probe" || kind === "download")) {
+          yield* jobs.fail(key, given, "timeout", "ran past its time", false);
+          yield* settle(key, "timeout", true);
+          return answer(409);
+        }
+        return answer(204);
+      }
+      if (action === "source" && request.method === "GET") {
+        const source = sourceKey(key, imported);
+        const object = source ? yield* bucket.get(source).pipe(Effect.orDie) : null;
         if (!object?.readable) return answer(404);
         return HttpServerResponse.raw(
           new Response(object.readable, { headers: { "Content-Length": String(object.size) } }),
         );
       }
       if (action.startsWith("outputs/") && request.method === "PUT") {
-        const target = outputKey(key, action.slice("outputs/".length));
+        const target = outputKey(key, action.slice("outputs/".length), imported);
         const body = (request.source as Request).body;
+        const length = Number(request.headers["content-length"] ?? Number.NaN);
         if (!target || !body) return answer(404);
+        // A download is held to the same size here as where it was fetched.
+        if (kind === "download" && !(length <= bounds.maxBytes)) return answer(413);
         yield* bucket.put(target, body as unknown as ReadableStream).pipe(Effect.orDie);
         return answer(204);
       }
       if (action === "complete") {
         const result = yield* Schema.decodeUnknownEffect(Completion)(yield* request.json);
-        return yield* complete(key, lease, result);
+        return yield* complete(key, given, result, imported);
       }
       if (action === "fail") {
         const report = yield* Schema.decodeUnknownEffect(Failure)(yield* request.json);
-        const state = yield* jobs.fail(key, lease, report.failure, report.detail, report.retry);
-        yield* Effect.logWarning("media job failed", { ...key, ...report, state });
-        if (state === "failed") yield* settle(key, report.failure);
+        const detail = scrub(report.detail);
+        const state = yield* jobs.fail(key, given, report.failure, detail, report.retry);
+        yield* Effect.logWarning("media job failed", { ...key, ...report, detail, state });
+        if (state === "failed") yield* settle(key, report.failure, imported);
         return answer(204);
       }
       return answer(404);
