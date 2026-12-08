@@ -140,6 +140,12 @@ export default function AddVideo() {
           </Txt>
         )}
         {refused && <Problem>{failureText(refused)}</Problem>}
+        <Button
+          look="quiet"
+          label={<Trans>Or import from a link</Trans>}
+          icon={(color) => <Icon name="link" color={color} />}
+          onPress={() => router.push("/import-link")}
+        />
       </View>
 
       <Field label={t`Video name`} value={title} onChange={setTitle} maxLength={titleMaxLength} />

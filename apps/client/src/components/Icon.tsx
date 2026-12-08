@@ -4,6 +4,12 @@ import Svg, { Circle, Line, Path, Rect } from "react-native-svg";
 // Lucide 0.544.0 (ISC, see LICENSE-Lucide.txt).
 const shapes = {
   check: <Path d="M20 6 9 17l-5-5" />,
+  link: (
+    <>
+      <Path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+      <Path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+    </>
+  ),
   backspace: (
     <>
       <Path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z" />

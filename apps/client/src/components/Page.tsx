@@ -40,6 +40,7 @@ export function Page({
   onBack,
   children,
   footer,
+  tabs,
 }: {
   title?: ReactNode;
   step?: Step;
@@ -47,6 +48,8 @@ export function Page({
   children: ReactNode;
   /** Held at the bottom. */
   footer?: ReactNode;
+  /** The parent's navigation, below the scrolling part. */
+  tabs?: ReactNode;
 }) {
   const { t } = useLingui();
   const { isRtl } = useLocale();
@@ -70,6 +73,7 @@ export function Page({
         {children}
         {footer && <View style={styles.footer}>{footer}</View>}
       </ScrollView>
+      {tabs}
     </Screen>
   );
 }

@@ -173,6 +173,12 @@ export default function Library() {
           icon={(color) => <Icon name="plus" color={color} />}
           onPress={() => router.push("/add-video")}
         />
+        <Button
+          look="quiet"
+          label={<Trans>Import status</Trans>}
+          icon={(color) => <Icon name="download" color={color} />}
+          onPress={() => router.push("/imports")}
+        />
       </ScrollView>
       <ParentTabs current="library" />
     </Screen>
