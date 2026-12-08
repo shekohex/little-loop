@@ -49,15 +49,31 @@ export const useSheet = (slot: SpriteSlot) =>
 const complete = (kept: KeptSprites) =>
   Object.values(kept.manifest.slots).every((entry) => kept.atlases.has(entry.atlas));
 
+let reading: Promise<void> | null = null;
+
+const read = async () => {
+  if (shown) return;
+  const mine = generation;
+  const kept = await spriteCache.load();
+  if (mine === generation && !shown && kept) show(kept);
+};
+
+/** Shows what was kept last time, which needs no connection. */
+export const showKeptSprites = () => {
+  reading ??= read()
+    // Unreadable: the bundled pack stands in until the server is asked.
+    .catch(() => {})
+    .finally(() => {
+      reading = null;
+    });
+  return reading;
+};
+
 let working: Promise<void> | null = null;
 
 const update = async (base: SpriteBase) => {
   const mine = generation;
-  if (!shown) {
-    const kept = await spriteCache.load();
-    if (mine !== generation) return;
-    if (kept) show(kept);
-  }
+  await showKeptSprites();
   const response = await request(`${base}/manifest`);
   if (!response.ok) return;
   const manifest = (await response.json()) as SpriteManifest;
