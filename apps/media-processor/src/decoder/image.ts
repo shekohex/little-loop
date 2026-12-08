@@ -4,7 +4,7 @@
  */
 import { join } from "node:path";
 import sharp from "sharp";
-import type { TaskResult } from "./protocol.ts";
+import type { TaskResult } from "../protocol.ts";
 
 const accepted = new Set(["jpeg", "png", "webp"]);
 

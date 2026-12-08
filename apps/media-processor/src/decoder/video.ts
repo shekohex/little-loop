@@ -27,7 +27,7 @@ import {
   WEBM,
 } from "mediabunny";
 import sharp from "sharp";
-import type { Job, TaskResult } from "./protocol.ts";
+import type { Task, TaskResult } from "../protocol.ts";
 
 /** Anything larger is scaled down: phones gain nothing and may stutter. */
 const longestSide = 1920;
@@ -68,7 +68,7 @@ const stillAt = async (input: Input, seconds: number) => {
   }
 };
 
-const convert = async (directory: string, limits: Job["limits"]): Promise<TaskResult> => {
+const convert = async (directory: string, limits: Task["limits"]): Promise<TaskResult> => {
   const source = join(directory, "source");
   const target = join(directory, "video.mp4");
   const input = open(source);
@@ -169,7 +169,7 @@ const convert = async (directory: string, limits: Job["limits"]): Promise<TaskRe
   };
 };
 
-export const processVideo = async (directory: string, limits: Job["limits"]) => {
+export const processVideo = async (directory: string, limits: Task["limits"]) => {
   try {
     return await convert(directory, limits);
   } catch (error) {
