@@ -1,5 +1,6 @@
 /** The dashboard's words for the server's states, actions and refusals. */
 import { useLingui } from "@lingui/react/macro";
+import { formattingLocale } from "@littleloop/i18n";
 import type { AdultStatus, AuditEntry } from "@littleloop/shared";
 import { ApiError } from "../../api";
 import { useLocale } from "../../locale/LocaleProvider.tsx";
@@ -10,7 +11,7 @@ export const ltr = (text: string) => `⁦${text}⁩`;
 export const useWhen = () => {
   const { locale } = useLocale();
   return (at: number) =>
-    new Date(at).toLocaleString(locale === "ar-EG" ? "ar-EG-u-nu-latn" : "en-GB", {
+    new Date(at).toLocaleString(formattingLocale[locale], {
       day: "numeric",
       month: "short",
       hour: "numeric",

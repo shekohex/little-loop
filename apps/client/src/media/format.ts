@@ -1,4 +1,4 @@
-import type { Locale } from "@littleloop/i18n";
+import { formattingLocale, type Locale } from "@littleloop/i18n";
 
 interface Labelled {
   readonly key?: string;
@@ -43,7 +43,7 @@ export const bytes = (count: number) => {
 };
 
 export const date = (at: number, locale: Locale) =>
-  new Date(at).toLocaleDateString(locale === "ar-EG" ? "ar-EG-u-nu-latn" : "en-GB", {
+  new Date(at).toLocaleDateString(formattingLocale[locale], {
     day: "numeric",
     month: "short",
     year: "numeric",
