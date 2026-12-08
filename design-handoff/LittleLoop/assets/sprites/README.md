@@ -1,10 +1,32 @@
-# LittleLoop sprite animation spike
+# LittleLoop sprite animations
+
+## LittleLoop Classic
+
+The default pack ships 14 slots. Use the [pack directory](packs/littleloop-classic/pack.json) for the bundled fallback and the [ZIP](packs/littleloop-classic-v1.zip) for upload. The [pack format](PACK-FORMAT.md) describes the archive and playback.
+
+From the repository root, rebuild the pack using the workspace's Sharp dependency and the `zip` command.
+
+```sh
+node design-handoff/LittleLoop/assets/sprites/tools/build-sprites.mjs
+```
+
+Open the [animated WebPs](preview/littleloop-classic/) individually or serve the review page from the repository root.
+
+```sh
+python3 -m http.server 8765 --bind 127.0.0.1 --directory design-handoff/LittleLoop/assets/sprites
+```
+
+Visit `http://127.0.0.1:8765/preview/review.html`. The page plays the actual atlas cells and lets you replay each action or select its motion-off frame. The loading chick displays at 96 px. See the [browser screenshot](preview/review.png) for the full gallery.
+
+The build reports horizontal and vertical registration error against the intended position in 512 px cells. The hop's airtime is intentional. The nuzzle registers the elephant's mint feet, and the confetti measures both axes of its centre because it has no baseline.
+
+## Animation spike
 
 **Use spritesheets for short, fixed mascot actions. Use a rig or reusable puppet to produce a series of stories.** The blink and yawn came closest to app-ready. The 24-frame story reads as a three-beat animatic, with visible changes in the chick’s scale and the elephant’s stride.
 
 ## Watch
 
-Open the animated WebPs directly in a browser. Reload a one-shot preview to replay it. The [browser screenshot](preview/review.png) shows the assets at a common display size.
+Open the animated WebPs directly in a browser. Reload a one-shot preview to replay it.
 
 | Animation | Playback | Atlas |
 | --- | --- | ---: |
@@ -23,7 +45,7 @@ Open the animated WebPs directly in a browser. Reload a one-shot preview to repl
 Run from the repo root after installing the workspace dependencies. The Node script uses the existing Sharp dependency in the media processor.
 
 ```sh
-node design-handoff/LittleLoop/assets/sprites/tools/build-sprites.mjs
+node design-handoff/LittleLoop/assets/sprites/tools/build-sprites.mjs --spike
 node design-handoff/LittleLoop/assets/sprites/tools/build-sprites.mjs elephant-idle-blink
 ```
 
@@ -75,4 +97,4 @@ For in-app mascot use, start with the blink and the yawn if the actions stay fix
 
 ## Verification
 
-Built the sheets from the source PNGs, decoded every animated WebP in Sharp, and opened the previews in headless WebKit with no page errors. Reviewed consecutive poses and the one-shot holds on cream. The captured browser evidence is in [review.png](preview/review.png).
+Built the spike sheets from the source PNGs, decoded every animated WebP in Sharp, and opened the previews in headless WebKit with no page errors. Reviewed consecutive poses and the one-shot holds on cream.
