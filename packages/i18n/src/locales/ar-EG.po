@@ -1935,6 +1935,10 @@ msgid "Replace"
 msgstr "استبدل"
 
 #: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "Reset"
+msgstr "رجّع الأساسي"
+
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
 msgid "Reset {name}"
 msgstr "رجّع الأساسي: {name}"
 
@@ -2716,6 +2720,10 @@ msgstr "الرقم السري بيخلّي طفلك في مساحته الآمن
 #: ../../apps/client/src/app/(admin)/admin/sprites.tsx
 msgid "Use for {slotLabel}"
 msgstr "استخدمها لـ: {slotLabel}"
+
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "Use here"
+msgstr "استخدمها هنا"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Use the automatic picture"

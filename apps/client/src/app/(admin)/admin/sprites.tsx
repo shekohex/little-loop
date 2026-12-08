@@ -114,7 +114,8 @@ function Slots({ data, onChanged }: { data: AdminSprites; onChanged: () => void 
               </Txt>
               {entry && (
                 <SmallButton
-                  label={t`Reset ${name}`}
+                  label={t`Reset`}
+                  describes={t`Reset ${name}`}
                   disabled={busy}
                   onPress={() =>
                     void run(async () => {
@@ -240,7 +241,8 @@ function Pack({
                   <Pill tone="good" label={<Trans>On</Trans>} />
                 ) : (
                   <SmallButton
-                    label={t`Use for ${slotLabel}`}
+                    label={t`Use here`}
+                    describes={t`Use for ${slotLabel}`}
                     disabled={busy}
                     onPress={() => activate([slot])}
                   />

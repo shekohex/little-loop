@@ -1935,6 +1935,10 @@ msgid "Replace"
 msgstr "Replace"
 
 #: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "Reset"
+msgstr "Reset"
+
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
 msgid "Reset {name}"
 msgstr "Reset {name}"
 
@@ -2716,6 +2720,10 @@ msgstr "Use a PIN to keep your child in their safe space."
 #: ../../apps/client/src/app/(admin)/admin/sprites.tsx
 msgid "Use for {slotLabel}"
 msgstr "Use for {slotLabel}"
+
+#: ../../apps/client/src/app/(admin)/admin/sprites.tsx
+msgid "Use here"
+msgstr "Use here"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Use the automatic picture"
