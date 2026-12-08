@@ -657,6 +657,10 @@ msgid "Import video"
 msgstr "Import video"
 
 #: ../../apps/client/src/app/(parent)/imports/index.tsx
+msgid "Imported from {source}."
+msgstr "Imported from {source}."
+
+#: ../../apps/client/src/app/(parent)/imports/index.tsx
 msgid "Imported from {source}. Review it before your child sees it."
 msgstr "Imported from {source}. Review it before your child sees it."
 
@@ -1031,6 +1035,7 @@ msgstr "Publish settings"
 msgid "Publish video"
 msgstr "Publish video"
 
+#: ../../apps/client/src/app/(parent)/imports/index.tsx
 #: ../../apps/client/src/app/(parent)/parent.tsx
 #: ../../apps/client/src/components/words.ts
 msgid "Published"

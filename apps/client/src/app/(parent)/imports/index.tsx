@@ -1,4 +1,4 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import type { Import } from "@littleloop/shared";
 import { colors, radii, spacing } from "@littleloop/ui-tokens";
 import { useRouter } from "expo-router";
@@ -27,8 +27,9 @@ const surface = (entry: Import) => {
   return entry.state === "ready" ? colors.brandButter : colors.surfaceLavender;
 };
 
-function Entry({ entry }: { entry: Import }) {
+function Entry({ entry, published }: { entry: Import; published: boolean }) {
   const router = useRouter();
+  const { t } = useLingui();
   const { isRtl } = useLocale();
   const sourceName = useSourceName();
   const stage = useStageName();
@@ -55,7 +56,7 @@ function Entry({ entry }: { entry: Import }) {
       />
       <View style={styles.grow}>
         <Txt size="childLabel" weight="heading">
-          {failed ? failure.title : stage(entry)}
+          {failed ? failure.title : published ? t`Published` : stage(entry)}
         </Txt>
         <Txt weight="label" numberOfLines={1}>
           {entry.title ?? `⁦${entry.url.replace(/^https?:\/\/(www\.)?/, "")}⁩`}
@@ -63,6 +64,8 @@ function Entry({ entry }: { entry: Import }) {
         <Txt size="supporting">
           {failed ? (
             failure.detail
+          ) : published ? (
+            <Trans>Imported from {source}.</Trans>
           ) : entry.state === "draft" ? (
             <Trans>Imported from {source}. Review it before your child sees it.</Trans>
           ) : (
@@ -81,11 +84,14 @@ export default function ImportHistory() {
   const router = useRouter();
   const back = useBack("/parent");
   const { data, error, reload } = useLoad(
-    () => api.imports(household?.id ?? ""),
-    (entries) => (entries.some(isMoving) ? 2000 : null),
+    // The videos too: an import does not know what became of its draft.
+    () => Promise.all([api.imports(household?.id ?? ""), api.videos(household?.id ?? "")]),
+    ([entries]) => (entries.some(isMoving) ? 2000 : null),
   );
 
   if (!data) return error ? <Unreachable onRetry={reload} /> : <Loading />;
+  const [entries, videos] = data;
+  const published = new Set(videos.filter((v) => v.status === "published").map((v) => v.id));
 
   return (
     <Page
@@ -100,7 +106,7 @@ export default function ImportHistory() {
         />
       }
     >
-      {data.length === 0 ? (
+      {entries.length === 0 ? (
         <Illustrated
           picture="import-link"
           title={<Trans>No links yet</Trans>}
@@ -116,8 +122,8 @@ export default function ImportHistory() {
               <Trans>Follow your recent link imports and act where needed.</Trans>
             </Txt>
           </View>
-          {data.map((entry) => (
-            <Entry key={entry.id} entry={entry} />
+          {entries.map((entry) => (
+            <Entry key={entry.id} entry={entry} published={published.has(entry.id)} />
           ))}
         </>
       )}
