@@ -58,11 +58,11 @@ msgstr "{publishedCount, plural, zero {ولا واحد منشور} one {واحد
 
 #: ../../apps/client/src/importing/words.ts
 msgid "{source} doesn't show this video where your server is."
-msgstr "{source} مش بيعرض الفيديو ده في البلد اللي السيرفر فيها."
+msgstr "الفيديو ده {source} مش بيعرضه في البلد اللي السيرفر فيها."
 
 #: ../../apps/client/src/importing/words.ts
 msgid "{source} only shows this one to grown-ups who sign in, so LittleLoop can't fetch it."
-msgstr "{source} مش بيعرض الفيديو ده غير للكبار اللي مسجلين دخول، فـ LittleLoop مش هيقدر يجيبه."
+msgstr "الفيديو ده {source} مش بيعرضه غير للكبار اللي مسجلين دخول، فـ LittleLoop مش هيقدر يجيبه."
 
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "{usedText} used, {freeText} free"
@@ -657,6 +657,10 @@ msgid "Import video"
 msgstr "استورد الفيديو"
 
 #: ../../apps/client/src/app/(parent)/imports/index.tsx
+msgid "Imported from {source}."
+msgstr "اتجاب من {source}."
+
+#: ../../apps/client/src/app/(parent)/imports/index.tsx
 msgid "Imported from {source}. Review it before your child sees it."
 msgstr "اتجاب من {source}. راجعه قبل ما طفلك يشوفه."
 
@@ -753,7 +757,7 @@ msgstr "أسد"
 
 #: ../../apps/client/src/importing/words.ts
 msgid "LittleLoop imports one video at a time from YouTube, Instagram or Facebook Reels. Check that the link opens a single video."
-msgstr "LittleLoop بيستورد فيديو واحد في المرة من يوتيوب أو إنستجرام أو ريلز فيسبوك. اتأكد إن اللينك بيفتح فيديو واحد."
+msgstr "تطبيق LittleLoop بيستورد فيديو واحد في المرة من يوتيوب أو إنستجرام أو ريلز فيسبوك. اتأكد إن اللينك بيفتح فيديو واحد."
 
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
@@ -1031,6 +1035,7 @@ msgstr "إعدادات النشر"
 msgid "Publish video"
 msgstr "انشر الفيديو"
 
+#: ../../apps/client/src/app/(parent)/imports/index.tsx
 #: ../../apps/client/src/app/(parent)/parent.tsx
 #: ../../apps/client/src/components/words.ts
 msgid "Published"
