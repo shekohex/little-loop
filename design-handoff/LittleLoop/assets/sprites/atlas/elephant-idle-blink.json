@@ -1,0 +1,86 @@
+{
+  "image": "elephant-idle-blink.webp",
+  "frameCount": 8,
+  "cellWidth": 512,
+  "cellHeight": 512,
+  "columns": 4,
+  "rows": 2,
+  "fps": 8,
+  "loop": true,
+  "holdLastFrame": false,
+  "frameDurationsMs": [
+    590,
+    125,
+    125,
+    125,
+    125,
+    125,
+    125,
+    300
+  ],
+  "drift": {
+    "sourceCellPixels": 444,
+    "sourceBoxSpanPx": {
+      "centre": 2,
+      "baseline": 0,
+      "width": 1,
+      "height": 7
+    },
+    "sourceAnchorSpanPx": {
+      "centre": 0,
+      "baseline": 0
+    },
+    "maxBaselineErrorPx": 0,
+    "maxCentreErrorPx": 1,
+    "frames": [
+      {
+        "dx": -1,
+        "dy": -8,
+        "baselineError": 0,
+        "centreError": 1
+      },
+      {
+        "dx": -1,
+        "dy": -8,
+        "baselineError": 0,
+        "centreError": 1
+      },
+      {
+        "dx": -1,
+        "dy": -8,
+        "baselineError": 0,
+        "centreError": 1
+      },
+      {
+        "dx": -1,
+        "dy": -8,
+        "baselineError": 0,
+        "centreError": 1
+      },
+      {
+        "dx": -1,
+        "dy": -8,
+        "baselineError": 0,
+        "centreError": 1
+      },
+      {
+        "dx": -1,
+        "dy": -8,
+        "baselineError": 0,
+        "centreError": 1
+      },
+      {
+        "dx": -1,
+        "dy": -8,
+        "baselineError": 0,
+        "centreError": 1
+      },
+      {
+        "dx": -1,
+        "dy": -8,
+        "baselineError": 0,
+        "centreError": 1
+      }
+    ]
+  }
+}

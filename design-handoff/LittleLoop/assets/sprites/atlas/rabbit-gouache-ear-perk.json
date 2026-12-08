@@ -1,0 +1,86 @@
+{
+  "image": "rabbit-gouache-ear-perk.webp",
+  "frameCount": 8,
+  "cellWidth": 512,
+  "cellHeight": 512,
+  "columns": 4,
+  "rows": 2,
+  "fps": 8,
+  "loop": false,
+  "holdLastFrame": true,
+  "frameDurationsMs": [
+    350,
+    125,
+    125,
+    125,
+    125,
+    125,
+    125,
+    900
+  ],
+  "drift": {
+    "sourceCellPixels": 444,
+    "sourceBoxSpanPx": {
+      "centre": 25,
+      "baseline": 1,
+      "width": 77,
+      "height": 122
+    },
+    "sourceAnchorSpanPx": {
+      "centre": 1,
+      "baseline": 1
+    },
+    "maxBaselineErrorPx": 0,
+    "maxCentreErrorPx": 1,
+    "frames": [
+      {
+        "dx": 35,
+        "dy": 34,
+        "baselineError": 0,
+        "centreError": 0
+      },
+      {
+        "dx": 34,
+        "dy": 34,
+        "baselineError": 0,
+        "centreError": 0
+      },
+      {
+        "dx": 35,
+        "dy": 34,
+        "baselineError": 0,
+        "centreError": 1
+      },
+      {
+        "dx": 35,
+        "dy": 34,
+        "baselineError": 0,
+        "centreError": 0
+      },
+      {
+        "dx": 35,
+        "dy": 33,
+        "baselineError": 0,
+        "centreError": 0
+      },
+      {
+        "dx": 35,
+        "dy": 33,
+        "baselineError": 0,
+        "centreError": 1
+      },
+      {
+        "dx": 35,
+        "dy": 33,
+        "baselineError": 0,
+        "centreError": 0
+      },
+      {
+        "dx": 35,
+        "dy": 33,
+        "baselineError": 0,
+        "centreError": 0
+      }
+    ]
+  }
+}
