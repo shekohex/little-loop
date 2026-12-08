@@ -7,7 +7,7 @@
 import { spawn } from "node:child_process";
 import { createReadStream, createWriteStream } from "node:fs";
 import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { request as httpRequest, type IncomingMessage } from "node:http";
+import { Agent, request as httpRequest, type IncomingMessage } from "node:http";
 import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { log, scrub } from "../log.ts";
@@ -29,6 +29,7 @@ const call = (
   path: string,
   token?: string,
   body?: { readonly path: string; readonly size: number } | string,
+  agent?: Agent,
 ) =>
   new Promise<IncomingMessage>((resolve, reject) => {
     const sent = httpRequest(
@@ -36,6 +37,7 @@ const call = (
         socketPath: handoffSocket,
         path,
         method,
+        ...(agent ? { agent } : {}),
         headers: {
           ...(token ? { authorization: `Bearer ${token}` } : {}),
           ...(body === undefined
@@ -62,10 +64,19 @@ const succeed = (response: IncomingMessage) => {
   if ((response.statusCode ?? 0) >= 300) throw new Error(`answered ${response.statusCode}`);
 };
 
+/**
+ * One lasting connection per kind of task. The coordinator answers no other for
+ * that kind while it is open, and a task process is not given it.
+ */
+const asking = Object.fromEntries(
+  lanes.map((lane) => [lane, new Agent({ keepAlive: true, maxSockets: 1 })]),
+) as Record<Lane, Agent>;
+
 const nextTask = async (lane: Lane) => {
-  const response = await call("GET", `/lanes/${lane}`);
+  const response = await call("GET", `/lanes/${lane}`, undefined, undefined, asking[lane]);
   if (response.statusCode !== 200) {
     response.resume();
+    if (response.statusCode !== 204) throw new Error(`asking answered ${response.statusCode}`);
     return null;
   }
   let body = "";
