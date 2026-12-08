@@ -755,13 +755,13 @@ mascot, celebrations, haptics, screen transitions. All are on and calm mode off
 until a parent changes them, under **Settings**. A paired child device can read
 them but not change them.
 
-| Switch           | Governs                                                          |
-| ---------------- | ---------------------------------------------------------------- |
-| Mascot           | every sprite except the three below                              |
-| Celebrations     | `celebrate.hop`, `parent.done`, `confetti.burst`, drawn confetti |
-| Haptics          | vibration on the PIN pad and on successes                        |
-| Transitions      | sliding between screens, staggered cards, the feed's spring      |
-| Calm mode        | all of the above off: fades and still frames                     |
+| Switch       | Governs                                                          |
+| ------------ | ---------------------------------------------------------------- |
+| Mascot       | every sprite except the three below                              |
+| Celebrations | `celebrate.hop`, `parent.done`, `confetti.burst`, drawn confetti |
+| Haptics      | vibration on the PIN pad and on successes                        |
+| Transitions  | sliding between screens, staggered cards, the feed's spring      |
+| Calm mode    | all of the above off: fades and still frames                     |
 
 - The system's reduce-motion setting wins over every switch and calm mode. It
   does not govern haptics; the haptics switch and calm mode do.
