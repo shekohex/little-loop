@@ -2,10 +2,11 @@
  * Android signs in with Google through Credential Manager: the phone shows its
  * own account sheet, and the server trades the ID token for a session.
  *
- * Where the phone cannot do that (no Play services, or this build is unknown to
- * the server's Google project), sign-in happens in the browser and comes back
- * through the App Link `/app/auth` with a one-time code. The code is only worth
- * a session together with a secret made here.
+ * Where the phone cannot do that (no Play services, or an error from Credential
+ * Manager), sign-in happens in the browser and comes back through the App Link
+ * `/app/auth` with a one-time code. The code is only worth a session together
+ * with a secret made here. A build the server's Google project does not know may
+ * be reported as a closed sheet instead, which does nothing.
  *
  * Both ways end on `/app/auth`, which reloads the account and goes back.
  */

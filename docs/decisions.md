@@ -79,9 +79,11 @@ expired and was issued within ten minutes, and its nonce is one handed out here,
 within five minutes, and never used. So a token signs in once. The account is
 bound to Google's issuer and subject, and the allowlist applies as on web.
 
-**The browser is the fallback**, for a phone without Play services, or one
-Credential Manager refuses (for example before the Android OAuth client exists).
-Closing the account sheet does not open the browser.
+**The browser is the fallback**, for a phone without Play services, or one where
+Credential Manager reports an error. Closing the account sheet does not open the
+browser. Credential Manager can report a missing Android OAuth client, or a wrong
+SHA-1, as a closed sheet; the app cannot tell the two apart, so it then stays on
+Welcome.
 
 - The app opens `/api/auth/app/start` with the SHA-256 of a secret it keeps.
 - After Google, the server swaps the browser's new session for a code that works
@@ -816,8 +818,11 @@ On <https://little-loop.0iq.xyz/admin>, with your `ADMIN_EMAILS` account:
 
 ### Android app (M7)
 
-**First, once: create the Android OAuth client.** Without it the app falls back
-to signing in with the browser.
+**First, once: create the Android OAuth client.** Do it before trying to sign in.
+Without it the button may open the browser instead, or seem to do nothing after
+you pick an account: neither could be seen without a Google account. If it still
+does nothing afterwards, check the package name and SHA-1, then
+`adb logcat | grep -i "credential manager cancellation"`.
 
 1. Open <https://console.cloud.google.com/apis/credentials> in the same project
    as the web OAuth client the server uses.
