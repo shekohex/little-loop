@@ -17,6 +17,21 @@ The MVP milestones (M0–M8, POLISH, SEC) come first. Only M8 is left.
   - Keep the name, icon and mascot art as trademarks, so the brand isn't open source.
   - Suggested license: AGPL for the server, so nobody can run a closed hosted clone. GPL or AGPL for the app.
 
+## One app, not two
+
+- One codebase, and one store listing on each platform.
+- On first launch, the device picks a role:
+  - **"I'm a grown-up."** Parent features; needs the one-time unlock.
+  - **"This is a child's device."** Free; pair it, set a PIN, and it plays. This is the existing M4 "This is a child device" welcome path.
+- The role can be changed later, behind the PIN and a parent check.
+- A parent's own phone can also hand itself to a child through child mode, as it does today.
+- There are two build flavors only:
+  - **store:** no link importer;
+  - **full/open-source:** with the importer.
+- The web/PWA build stays as it is.
+- On Play, register the listing as a **mixed audience** app in the Families program. The role choice acts as the neutral gate.
+- Splitting into separate "LittleLoop" and "LittleLoop Kids" listings is a fallback, only if store policy forces it.
+
 ## Three modes, chosen during parent onboarding and changeable in settings
 
 1. **Local (default, paid app).** Everything lives on the family's own devices, with no server and no running cost for us.
