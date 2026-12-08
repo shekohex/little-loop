@@ -35,6 +35,8 @@ import { makeMediaRoute, makePreviewRoute, mediaPath, previewPath } from "./medi
 import { makeThumbnails } from "./media/thumbnails.ts";
 import { ProcessorToken } from "./media/token.ts";
 import { makeUploads } from "./media/uploads.ts";
+import { makeSprites } from "./sprites/packs.ts";
+import { makeSpriteRoute, spritePath } from "./sprites/routes.ts";
 
 /**
  * What these answers say is private, and the Android HTTP client writes to disk
@@ -146,9 +148,21 @@ export default class Server extends Workerd.Worker<Server>()(
     const imports = makeImports(media, devHosts);
     const servePreview = makePreviewRoute(media, member);
     const settings = makeSettings(jobs, makeVault(settingsKey));
-    const processor = makeProcessorRoute(media, uploads, imports, settings, importBounds, token);
+    const sprites = makeSprites(media);
+    const serveSprites = makeSpriteRoute(media, sprites, member, device);
     const accounts: Auth = client(auth);
-    const adminRoutes = makeAdminRoutes({ member, auth: accounts, media, settings });
+    const processor = makeProcessorRoute(
+      media,
+      uploads,
+      imports,
+      settings,
+      sprites,
+      importBounds,
+      token,
+      (id, version, slots) =>
+        accounts.audit("server", "seed_sprite_pack", `${id}@${version}`, slots.join(", ")),
+    );
+    const adminRoutes = makeAdminRoutes({ member, auth: accounts, media, settings, sprites });
 
     const api = yield* HttpRouter.toHttpEffect(
       apiLayer({
@@ -178,6 +192,7 @@ export default class Server extends Workerd.Worker<Server>()(
           imports,
           storage: makeStorage(media, orphanGraceSeconds),
           settings,
+          sprites,
         },
       }),
     );
@@ -256,6 +271,8 @@ export default class Server extends Workerd.Worker<Server>()(
         if (preview) return yield* servePreview(preview);
         const wanted = mediaPath(pathname);
         if (wanted) return yield* serveMedia(wanted);
+        const sprite = spritePath(pathname);
+        if (sprite) return yield* serveSprites(sprite);
 
         return unstored(
           (yield* adminRoutes(url)) ??

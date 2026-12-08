@@ -175,6 +175,14 @@ export const apiLayer = (backend: ApiBackend) => {
       )
       .handle("overview", ({ params }) =>
         Effect.flatMap(ownHousehold(params.householdId), (id) => backend.library(id).overview()),
+      )
+      .handle("motion", ({ params }) =>
+        Effect.flatMap(ownHousehold(params.householdId), (id) => backend.library(id).motion(id)),
+      )
+      .handle("saveMotion", ({ params, payload }) =>
+        Effect.flatMap(ownHousehold(params.householdId), (id) =>
+          backend.library(id).saveMotion(id, payload),
+        ),
       ),
   );
 
@@ -329,9 +337,17 @@ export const apiLayer = (backend: ApiBackend) => {
   );
 
   const child = HttpApiBuilder.group(LittleLoopApi, "child", (handlers) =>
-    handlers.handle("feed", () =>
-      Effect.flatMap(CurrentDevice, ({ householdId }) => backend.library(householdId).childFeed()),
-    ),
+    handlers
+      .handle("feed", () =>
+        Effect.flatMap(CurrentDevice, ({ householdId }) =>
+          backend.library(householdId).childFeed(),
+        ),
+      )
+      .handle("motion", () =>
+        Effect.flatMap(CurrentDevice, ({ householdId }) =>
+          backend.library(householdId).motion(householdId),
+        ),
+      ),
   );
 
   return HttpApiBuilder.layer(LittleLoopApi).pipe(

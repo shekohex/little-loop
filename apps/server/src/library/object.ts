@@ -5,6 +5,7 @@ import type {
   ChildProfile,
   ContentLanguage,
   MediaFailure,
+  MotionSettings,
   VideoDetails,
 } from "@littleloop/shared";
 import * as Effect from "effect/Effect";
@@ -31,6 +32,9 @@ export class HouseholdLibrary extends Workerd.DurableObject<HouseholdLibrary>()(
         household: (householdId: string) => run(Repository.household(householdId)),
         saveChild: (householdId: string, profile: ChildProfile | null) =>
           run(Repository.saveChild(householdId, profile)),
+        motion: (householdId: string) => run(Repository.motion(householdId)),
+        saveMotion: (householdId: string, settings: MotionSettings) =>
+          run(Repository.saveMotion(householdId, settings)),
 
         videos: () => run(Videos.listVideos()),
         video: (id: string) => run(Videos.findVideo(id)),

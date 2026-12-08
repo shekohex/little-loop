@@ -19,6 +19,7 @@ export interface StoredObject {
 
 const parse = (key: string, bytes: number, storedAt: number): StoredObject => {
   const [householdId = "", folder, id = "", name = "", extra] = key.split("/");
+  // Sprite packs are the server's own: the dashboard's Sprites page removes them.
   const area =
     extra === undefined && name && (folder === "videos" || folder === "imports")
       ? folder === "videos"
@@ -71,6 +72,8 @@ export const makeStorage = (backend: MediaBackend, graceSeconds: number) => {
     const found: OrphanObject[] = [];
     for (const object of yield* all()) {
       if (object.storedAt > old) continue;
+      // An upload nobody finished is left over; kept atlases are not.
+      if (object.key.startsWith("sprites/atlas/")) continue;
       // An unknown household has no library to ask, and none is made for it.
       if (households.has(object.householdId) && (yield* wanted(object))) continue;
       const { key, householdId, bytes, storedAt, area } = object;

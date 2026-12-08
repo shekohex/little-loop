@@ -8,3 +8,5 @@ export * from "./importing.ts";
 export * from "./library.ts";
 export * from "./locale.ts";
 export * from "./server.ts";
+export * from "./sprite-schemas.ts";
+export * from "./sprites.ts";
