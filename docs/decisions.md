@@ -243,29 +243,41 @@ before the body is read.
   no new part for 6 hours (`UPLOAD_IDLE_SECONDS`) is removed the next time the
   processor asks for work.
 
-## Processing: a separate container that asks for work
+## Processing: a coordinator and a decoder
 
 PRD §7 asks for untrusted files to be inspected in a constrained process apart
-from the public request path, so decoding is not done in the Worker.
-`apps/media-processor` is a swarm service with no published port. It claims jobs
-from `/api/internal/jobs/*` with a token Alchemy generates; that path answers 404
-to anything that came through Cloudflare.
+from the public request path. `apps/media-processor` is one image run twice:
 
-- Job state lives in one Durable Object (`MediaJobs`). A job is leased; a
-  processor that stops sending heartbeats loses it, and three tries end it.
-- Each job runs in its own child process, as a non-root user, with limits on
-  time, memory (2 GiB) and disk (3 GiB). Alchemy's `Docker.Service` cannot set
-  container limits yet, so these are watchdogs in the processor, not cgroup
-  limits.
-- The child is not given the server token, but it runs as the same user as its
-  parent, and the container is not cut off from the network. A decoder exploit
-  could therefore read the token, which opens the job API.
+| | Coordinator (swarm service) | Decoder (plain container) |
+| --- | --- | --- |
+| User | 10001 | 10002 |
+| Network | the server, and the internet for imports | none (`network=none`) |
+| Credentials | the processor token, job tokens, optional cookies and proxy | none |
+| Does | claims jobs, moves bytes | opens, probes, joins and converts files |
+| Limits | | 2 CPUs, 2 GiB, 256 processes, read-only system, no capabilities, per-task time limit |
+
+- The decoder is a plain container because Swarm cannot give a service no network
+  and these limits together. It shares a volume with the coordinator, so both
+  must be on one node, which is the only layout the PRD asks for.
+- The one thing they share is a Unix socket. The decoder asks for a task and gets
+  a random token that opens that task's inputs and outputs only.
+- A task process runs as the decoder's user, so it can reach the socket too. Each
+  kind of task is therefore given out on one lasting connection, held by the
+  decoder's supervisor; another asker gets 409. Left over: a task process that
+  could ptrace the supervisor (the host kernel decides) could still take that
+  connection.
+- The coordinator never parses media. Sizes and names the decoder sends back are
+  bounded and checked.
+- No port is published. The coordinator asks `/api/internal/jobs/*`, which answers
+  404 to anything that came through Cloudflare. The processor token only claims
+  work; everything about a job needs that job's own token.
+- Job state lives in one Durable Object (`MediaJobs`). A job is leased for a
+  minute at a time; a processor that stops sending heartbeats loses it, and three
+  tries end it.
 - Output is H.264 and AAC in an MP4 with the index first, at most 1920 px on the
   long side, plus a JPEG still. Camera metadata (which can include location) is
   dropped. Compatible files are only rewrapped.
 - A failed video keeps no bytes, only a reason the parent can read.
-
-M5's importer can be one more job kind.
 
 ### Tools
 
@@ -307,6 +319,119 @@ Thumbnails are the automatic still, or the parent's choice: a frame taken in the
 browser or an uploaded JPEG, PNG or WebP up to 5 MB. Either is re-encoded by the
 processor before it is served. The thumbnail URL carries a version so devices
 notice a change. Android can upload a picture but not pick frames until M7.
+
+## Importing links
+
+The PRD suggests a self-hosted Cobalt service. We wrote our own importer instead,
+in Effect, inside the processor's coordinator: it adds no service, keeps one
+guard around every request, and each source is a small module behind one
+interface (`importer/source.ts`). Cobalt (AGPL) was read to learn what the sites
+answer; none of its code is here.
+
+A link is `probing`, `ready`, `queued`, `downloading`, `processing`, `draft` or
+`failed`. The parent's **Import video** is the only thing that downloads. The
+records live in `MediaJobs`; a video appears in the library only once it has been
+processed, as a private draft. Until then its files sit under staged keys
+(`<household>/imports/<id>/`), which cancelling, failing and a daily sweep remove.
+
+- Pasted links are cut down to what names the video before they are stored. Logs
+  never carry query strings, cookies or tokens.
+- The same link twice is one import while the first is under way.
+- Per household: 3 links being checked, 5 imports confirmed and unfinished, 60
+  links an hour, one download running, 5 retries of a failed one.
+- Limits: `IMPORT_MAX_BYTES` (1 GiB), `IMPORT_MAX_SECONDS` (3600) and
+  `IMPORT_WALL_SECONDS` (900 for one download).
+- A look unanswered for 5 minutes, or work untouched for an hour, fails as
+  `timeout`; a link never confirmed is forgotten after a day.
+
+### What the downloader may reach
+
+Every request, and every redirect, is checked again: HTTPS on port 443, a host the
+source names (never an IP address), and every address that name resolves to must
+be public. The connection is made to a checked address, so a name cannot answer
+differently a moment later. Loopback, private, link-local and metadata ranges are
+refused in IPv4 and IPv6. Cookies do not follow a redirect to another host.
+
+### Sources
+
+Each source tries its ways in turn until one gives a video that can really be
+had. The log line `step worked` names it (`provider`), and the import records it.
+
+- **YouTube** (`youtubei.js`): H.264 up to 1080p plus AAC, joined by the decoder,
+  asked of the iOS, Android, Kids, TV, TV Simply, web, mobile web and embedded
+  apps; then an HLS playlist; then the single 360p file. Before downloading, the
+  last two bytes of each stream are asked for, because some apps are given only
+  the beginning. Addresses that need YouTube's player script are rewritten by
+  running it in the decoder, in a bare VM under Node's permission model. The
+  script is refetched every 15 minutes and after a failure.
+- **Instagram:** the app's media interface, the public embed, the web page's
+  anonymous query, then the post page.
+- **Facebook Reels:** the HD and then the SD file named in the page, `fb.watch`
+  and share links included.
+
+As of 2026-12-08, from the development network (this moves often):
+
+| Source | Worked | Did not |
+| --- | --- | --- |
+| YouTube | Kids (1080p); HLS (`visionos-hls`) for videos Kids does not show; 360p from Android and mobile web | iOS and TV Simply give only the start without a token; Android has no adaptive addresses; TV asks to reload; web has no addresses (SABR only); embedded says unavailable |
+| Instagram | embed | media interface wants a login; web query is rate limited |
+| Facebook | page, HD | |
+
+`YT_STEPS` (comma separated step names without `youtube-`) restricts and reorders
+YouTube's ways, to adapt without a new build.
+
+### Why an import fails
+
+`unsupported-link`, `unsafe-link`, `unavailable`, `private`, `age-restricted`,
+`region-blocked`, `no-video`, `provider`, `network`, `timeout`, `too-large`,
+`too-long`, `format`, `storage`, `internal`. Every failure screen offers
+uploading the file instead. `provider` means the site refused us for no reason
+about the video: it is tried three times (a minute apart when downloading), can
+be retried by the parent, and leads with the upload button. Private, age-restricted and region-blocked are only said when the
+site says so; private videos are refused even to an account that can see them.
+
+### Optional: token server, cookies, proxy
+
+All three are off by default and set when deploying.
+
+- **`YT_SESSION_ENABLED=1`** runs a proof-of-origin token server beside the
+  coordinator, on a network of their own with no published port, and adds the
+  `token-*` steps. It is [BgUtils' server](https://github.com/Brainicism/bgutil-ytdlp-pot-provider)
+  pinned by digest, not `imputnet/yt-session-generator`, whose image no longer
+  produced a token. It needs to reach Google, and prints every token it makes
+  unless silenced, which we do. Here the Kids app worked with and without a token
+  and the embedded one failed either way, so it is a reserve.
+- **`IMPORT_COOKIES_SECRET=<name>`** mounts a Docker secret that only the
+  coordinator can read: `{"youtube": "a=1; b=2", "instagram": "…", "facebook":
+  "…"}`. Cookies are tried only after every anonymous way has failed. They are
+  never logged; what a site renews is kept in memory until the next restart.
+  **Use an account made only for this and hold nothing in it you would miss.**
+  Sites ban accounts they see automating, and an account of yours or your family's
+  could be locked with everything in it. The PRD rules out account-only
+  extraction, so private videos stay refused; cookies are for sites that ask a
+  signed-out server to log in. Not tried with a real account. Managing them in the
+  dashboard is M6.
+- **`IMPORT_PROXY_SECRET=<name>`** sends the importer's requests through an HTTP
+  or HTTPS proxy (`http://user:password@host:port`). The coordinator still
+  resolves and checks every target and asks the proxy for a tunnel to that
+  address; TLS is end to end. If the proxy is down, imports fail; nothing goes
+  out directly. The token server does not use it.
+
+```sh
+printf '%s' 'http://user:password@proxy:3128' | docker secret create littleloop-proxy -
+docker secret create littleloop-cookies cookies.json && rm cookies.json
+```
+
+The `dev` stage alone also reads `IMPORT_DEV_HOSTS`, plain HTTPS hosts it will
+fetch a file from, to try the guards and limits with real servers.
+
+### Sharing into the Android app
+
+`apps/client/plugins/with-share-intent.js` adds LittleLoop to the share sheet for
+text and turns what is shared into `littleloop://share?text=…`. The link waits 15
+minutes behind the PIN and fills in the import screen; nothing is fetched until a
+grown-up presses **Check link**. The web app has the same `/share` route.
+Generated by `expo prebuild` and compiled; not yet run on a device (M7).
 
 ## Child feed: one player
 
@@ -435,11 +560,15 @@ Written and bundled (`expo export --platform android`), never run on a device:
 5. **Language.** Switching restarts once, mirrored correctly, with no loop.
 6. **Offline start.** A signed-in or paired device with no network opens as it
    last was.
+7. **Sharing.** Share a video from YouTube and Instagram to LittleLoop, with the
+   app closed and already open. It should ask for the PIN, then show the link
+   filled in. On a child's device it should lead nowhere without the PIN.
 
 ## Not yet
 
 Adding or suspending an approved email (until the dashboard, only addresses in
-`ADMIN_EMAILS` can sign in on a new install), link import and Android builds.
+`ADMIN_EMAILS` can sign in on a new install), the admin's view of import history
+and Android builds.
 The native player and downloads have not run on a device.
 
 ## Manual checks for the user
@@ -509,3 +638,15 @@ On <https://little-loop.0iq.xyz>, with your phone and the child's device:
 5. Change the language on your phone, then sign in on another browser: it should
    follow.
 6. Forget the PIN and reset it. Note whether Google asked for your password.
+
+### Link import (M5)
+
+On <https://little-loop.0iq.xyz>:
+
+1. Under the home screen press **استيراد لينك**, paste a YouTube Short, check it,
+   import it, publish the draft and watch it in child mode **with sound**.
+2. Try an Instagram reel and a Facebook reel. The server's address is not the
+   development one, so a site may answer differently there; note any that say
+   **معرفناش نجيب الفيديو ده**.
+3. On the iPhone, copy a link in YouTube or Instagram and paste it in the Home
+   Screen app.
