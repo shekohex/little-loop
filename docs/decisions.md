@@ -339,9 +339,8 @@ from the public request path. `apps/media-processor` is one image run twice:
 - The coordinator never parses media. Sizes and names the decoder sends back are
   bounded and checked.
 - No port is published. The coordinator asks `/api/internal/jobs/*`, which answers
-  404 to anything that came through Cloudflare. The processor token claims work
-  and can give an empty server its first sprite pack
-  (see [Sprite packs](#sprite-packs)); everything about a job needs that job's
+  404 to anything that came through Cloudflare. The processor token only claims
+  work and reports how the processor is; everything about a job needs that job's
   own token.
 - Job state lives in one Durable Object (`MediaJobs`). A job is leased for a
   minute at a time; a processor that stops sending heartbeats loses it, and three
@@ -722,9 +721,9 @@ New animations ship from the dashboard, with no app release. The format is
   and a fix is a new version.
 - Each slot is chosen on its own. A pack in use cannot be deleted. Uploading,
   choosing, resetting and deleting are all in the audit log.
-- A server with no pack at all can be given one from inside the coordinator
-  (README, "Sprite packs"). That route refuses once any pack exists, so the
-  processor token cannot change what people see.
+- Packs come in only through the dashboard. The route that gave an empty server
+  its first pack with the processor token has been removed, so that token cannot
+  change what people see.
 
 ### Reading them
 

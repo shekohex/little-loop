@@ -177,8 +177,6 @@ export default class Server extends Workerd.Worker<Server>()(
       sprites,
       importBounds,
       token,
-      (id, version, slots) =>
-        accounts.audit("server", "seed_sprite_pack", `${id}@${version}`, slots.join(", ")),
     );
     const adminRoutes = makeAdminRoutes({ member, auth: accounts, media, settings, sprites });
 

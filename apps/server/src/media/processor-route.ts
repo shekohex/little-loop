@@ -7,9 +7,6 @@
  * ask for work and say how it is. Each job comes with a token of its own that
  * opens that job's source and outputs and nothing else, for as long as the job
  * is held. A look or a download also comes with the importer settings it needs.
- *
- * The processor's own token has one more use: giving a server that has no
- * sprite pack at all its first one (`/api/internal/sprites/seed`).
  */
 import {
   ImportFailure,
@@ -109,8 +106,6 @@ export const makeProcessorRoute = (
   sprites: Sprites,
   bounds: ImportBounds,
   token: Effect.Effect<Redacted.Redacted<string>>,
-  /** Written to the audit log, which another object keeps. */
-  seeded: (id: string, version: number, slots: ReadonlyArray<string>) => Effect.Effect<unknown>,
 ) => {
   const { bucket, library, jobs } = backend;
 
@@ -274,22 +269,6 @@ export const makeProcessorRoute = (
         const status = yield* Schema.decodeUnknownEffect(Status)(yield* request.json);
         yield* jobs.reportProcessor(status);
         return answer(204);
-      }
-
-      // Only into an empty server, so this token can never replace a pack.
-      if (url.pathname === "/api/internal/sprites/seed" && request.method === "POST") {
-        if (!sameSecret(given, Redacted.value(yield* token))) return answer(401);
-        if ((yield* jobs.spritePacks()).length > 0) return answer(204);
-        const length = Number(request.headers["content-length"] ?? Number.NaN);
-        if (!(length <= spriteLimits.packBytes)) return answer(413);
-        const bytes = yield* Effect.promise(
-          async () => new Uint8Array(await (request.source as Request).arrayBuffer()),
-        );
-        const outcome = yield* sprites.upload(bytes, "server");
-        if (!outcome.ok) return HttpServerResponse.jsonUnsafe(outcome, { status: 422 });
-        const slots = yield* sprites.activate(outcome.id, outcome.version, null, "server");
-        yield* seeded(outcome.id, outcome.version, slots ?? []);
-        return HttpServerResponse.jsonUnsafe({ ...outcome, slots });
       }
 
       if (url.pathname === "/api/internal/jobs/claim" && request.method === "POST") {
