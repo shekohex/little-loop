@@ -4,31 +4,20 @@ import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { useAccount } from "../account/AccountProvider.tsx";
-import { Guard, useMember } from "../account/Guard.tsx";
+import { Guard } from "../account/Guard.tsx";
 import { Button } from "../components/Button.tsx";
 import { GrownUpsBadge } from "../components/GrownUpsBadge.tsx";
 import { Page } from "../components/Page.tsx";
 import { PinPad } from "../components/PinPad.tsx";
 import { Problem } from "../components/Status.tsx";
 import { Txt } from "../components/Txt.tsx";
+import { deviceOwner } from "../pin/owner.ts";
 import { checkPin, pinLength, pinLockedUntil } from "../pin/pin.ts";
-
-/** Seconds left of the pause after too many wrong tries. */
-const useSecondsUntil = (time: number) => {
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    setNow(Date.now());
-    if (time <= Date.now()) return;
-    const timer = setInterval(() => setNow(Date.now()), 500);
-    return () => clearInterval(timer);
-  }, [time]);
-  return Math.max(0, Math.ceil((time - now) / 1000));
-};
+import { useSecondsUntil } from "../pin/useSecondsUntil.ts";
 
 /** Screen 21: the way from child mode to the grown-ups' screens. */
-function ParentUnlock() {
+function ParentUnlock({ owner }: { owner: string }) {
   const router = useRouter();
-  const { member } = useMember();
   const { unlock } = useAccount();
   const short = useWindowDimensions().height < 760;
   const [value, setValue] = useState("");
@@ -38,14 +27,14 @@ function ParentUnlock() {
   const wait = useSecondsUntil(lockedUntil);
 
   useEffect(() => {
-    void pinLockedUntil(member.userId).then(setLockedUntil);
-  }, [member.userId]);
+    void pinLockedUntil(owner).then(setLockedUntil);
+  }, [owner]);
 
   const enter = async (next: string) => {
     setValue(next);
     if (next.length < pinLength) return;
     setBusy(true);
-    const result = await checkPin(member.userId, next);
+    const result = await checkPin(owner, next);
     setBusy(false);
     if (result.ok) return unlock();
     setValue("");
@@ -113,10 +102,16 @@ function ParentUnlock() {
 }
 
 function Unlock() {
-  const { unlocked } = useAccount();
+  const { account, unlocked } = useAccount();
   // Only known destinations: the address bar is not trusted with more.
   const { next } = useLocalSearchParams<{ next?: string }>();
-  if (!unlocked) return <ParentUnlock />;
+  if (account.status === "paired") {
+    if (!account.hasPin) return <Redirect href="/setup/pin" />;
+    if (!unlocked) return <ParentUnlock owner={deviceOwner} />;
+    return <Redirect href={next === "/viewing-time" ? next : "/settings"} />;
+  }
+  if (account.status !== "member") return <Redirect href="/" />;
+  if (!unlocked) return <ParentUnlock owner={account.member.userId} />;
   return <Redirect href={next === "/admin" || next === "/viewing-time" ? next : "/parent"} />;
 }
 

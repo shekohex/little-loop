@@ -1,11 +1,12 @@
 /**
- * Forgetting the PIN is solved by signing in with Google again. The request is
- * noted before leaving, and the old PIN is dropped only once the same adult
- * comes back with a newer sign-in.
+ * A forgotten or changed PIN needs proof that an adult asked: signing in with
+ * Google again, or for a child device a new pairing code. The request is noted
+ * first. The old PIN stays until the proof has arrived, the grown-up question
+ * is answered and a new PIN is saved over it.
  */
 import type { Member } from "@littleloop/shared";
 import { deviceStore } from "../device/store";
-import { clearPin } from "./pin.ts";
+import { deviceOwner } from "./owner.ts";
 
 const key = "littleloop.pin-reset";
 const validForMs = 10 * 60_000;
@@ -14,29 +15,33 @@ const validForMs = 10 * 60_000;
 export const freshSignInSeconds = 10 * 60;
 
 interface Request {
-  readonly userId: string;
+  readonly owner: string;
+  /** The sign-in that asked; the proof is a newer one. */
   readonly signedInAt: number;
   readonly expiresAt: number;
 }
 
-export const requestPinReset = (member: Member) =>
+const note = (owner: string, signedInAt: number) =>
   deviceStore.set(
     key,
-    JSON.stringify({
-      userId: member.userId,
-      signedInAt: member.signedInAt,
-      expiresAt: Date.now() + validForMs,
-    } satisfies Request),
+    JSON.stringify({ owner, signedInAt, expiresAt: Date.now() + validForMs } satisfies Request),
   );
+
+export const requestPinReset = (member: Member) => note(member.userId, member.signedInAt);
+
+/** A new pairing code was just used, which is the proof for a child device. */
+export const allowDevicePinReset = () => note(deviceOwner, 0);
 
 export const cancelPinReset = () => deviceStore.remove(key);
 
-export const finishPinReset = async (member: Member) => {
+/** Whether `owner` has proved themselves since asking. */
+export const pinResetReady = async (owner: string, signedInAt: number) => {
   const value = await deviceStore.get(key);
-  if (value === null) return;
+  if (value === null) return false;
   const pending = JSON.parse(value) as Request;
-  if (Date.now() > pending.expiresAt) return cancelPinReset();
-  if (pending.userId !== member.userId || member.signedInAt <= pending.signedInAt) return;
-  await clearPin(member.userId);
-  await cancelPinReset();
+  if (Date.now() > pending.expiresAt) {
+    await cancelPinReset();
+    return false;
+  }
+  return pending.owner === owner && signedInAt > pending.signedInAt;
 };

@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { Button } from "./Button.tsx";
+import { DefaultServer } from "./DefaultServer";
 import { Screen } from "./Screen.tsx";
 import { Txt } from "./Txt.tsx";
 
@@ -26,6 +27,7 @@ export function Unreachable({ onRetry }: { onRetry: () => void }) {
           <Trans>We couldn't reach the server. Check your connection and try again.</Trans>
         </Txt>
         <Button label={<Trans>Try again</Trans>} onPress={onRetry} />
+        <DefaultServer />
       </View>
     </Screen>
   );

@@ -3,55 +3,71 @@
  * memory so a feed opens at once from the picker, and stays usable if the
  * connection drops. It is asked for again whenever a screen is shown, the app
  * comes back to the front or the connection returns, so removed videos stop
- * being offered.
+ * being offered. Without a connection, Android offers what it has downloaded.
  */
-import type { ChildFeed } from "@littleloop/shared";
 import { useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAccount } from "../account/AccountProvider.tsx";
-import { useMember } from "../account/Guard.tsx";
 import { ApiError, api } from "../api";
+import { downloads } from "../downloads";
 import { useForeground, useOnline } from "./device.ts";
-
-let kept: { readonly householdId: string; readonly feed: ChildFeed } | null = null;
+import { dropKeptFeed, keepFeed, keptFeed } from "./keptFeed.ts";
+import { ensureOwnDevice } from "./ownDevice.ts";
 
 export const useChildFeed = () => {
-  const householdId = useMember().household?.id ?? "";
-  const { refresh: refreshAccount } = useAccount();
-  const [feed, setFeed] = useState(() => (kept?.householdId === householdId ? kept.feed : null));
+  const { account, refresh: refreshAccount } = useAccount();
+  const member = account.status === "member" ? account.member : null;
+  const householdId =
+    member?.householdId ?? (account.status === "paired" ? account.device.householdId : "");
+  const [feed, setFeed] = useState(() => keptFeed(householdId));
   const [failed, setFailed] = useState(false);
   const online = useOnline();
   const foreground = useForeground();
+  useSyncExternalStore(downloads.subscribe, downloads.state);
 
-  const refresh = useCallback(() => {
-    api.childFeed().then(
-      (next) => {
-        kept = { householdId, feed: next };
-        setFeed(next);
-        setFailed(false);
-      },
-      (error: unknown) => {
-        setFailed(true);
-        // Access was withdrawn, which is not a bad connection: keep nothing.
-        if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
-          kept = null;
-          setFeed(null);
-          void refreshAccount();
-        }
-      },
-    );
-  }, [householdId, refreshAccount]);
+  // Only what identifies the sign-in, so reloading the account does not ask again.
+  const signedInAt = member?.signedInAt ?? null;
+  const refresh = useCallback(async () => {
+    try {
+      if (signedInAt !== null) await ensureOwnDevice({ householdId, signedInAt });
+      const next = await api.childFeed();
+      keepFeed(householdId, next);
+      downloads.reconcile(householdId, next);
+      setFeed(next);
+      setFailed(false);
+    } catch (error) {
+      setFailed(true);
+      // Access was withdrawn, which is not a bad connection: keep nothing.
+      if (error instanceof ApiError && [401, 403, 404].includes(error.status)) {
+        dropKeptFeed();
+        setFeed(null);
+        void refreshAccount();
+      }
+    }
+  }, [householdId, signedInAt, refreshAccount]);
 
-  useFocusEffect(refresh);
+  useFocusEffect(
+    useCallback(() => {
+      void refresh();
+    }, [refresh]),
+  );
   const away = useRef(false);
   useEffect(() => {
     if (!online || !foreground) {
       away.current = true;
     } else if (away.current) {
       away.current = false;
-      refresh();
+      void refresh();
     }
   }, [online, foreground, refresh]);
 
-  return { feed, failed, online, refresh };
+  const saved = !online || failed ? downloads.offlineFeed(householdId) : null;
+  return {
+    feed: saved ?? feed,
+    /** Only downloaded videos are being offered. */
+    downloadedOnly: saved !== null,
+    failed,
+    online,
+    refresh,
+  };
 };

@@ -11,10 +11,18 @@ msgstr ""
 msgid "{attemptsLeft, plural, one {# try left.} other {# tries left.}}"
 msgstr "{attemptsLeft, plural, one {# try left.} other {# tries left.}}"
 
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "{count, plural, one {# video on this device} other {# videos on this device}}"
+msgstr "{count, plural, one {# video on this device} other {# videos on this device}}"
+
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "{count, plural, one {# video} other {# videos}}"
 msgstr "{count, plural, one {# video} other {# videos}}"
+
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "{done} of {total} downloaded"
+msgstr "{done} of {total} downloaded"
 
 #: ../../apps/client/src/components/PinPad.tsx
 msgid "{entered} of {total} digits entered"
@@ -24,9 +32,17 @@ msgstr "{entered} of {total} digits entered"
 msgid "{failed, plural, one {# video could not be added} other {# videos could not be added}}"
 msgstr "{failed, plural, one {# video could not be added} other {# videos could not be added}}"
 
-#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "{limit, plural, one {# minute} other {# minutes}}"
+msgstr "{limit, plural, one {# minute} other {# minutes}}"
+
+#: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "{minutes, plural, one {# minute} other {# minutes}}"
 msgstr "{minutes, plural, one {# minute} other {# minutes}}"
+
+#: ../../apps/client/src/app/(parent)/devices/pair.tsx
+msgid "{paired} is paired"
+msgstr "{paired} is paired"
 
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "{processing, plural, one {# video is being prepared} other {# videos are being prepared}}"
@@ -36,17 +52,42 @@ msgstr "{processing, plural, one {# video is being prepared} other {# videos are
 msgid "{publishedCount, plural, one {# published} other {# published}}"
 msgstr "{publishedCount, plural, one {# published} other {# published}}"
 
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "{usedText} used, {freeText} free"
+msgstr "{usedText} used, {freeText} free"
+
 #: ../../apps/client/src/app/(parent)/collections/index.tsx
 msgid "{videoCount, plural, one {# video} other {# videos}}"
 msgstr "{videoCount, plural, one {# video} other {# videos}}"
 
 #: ../../apps/client/src/app/unlock.tsx
+#: ../../apps/client/src/components/GrownUpQuestion.tsx
 msgid "{wait, plural, one {Too many wrong tries. Wait # second.} other {Too many wrong tries. Wait # seconds.}}"
 msgstr "{wait, plural, one {Too many wrong tries. Wait # second.} other {Too many wrong tries. Wait # seconds.}}"
 
-#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+#: ../../apps/client/src/app/pair.tsx
+msgid "A grown-up is signed in here"
+msgstr "A grown-up is signed in here"
+
+#: ../../apps/client/src/app/(settings)/server.tsx
+msgid "A LittleLoop server answered."
+msgstr "A LittleLoop server answered."
+
+#: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "A new session starts now."
 msgstr "A new session starts now."
+
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+msgid "A parent's own device"
+msgstr "A parent's own device"
+
+#: ../../apps/client/src/components/GrownUpQuestion.tsx
+msgid "A question for grown-ups"
+msgstr "A question for grown-ups"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Account"
+msgstr "Account"
 
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 #: ../../apps/client/src/app/(parent)/library.tsx
@@ -74,6 +115,10 @@ msgstr "Added {added} · {size} on the server"
 msgid "Adult gate"
 msgstr "Adult gate"
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Advanced"
+msgstr "Advanced"
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Album"
 msgstr "Album"
@@ -99,8 +144,17 @@ msgid "All albums"
 msgstr "All albums"
 
 #: ../../apps/client/src/app/(child)/albums.tsx
+#: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "All Videos"
 msgstr "All Videos"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Android only"
+msgstr "Android only"
+
+#: ../../apps/client/src/components/GrownUpQuestion.tsx
+msgid "Answer this to choose a PIN."
+msgstr "Answer this to choose a PIN."
 
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Any language"
@@ -109,6 +163,10 @@ msgstr "Any language"
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Any status"
 msgstr "Any status"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "App language"
+msgstr "App language"
 
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Arrange album"
@@ -142,13 +200,21 @@ msgstr "Back to albums"
 msgid "Back to library"
 msgstr "Back to library"
 
+#: ../../apps/client/src/components/NeedsNewCode.tsx
+msgid "Back to videos"
+msgstr "Back to videos"
+
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
 msgid "Can't open the videos"
 msgstr "Can't open the videos"
 
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+#: ../../apps/client/src/app/(settings)/server.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/reset-pin.tsx
+#: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -156,13 +222,17 @@ msgstr "Cancel"
 msgid "Cancel upload"
 msgstr "Cancel upload"
 
-#: ../../apps/client/src/app/(parent)/parent.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Change PIN"
 msgstr "Change PIN"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Change thumbnail"
 msgstr "Change thumbnail"
+
+#: ../../apps/client/src/app/(settings)/server.tsx
+msgid "Check connection"
+msgstr "Check connection"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "Check that this is the language spoken in the video."
@@ -176,9 +246,17 @@ msgstr "Check your connection, then continue where it left off."
 msgid "Checking the file…"
 msgstr "Checking the file…"
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Child devices"
+msgstr "Child devices"
+
 #: ../../apps/client/src/app/setup/child.tsx
 msgid "Child name (optional)"
 msgstr "Child name (optional)"
+
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+msgid "Child's device"
+msgstr "Child's device"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Choose a JPEG, PNG or WebP picture."
@@ -204,13 +282,25 @@ msgstr "Choose another album"
 msgid "Choose another file"
 msgstr "Choose another file"
 
-#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+#: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Choose how long your child can watch in one session on this device. When it ends, only your PIN starts another."
 msgstr "Choose how long your child can watch in one session on this device. When it ends, only your PIN starts another."
+
+#: ../../apps/client/src/app/(parent)/devices/pair.tsx
+msgid "Choose its PIN on that device, then hand it over."
+msgstr "Choose its PIN on that device, then hand it over."
+
+#: ../../apps/client/src/app/(settings)/language.tsx
+msgid "Choose the app language"
+msgstr "Choose the app language"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Chosen by you"
 msgstr "Chosen by you"
+
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "Clear temporary cache"
+msgstr "Clear temporary cache"
 
 #: ../../apps/client/src/app/setup/pin.tsx
 msgid "Confirm it's you"
@@ -221,7 +311,8 @@ msgid "Content language"
 msgstr "Content language"
 
 #: ../../apps/client/src/app/setup/child.tsx
-#: ../../apps/client/src/app/setup/pin.tsx
+#: ../../apps/client/src/components/ChoosePin.tsx
+#: ../../apps/client/src/components/GrownUpQuestion.tsx
 msgid "Continue"
 msgstr "Continue"
 
@@ -235,7 +326,7 @@ msgstr "Continue upload"
 msgid "Continue with Google"
 msgstr "Continue with Google"
 
-#: ../../apps/client/src/app/setup/pin.tsx
+#: ../../apps/client/src/components/ChoosePin.tsx
 msgid "Couldn't save the PIN on this device. Try again."
 msgstr "Couldn't save the PIN on this device. Try again."
 
@@ -259,6 +350,10 @@ msgstr "Create household"
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Current thumbnail"
 msgstr "Current thumbnail"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Default"
+msgstr "Default"
 
 #: ../../apps/client/src/components/PinPad.tsx
 msgid "Delete"
@@ -312,9 +407,41 @@ msgstr "Description (optional)"
 msgid "Details"
 msgstr "Details"
 
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+msgid "Device name"
+msgstr "Device name"
+
 #: ../../apps/client/src/app/setup/household.tsx
 msgid "Did another parent already set one up? Ask the server owner to add you to it instead."
 msgstr "Did another parent already set one up? Ask the server owner to add you to it instead."
+
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "Didn't download. Check the connection and space."
+msgstr "Didn't download. Check the connection and space."
+
+#: ../../apps/client/src/app/(parent)/devices/pair.tsx
+msgid "Done"
+msgstr "Done"
+
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "Download {name}"
+msgstr "Download {name}"
+
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "Download {title}"
+msgstr "Download {title}"
+
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "Downloading"
+msgstr "Downloading"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Downloads and cache"
+msgstr "Downloads and cache"
+
+#: ../../apps/client/src/app/(settings)/downloads.tsx
+msgid "Downloads work in the Android app"
+msgstr "Downloads work in the Android app"
 
 #: ../../apps/client/src/components/words.ts
 msgid "Draft"
@@ -344,6 +471,7 @@ msgstr "Edit album"
 msgid "Edit name and artwork"
 msgstr "Edit name and artwork"
 
+#: ../../apps/client/src/app/(settings)/language.tsx
 #: ../../apps/client/src/components/words.ts
 msgid "Egyptian Arabic"
 msgstr "Egyptian Arabic"
@@ -356,12 +484,17 @@ msgstr "Elephant"
 msgid "English"
 msgstr "English"
 
+#: ../../apps/client/src/components/NeedsNewCode.tsx
+msgid "Enter a pairing code"
+msgstr "Enter a pairing code"
+
 #: ../../apps/client/src/app/(parent)/parent.tsx
-#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
+#: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Enter child mode"
 msgstr "Enter child mode"
 
-#: ../../apps/client/src/app/setup/pin.tsx
+#: ../../apps/client/src/components/ChoosePin.tsx
 msgid "Enter the PIN again"
 msgstr "Enter the PIN again"
 
@@ -377,6 +510,7 @@ msgstr "Every published video also appears in All Videos."
 msgid "Failed"
 msgstr "Failed"
 
+#: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/components/GrownUpsBadge.tsx
 #: ../../apps/client/src/viewing/ViewingTime.tsx
 msgid "For grown-ups"
@@ -394,6 +528,10 @@ msgstr "Fox"
 msgid "Frame at {at}"
 msgstr "Frame at {at}"
 
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "Frees space without removing downloads."
+msgstr "Frees space without removing downloads."
+
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "From this device"
 msgstr "From this device"
@@ -402,6 +540,7 @@ msgstr "From this device"
 msgid "Getting the video ready…"
 msgstr "Getting the video ready…"
 
+#: ../../apps/client/src/app/pair.tsx
 #: ../../apps/client/src/components/Status.tsx
 msgid "Go back"
 msgstr "Go back"
@@ -422,6 +561,14 @@ msgstr "Hide from child"
 msgid "Home"
 msgstr "Home"
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "How long one session on this device lasts."
+msgstr "How long one session on this device lasts."
+
+#: ../../apps/client/src/app/(settings)/server.tsx
+msgid "HTTPS address"
+msgstr "HTTPS address"
+
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "It is not in any album."
 msgstr "It is not in any album."
@@ -430,6 +577,14 @@ msgstr "It is not in any album."
 msgid "It stays private. You can leave this page and come back."
 msgstr "It stays private. You can leave this page and come back."
 
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+msgid "It stops playing your videos and is signed out."
+msgstr "It stops playing your videos and is signed out."
+
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+msgid "It stops playing your videos as soon as it is online. Videos already downloaded there are removed then too."
+msgstr "It stops playing your videos as soon as it is online. Videos already downloaded there are removed then too."
+
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "It was started somewhere else or before the page was reloaded. Cancel it and add the video again."
 msgstr "It was started somewhere else or before the page was reloaded. Cancel it and add the video again."
@@ -437,6 +592,14 @@ msgstr "It was started somewhere else or before the page was reloaded. Cancel it
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "It will disappear from:"
 msgstr "It will disappear from:"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "It will no longer play your videos, and its downloads are removed."
+msgstr "It will no longer play your videos, and its downloads are removed."
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Its PIN and any downloads are removed. Your library stays."
+msgstr "Its PIN and any downloads are removed. Your library stays."
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "JPEG, PNG or WebP, up to 5 MB."
@@ -458,6 +621,8 @@ msgstr "Keep this page open until it finishes."
 msgid "Kept out of your child's videos until you publish it again."
 msgstr "Kept out of your child's videos until you publish it again."
 
+#: ../../apps/client/src/app/(settings)/language.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/components/LanguageToggle.tsx
 msgid "Language"
 msgstr "Language"
@@ -465,6 +630,14 @@ msgstr "Language"
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Largest"
 msgstr "Largest"
+
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+msgid "Last used {seen}"
+msgstr "Last used {seen}"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Let's ask a grown-up"
+msgstr "Let's ask a grown-up"
 
 #: ../../apps/client/src/app/(parent)/library.tsx
 #: ../../apps/client/src/components/ParentTabs.tsx
@@ -491,6 +664,10 @@ msgstr "Longest"
 msgid "Make a profile for your child. No email or birth date needed."
 msgstr "Make a profile for your child. No email or birth date needed."
 
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+msgid "Manage the devices your family uses with LittleLoop."
+msgstr "Manage the devices your family uses with LittleLoop."
+
 #: ../../apps/client/src/components/Arrange.tsx
 msgid "Move {title} down"
 msgstr "Move {title} down"
@@ -498,6 +675,14 @@ msgstr "Move {title} down"
 #: ../../apps/client/src/components/Arrange.tsx
 msgid "Move {title} up"
 msgstr "Move {title} up"
+
+#: ../../apps/client/src/app/pair.tsx
+msgid "Name for this device"
+msgstr "Name for this device"
+
+#: ../../apps/client/src/app/(parent)/devices/pair.tsx
+msgid "New code"
+msgstr "New code"
 
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Newest"
@@ -517,11 +702,24 @@ msgstr "Next video"
 msgid "No connection"
 msgstr "No connection"
 
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "No connection. Downloading needs the internet."
+msgstr "No connection. Downloading needs the internet."
+
+#: ../../apps/client/src/app/(child)/albums.tsx
+msgid "No connection. These videos are on this device."
+msgstr "No connection. These videos are on this device."
+
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+msgid "No devices yet."
+msgstr "No devices yet."
+
 #: ../../apps/client/src/components/words.ts
 msgid "No language"
 msgstr "No language"
 
-#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
+#: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "No limit"
 msgstr "No limit"
 
@@ -537,13 +735,35 @@ msgstr "No videos yet"
 msgid "Not in an album"
 msgstr "Not in an album"
 
+#: ../../apps/client/src/app/(settings)/server.tsx
+msgid "Nothing answered at that address."
+msgstr "Nothing answered at that address."
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Nothing matches these filters"
 msgstr "Nothing matches these filters"
 
+#: ../../apps/client/src/app/(settings)/downloads.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "Offline downloads"
+msgstr "Offline downloads"
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Oldest"
 msgstr "Oldest"
+
+#: ../../apps/client/src/app/(settings)/downloads.tsx
+msgid "On iPhone and in the browser, videos play while there is an internet connection."
+msgstr "On iPhone and in the browser, videos play while there is an internet connection."
+
+#: ../../apps/client/src/app/(parent)/devices/pair.tsx
+msgid "On your child's device, open LittleLoop and choose “This is a child's device”, then type this code."
+msgstr "On your child's device, open LittleLoop and choose “This is a child's device”, then type this code."
+
+#: ../../apps/client/src/app/pair.tsx
+msgid "On your own device, open Settings, then Paired devices, then Pair a device. Type the code shown there."
+msgstr "On your own device, open Settings, then Paired devices, then Pair a device. Type the code shown there."
 
 #: ../../apps/client/src/components/AlbumForm.tsx
 msgid "One title is enough. Add both to match whichever language the app is in."
@@ -557,9 +777,17 @@ msgstr "Only parents can see this video."
 msgid "Only the album goes. Its videos stay in your library."
 msgstr "Only the album goes. Its videos stay in your library."
 
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "Only the copies on this device are removed. The videos stay in your library."
+msgstr "Only the copies on this device are removed. The videos stay in your library."
+
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Open the library"
 msgstr "Open the library"
+
+#: ../../apps/client/src/app/pair.tsx
+msgid "Open this code on your child's device instead."
+msgstr "Open this code on your child's device instead."
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Optional translations show when the app is used in that language."
@@ -569,9 +797,48 @@ msgstr "Optional translations show when the app is used in that language."
 msgid "Or choose the exact moment"
 msgstr "Or choose the exact moment"
 
+#: ../../apps/client/src/app/(parent)/devices/pair.tsx
+msgid "Or scan with the device's camera."
+msgstr "Or scan with the device's camera."
+
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Order saved"
 msgstr "Order saved"
+
+#: ../../apps/client/src/app/pair.tsx
+msgid "Pair"
+msgstr "Pair"
+
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+#: ../../apps/client/src/app/(parent)/devices/pair.tsx
+msgid "Pair a device"
+msgstr "Pair a device"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Pair a device for your child, or take its access away."
+msgstr "Pair a device for your child, or take its access away."
+
+#: ../../apps/client/src/app/pair.tsx
+msgid "Pair this device"
+msgstr "Pair this device"
+
+#: ../../apps/client/src/components/NeedsNewCode.tsx
+msgid "Pair this device again"
+msgstr "Pair this device again"
+
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Paired devices"
+msgstr "Paired devices"
+
+#: ../../apps/client/src/app/(parent)/devices/pair.tsx
+#: ../../apps/client/src/app/pair.tsx
+msgid "Pairing code"
+msgstr "Pairing code"
+
+#: ../../apps/client/src/app/(parent)/devices/pair.tsx
+msgid "Pairing QR code"
+msgstr "Pairing QR code"
 
 #: ../../apps/client/src/app/unlock.tsx
 msgid "Parent unlock"
@@ -634,6 +901,27 @@ msgstr "Rabbit"
 msgid "Remove {title} from this album"
 msgstr "Remove {title} from this album"
 
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+msgid "Remove a device"
+msgstr "Remove a device"
+
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Remove access"
+msgstr "Remove access"
+
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+msgid "Remove access for {called}?"
+msgstr "Remove access for {called}?"
+
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "Remove all downloads"
+msgstr "Remove all downloads"
+
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "Remove all downloads?"
+msgstr "Remove all downloads?"
+
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Remove from album"
 msgstr "Remove from album"
@@ -646,6 +934,14 @@ msgstr "Remove from library"
 msgid "Remove from this album?"
 msgstr "Remove from this album?"
 
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "Remove the downloads of {name}"
+msgstr "Remove the downloads of {name}"
+
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "Remove the downloads of {title}"
+msgstr "Remove the downloads of {title}"
+
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "Removes the video and its picture for good. To only keep it from your child, hide it instead."
 msgstr "Removes the video and its picture for good. To only keep it from your child, hide it instead."
@@ -654,11 +950,16 @@ msgstr "Removes the video and its picture for good. To only keep it from your ch
 msgid "Reset parent PIN"
 msgstr "Reset parent PIN"
 
+#: ../../apps/client/src/app/(settings)/server.tsx
+msgid "Reset to default"
+msgstr "Reset to default"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Review and publish"
 msgstr "Review and publish"
 
-#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+#: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Save"
 msgstr "Save"
 
@@ -679,7 +980,7 @@ msgstr "Save order"
 msgid "Saved"
 msgstr "Saved"
 
-#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+#: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Saved. A new session starts now."
 msgstr "Saved. A new session starts now."
 
@@ -687,16 +988,25 @@ msgstr "Saved. A new session starts now."
 msgid "Select albums"
 msgstr "Select albums"
 
+#: ../../apps/client/src/app/(settings)/server.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Server"
+msgstr "Server"
+
 #: ../../apps/client/src/app/(admin)/admin.tsx
-#: ../../apps/client/src/app/(parent)/parent.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Server admin"
 msgstr "Server admin"
 
-#: ../../apps/client/src/app/setup/pin.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Session limit"
+msgstr "Session limit"
+
+#: ../../apps/client/src/components/ChoosePin.tsx
 msgid "Set a parent PIN"
 msgstr "Set a parent PIN"
 
-#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+#: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Set a session limit"
 msgstr "Set a session limit"
 
@@ -705,23 +1015,31 @@ msgstr "Set a session limit"
 msgid "Set up your household"
 msgstr "Set up your household"
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
+#: ../../apps/client/src/components/ParentTabs.tsx
+msgid "Settings"
+msgstr "Settings"
+
 #: ../../apps/client/src/app/setup/pin.tsx
 msgid "Sign in with Google again before setting a PIN on this device."
 msgstr "Sign in with Google again before setting a PIN on this device."
 
-#: ../../apps/client/src/app/(parent)/parent.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/app/setup/household.tsx
 #: ../../apps/client/src/app/setup/pin.tsx
 msgid "Sign out"
 msgstr "Sign out"
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Sign out of this device?"
+msgstr "Sign out of this device?"
+
 #: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/app/reset-pin.tsx
 msgid "Sign-in didn't finish. Please try again."
 msgstr "Sign-in didn't finish. Please try again."
 
-#: ../../apps/client/src/app/(parent)/parent.tsx
 #: ../../apps/client/src/app/index.tsx
 msgid "Signed in as {email}"
 msgstr "Signed in as {email}"
@@ -738,7 +1056,7 @@ msgstr "Something went wrong while preparing this video. Try uploading it again.
 msgid "Sort"
 msgstr "Sort"
 
-#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+#: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Start a new session"
 msgstr "Start a new session"
 
@@ -750,17 +1068,57 @@ msgstr "Status"
 msgid "Step {step} of {total}"
 msgstr "Step {step} of {total}"
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Stop using as a child's device"
+msgstr "Stop using as a child's device"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Stop using this device for your child?"
+msgstr "Stop using this device for your child?"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Suggested frames"
 msgstr "Suggested frames"
+
+#: ../../apps/client/src/app/(settings)/server.tsx
+msgid "Switch"
+msgstr "Switch"
+
+#: ../../apps/client/src/app/(settings)/server.tsx
+msgid "Switch server?"
+msgstr "Switch server?"
+
+#: ../../apps/client/src/app/(settings)/server.tsx
+msgid "Switch to this server"
+msgstr "Switch to this server"
+
+#: ../../apps/client/src/app/(settings)/server.tsx
+msgid "Switching the server means signing in or pairing again."
+msgstr "Switching the server means signing in or pairing again."
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Taken from the video automatically"
 msgstr "Taken from the video automatically"
 
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "Temporary files cleared. Downloads are still here."
+msgstr "Temporary files cleared. Downloads are still here."
+
+#: ../../apps/client/src/app/(settings)/server.tsx
+msgid "That address is not a LittleLoop server."
+msgstr "That address is not a LittleLoop server."
+
+#: ../../apps/client/src/app/pair.tsx
+msgid "That code didn't work. Make a new one and try again."
+msgstr "That code didn't work. Make a new one and try again."
+
 #: ../../apps/client/src/app/unlock.tsx
 msgid "That PIN isn't right."
 msgstr "That PIN isn't right."
+
+#: ../../apps/client/src/app/(settings)/server.tsx
+msgid "That server needs a different version of this app."
+msgstr "That server needs a different version of this app."
 
 #: ../../apps/client/src/viewing/ViewingTime.tsx
 msgid "That's all for now. Time for a rest!"
@@ -770,15 +1128,23 @@ msgstr "That's all for now. Time for a rest!"
 msgid "That's all the videos"
 msgstr "That's all the videos"
 
+#: ../../apps/client/src/components/GrownUpQuestion.tsx
+msgid "That's not it. Here is another one."
+msgstr "That's not it. Here is another one."
+
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "The file is erased from your server. This can't be undone."
 msgstr "The file is erased from your server. This can't be undone."
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "The language of the app, not of the videos."
+msgstr "The language of the app, not of the videos."
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "The picture is too large. The limit is 5 MB."
 msgstr "The picture is too large. The limit is 5 MB."
 
-#: ../../apps/client/src/app/setup/pin.tsx
+#: ../../apps/client/src/components/ChoosePin.tsx
 msgid "The PINs don't match. Start again."
 msgstr "The PINs don't match. Start again."
 
@@ -798,13 +1164,38 @@ msgstr "The video file seems to be damaged. Try another copy of it."
 msgid "The video stays in your library and in its other albums. Nothing is deleted."
 msgstr "The video stays in your library and in its other albums. Nothing is deleted."
 
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "There are no published videos to download yet."
+msgstr "There are no published videos to download yet."
+
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "This album is empty"
 msgstr "This album is empty"
 
+#: ../../apps/client/src/app/(settings)/language.tsx
+msgid "This changes the app's menus and controls, not the videos' language."
+msgstr "This changes the app's menus and controls, not the videos' language."
+
+#: ../../apps/client/src/app/(parent)/devices/pair.tsx
+msgid "This code has expired. Make a new one."
+msgstr "This code has expired. Make a new one."
+
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "This device"
+msgstr "This device"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "This device can't take frames from the video. You can upload a picture."
 msgstr "This device can't take frames from the video. You can upload a picture."
+
+#: ../../apps/client/src/app/index.tsx
+msgid "This device needs to be paired again before videos can play."
+msgstr "This device needs to be paired again before videos can play."
+
+#: ../../apps/client/src/app/(settings)/server.tsx
+msgid "This device signs out, and its PIN and downloads are removed. Nothing is moved to the other server."
+msgstr "This device signs out, and its PIN and downloads are removed. Nothing is moved to the other server."
 
 #: ../../apps/client/src/components/words.ts
 msgid "This file has no picture in it. Choose a video."
@@ -817,6 +1208,14 @@ msgstr "This file is too large. The limit is 1 GB."
 #: ../../apps/client/src/app/index.tsx
 msgid "This Google account isn't approved for this server. Ask its owner to add you."
 msgstr "This Google account isn't approved for this server. Ask its owner to add you."
+
+#: ../../apps/client/src/app/index.tsx
+msgid "This is a child's device"
+msgstr "This is a child's device"
+
+#: ../../apps/client/src/app/pair.tsx
+msgid "This isn't a child's device"
+msgstr "This isn't a child's device"
 
 #: ../../apps/client/src/components/words.ts
 msgid "This kind of file isn't supported. Choose an MP4, MOV or WebM video."
@@ -863,7 +1262,7 @@ msgstr "Thumbnail"
 msgid "Thumbnail updated"
 msgstr "Thumbnail updated"
 
-#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+#: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Time is up for this session."
 msgstr "Time is up for this session."
 
@@ -887,9 +1286,18 @@ msgstr "Title (English)"
 msgid "To set a new PIN, sign in with Google again as the owner of this account."
 msgstr "To set a new PIN, sign in with Google again as the owner of this account."
 
+#: ../../apps/client/src/components/NeedsNewCode.tsx
+msgid "To set a PIN here, make a new pairing code on your own device, under Settings, then Paired devices."
+msgstr "To set a PIN here, make a new pairing code on your own device, under Settings, then Paired devices."
+
+#: ../../apps/client/src/app/pair.tsx
+msgid "Too many wrong codes. Wait ten minutes, then try again."
+msgstr "Too many wrong codes. Wait ten minutes, then try again."
+
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
 #: ../../apps/client/src/app/index.tsx
+#: ../../apps/client/src/components/DownloadsManager.tsx
 #: ../../apps/client/src/components/Status.tsx
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "Try again"
@@ -902,6 +1310,10 @@ msgstr "Turn sound off"
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "Turn sound on"
 msgstr "Turn sound on"
+
+#: ../../apps/client/src/app/(settings)/server.tsx
+msgid "Type an address that starts with https://"
+msgstr "Type an address that starts with https://"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Unpublish (back to draft)"
@@ -923,13 +1335,21 @@ msgstr "Uploading"
 msgid "Uploading…"
 msgstr "Uploading…"
 
-#: ../../apps/client/src/app/setup/pin.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Use a different LittleLoop server."
+msgstr "Use a different LittleLoop server."
+
+#: ../../apps/client/src/components/ChoosePin.tsx
 msgid "Use a PIN to keep your child in their safe space."
 msgstr "Use a PIN to keep your child in their safe space."
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Use the automatic picture"
 msgstr "Use the automatic picture"
+
+#: ../../apps/client/src/components/DefaultServer.native.tsx
+msgid "Use the default server"
+msgstr "Use the default server"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Use this frame"
@@ -939,9 +1359,21 @@ msgstr "Use this frame"
 msgid "Used"
 msgstr "Used"
 
-#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+#: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Used in this session: {used} of {limit, plural, one {# minute} other {# minutes}}"
 msgstr "Used in this session: {used} of {limit, plural, one {# minute} other {# minutes}}"
+
+#: ../../apps/client/src/app/(settings)/server.tsx
+msgid "Using another server"
+msgstr "Using another server"
+
+#: ../../apps/client/src/app/(settings)/server.tsx
+msgid "Using the default server"
+msgstr "Using the default server"
+
+#: ../../apps/client/src/components/DefaultServer.native.tsx
+msgid "Using the server {serverOrigin}"
+msgstr "Using the server {serverOrigin}"
 
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 #: ../../apps/client/src/app/(parent)/library.tsx
@@ -954,8 +1386,12 @@ msgstr "Video language"
 msgid "Video name"
 msgstr "Video name"
 
-#: ../../apps/client/src/app/(parent)/parent.tsx
-#: ../../apps/client/src/app/(parent)/viewing-time.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Videos kept on this device, to watch without a connection."
+msgstr "Videos kept on this device, to watch without a connection."
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+#: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Viewing time"
 msgstr "Viewing time"
 
@@ -972,7 +1408,10 @@ msgid "We couldn't publish the video. Try again."
 msgstr "We couldn't publish the video. Try again."
 
 #: ../../apps/client/src/app/(parent)/add-video.tsx
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/index.tsx
+#: ../../apps/client/src/app/pair.tsx
 #: ../../apps/client/src/app/reset-pin.tsx
 #: ../../apps/client/src/app/setup/child.tsx
 #: ../../apps/client/src/app/setup/household.tsx
@@ -994,9 +1433,21 @@ msgstr "We couldn't save the changes. Try again."
 msgid "What shall we watch?"
 msgstr "What shall we watch?"
 
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+msgid "Which device?"
+msgstr "Which device?"
+
+#: ../../apps/client/src/app/(parent)/devices/pair.tsx
+msgid "Works once, for {time}"
+msgstr "Works once, for {time}"
+
 #: ../../apps/client/src/components/Status.tsx
 msgid "You can't open this page"
 msgstr "You can't open this page"
+
+#: ../../apps/client/src/components/GrownUpQuestion.tsx
+msgid "Your answer"
+msgstr "Your answer"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "Your child can now watch it in child mode."
@@ -1022,3 +1473,7 @@ msgstr "Your family library"
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Your library is empty"
 msgstr "Your library is empty"
+
+#: ../../apps/client/src/app/(parent)/devices/index.tsx
+msgid "Your paired devices"
+msgstr "Your paired devices"

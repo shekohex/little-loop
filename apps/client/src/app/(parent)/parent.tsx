@@ -5,14 +5,12 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useAccount } from "../../account/AccountProvider.tsx";
 import { useMember } from "../../account/Guard.tsx";
 import { api } from "../../api";
 import { Avatar, useAvatarName } from "../../components/Avatar.tsx";
 import { Button } from "../../components/Button.tsx";
 import { Icon, type IconName } from "../../components/Icon.tsx";
 import { Illustrated } from "../../components/Illustrated.tsx";
-import { LanguageToggle } from "../../components/LanguageToggle.tsx";
 import { ParentTabs } from "../../components/ParentTabs.tsx";
 import { Screen } from "../../components/Screen.tsx";
 import { Loading, Unreachable } from "../../components/Status.tsx";
@@ -50,11 +48,9 @@ function Counts({ overview }: { overview: Overview }) {
 /** Screen 09, and screen 04 while the library has nothing in it. */
 export default function ParentHome() {
   const router = useRouter();
-  const { member, household } = useMember();
-  const { signOut } = useAccount();
+  const { household } = useMember();
   const avatarName = useAvatarName();
   const child = household?.child;
-  const { email } = member;
   const { data, error, reload } = useLoad(
     () => api.overview(household?.id ?? ""),
     (overview) => (overview.processing > 0 ? 3000 : null),
@@ -139,12 +135,6 @@ export default function ParentHome() {
           onPress={() => router.push("/create-album")}
         />
         <Button
-          look="outline"
-          label={<Trans>Viewing time</Trans>}
-          icon={(color) => <Icon name="clock" color={color} />}
-          onPress={() => router.push("/viewing-time")}
-        />
-        <Button
           look="mint"
           label={<Trans>Enter child mode</Trans>}
           icon={(color) => <Icon name="play" color={color} />}
@@ -152,33 +142,12 @@ export default function ParentHome() {
           onPress={() => router.replace("/albums")}
         />
 
-        <View style={styles.footer}>
-          {child && (
-            <View style={styles.child}>
-              <Avatar name={child.avatar} size={40} />
-              <Txt weight="label">{child.name ?? avatarName(child.avatar)}</Txt>
-            </View>
-          )}
-          <Txt size="supporting" style={styles.centred}>
-            <Trans>Signed in as {email}</Trans>
-          </Txt>
-          <View style={styles.links}>
-            <Button
-              look="quiet"
-              label={<Trans>Change PIN</Trans>}
-              onPress={() => router.push("/reset-pin")}
-            />
-            <Button look="quiet" label={<Trans>Sign out</Trans>} onPress={signOut} />
+        {child && (
+          <View style={styles.child}>
+            <Avatar name={child.avatar} size={40} />
+            <Txt weight="label">{child.name ?? avatarName(child.avatar)}</Txt>
           </View>
-          {member.isServerAdmin && (
-            <Button
-              look="quiet"
-              label={<Trans>Server admin</Trans>}
-              onPress={() => router.push("/admin")}
-            />
-          )}
-          <LanguageToggle />
-        </View>
+        )}
       </ScrollView>
       <ParentTabs current="home" />
     </Screen>
@@ -217,8 +186,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceLavender,
   },
   centred: { textAlign: "center" },
-  footer: { marginTop: "auto", paddingTop: spacing.l, gap: spacing.xs },
   child: {
+    marginTop: "auto",
     alignSelf: "center",
     flexDirection: "row",
     alignItems: "center",
@@ -228,5 +197,4 @@ const styles = StyleSheet.create({
     borderRadius: radii.card * 2,
     backgroundColor: colors.surfaceSand,
   },
-  links: { flexDirection: "row", justifyContent: "center", gap: spacing.l },
 });

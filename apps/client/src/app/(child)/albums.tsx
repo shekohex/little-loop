@@ -30,9 +30,11 @@ import { AlbumCard, allVideos } from "../../components/AlbumCard.tsx";
 import { Button } from "../../components/Button.tsx";
 import { ChildNotice } from "../../components/ChildNotice.tsx";
 import { Icon } from "../../components/Icon.tsx";
+import { RoundButton } from "../../components/RoundButton.tsx";
 import { Screen } from "../../components/Screen.tsx";
 import { Txt } from "../../components/Txt.tsx";
 import { primeStage } from "../../feed/stage";
+import { art } from "../../media/artwork.ts";
 
 const rowsOf = (albums: ReadonlyArray<Album>, columns: number) =>
   Array.from({ length: Math.ceil(albums.length / columns) }, (_, row) =>
@@ -58,7 +60,7 @@ function Gate({ onPlum = false }: { onPlum?: boolean }) {
 }
 
 export default function AlbumPicker() {
-  const { feed, failed, online, refresh } = useChildFeed();
+  const { feed, downloadedOnly, failed, online, refresh } = useChildFeed();
   const { t } = useLingui();
   const router = useRouter();
   const { width, height } = useWindowDimensions();
@@ -88,8 +90,9 @@ export default function AlbumPicker() {
   const shown = short ? 1 : Math.max(1, Math.min(rows.length, 2));
   const rowHeight = Math.min(360, Math.max(180, (height - 140) / shown - spacing.l * 1.5));
 
-  // Nothing here can play without a connection, so say so instead.
-  const state = !online ? "offline" : !feed ? (failed ? "failed" : "loading") : null;
+  // With no connection only downloaded videos can play; without any, say so.
+  const state =
+    !online && !downloadedOnly ? "offline" : !feed ? (failed ? "failed" : "loading") : null;
 
   return (
     <Screen maxWidth={grid ? 1280 : 480}>
@@ -113,12 +116,22 @@ export default function AlbumPicker() {
         <Gate onPlum={grid} />
       </View>
 
+      {downloadedOnly && (
+        // Screen 07: what can still be watched, and no wall in the way.
+        <View style={styles.offline} role="status">
+          <Image source={art("offline-saved")} style={styles.offlineArt} alt="" />
+          <Txt audience="child" size="childLabel" weight="label" style={styles.offlineText}>
+            <Trans>No connection. These videos are on this device.</Trans>
+          </Txt>
+          <RoundButton icon="replay" label={t`Try again`} size={56} onPress={refresh} />
+        </View>
+      )}
+
       {state === "loading" ? (
         <View style={styles.waiting}>
           <ActivityIndicator size="large" color={colors.brandPlum} aria-label={t`Loading`} />
         </View>
       ) : state ? (
-        // Screen 07. Downloads, and what stays watchable, come with Android.
         <ChildNotice
           picture={state === "offline" ? "offline" : "generic-error"}
           title={
@@ -193,6 +206,18 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFE58A80",
   },
   gateOnPlum: { backgroundColor: colors.brandButter },
+  offline: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.m,
+    marginHorizontal: spacing.l,
+    marginBottom: spacing.m,
+    padding: spacing.m,
+    borderRadius: radii.card,
+    backgroundColor: "#A5F3D366",
+  },
+  offlineArt: { width: 64, height: 56 },
+  offlineText: { flex: 1 },
   waiting: { flex: 1, alignItems: "center", justifyContent: "center" },
   list: { paddingHorizontal: spacing.l, paddingBottom: spacing.l, gap: spacing.l },
   grid: { padding: spacing.xl, gap: spacing.l },
