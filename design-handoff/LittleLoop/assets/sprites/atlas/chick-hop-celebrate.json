@@ -1,0 +1,86 @@
+{
+  "image": "chick-hop-celebrate.webp",
+  "frameCount": 8,
+  "cellWidth": 512,
+  "cellHeight": 512,
+  "columns": 4,
+  "rows": 2,
+  "fps": 10,
+  "loop": true,
+  "holdLastFrame": false,
+  "frameDurationsMs": [
+    210,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    140
+  ],
+  "drift": {
+    "sourceCellPixels": 444,
+    "sourceBoxSpanPx": {
+      "centre": 2,
+      "baseline": 78,
+      "width": 5,
+      "height": 21
+    },
+    "sourceAnchorSpanPx": {
+      "centre": 2,
+      "baseline": 78
+    },
+    "maxBaselineErrorPx": 1,
+    "maxCentreErrorPx": 1,
+    "frames": [
+      {
+        "dx": 3,
+        "dy": 7,
+        "baselineError": 0,
+        "centreError": 1
+      },
+      {
+        "dx": 2,
+        "dy": 7,
+        "baselineError": 0,
+        "centreError": 1
+      },
+      {
+        "dx": 2,
+        "dy": -1,
+        "baselineError": 0,
+        "centreError": 1
+      },
+      {
+        "dx": 2,
+        "dy": 1,
+        "baselineError": 0,
+        "centreError": 1
+      },
+      {
+        "dx": 1,
+        "dy": 20,
+        "baselineError": 1,
+        "centreError": 1
+      },
+      {
+        "dx": 1,
+        "dy": 12,
+        "baselineError": 1,
+        "centreError": 1
+      },
+      {
+        "dx": 1,
+        "dy": 9,
+        "baselineError": 0,
+        "centreError": 1
+      },
+      {
+        "dx": 2,
+        "dy": 9,
+        "baselineError": 0,
+        "centreError": 1
+      }
+    ]
+  }
+}

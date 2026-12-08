@@ -1,0 +1,86 @@
+{
+  "image": "fox-paper-cut-tail-swish.webp",
+  "frameCount": 8,
+  "cellWidth": 512,
+  "cellHeight": 512,
+  "columns": 4,
+  "rows": 2,
+  "fps": 8,
+  "loop": true,
+  "holdLastFrame": false,
+  "frameDurationsMs": [
+    220,
+    125,
+    125,
+    125,
+    125,
+    125,
+    125,
+    160
+  ],
+  "drift": {
+    "sourceCellPixels": 444,
+    "sourceBoxSpanPx": {
+      "centre": 21,
+      "baseline": 1,
+      "width": 42,
+      "height": 17
+    },
+    "sourceAnchorSpanPx": {
+      "centre": 1,
+      "baseline": 1
+    },
+    "maxBaselineErrorPx": 1,
+    "maxCentreErrorPx": 1,
+    "frames": [
+      {
+        "dx": 27,
+        "dy": 36,
+        "baselineError": 1,
+        "centreError": 1
+      },
+      {
+        "dx": 27,
+        "dy": 36,
+        "baselineError": 1,
+        "centreError": 1
+      },
+      {
+        "dx": 27,
+        "dy": 36,
+        "baselineError": 1,
+        "centreError": 1
+      },
+      {
+        "dx": 27,
+        "dy": 36,
+        "baselineError": 1,
+        "centreError": 1
+      },
+      {
+        "dx": 27,
+        "dy": 35,
+        "baselineError": 1,
+        "centreError": 1
+      },
+      {
+        "dx": 27,
+        "dy": 35,
+        "baselineError": 1,
+        "centreError": 1
+      },
+      {
+        "dx": 27,
+        "dy": 35,
+        "baselineError": 1,
+        "centreError": 1
+      },
+      {
+        "dx": 26,
+        "dy": 35,
+        "baselineError": 1,
+        "centreError": 1
+      }
+    ]
+  }
+}

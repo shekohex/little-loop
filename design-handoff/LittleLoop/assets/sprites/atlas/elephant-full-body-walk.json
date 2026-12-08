@@ -1,0 +1,86 @@
+{
+  "image": "elephant-full-body-walk.webp",
+  "frameCount": 8,
+  "cellWidth": 512,
+  "cellHeight": 512,
+  "columns": 4,
+  "rows": 2,
+  "fps": 9,
+  "loop": true,
+  "holdLastFrame": false,
+  "frameDurationsMs": [
+    111,
+    111,
+    111,
+    111,
+    111,
+    111,
+    111,
+    111
+  ],
+  "drift": {
+    "sourceCellPixels": 444,
+    "sourceBoxSpanPx": {
+      "centre": 2,
+      "baseline": 3,
+      "width": 2,
+      "height": 3
+    },
+    "sourceAnchorSpanPx": {
+      "centre": 2,
+      "baseline": 3
+    },
+    "maxBaselineErrorPx": 1,
+    "maxCentreErrorPx": 2,
+    "frames": [
+      {
+        "dx": -4,
+        "dy": 21,
+        "baselineError": 1,
+        "centreError": 1
+      },
+      {
+        "dx": -4,
+        "dy": 21,
+        "baselineError": 0,
+        "centreError": 1
+      },
+      {
+        "dx": -5,
+        "dy": 24,
+        "baselineError": 0,
+        "centreError": 1
+      },
+      {
+        "dx": -5,
+        "dy": 22,
+        "baselineError": 0,
+        "centreError": 1
+      },
+      {
+        "dx": -5,
+        "dy": 21,
+        "baselineError": 1,
+        "centreError": 1
+      },
+      {
+        "dx": -3,
+        "dy": 21,
+        "baselineError": 1,
+        "centreError": 2
+      },
+      {
+        "dx": -5,
+        "dy": 21,
+        "baselineError": 1,
+        "centreError": 1
+      },
+      {
+        "dx": -4,
+        "dy": 21,
+        "baselineError": 1,
+        "centreError": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "image": "turtle-pixel-shell-peek.webp",
+  "frameCount": 8,
+  "cellWidth": 512,
+  "cellHeight": 512,
+  "columns": 4,
+  "rows": 2,
+  "fps": 8,
+  "loop": true,
+  "holdLastFrame": false,
+  "frameDurationsMs": [
+    260,
+    125,
+    125,
+    260,
+    125,
+    125,
+    125,
+    160
+  ],
+  "drift": {
+    "sourceCellPixels": 444,
+    "sourceBoxSpanPx": {
+      "centre": 31,
+      "baseline": 0,
+      "width": 59,
+      "height": 0
+    },
+    "sourceAnchorSpanPx": {
+      "centre": 2,
+      "baseline": 0
+    },
+    "maxBaselineErrorPx": 1,
+    "maxCentreErrorPx": 0,
+    "frames": [
+      {
+        "dx": 6,
+        "dy": 35,
+        "baselineError": 1,
+        "centreError": 0
+      },
+      {
+        "dx": 6,
+        "dy": 35,
+        "baselineError": 1,
+        "centreError": 0
+      },
+      {
+        "dx": 5,
+        "dy": 35,
+        "baselineError": 1,
+        "centreError": 0
+      },
+      {
+        "dx": 7,
+        "dy": 35,
+        "baselineError": 1,
+        "centreError": 0
+      },
+      {
+        "dx": 6,
+        "dy": 35,
+        "baselineError": 1,
+        "centreError": 0
+      },
+      {
+        "dx": 6,
+        "dy": 35,
+        "baselineError": 1,
+        "centreError": 0
+      },
+      {
+        "dx": 5,
+        "dy": 35,
+        "baselineError": 1,
+        "centreError": 0
+      },
+      {
+        "dx": 7,
+        "dy": 35,
+        "baselineError": 1,
+        "centreError": 0
+      }
+    ]
+  }
+}

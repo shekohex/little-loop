@@ -1,0 +1,215 @@
+{
+  "image": "story-elephant-finds-chick.webp",
+  "frameCount": 24,
+  "cellWidth": 512,
+  "cellHeight": 512,
+  "columns": 6,
+  "rows": 4,
+  "fps": 8,
+  "loop": false,
+  "holdLastFrame": true,
+  "frameDurationsMs": [
+    220,
+    125,
+    125,
+    125,
+    125,
+    125,
+    125,
+    240,
+    125,
+    125,
+    125,
+    125,
+    125,
+    125,
+    125,
+    300,
+    125,
+    125,
+    125,
+    125,
+    125,
+    125,
+    125,
+    1100
+  ],
+  "beats": [
+    {
+      "name": "walk-in",
+      "firstFrame": 0,
+      "frameCount": 8
+    },
+    {
+      "name": "discovery",
+      "firstFrame": 8,
+      "frameCount": 8
+    },
+    {
+      "name": "hug",
+      "firstFrame": 16,
+      "frameCount": 8
+    }
+  ],
+  "drift": {
+    "sourceCellPixels": 256,
+    "sourceBoxSpanPx": {
+      "centre": 63,
+      "baseline": 12,
+      "width": 90,
+      "height": 38
+    },
+    "sourceAnchorSpanPx": {
+      "centre": 43,
+      "baseline": 2
+    },
+    "maxBaselineErrorPx": 2,
+    "maxCentreErrorPx": null,
+    "frames": [
+      {
+        "dx": -10,
+        "dy": 87,
+        "baselineError": 0,
+        "centreError": null
+      },
+      {
+        "dx": -2,
+        "dy": 87,
+        "baselineError": 0,
+        "centreError": null
+      },
+      {
+        "dx": 6,
+        "dy": 87,
+        "baselineError": 0,
+        "centreError": null
+      },
+      {
+        "dx": 14,
+        "dy": 87,
+        "baselineError": 0,
+        "centreError": null
+      },
+      {
+        "dx": 22,
+        "dy": 87,
+        "baselineError": 0,
+        "centreError": null
+      },
+      {
+        "dx": 30,
+        "dy": 87,
+        "baselineError": 0,
+        "centreError": null
+      },
+      {
+        "dx": 38,
+        "dy": 89,
+        "baselineError": 1,
+        "centreError": null
+      },
+      {
+        "dx": 46,
+        "dy": 87,
+        "baselineError": 0,
+        "centreError": null
+      },
+      {
+        "dx": 46,
+        "dy": 89,
+        "baselineError": 2,
+        "centreError": null
+      },
+      {
+        "dx": 46,
+        "dy": 89,
+        "baselineError": 2,
+        "centreError": null
+      },
+      {
+        "dx": 46,
+        "dy": 87,
+        "baselineError": 0,
+        "centreError": null
+      },
+      {
+        "dx": 46,
+        "dy": 87,
+        "baselineError": 0,
+        "centreError": null
+      },
+      {
+        "dx": 46,
+        "dy": 89,
+        "baselineError": 1,
+        "centreError": null
+      },
+      {
+        "dx": 46,
+        "dy": 89,
+        "baselineError": 2,
+        "centreError": null
+      },
+      {
+        "dx": 46,
+        "dy": 87,
+        "baselineError": 0,
+        "centreError": null
+      },
+      {
+        "dx": 46,
+        "dy": 89,
+        "baselineError": 2,
+        "centreError": null
+      },
+      {
+        "dx": 46,
+        "dy": 89,
+        "baselineError": 1,
+        "centreError": null
+      },
+      {
+        "dx": 46,
+        "dy": 89,
+        "baselineError": 1,
+        "centreError": null
+      },
+      {
+        "dx": 46,
+        "dy": 89,
+        "baselineError": 1,
+        "centreError": null
+      },
+      {
+        "dx": 46,
+        "dy": 89,
+        "baselineError": 1,
+        "centreError": null
+      },
+      {
+        "dx": 46,
+        "dy": 89,
+        "baselineError": 1,
+        "centreError": null
+      },
+      {
+        "dx": 46,
+        "dy": 89,
+        "baselineError": 1,
+        "centreError": null
+      },
+      {
+        "dx": 46,
+        "dy": 89,
+        "baselineError": 1,
+        "centreError": null
+      },
+      {
+        "dx": 46,
+        "dy": 89,
+        "baselineError": 1,
+        "centreError": null
+      }
+    ]
+  }
+}
