@@ -52,10 +52,73 @@ Kysely dialect (`src/auth/dialect.ts`).
 - The schema is plain SQL in `apps/server/migrations/auth`. After upgrading
   Better Auth, compare against `getMigrations` and add a new file.
 
-Google is the only sign-in method, and only the redirect flow. An email must be
+Google is the only sign-in method: the redirect flow on web, and Android's own
+account sheet in the app (see Signing in on Android). An email must be
 verified, listed and active in `allowed_email`. The list is checked when an
 account is created, when a session is created and on every API request, so
 suspending someone takes effect immediately.
+
+## Signing in on Android
+
+**The app asks Android's Credential Manager** for a Google ID token, through
+`react-native-nitro-google-signin` (MIT). `@react-native-google-signin` keeps its
+Credential Manager API for sponsors, and `react-native-credentials-manager` logs
+the account's address, so neither is used. The module keeps a copy of the token
+and profile, which the app clears right after signing in.
+
+1. The app asks `POST /api/auth/app/google/nonce` for a nonce and the server's
+   Google client id (the web one, which becomes the token's audience).
+2. Android shows its account sheet (`GetGoogleIdOption`), or Google's button flow
+   (`GetSignInWithGoogleOption`) when it has no account to offer.
+3. The token goes to Better Auth's `/api/auth/sign-in/social`. The session comes
+   back in that response: there is no redirect.
+
+The server (`src/auth/google-id-token.ts`) takes a token only if Google's key
+signed it, the issuer is Google, the audience is our client id, it has not
+expired and was issued within ten minutes, and its nonce is one handed out here,
+within five minutes, and never used. So a token signs in once. The account is
+bound to Google's issuer and subject, and the allowlist applies as on web.
+
+**The browser is the fallback**, for a phone without Play services, or one
+Credential Manager refuses (for example before the Android OAuth client exists).
+Closing the account sheet does not open the browser.
+
+- The app opens `/api/auth/app/start` with the SHA-256 of a secret it keeps.
+- After Google, the server swaps the browser's new session for a code that works
+  once, for 60 seconds, and redirects to the App Link `/app/auth?code=…`. The
+  browser keeps no session.
+- `POST /api/auth/app/exchange` gives a session for the code and the secret
+  together. A wrong secret spends the code.
+
+No session ever travels in a link, and the server no longer accepts
+`littleloop://` as a return address.
+
+### App Links
+
+The server serves `/.well-known/assetlinks.json` with the release certificate's
+SHA-256 (the `dev` stage also the debug one), and the app claims `/app/auth` and
+`/pair` on `little-loop.0iq.xyz`. So the pairing QR code opens the installed app.
+The domain is fixed when the app is built: for another server, pairing means
+typing the code, and the browser fallback cannot return to the app.
+
+## Android builds and signing
+
+Local Gradle builds, no EAS (see the README). The release key and its passwords
+are in `~/littleloop-keys/`, outside the repository:
+`littleloop-release.keystore` and `signing.properties`. `LITTLELOOP_SIGNING` can
+point at another properties file. Without one, a release build comes out
+unsigned, never signed with the public debug key
+(`plugins/with-release-signing.js`).
+
+**Back both files up somewhere safe.** A lost key means no update can install
+over the app, and App Links and Google sign-in must be set up again.
+
+- Certificate SHA-256, public:
+  `32:41:CF:BB:6C:75:88:14:00:A7:E3:37:C6:B7:B4:83:93:09:6C:05:7B:D7:79:9E:BE:3D:0F:40:E5:EF:55:CE`
+- Android backup is off, so a restored phone starts clean. Permissions the app
+  does not use are removed in `app.json`.
+- Gradle's release lint needs more memory than the build machine gives it, so
+  builds skip the `lintVital` tasks.
 
 ## Server admins come from `ADMIN_EMAILS`
 
@@ -116,7 +179,9 @@ with a PIN it asks for the PIN first, then returns to `/admin`.
 Six digits. It never reaches the server and is not authentication.
 
 - Kept as salted PBKDF2-SHA256 only: 600,000 rounds in browser storage on web,
-  100,000 rounds in the keystore on Android, where it runs in JavaScript.
+  100,000 rounds in the keystore on Android, through the platform's own
+  implementation (`apps/client/modules/pin-derive`). Run in JavaScript there, the
+  same rounds took about ten seconds on every unlock.
 - Stored per signed-in adult, or for the device on a child's device, and removed
   on sign-out.
 - After five wrong tries the keypad pauses for 30 seconds, doubling with each
@@ -172,7 +237,8 @@ credential opens nothing else. Parent, admin and parent media routes answer it
 - The screen also shows a QR code of `<origin>/pair?code=…`. The link only fills
   the code in: pairing takes a tap, and a signed-in adult's device refuses.
 - The camera opens the link in the browser, not in an installed iPhone Home Screen
-  app, which has its own storage. Type the code there. Android app links are M7.
+  app, which has its own storage. Type the code there. On Android the link opens
+  the installed app (see App Links).
 - Wrong codes are limited to 10 per address (per /64 for IPv6) and 1000 in all,
   each ten minutes. The address is Cloudflare's `cf-connecting-ip`. Someone who
   reaches the port directly, on the local network, can forge it, and is then held
@@ -194,6 +260,11 @@ It cannot exist in production, twice over:
 2. The auth store adds it only when the stage is `dev`.
 
 There is no environment variable or runtime flag that turns it on.
+
+For the Android app, the same module shows a list of the fake accounts where
+Google would be, then goes through the real hand-off. It can also trust ID tokens
+signed by a local key whose public half is in `DEV_GOOGLE_JWK`, to try the
+server's checks; only a `dev` build reads it.
 
 The build option is deliberately a plain string. Alchemy rebuilds the node from
 its saved state when only the web app changed, and an alias object made `alchemy
@@ -315,7 +386,7 @@ where the parent picks albums and confirms the spoken language, which is
 Thumbnails are the automatic still, or the parent's choice: a frame taken in the
 browser or an uploaded JPEG, PNG or WebP up to 5 MB. Either is re-encoded by the
 processor before it is served. The thumbnail URL carries a version so devices
-notice a change. Android can upload a picture but not pick frames until M7.
+notice a change. Android takes the frames with `expo-video`.
 
 ## Importing links
 
@@ -429,7 +500,8 @@ fetch a file from, to try the guards and limits with real servers.
 text and turns what is shared into `littleloop://share?text=…`. The link waits 15
 minutes behind the PIN and fills in the import screen; nothing is fetched until a
 grown-up presses **Check link**. The web app has the same `/share` route.
-Generated by `expo prebuild` and compiled; not yet run on a device (M7).
+Tried on the emulator with `android.intent.action.SEND`, with the app closed and
+open. A child's device says it is a child's device and offers only **Cancel**.
 
 ## Child feed: one player
 
@@ -490,7 +562,16 @@ The web app and iPhone play online only and say so.
 - Offline, child mode offers the downloaded videos. A removed device or video is
   only learned about once it is online again.
 
-The web app has no service worker, so it cannot be reloaded offline.
+## Installed web app (PWA)
+
+- Two manifests, `manifest.json` (`ar-EG`, right to left) and `manifest.en.json`,
+  built by `scripts/stamp-assets.mjs` with the icons and colours. The page points
+  at the one for its language, so installing takes that name and direction.
+- The maskable icon keeps the elephant inside the safe circle. iPhone uses the
+  180 px `apple-touch-icon.png`.
+- The service worker does one thing: when a page cannot be fetched, it shows an
+  offline screen in the app's language. It caches that screen and its picture and
+  nothing else, so nothing private is left on the device.
 
 ## Server address: Android only
 
@@ -512,6 +593,13 @@ child's device keeps its own. Video titles and spoken language are not affected.
 On Android a change between right-to-left and left-to-right restarts the app,
 which also locks parent controls.
 
+- **Digits are Western (0123456789) in both languages**, as phones in Egypt
+  usually show them, and as codes and video times already did
+  (`formattingLocale` in `packages/i18n`).
+- Android's JavaScript engine has no plural rules, so they are added at start
+  (`src/locale/intl.native.ts`).
+- Codes and media times are wrapped to read left to right inside Arabic.
+
 ## Migrations: SQL files, applied by each object
 
 Each Durable Object class has a folder under `apps/server/migrations`. Alchemy
@@ -523,6 +611,10 @@ has not run when it starts. Files are append-only: never edit one that shipped.
 The Worker serves the API, auth, media and the exported web app on one origin,
 so the web session is an HTTP-only cookie with no CORS. Writes with a foreign
 `Origin` are refused, because `SameSite=Lax` still trusts sibling subdomains.
+
+API and auth answers are `no-store` unless they say otherwise. Android's HTTP
+client writes to disk what it is not told to forget, and a child's video list
+would have outlived the removal of that device.
 
 ## Server dashboard
 
@@ -562,6 +654,7 @@ audited, at most once an hour for each video. Thumbnails are not.
 
 ### Imports and storage
 
+- The list shows 50 at a time, newest first, with **Load older**.
 - The admin may retry a failed import more freely than a parent, since cookies
   or a proxy set meanwhile can change the answer, but not one that cannot change
   (unsupported or unsafe link, no video, too long, too large), and 5 times at
@@ -616,38 +709,16 @@ restarted by Swarm. Tried on `dev` with both a short and a long outage.
 - The PIN keypad and the video scrubber stay left to right in both languages.
 - Android does not check a file before uploading it yet; the server does.
 - The native auth client (`src/auth/client.native.ts`) uses the Better Auth Expo
-  plugin and returns through `littleloop://`. The server accepts those callbacks
-  and the Android bundle compiles; it has not run on a device yet.
+  plugin only to keep the session cookie in the keystore.
 - Files named `.native.ts` replace the web ones on Android, so shared code imports
   them without an extension.
 
-## Android flows to verify in M7
-
-Written and bundled (`expo export --platform android`), never run on a device:
-
-1. **Pairing.** Welcome, "This is a child's device", type the code, answer the
-   question, set the PIN. Child requests carry `Authorization: Bearer` from the
-   keystore and no cookie; everything else carries the session cookie.
-2. **Media.** The player and pictures send those headers. The session header for
-   parent previews was built wrongly before M4 (a promise in place of the cookie);
-   check a parent can preview a draft.
-3. **Downloads.** Download an album, turn on aeroplane mode, close and reopen:
-   child mode opens with the downloaded videos. Remove a video or the device on
-   the parent's side, reconnect: the copies go. Kill the app mid-download: no
-   broken video appears.
-4. **Server.** Switch to another server and back; nothing from the first remains.
-   Switch to one, stop it, and recover with "Use the default server".
-5. **Language.** Switching restarts once, mirrored correctly, with no loop.
-6. **Offline start.** A signed-in or paired device with no network opens as it
-   last was.
-7. **Sharing.** Share a video from YouTube and Instagram to LittleLoop, with the
-   app closed and already open. It should ask for the PIN, then show the link
-   filled in. On a child's device it should lead nowhere without the PIN.
-
 ## Not yet
 
-Android builds. The native player and downloads have not run on a device. The
-dashboard is a web screen only.
+- A real Google sign-in in the Android app: it needs the Android OAuth client and
+  a person's account (below).
+- Performance targets are not measured. That is a later milestone.
+- The dashboard is a web screen only.
 
 ## Manual checks for the user
 
@@ -742,3 +813,38 @@ On <https://little-loop.0iq.xyz/admin>, with your `ADMIN_EMAILS` account:
    appears with the step that worked.
 5. Only if a site refuses your server: save that site's cookies from an account
    made for this, and retry the import.
+
+### Android app (M7)
+
+**First, once: create the Android OAuth client.** Without it the app falls back
+to signing in with the browser.
+
+1. Open <https://console.cloud.google.com/apis/credentials> in the same project
+   as the web OAuth client the server uses.
+2. **Create credentials**, **OAuth client ID**, application type **Android**.
+3. Name `LittleLoop Android`, package name `me.shadykhalifa.littleloop`, SHA-1
+   `09:51:42:B8:6D:B6:E7:07:4C:20:38:6C:44:2B:55:5C:7A:96:E4:67` (release).
+4. Only to sign in from debug builds, make a second one the same way with SHA-1
+   `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25` (debug).
+5. Nothing changes in `.env`: the app keeps asking for tokens for the **web**
+   client id. Google may take a few minutes to apply it.
+
+Then, with the APK installed on a real phone:
+
+1. Press **المتابعة باستخدام Google**. Android's own account sheet should appear,
+   with no browser. Pick your approved account: you should be signed in.
+2. Sign out, and sign in with an unlisted account: "this account isn't approved".
+3. Sign out, press the button and close the sheet: you stay on Welcome.
+4. Make a pairing code and scan the QR with the child device's camera: the app
+   should open with the code filled in.
+5. Under **الإعدادات** on a parent phone, forget the PIN and reset it through
+   Google.
+
+### Installed web app on iPhone (M7)
+
+1. Open <https://little-loop.0iq.xyz> in Safari, **Share**, **Add to Home
+   Screen**. The icon should be the elephant on plum, named LittleLoop.
+2. Open it from the Home Screen: no browser bars, and nothing under the notch or
+   the home indicator.
+3. Turn on aeroplane mode, close the app fully and open it: the offline screen
+   should appear, and **جرّب تاني** should bring the app back once online.

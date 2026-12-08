@@ -82,6 +82,35 @@ media without waiting an hour, deploy `dev` with `ORPHAN_GRACE_SECONDS=60`.
 After changing UI text: `pnpm --filter @littleloop/i18n run extract`, translate
 the new entries in `packages/i18n/src/locales/ar-EG.po`.
 
+## Android app
+
+Needs JDK 17 and the Android SDK (`JAVA_HOME`, `ANDROID_HOME`).
+
+```sh
+cd apps/client
+pnpm exec expo prebuild --platform android
+cd android
+./gradlew assembleRelease -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease
+```
+
+The APK is `app/build/outputs/apk/release/app-release.apk`; install it with
+`adb install -r`. Add `-PreactNativeArchitectures=arm64-v8a` for a faster build
+for current phones only. Raise `android.versionCode` in `app.json` for an update.
+
+It is signed with the key in `~/littleloop-keys/`, described by
+`signing.properties` there:
+
+```properties
+storeFile=littleloop-release.keystore
+storePassword=...
+keyAlias=littleloop
+keyPassword=...
+```
+
+**Back that folder up**, and never commit it. See
+[docs/decisions.md](docs/decisions.md#android-builds-and-signing) for signing and
+Google sign-in.
+
 ## Run the stack
 
 ```sh
