@@ -11,13 +11,27 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-foreground.png",
         "backgroundImage": "./assets/images/adaptive-background.png"
-      }
+      },
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.VIBRATE"
+      ],
+      "versionCode": 2
     },
     "web": {
       "bundler": "metro",
       "output": "single",
       "favicon": "./public/icon-192.png"
     },
-    "plugins": ["expo-router", "expo-font", "expo-secure-store", "./plugins/with-share-intent.js"]
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      "./plugins/with-share-intent.js",
+      "./plugins/with-release-signing.js"
+    ]
   }
 }
