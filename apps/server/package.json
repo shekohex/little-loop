@@ -17,13 +17,13 @@
     "@alchemy.run/cloudflare": "https://pkg.alchemy.run/@alchemy.run/cloudflare/-/374cb88fc0d8daec15eee07e578f5891e14ddf54cbe7774bc0ec59774c0c94cc.tgz",
     "@alchemy.run/docker": "https://pkg.alchemy.run/@alchemy.run/docker/-/39b36b073ceebc6176c74932fdb8af4395557400d83cc3fb0ce26d3923d1e7e0.tgz",
     "@alchemy.run/workerd": "https://pkg.alchemy.run/@alchemy.run/workerd/-/aadbc5e709decfa44bcbd29704574c87908f15729d7ee440a721684c03707a25.tgz",
-    "@better-auth/expo": "1.7.30",
     "@effect/platform-node": "4.2.1",
     "@effect/sql-sqlite-do": "4.2.1",
     "@littleloop/shared": "workspace:*",
     "alchemy": "https://pkg.alchemy.run/alchemy/-/89aa1890d07653497252de88385dbca0435baa2562feec267b7ee26e866a547f.tgz",
     "better-auth": "1.7.30",
     "effect": "4.2.1",
+    "jose": "6.3.0",
     "kysely": "0.29.9"
   },
   "devDependencies": {

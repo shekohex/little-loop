@@ -19,7 +19,26 @@
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.VIBRATE"
       ],
-      "versionCode": 2
+      "versionCode": 2,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "category": ["BROWSABLE", "DEFAULT"],
+          "data": [
+            {
+              "scheme": "https",
+              "host": "little-loop.0iq.xyz",
+              "path": "/pair"
+            },
+            {
+              "scheme": "https",
+              "host": "little-loop.0iq.xyz",
+              "path": "/app/auth"
+            }
+          ]
+        }
+      ]
     },
     "web": {
       "bundler": "metro",

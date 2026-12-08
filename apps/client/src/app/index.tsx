@@ -7,7 +7,7 @@ import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-n
 import Svg, { Ellipse } from "react-native-svg";
 import { useAccount } from "../account/AccountProvider.tsx";
 import { homeFor } from "../account/Guard.tsx";
-import { signInWithGoogle } from "../auth/google.ts";
+import { signInWithGoogle } from "../auth/google";
 import { Button } from "../components/Button.tsx";
 import { ChildNotice } from "../components/ChildNotice.tsx";
 import { DefaultServer } from "../components/DefaultServer";
@@ -37,7 +37,7 @@ function Welcome() {
     if ((await signInWithGoogle()) === "unreachable") {
       setUnreachable(true);
     } else {
-      // Android comes back here; the web page has already left for Google.
+      // The web page has left by now; Android carries on here.
       await refresh();
     }
     setBusy(false);

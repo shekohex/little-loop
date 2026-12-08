@@ -5,7 +5,7 @@ import { StyleSheet } from "react-native";
 import { useAccount } from "../account/AccountProvider.tsx";
 import { Guard, useMember } from "../account/Guard.tsx";
 import { api } from "../api";
-import { signInWithGoogle } from "../auth/google.ts";
+import { signInWithGoogle } from "../auth/google";
 import { Button } from "../components/Button.tsx";
 import { ChoosePin } from "../components/ChoosePin.tsx";
 import { GoogleMark } from "../components/GoogleMark.tsx";
@@ -51,7 +51,7 @@ function ResetAdultPin() {
       await cancelPinReset();
       setUnreachable(true);
     } else {
-      // Android comes back here; the web page has already left.
+      // The web page has left by now; Android carries on here.
       await refresh();
     }
     setBusy(false);

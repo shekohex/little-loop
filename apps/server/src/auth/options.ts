@@ -1,5 +1,5 @@
-import { expo } from "@better-auth/expo";
 import type { BetterAuthOptions, BetterAuthPlugin } from "better-auth";
+import { accountNotApproved } from "./not-approved.ts";
 
 export interface AuthSettings {
   readonly publicOrigin: string;
@@ -7,11 +7,11 @@ export interface AuthSettings {
   readonly googleClientSecret: string;
   /** `true` only for a verified, listed, active email. */
   readonly isAllowed: (email: string, emailVerified: boolean) => Promise<boolean>;
-  /** Empty everywhere but the `dev` stage. */
-  readonly extraPlugins: ReadonlyArray<BetterAuthPlugin>;
+  /** Checks the ID token Android's own sign-in sends (`google-id-token.ts`). */
+  readonly verifyIdToken: (token: string, nonce?: string) => Promise<boolean>;
+  /** The Android sign-in routes, and on the `dev` stage the fake sign-in. */
+  readonly plugins: ReadonlyArray<BetterAuthPlugin>;
 }
-
-export const accountNotApproved = "account_not_approved";
 
 /** Better Auth configuration, minus the database and the signing secret. */
 export const authOptions = (settings: AuthSettings) =>
@@ -19,16 +19,18 @@ export const authOptions = (settings: AuthSettings) =>
     appName: "LittleLoop",
     baseURL: settings.publicOrigin,
     basePath: "/api/auth",
-    // `littleloop://` is the Android app's return URL.
-    trustedOrigins: [settings.publicOrigin, "littleloop://"],
+    // Nothing returns to a custom scheme: the Android app signs in with an ID
+    // token (`google-id-token.ts`) or through `app-handoff.ts`, so no session
+    // can be asked into a `littleloop://` link.
+    trustedOrigins: [settings.publicOrigin],
     emailAndPassword: { enabled: false },
     socialProviders: {
       google: {
         clientId: settings.googleClientId,
         clientSecret: settings.googleClientSecret,
         prompt: "select_account",
-        // Only the redirect flow is used, on web and through the Expo plugin.
-        disableIdTokenSignIn: true,
+        // Web uses the redirect flow, which does not come through here.
+        verifyIdToken: settings.verifyIdToken,
       },
     },
     user: {
@@ -52,5 +54,5 @@ export const authOptions = (settings: AuthSettings) =>
     rateLimit: { enabled: true },
     advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } },
     telemetry: { enabled: false },
-    plugins: [expo(), ...settings.extraPlugins],
+    plugins: [...settings.plugins],
   }) satisfies BetterAuthOptions;

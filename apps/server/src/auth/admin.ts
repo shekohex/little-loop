@@ -101,6 +101,9 @@ const endSessions = Effect.fn("admin.endSessions")(function* (email: string) {
     DELETE FROM "session"
     WHERE userId IN (SELECT id FROM "user" WHERE lower(email) = ${email})
     RETURNING id`;
+  yield* sql`
+    DELETE FROM app_handoff
+    WHERE user_id IN (SELECT id FROM "user" WHERE lower(email) = ${email})`;
   yield* sql`DELETE FROM pairing_code WHERE created_by = ${email}`;
   yield* Devices.dropOrphans();
   return ended.length;

@@ -24,8 +24,10 @@ import {
   saveLocale,
   syncEnvAdmins,
 } from "./allowlist.ts";
+import { appHandoff, keepHandoff, takeHandoff } from "./app-handoff.ts";
 import * as Audit from "./audit.ts";
 import { durableObjectDialect } from "./dialect.ts";
+import { googleKeys, googleNonce, keepNonce, takeNonce, verifyIdToken } from "./google-id-token.ts";
 import { authOptions } from "./options.ts";
 
 /**
@@ -72,6 +74,18 @@ export class AuthStore extends Workerd.DurableObject<AuthStore>()(
         Effect.orDie,
       );
 
+    // A key of our own for trying the ID-token checks, which no other stage reads.
+    // Asked by stage: while Alchemy plans, `dev` is still the empty module.
+    const devJwk =
+      stage === "dev" ? yield* Config.String("DEV_GOOGLE_JWK").pipe(Config.withDefault("")) : "";
+    const idToken = {
+      clientId: googleClientId,
+      keys: dev ? dev.idTokenKeys(devJwk, googleKeys) : googleKeys,
+      keep: (hash: string, expiresAt: number) =>
+        sql.runPromise(Effect.orDie(keepNonce(hash, expiresAt))),
+      take: (hash: string) => sql.runPromise(Effect.orDie(takeNonce(hash))),
+    };
+
     // Alchemy generates and keeps the signing secret.
     const betterAuth = yield* BetterAuth(
       authOptions({
@@ -80,7 +94,18 @@ export class AuthStore extends Workerd.DurableObject<AuthStore>()(
         googleClientSecret: Redacted.value(googleClientSecret),
         isAllowed: (email, emailVerified) =>
           sql.runPromise(admit(email, emailVerified)).then((entry) => entry !== null),
-        extraPlugins: dev ? [dev.plugin] : [],
+        verifyIdToken: verifyIdToken(idToken),
+        plugins: [
+          googleNonce(idToken),
+          appHandoff({
+            publicOrigin: origin,
+            keep: (codeHash, handoff) =>
+              sql.runPromise(Effect.orDie(keepHandoff(codeHash, handoff))),
+            take: (codeHash) => sql.runPromise(Effect.orDie(takeHandoff(codeHash))),
+            signInPage: dev?.appSignInPage ?? null,
+          }),
+          ...(dev ? [dev.plugin] : []),
+        ],
       }),
     ).pipe(
       Effect.provide(
