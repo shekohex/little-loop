@@ -60,7 +60,10 @@ const withShareHandling = (config) =>
       }
     }
     // Before React Native reads the address the app was opened with.
-    source = source.replace(create, (line, indent) => `${indent}setIntent(asLink(intent))\n${line}`);
+    source = source.replace(
+      create,
+      (line, indent) => `${indent}setIntent(asLink(intent))\n${line}`,
+    );
     const end = source.lastIndexOf("}");
     activity.modResults.contents = `${source.slice(0, end)}${methods}}\n`;
     return activity;
