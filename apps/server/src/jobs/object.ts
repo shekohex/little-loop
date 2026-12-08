@@ -175,7 +175,7 @@ export class MediaJobs extends Workerd.DurableObject<MediaJobs>()(
         unfinished: (householdId: string, videoId: string) =>
           run(Repository.unfinished(householdId, videoId)),
 
-        adminImports: (filter: Admin.ImportFilter) => run(Admin.adminImports(filter, 200)),
+        adminImports: (filter: Admin.ImportFilter) => run(Admin.adminImports(filter)),
         adminImport: (householdId: string, id: string) =>
           run(
             Effect.gen(function* () {

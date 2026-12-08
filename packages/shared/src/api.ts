@@ -2,8 +2,8 @@ import { Context, Schema } from "effect";
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiMiddleware } from "effect/http-api";
 import {
   AdminHousehold,
-  AdminImport,
   AdminImportDetail,
+  AdminImportPage,
   AdminLibrary,
   AdminOverview,
   AdminStorage,
@@ -423,8 +423,9 @@ export class AdminGroup extends HttpApiGroup.make("admin")
       query: {
         state: Schema.optional(Schema.String),
         householdId: Schema.optional(Schema.String),
+        before: Schema.optional(Schema.String),
       },
-      success: Schema.Array(AdminImport),
+      success: AdminImportPage,
     }),
     HttpApiEndpoint.get("readImport", adminImport, {
       params: importParams,

@@ -1167,6 +1167,7 @@ msgid "LittleLoop imports one video at a time from YouTube, Instagram or Faceboo
 msgstr "تطبيق LittleLoop بيستورد فيديو واحد في المرة من يوتيوب أو إنستجرام أو ريلز فيسبوك. اتأكد إن اللينك بيفتح فيديو واحد."
 
 #: ../../apps/client/src/app/(admin)/admin/audit.tsx
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Load older"
 msgstr "هات الأقدم"
 

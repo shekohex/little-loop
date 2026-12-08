@@ -1,8 +1,8 @@
 // Types only: the schemas stay out of the bundle.
 import type {
   AdminHousehold,
-  AdminImport,
   AdminImportDetail,
+  AdminImportPage,
   AdminLibrary,
   AdminOverview,
   AdminStorage,
@@ -73,8 +73,8 @@ export const adminApi = {
     await accept(await send("DELETE", `${album(h, key)}/videos/${encodeURIComponent(id)}`));
   },
 
-  imports: async (state?: string, householdId?: string) =>
-    read<AdminImport[]>(await request(`/api/admin/imports${query({ state, householdId })}`)),
+  imports: async (filter: { state?: string; householdId?: string; before?: string }) =>
+    read<AdminImportPage>(await request(`/api/admin/imports${query(filter)}`)),
   import: async (h: string, id: string) => read<AdminImportDetail>(await request(link(h, id))),
   retryImport: async (h: string, id: string) =>
     read<AdminImportDetail>(await send("POST", `${link(h, id)}/retry`)),

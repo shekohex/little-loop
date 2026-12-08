@@ -1,6 +1,7 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import type {
   AdminImport,
+  AdminImportPage,
   AdminStorage,
   ImportAttempt,
   ImporterSettings,
@@ -197,14 +198,27 @@ function History({ households }: { households: AdminStorage["households"] }) {
   );
   const [household, setHousehold] = useState<string>(everyone);
   const [chosen, setChosen] = useState<AdminImport | null>(null);
+  const filter = {
+    ...(state === "all" ? {} : { state }),
+    ...(household === everyone ? {} : { householdId: household }),
+  };
+  const filterKey = `${state}/${household}`;
   const { data, error, reload } = useLoad(
-    () =>
-      adminApi.imports(
-        state === "all" ? undefined : state,
-        household === everyone ? undefined : household,
-      ),
-    (entries) => (entries.some(isMoving) ? 3000 : 15_000),
+    async () => ({ filterKey, page: await adminApi.imports(filter) }),
+    ({ page }) => (page.entries.some(isMoving) ? 3000 : 15_000),
   );
+  // Older pages stay as loaded; the newest one keeps refreshing.
+  const [older, setOlder] = useState<(AdminImportPage & { filterKey: string }) | null>(null);
+  const more = useChange();
+  const kept = older && older.filterKey === data?.filterKey ? older : null;
+  const next = kept ? kept.next : (data?.page.next ?? null);
+  const idOf = (entry: AdminImport) => `${entry.householdId}/${entry.id}`;
+  // One that changed since has moved up to the first page.
+  const newest = new Set(data?.page.entries.map(idOf));
+  const entries = data && [
+    ...data.page.entries,
+    ...(kept?.entries.filter((entry) => !newest.has(idOf(entry))) ?? []),
+  ];
   const nameFor = (id: string) => {
     const found = households.find((entry) => entry.id === id);
     return found ? nameOf(found) : ltr(id);
@@ -247,12 +261,12 @@ function History({ households }: { households: AdminStorage["households"] }) {
         </Problem>
       )}
       {!data && !error && <Loading />}
-      {data?.length === 0 && (
+      {entries?.length === 0 && (
         <Txt>
           <Trans>No imports to show.</Trans>
         </Txt>
       )}
-      {data?.map((entry) => {
+      {entries?.map((entry) => {
         const title = entry.title ?? address(entry.url);
         return (
           <View key={`${entry.householdId}/${entry.id}`} style={styles.row}>
@@ -283,6 +297,23 @@ function History({ households }: { households: AdminStorage["households"] }) {
           </View>
         );
       })}
+      {more.problem && <Problem>{more.problem}</Problem>}
+      {data && next !== null && (
+        <SmallButton
+          label={t`Load older`}
+          disabled={more.busy}
+          onPress={() =>
+            void more.run(async () => {
+              const page = await adminApi.imports({ ...filter, before: next });
+              setOlder({
+                filterKey: data.filterKey,
+                entries: [...(kept?.entries ?? []), ...page.entries],
+                next: page.next,
+              });
+            })
+          }
+        />
+      )}
       {chosen && (
         <ImportDialog
           householdId={chosen.householdId}
