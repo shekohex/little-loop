@@ -1,7 +1,7 @@
 /**
  * What the media bucket holds, and which of it nothing accounts for. Orphans are
- * only ever removed when the administrator picks them, and each is checked again
- * just before it goes.
+ * removed when the administrator picks them, each checked again just before it
+ * goes; only temporary files are cleared on their own.
  */
 import type { OrphanObject, OrphanReport } from "@littleloop/shared";
 import * as Effect from "effect/Effect";
@@ -103,6 +103,33 @@ export const makeStorage = (backend: MediaBackend, graceSeconds: number) => {
     };
   });
 
+  /**
+   * Files that only ever exist while something is being worked on: an import's
+   * staging area, a picture on its way to a thumbnail, a sprite pack being
+   * checked. Left behind, they are removed without anyone asking. A video's own
+   * files never are: those wait for an administrator.
+   */
+  const sweepTemporary = Effect.fn("storage.sweepTemporary")(function* () {
+    const old = Date.now() - graceSeconds * 1000;
+    const gone: string[] = [];
+    for (const object of yield* all()) {
+      if (object.storedAt > old) continue;
+      if (object.key.startsWith("sprites/uploads/")) {
+        const uploadId = object.key.split("/")[2] ?? "";
+        if (!(yield* jobs.spriteUpload(uploadId))) gone.push(object.key);
+      } else if (object.area === "import") {
+        if (!(yield* wanted(object))) gone.push(object.key);
+      } else if (object.area === "video" && object.name.startsWith("image-upload")) {
+        if (!(yield* jobs.unfinished(object.householdId, object.id))) gone.push(object.key);
+      }
+    }
+    for (let start = 0; start < gone.length; start += 1000) {
+      yield* bucket.delete(gone.slice(start, start + 1000)).pipe(Effect.orDie);
+    }
+    if (gone.length > 0)
+      yield* Effect.logInfo("stale staged files removed", { count: gone.length });
+  });
+
   /** Whether the object store answers at all. */
   const healthy = bucket.head("health").pipe(
     Effect.as(true),
@@ -111,7 +138,7 @@ export const makeStorage = (backend: MediaBackend, graceSeconds: number) => {
     ),
   );
 
-  return { all, orphans, removeOrphans, healthy };
+  return { all, orphans, removeOrphans, sweepTemporary, healthy };
 };
 
 export type Storage = ReturnType<typeof makeStorage>;

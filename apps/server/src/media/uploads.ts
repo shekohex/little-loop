@@ -47,10 +47,14 @@ export const makeUploads = (backend: MediaBackend, abandonAfterMs: number) => {
   const ingest = (householdId: string, videoId: string) =>
     ({ householdId, videoId, kind: "ingest" }) as const;
 
+  /**
+   * Gives up the parts of one multipart upload. If the store cannot be told,
+   * the record stays and the next reconciliation tries again.
+   */
   const abort = (householdId: string, videoId: string, uploadId: string) =>
     bucket.resumeMultipartUpload(mediaKeys(householdId, videoId).source, uploadId).pipe(
       Effect.flatMap((upload) => upload.abort()),
-      // Already completed or aborted: there is nothing left to give up.
+      Effect.andThen(jobs.forgetMultipart(uploadId)),
       Effect.catchTag("R2Error", (error) => Effect.logWarning("abort upload", error.message)),
     );
 
@@ -61,8 +65,12 @@ export const makeUploads = (backend: MediaBackend, abandonAfterMs: number) => {
   const destroy = Effect.fn("uploads.destroy")(function* (householdId: string, videoId: string) {
     // First, so a processor still working on it can no longer write.
     yield* jobs.forgetVideo(householdId, videoId);
+    const open = new Set(
+      (yield* jobs.multipartsOf(householdId, videoId)).map((upload) => upload.uploadId),
+    );
     const upload = yield* library(householdId).upload(videoId);
-    if (upload) yield* abort(householdId, videoId, upload.uploadId);
+    if (upload) open.add(upload.uploadId);
+    for (const uploadId of open) yield* abort(householdId, videoId, uploadId);
     yield* bucket.delete(mediaKeys(householdId, videoId).all).pipe(Effect.orDie);
     return yield* library(householdId).removeVideo(videoId);
   });
@@ -90,6 +98,7 @@ export const makeUploads = (backend: MediaBackend, abandonAfterMs: number) => {
     const upload = yield* bucket
       .createMultipartUpload(mediaKeys(householdId, videoId).source)
       .pipe(stored);
+    yield* jobs.recordMultipart(householdId, videoId, upload.uploadId);
     // The deadline is recorded first, so even a crash here gets cleaned up.
     yield* jobs.add(ingest(householdId, videoId), input.size, abandonAfterMs);
     yield* library(householdId).createVideo({
@@ -164,6 +173,7 @@ export const makeUploads = (backend: MediaBackend, abandonAfterMs: number) => {
       yield* destroy(householdId, videoId);
       return yield* new UploadRejected({ reason: "storage" });
     }
+    yield* jobs.forgetMultipart(upload.uploadId);
     yield* jobs.queue(ingest(householdId, videoId));
     return (yield* library(householdId).startProcessing(videoId)) ?? (yield* new NotFound());
   });
@@ -197,7 +207,31 @@ export const makeUploads = (backend: MediaBackend, abandonAfterMs: number) => {
     yield* Effect.logInfo("video deleted", { householdId, videoId, bytes: video.storedBytes });
   });
 
-  return { start, status, part, complete, cancel, remove, destroy };
+  /**
+   * Ends the multipart uploads that nothing is going to finish: left by a
+   * cancel or a failure that stopped half way, or by a video that is gone.
+   * One that is still receiving is left to its own idle time.
+   */
+  const reconcile = Effect.fn("uploads.reconcile")(function* (before: number) {
+    for (const open of yield* jobs.multipartsBefore(before)) {
+      const { householdId, videoId, uploadId } = open;
+      const current = yield* library(householdId).upload(videoId);
+      if (current?.uploadId !== uploadId) {
+        yield* abort(householdId, videoId, uploadId);
+        // A store that still refuses after a day has nothing left of it.
+        if (open.createdAt < Date.now() - 24 * 60 * 60_000) yield* jobs.forgetMultipart(uploadId);
+        yield* Effect.logInfo("stale multipart upload aborted", { householdId, videoId });
+      } else {
+        const state = yield* jobs.state(ingest(householdId, videoId));
+        if (state === "receiving" || state === "queued" || state === "running") continue;
+        // Still "uploading", but nothing is waiting for it any more.
+        yield* destroy(householdId, videoId);
+        yield* Effect.logInfo("unfinished upload removed", { householdId, videoId });
+      }
+    }
+  });
+
+  return { start, status, part, complete, cancel, remove, destroy, reconcile };
 };
 
 export type Uploads = ReturnType<typeof makeUploads>;

@@ -154,3 +154,9 @@ export const endUpload = Effect.fn("sprites.endUpload")(function* (id: string) {
   const sql = yield* SqlClient.SqlClient;
   yield* sql`delete from sprite_upload where id = ${id}`;
 });
+
+/** Uploads whose request never came back to end them. */
+export const forgetUploads = Effect.fn("sprites.forgetUploads")(function* (before: number) {
+  const sql = yield* SqlClient.SqlClient;
+  yield* sql`delete from sprite_upload where created_at < ${before}`;
+});

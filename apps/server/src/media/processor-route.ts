@@ -106,6 +106,8 @@ export const makeProcessorRoute = (
   sprites: Sprites,
   bounds: ImportBounds,
   token: Effect.Effect<Redacted.Redacted<string>>,
+  /** Clears what crashes and cancels left in the object store. */
+  reconcile: Effect.Effect<void>,
 ) => {
   const { bucket, library, jobs } = backend;
 
@@ -136,6 +138,7 @@ export const makeProcessorRoute = (
       yield* Effect.logInfo("abandoned upload removed", upload);
     }
     yield* imports.sweep();
+    yield* reconcile;
     const claimed = yield* jobs.claim(kind);
     if (!claimed) return answer(204);
     const { record } = claimed;

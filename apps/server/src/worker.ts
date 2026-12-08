@@ -169,6 +169,15 @@ export default class Server extends Workerd.Worker<Server>()(
     const sprites = makeSprites(media);
     const serveSprites = makeSpriteRoute(media, sprites, member, device);
     const accounts: Auth = client(auth);
+    const storage = makeStorage(media, orphanGraceSeconds);
+    // Old enough that nothing still working on a file could be meant by it.
+    const reconcile = Effect.gen(function* () {
+      const everyMs = Math.min(10 * 60, orphanGraceSeconds) * 1000;
+      if (!(yield* jobs.reconcileTurn(everyMs))) return;
+      yield* jobs.sweepSpriteUploads(Date.now() - 10 * 60_000);
+      yield* uploads.reconcile(Date.now() - orphanGraceSeconds * 1000);
+      yield* storage.sweepTemporary();
+    }).pipe(Effect.catchCause((cause) => Effect.logError("reconciliation failed", cause)));
     const processor = makeProcessorRoute(
       media,
       uploads,
@@ -177,6 +186,7 @@ export default class Server extends Workerd.Worker<Server>()(
       sprites,
       importBounds,
       token,
+      reconcile,
     );
     const adminRoutes = makeAdminRoutes({ member, auth: accounts, media, settings, sprites });
 
@@ -206,7 +216,7 @@ export default class Server extends Workerd.Worker<Server>()(
           media,
           uploads,
           imports,
-          storage: makeStorage(media, orphanGraceSeconds),
+          storage,
           settings,
           sprites,
         },

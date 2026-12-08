@@ -1,0 +1,32 @@
+# M5: durable multipart records and periodic reconciliation (dev stage, ORPHAN_GRACE_SECONDS=60)
+cancel that stops half way (fault injected after the job is forgotten):
+ [500]
+upload afterwards:
+{"videoId":"29876a4c-581f-40f7-a04f-9d24ee0b9fb5","size":1000000,"partBytes":8388608,"partCount":1,"received":[1]} [200]
+## the store before the sweep: an open multipart upload (from the cancel that stopped half way) and planted leftovers
+media objects:
+  144c425a-1093-434e-a277-43c8f414b36a/videos/40b2d1dd-f80e-483d-9a04-ec9efc239941/video.mp4
+  144c425a-1093-434e-a277-43c8f414b36a/videos/40b2d1dd-f80e-483d-9a04-ec9efc239941/thumbnail.jpg
+  144c425a-1093-434e-a277-43c8f414b36a/videos/40b2d1dd-f80e-483d-9a04-ec9efc239941/image-upload
+  144c425a-1093-434e-a277-43c8f414b36a/imports/11111111-stale/source
+  144c425a-1093-434e-a277-43c8f414b36a/imports/11111111-stale/video.mp4
+  sprites/uploads/22222222-stale/source
+open multipart parts:
+  ddcb8890-73e9-4b72-bb9c-cc23a41791d9/1
+## about 90 seconds later, with nobody asking
+media objects:
+  144c425a-1093-434e-a277-43c8f414b36a/videos/40b2d1dd-f80e-483d-9a04-ec9efc239941/video.mp4
+  144c425a-1093-434e-a277-43c8f414b36a/videos/40b2d1dd-f80e-483d-9a04-ec9efc239941/thumbnail.jpg
+open multipart parts:
+upload:
+{"_tag":"NotFound"} [404]
+## server log
+[22:52:36.460] INFO (#47): unfinished upload removed
+{
+  householdId: '144c425a-1093-434e-a277-43c8f414b36a',
+  videoId: '29876a4c-581f-40f7-a04f-9d24ee0b9fb5'
+--
+[22:53:36.590] INFO (#20369): stale staged files removed
+{ count: 4 }
+[22:54:20.544] INFO (#35315): approvals bound to a Google account: 5, not yet: 0, users signed up without a binding: 0
+[22:51:36.914] INFO (#17296): approvals bound to a Google account: 5, not yet: 0, users signed up without a binding: 0
