@@ -2,6 +2,7 @@ import * as Workerd from "@alchemy.run/workerd";
 import { maxDurationSeconds, maxUploadBytes } from "@littleloop/shared";
 import * as Alchemy from "alchemy";
 import type { RuntimeContext } from "alchemy/RuntimeContext";
+import { WorkerEnvironment } from "alchemy/Workers/WorkerEnvironment";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
@@ -37,6 +38,7 @@ import { ProcessorToken } from "./media/token.ts";
 import { makeUploads } from "./media/uploads.ts";
 import { makeSprites } from "./sprites/packs.ts";
 import { makeSpriteRoute, spritePath } from "./sprites/routes.ts";
+import { makeTransport } from "./transport.ts";
 
 /**
  * What these answers say is private, and the Android HTTP client writes to disk
@@ -64,7 +66,9 @@ export default class Server extends Workerd.Worker<Server>()(
       assets: {
         directory: "../client/dist",
         notFoundHandling: "single-page-application" as const,
-        runWorkerFirst: ["/api/*", "/health", "/app/auth", "/.well-known/assetlinks.json"],
+        // Every request, so plain HTTP is turned to HTTPS for pages too. The
+        // Worker hands the files' own paths back to the asset service.
+        runWorkerFirst: true,
       },
       // The only way the development sign-in gets into a bundle. Every other
       // stage resolves `#dev-auth` to the empty module (package.json imports).
@@ -113,6 +117,19 @@ export default class Server extends Workerd.Worker<Server>()(
             .map((host) => host.trim())
             .filter(Boolean)
         : [];
+
+    // The exported web app, with the headers in its `_headers` file.
+    const env = yield* WorkerEnvironment;
+    const host = yield* Workerd.Worker;
+    if (!(globalThis as { __ALCHEMY_RUNTIME__?: boolean }).__ALCHEMY_RUNTIME__) {
+      yield* host.bind`Assets`({ bindings: [{ type: "assets", name: "ASSETS" }] });
+    }
+    const asset = (request: Request) =>
+      Effect.promise(async () =>
+        HttpServerResponse.raw(
+          await (env as unknown as { ASSETS: { fetch: typeof fetch } }).ASSETS.fetch(request),
+        ),
+      );
 
     const call = <A, E>(effect: Effect.Effect<A, E, RuntimeContext>) =>
       Effect.orDie(effect) as Effect.Effect<A>;
@@ -248,14 +265,19 @@ export default class Server extends Workerd.Worker<Server>()(
         );
       });
 
-    return {
-      fetch: Effect.gen(function* () {
+    const transport = makeTransport(origin);
+
+    /** The paths the server answers itself. Anything else is the web app's. */
+    const serverPath = (pathname: string) => pathname.startsWith("/api/") || pathname === "/health";
+
+    const route = (url: URL) =>
+      Effect.gen(function* () {
         const request = yield* HttpServerRequest.HttpServerRequest;
-        const url = new URL(request.url, origin);
         const { pathname } = url;
 
         const appLink = appLinkRoute(stage, url);
         if (appLink) return appLink;
+        if (!serverPath(pathname)) return yield* asset(request.source as Request);
         // Better Auth runs inside its store and applies its own origin checks.
         if (pathname.startsWith("/api/auth/")) return unstored(yield* auth().fetch(request));
         if (pathname.startsWith("/api/internal/")) return yield* processor(url);
@@ -279,6 +301,15 @@ export default class Server extends Workerd.Worker<Server>()(
             (yield* deviceRoutes(url)) ??
             (yield* receive(url)) ??
             (yield* api),
+        );
+      });
+
+    return {
+      fetch: Effect.gen(function* () {
+        const request = yield* HttpServerRequest.HttpServerRequest;
+        const url = new URL(request.url, origin);
+        return (
+          transport.upgrade(request.headers, url) ?? transport.mark(yield* route(url))
         );
       }).pipe(Effect.orDie),
     };
