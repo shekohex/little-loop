@@ -32,6 +32,8 @@ interface Row {
   readonly attempts: number;
   readonly lease: string | null;
   readonly claimed_at: number | null;
+  readonly created_at: number;
+  readonly generation: string | null;
 }
 
 const randomToken = () =>
@@ -45,15 +47,25 @@ export const addJob = Effect.fn("jobs.add")(function* (
   sourceBytes: number,
   /** Set while the source is still arriving: when to give up on it. */
   abandonAfterMs: number | null,
+  /** For a thumbnail: which choice's files it works on. */
+  generation: string | null = null,
 ) {
   const sql = yield* SqlClient.SqlClient;
   const now = Date.now();
   yield* sql`
     insert or replace into job (household_id, video_id, kind, state, source_bytes, attempts,
-      lease, deadline, failure, detail, created_at, updated_at)
+      lease, deadline, failure, detail, created_at, updated_at, generation)
     values (${key.householdId}, ${key.videoId}, ${key.kind},
       ${abandonAfterMs === null ? "queued" : "receiving"}, ${sourceBytes}, 0, null,
-      ${abandonAfterMs === null ? null : now + abandonAfterMs}, null, null, ${now}, ${now})`;
+      ${abandonAfterMs === null ? null : now + abandonAfterMs}, null, null, ${now}, ${now},
+      ${generation})`;
+});
+
+export const forgetJob = Effect.fn("jobs.forget")(function* (key: JobKey) {
+  const sql = yield* SqlClient.SqlClient;
+  yield* sql`
+    delete from job
+    where household_id = ${key.householdId} and video_id = ${key.videoId} and kind = ${key.kind}`;
 });
 
 /** Another part arrived. */
@@ -95,7 +107,7 @@ export const takeAbandoned = Effect.fn("jobs.takeAbandoned")(function* () {
 export type Claim =
   | { readonly type: "job"; readonly key: JobKey; readonly token: string; readonly bytes: number }
   /** It was tried too often. The caller settles what it was for. */
-  | { readonly type: "exhausted"; readonly key: JobKey }
+  | { readonly type: "exhausted"; readonly key: JobKey; readonly generation: string | null }
   | null;
 
 export const claimJob = Effect.fn("jobs.claim")(function* (kind: JobKind) {
@@ -121,7 +133,7 @@ export const claimJob = Effect.fn("jobs.claim")(function* (kind: JobKind) {
       update job set state = 'failed', lease = null, failure = coalesce(failure, 'internal'),
         updated_at = ${now}
       where ${where}`;
-    return { type: "exhausted", key } as const;
+    return { type: "exhausted", key, generation: row.generation } as const;
   }
   const token = randomToken();
   yield* sql`
@@ -139,7 +151,13 @@ export const holdLease = Effect.fn("jobs.holdLease")(function* (key: JobKey, tok
     where household_id = ${key.householdId} and video_id = ${key.videoId} and kind = ${key.kind}
       and state = 'running' and lease = ${token}
     returning *`;
-  return row ? { claimedAt: row.claimed_at ?? Date.now() } : null;
+  return row
+    ? {
+        claimedAt: row.claimed_at ?? Date.now(),
+        requestedAt: row.created_at,
+        generation: row.generation,
+      }
+    : null;
 });
 
 export const finishJob = Effect.fn("jobs.finish")(function* (key: JobKey, token: string) {

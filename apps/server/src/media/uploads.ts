@@ -71,7 +71,9 @@ export const makeUploads = (backend: MediaBackend, abandonAfterMs: number) => {
     const upload = yield* library(householdId).upload(videoId);
     if (upload) open.add(upload.uploadId);
     for (const uploadId of open) yield* abort(householdId, videoId, uploadId);
-    yield* bucket.delete(mediaKeys(householdId, videoId).all).pipe(Effect.orDie);
+    const keys = mediaKeys(householdId, videoId);
+    const picture = keys.picture(yield* library(householdId).thumbnailGeneration(videoId));
+    yield* bucket.delete([...new Set([...keys.all, picture])]).pipe(Effect.orDie);
     return yield* library(householdId).removeVideo(videoId);
   });
 

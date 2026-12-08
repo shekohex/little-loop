@@ -6,6 +6,7 @@
 import type { OrphanObject, OrphanReport } from "@littleloop/shared";
 import * as Effect from "effect/Effect";
 import type { MediaBackend } from "../media/backend.ts";
+import { mediaKeys } from "../media/keys.ts";
 
 export interface StoredObject {
   readonly key: string;
@@ -62,8 +63,12 @@ export const makeStorage = (backend: MediaBackend, graceSeconds: number) => {
     }
     const video = yield* library(householdId).video(id);
     if (!video || video.status === "failed") return false;
-    if (name === "source" || name === "image-upload") return !ready.includes(video.status);
-    if (name === "custom-thumbnail.jpg") return video.customThumbnail;
+    if (name === "source" || name.startsWith("image-upload")) return !ready.includes(video.status);
+    if (name.startsWith("custom-thumbnail")) {
+      if (!video.customThumbnail) return false;
+      const generation = yield* library(householdId).thumbnailGeneration(id);
+      return object.key === mediaKeys(householdId, id).picture(generation);
+    }
     return true;
   });
 
@@ -105,9 +110,10 @@ export const makeStorage = (backend: MediaBackend, graceSeconds: number) => {
 
   /**
    * Files that only ever exist while something is being worked on: an import's
-   * staging area, a picture on its way to a thumbnail, a sprite pack being
-   * checked. Left behind, they are removed without anyone asking. A video's own
-   * files never are: those wait for an administrator.
+   * staging area, a picture on its way to a thumbnail, a chosen picture that
+   * was overtaken, a sprite pack being checked. Left behind, they are removed
+   * without anyone asking. A video and its own pictures never are: those wait
+   * for an administrator.
    */
   const sweepTemporary = Effect.fn("storage.sweepTemporary")(function* () {
     const old = Date.now() - graceSeconds * 1000;
@@ -121,6 +127,9 @@ export const makeStorage = (backend: MediaBackend, graceSeconds: number) => {
         if (!(yield* wanted(object))) gone.push(object.key);
       } else if (object.area === "video" && object.name.startsWith("image-upload")) {
         if (!(yield* jobs.unfinished(object.householdId, object.id))) gone.push(object.key);
+      } else if (object.area === "video" && object.name.startsWith("custom-thumbnail-")) {
+        // A choice that was overtaken or given up on.
+        if (!(yield* wanted(object))) gone.push(object.key);
       }
     }
     for (let start = 0; start < gone.length; start += 1000) {

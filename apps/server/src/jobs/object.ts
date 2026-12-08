@@ -49,8 +49,13 @@ export class MediaJobs extends Workerd.DurableObject<MediaJobs>()(
             return true;
           }),
 
-        add: (key: Repository.JobKey, sourceBytes: number, abandonAfterMs: number | null) =>
-          run(Repository.addJob(key, sourceBytes, abandonAfterMs)),
+        add: (
+          key: Repository.JobKey,
+          sourceBytes: number,
+          abandonAfterMs: number | null,
+          generation: string | null = null,
+        ) => run(Repository.addJob(key, sourceBytes, abandonAfterMs, generation)),
+        forget: (key: Repository.JobKey) => run(Repository.forgetJob(key)),
         keepReceiving: (key: Repository.JobKey, abandonAfterMs: number) =>
           run(Repository.keepReceiving(key, abandonAfterMs)),
         queue: (key: Repository.JobKey) => run(Repository.queueJob(key)),

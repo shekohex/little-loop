@@ -118,10 +118,13 @@ export const makeProcessorRoute = (
     key: JobKey,
     failure: MediaFailure | ImportFailure,
     imported: boolean,
+    generation: string | null = null,
   ) {
     if (key.kind === "sprites") return yield* sprites.giveUp(key.videoId, failure);
     const keys = mediaKeys(key.householdId, key.videoId);
-    if (key.kind === "thumbnail") return yield* remove(keys.image);
+    if (key.kind === "thumbnail") {
+      return yield* remove([keys.pictureUpload(generation), keys.picture(generation)]);
+    }
     if (imported || key.kind !== "ingest") {
       // Nothing of a failed import ever reaches the library.
       yield* remove(stagingKeys(key.householdId, key.videoId).work);
@@ -144,7 +147,7 @@ export const makeProcessorRoute = (
     const { record } = claimed;
     if (claimed.type === "exhausted") {
       yield* Effect.logWarning("media job given up", { ...claimed.key });
-      yield* settle(claimed.key, "internal", record !== null);
+      yield* settle(claimed.key, "internal", record !== null, claimed.generation);
       return answer(204);
     }
     const goesOut = record !== null && (kind === "probe" || kind === "download");
@@ -192,6 +195,7 @@ export const makeProcessorRoute = (
     lease: string,
     result: typeof Completion.Type,
     imported: boolean,
+    held: { readonly generation: string | null; readonly requestedAt: number },
   ) {
     const keys = mediaKeys(key.householdId, key.videoId);
     const found = result.found && {
@@ -212,10 +216,19 @@ export const makeProcessorRoute = (
       if (!found || bytes === 0) return answer(409);
       yield* jobs.downloaded(key, lease, found, bytes);
     } else if (key.kind === "thumbnail") {
-      const bytes = yield* size(keys.customThumbnail);
+      const picture = keys.picture(held.generation);
+      const bytes = yield* size(picture);
       if (bytes === 0) return answer(409);
-      yield* library(key.householdId).setThumbnail(key.videoId, bytes);
-      yield* remove(keys.image);
+      const taken = yield* library(key.householdId).setThumbnail(
+        key.videoId,
+        held.generation,
+        bytes,
+        held.requestedAt,
+      );
+      // Whichever picture is not going to be shown goes.
+      if (!taken) yield* remove(picture);
+      else if (taken.replaced) yield* remove(keys.picture(taken.replaced.generation));
+      yield* remove(keys.pictureUpload(held.generation));
       yield* jobs.finish(key, lease);
     } else if (imported) {
       if (!result.video || !(yield* imports.promote(key, lease, result.video))) return answer(409);
@@ -235,15 +248,17 @@ export const makeProcessorRoute = (
   });
 
   /** Which object a job reads, and which it may write. */
-  const sourceKey = (key: JobKey, imported: boolean) => {
+  const sourceKey = (key: JobKey, imported: boolean, generation: string | null) => {
     if (key.kind === "sprites") return spriteKeys.source(key.videoId);
-    if (key.kind === "thumbnail") return mediaKeys(key.householdId, key.videoId).image;
+    if (key.kind === "thumbnail") {
+      return mediaKeys(key.householdId, key.videoId).pictureUpload(generation);
+    }
     if (key.kind !== "ingest") return null;
     return imported
       ? stagingKeys(key.householdId, key.videoId).source
       : mediaKeys(key.householdId, key.videoId).source;
   };
-  const outputKey = (key: JobKey, name: string, imported: boolean) => {
+  const outputKey = (key: JobKey, name: string, imported: boolean, generation: string | null) => {
     if (key.kind === "sprites") {
       const atlas = /^atlas-(\d{1,2})\.webp$/.exec(name)?.[1];
       return atlas !== undefined && Number(atlas) < spriteLimits.animations
@@ -255,7 +270,7 @@ export const makeProcessorRoute = (
     if (key.kind === "probe") return name === "preview.jpg" ? staged.preview : null;
     if (key.kind === "download") return name === "source" ? staged.source : null;
     if (key.kind === "thumbnail") {
-      return name === "thumbnail.jpg" ? keys.customThumbnail : null;
+      return name === "thumbnail.jpg" ? keys.picture(generation) : null;
     }
     const target = imported ? staged : keys;
     return name === "video.mp4" ? target.video : name === "thumbnail.jpg" ? target.thumbnail : null;
@@ -322,7 +337,7 @@ export const makeProcessorRoute = (
         return answer(204);
       }
       if (action === "source" && request.method === "GET") {
-        const source = sourceKey(key, imported);
+        const source = sourceKey(key, imported, held.generation);
         const object = source ? yield* bucket.get(source).pipe(Effect.orDie) : null;
         if (!object?.readable) return answer(404);
         return HttpServerResponse.raw(
@@ -330,7 +345,8 @@ export const makeProcessorRoute = (
         );
       }
       if (action.startsWith("outputs/") && request.method === "PUT") {
-        const target = outputKey(key, action.slice("outputs/".length), imported);
+        const name = action.slice("outputs/".length);
+        const target = outputKey(key, name, imported, held.generation);
         const body = (request.source as Request).body;
         const length = Number(request.headers["content-length"] ?? Number.NaN);
         if (!target || !body) return answer(404);
@@ -341,14 +357,14 @@ export const makeProcessorRoute = (
       }
       if (action === "complete") {
         const result = yield* Schema.decodeUnknownEffect(Completion)(yield* request.json);
-        return yield* complete(key, given, result, imported);
+        return yield* complete(key, given, result, imported, held);
       }
       if (action === "fail") {
         const report = yield* Schema.decodeUnknownEffect(Failure)(yield* request.json);
         const detail = scrub(report.detail);
         const state = yield* jobs.fail(key, given, report.failure, detail, report.retry);
         yield* Effect.logWarning("media job failed", { ...key, ...report, detail, state });
-        if (state === "failed") yield* settle(key, report.failure, imported);
+        if (state === "failed") yield* settle(key, report.failure, imported, held.generation);
         return answer(204);
       }
       return answer(404);

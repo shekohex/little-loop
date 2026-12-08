@@ -80,7 +80,7 @@ export const makeSendMedia = (backend: MediaBackend) => {
     householdId: string,
     videoId: string,
     thumbnail: boolean,
-    video: { readonly customThumbnail: boolean },
+    video: { readonly customThumbnail: boolean; readonly thumbnailGeneration: string | null },
   ) =>
     Effect.gen(function* () {
       const request = yield* HttpServerRequest.HttpServerRequest;
@@ -88,7 +88,7 @@ export const makeSendMedia = (backend: MediaBackend) => {
       const key = !thumbnail
         ? keys.video
         : video.customThumbnail
-          ? keys.customThumbnail
+          ? keys.picture(video.thumbnailGeneration)
           : keys.thumbnail;
       const head = yield* bucket.head(key).pipe(Effect.orDie);
       if (!head) return problem(404);

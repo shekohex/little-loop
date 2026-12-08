@@ -32,6 +32,8 @@ export interface VideoRow {
   readonly stored_bytes: number;
   readonly thumbnail_version: number;
   readonly custom_thumbnail_bytes: number;
+  readonly custom_thumbnail_gen: string | null;
+  readonly custom_thumbnail_at: number;
   readonly duration_ms: number | null;
   readonly width: number | null;
   readonly height: number | null;
@@ -348,17 +350,47 @@ export const playable = Effect.fn("videos.playable")(function* (id: string) {
   return {
     published: row.status === "published",
     customThumbnail: row.custom_thumbnail_bytes > 0,
+    thumbnailGeneration: row.custom_thumbnail_gen,
   };
 });
 
-/** `bytes` 0 goes back to the picture taken from the video. */
-export const setThumbnail = Effect.fn("videos.setThumbnail")(function* (id: string, bytes: number) {
+export const thumbnailGeneration = Effect.fn("videos.thumbnailGeneration")(function* (id: string) {
+  return (yield* findRow(id))?.custom_thumbnail_gen ?? null;
+});
+
+/**
+ * Takes a processed picture into use, unless a later choice has been made since
+ * it was asked for. `replaced` is the picture it took over from, if any.
+ */
+export const setThumbnail = Effect.fn("videos.setThumbnail")(function* (
+  id: string,
+  generation: string | null,
+  bytes: number,
+  requestedAt: number,
+) {
   const sql = yield* SqlClient.SqlClient;
+  const row = yield* findRow(id);
+  if (!row || row.custom_thumbnail_at > requestedAt) return null;
   yield* sql`
-    update video set custom_thumbnail_bytes = ${bytes}, thumbnail_version = thumbnail_version + 1,
+    update video set custom_thumbnail_bytes = ${bytes}, custom_thumbnail_gen = ${generation},
+      custom_thumbnail_at = ${requestedAt}, thumbnail_version = thumbnail_version + 1,
       updated_at = ${Date.now()}
     where id = ${id}`;
-  return yield* findVideo(id);
+  const replaced = row.custom_thumbnail_bytes > 0 && row.custom_thumbnail_gen !== generation;
+  return { replaced: replaced ? { generation: row.custom_thumbnail_gen } : null };
+});
+
+/** Back to the picture taken from the video. */
+export const clearThumbnail = Effect.fn("videos.clearThumbnail")(function* (id: string) {
+  const sql = yield* SqlClient.SqlClient;
+  const row = yield* findRow(id);
+  yield* sql`
+    update video set custom_thumbnail_bytes = 0, custom_thumbnail_gen = null,
+      custom_thumbnail_at = ${Date.now()}, thumbnail_version = thumbnail_version + 1,
+      updated_at = ${Date.now()}
+    where id = ${id}`;
+  const video = yield* findVideo(id);
+  return video ? { video, generation: row?.custom_thumbnail_gen ?? null } : null;
 });
 
 const toChildVideo = (row: VideoRow): ChildVideo => ({
