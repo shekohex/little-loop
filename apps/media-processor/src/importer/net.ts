@@ -6,7 +6,8 @@
  * - every address the name resolves to must be a public one, and the connection
  *   is made to one of those checked addresses, so the name cannot answer
  *   differently a moment later;
- * - answers are bounded in size and in time.
+ * - answers are bounded in size and in time;
+ * - a cookie is never carried on to another host by a redirect.
  */
 import { type LookupAddress, lookup as resolve } from "node:dns";
 import { createWriteStream } from "node:fs";
@@ -18,6 +19,7 @@ import { pipeline } from "node:stream/promises";
 import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
 import * as Effect from "effect/Effect";
 import { redact, scrub } from "../log.ts";
+import type { Jar } from "./cookies.ts";
 import { ImportError, importError } from "./errors.ts";
 
 /** Everything that is this machine, this network or reserved. */
@@ -97,7 +99,7 @@ const guardedLookup: LookupFunction = (hostname, options, callback) => {
 export interface Request {
   readonly method?: "GET" | "POST";
   readonly headers?: Record<string, string>;
-  readonly body?: string;
+  readonly body?: string | Uint8Array;
 }
 
 export interface Opened {
@@ -156,7 +158,14 @@ export const open = async (
     const location = response.headers.location;
     if (status < 300 || status >= 400 || !location) return { response, url };
     response.destroy();
+    const from = url.host;
     url = new URL(location, url);
+    if (url.host !== from && next.headers) {
+      const kept = Object.entries(next.headers).filter(
+        ([name]) => !/^(cookie|authorization)$/i.test(name),
+      );
+      next = { ...next, headers: Object.fromEntries(kept) };
+    }
     if (status === 303 || ((status === 301 || status === 302) && next.method === "POST")) {
       const { body: _, method: __, ...rest } = next;
       next = rest;
@@ -209,8 +218,17 @@ const maxPageBytes = 12 * 1024 * 1024;
 export interface Page {
   readonly status: number;
   readonly url: URL;
+  readonly headers: IncomingMessage["headers"];
   readonly text: string;
 }
+
+const read = async (response: IncomingMessage) => {
+  const chunks: Buffer[] = [];
+  await pipeline(decoded(response), limited(maxPageBytes), async (source) => {
+    for await (const chunk of source) chunks.push(chunk as Buffer);
+  });
+  return Buffer.concat(chunks);
+};
 
 export interface Http {
   readonly page: (url: string, request?: Request) => Effect.Effect<Page, ImportError>;
@@ -235,14 +253,11 @@ export const httpFor = (hosts: ReadonlyArray<string>): Http => ({
           { ...request, headers: { "accept-encoding": "gzip, br", ...request.headers } },
           signal,
         );
-        const chunks: Buffer[] = [];
-        await pipeline(decoded(response), limited(maxPageBytes), async (source) => {
-          for await (const chunk of source) chunks.push(chunk as Buffer);
-        });
         return {
           status: response.statusCode ?? 0,
           url,
-          text: Buffer.concat(chunks).toString("utf8"),
+          headers: response.headers,
+          text: (await read(response)).toString("utf8"),
         };
       },
       catch: asImportError,
@@ -257,6 +272,59 @@ export const httpFor = (hosts: ReadonlyArray<string>): Http => ({
       catch: asImportError,
     }),
 });
+
+/**
+ * `fetch` for a library that wants one, with the same guard on every request it
+ * makes. Cookies it sends are replaced by the jar's newest.
+ */
+export const guardedFetch =
+  (hosts: ReadonlyArray<string>, jar: Jar | null) =>
+  async (input: string | URL | globalThis.Request, init?: RequestInit): Promise<Response> => {
+    const request = new globalThis.Request(input, init);
+    const headers: Record<string, string> = {
+      ...Object.fromEntries(request.headers),
+      "accept-encoding": "gzip, br",
+    };
+    if (jar && headers.cookie) headers.cookie = jar.header();
+    const body = request.body ? new Uint8Array(await request.arrayBuffer()) : undefined;
+    const { response } = await open(
+      request.url,
+      hosts,
+      { method: request.method === "POST" ? "POST" : "GET", headers, ...(body ? { body } : {}) },
+      AbortSignal.timeout(idleMs),
+    );
+    jar?.keep(response.headers["set-cookie"]);
+    const status = response.statusCode ?? 502;
+    const type = response.headers["content-type"];
+    return new Response(status === 204 || status === 304 ? null : await read(response), {
+      status,
+      headers: type ? { "content-type": type } : {},
+    });
+  };
+
+/**
+ * Whether the whole of a file is on offer: asks for its last two bytes. Some
+ * addresses give the beginning to anyone and refuse the rest.
+ */
+export const reachesEnd = (
+  media: Download,
+  hosts: ReadonlyArray<string>,
+  size: number,
+): Effect.Effect<boolean, ImportError> =>
+  Effect.tryPromise({
+    try: async (signal) => {
+      const range = `bytes=${Math.max(0, size - 2)}-${size - 1}`;
+      const { response } = await open(
+        media.url,
+        hosts,
+        { headers: { ...media.headers, range } },
+        signal,
+      );
+      response.destroy();
+      return response.statusCode === 206;
+    },
+    catch: asImportError,
+  });
 
 export interface Download {
   readonly url: string;
@@ -280,6 +348,8 @@ export const fetchFile = async (
   maxBytes: number,
   signal: AbortSignal,
   onProgress: (fraction: number) => void,
+  /** Add to what is there, for a file that comes in separate parts. */
+  append = false,
 ): Promise<number> => {
   let written = 0;
   let total: number | null = null;
@@ -315,7 +385,7 @@ export const fetchFile = async (
         written = before + bytes;
         if (total) onProgress(Math.min(1, written / total));
       }),
-      createWriteStream(path, { flags: before === 0 ? "w" : "a" }),
+      createWriteStream(path, { flags: before === 0 && !append ? "w" : "a" }),
       { signal },
     );
     if (status === 200) break;
