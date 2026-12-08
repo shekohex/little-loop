@@ -103,7 +103,8 @@ export default function PairADevice() {
 
   const expired = left === 0;
   const { code } = waiting;
-  const digits = `${code.slice(0, 4)} ${code.slice(4)}`;
+  // Isolated left to right: in Arabic the two halves would otherwise swap.
+  const digits = `\u2066${code.slice(0, 4)} ${code.slice(4)}\u2069`;
   const time = `⁦${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}⁩`;
 
   return (

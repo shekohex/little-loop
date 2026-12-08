@@ -7,6 +7,7 @@ import type { ChildVideo } from "@littleloop/shared";
 import { colors, spacing } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
 import { useIsFocused, useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -182,6 +183,8 @@ export function Feed({
 
   return (
     <View style={styles.screen}>
+      {/* Dark icons would vanish into the video. */}
+      <StatusBar style={noticed || !clip ? "dark" : "light"} />
       <Pager
         ref={pager}
         count={videos.length + 1}
@@ -302,7 +305,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   shadowed: { filter: "drop-shadow(0 1px 4px rgba(34, 24, 39, 0.7))" },
-  track: { alignSelf: "stretch", height: 6, marginHorizontal: spacing.l, borderRadius: 3 },
+  track: {
+    alignSelf: "stretch",
+    height: 6,
+    marginHorizontal: spacing.l,
+    borderRadius: 3,
+    // Native swaps `left` for `right` in Arabic; web leaves it alone.
+    ...((Platform.OS === "web" ? {} : { direction: "ltr" }) as object),
+  },
   played: {
     position: "absolute",
     left: 0,

@@ -1,6 +1,6 @@
 import { colors, radii, spacing } from "@littleloop/ui-tokens";
 import type { ReactNode } from "react";
-import { Modal, ScrollView, StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView, Modal, ScrollView, StyleSheet, View } from "react-native";
 import { Txt } from "./Txt.tsx";
 
 /** A question that has to be answered before anything else. */
@@ -15,7 +15,8 @@ export function Dialog({
 }) {
   return (
     <Modal transparent visible animationType="fade" onRequestClose={onDismiss}>
-      <View style={styles.shade}>
+      {/* A field in a dialog must not leave its buttons under the keyboard. */}
+      <KeyboardAvoidingView behavior="padding" style={styles.shade}>
         <View style={styles.card}>
           <ScrollView contentContainerStyle={styles.content}>
             <Txt size="childLabel" weight="heading" role="heading">
@@ -24,7 +25,7 @@ export function Dialog({
             {children}
           </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

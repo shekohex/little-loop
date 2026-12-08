@@ -8,8 +8,8 @@ import { deviceNameMaxLength, pairingCodeDigits } from "@littleloop/shared/devic
 import { colors, fontFamily, fontSize, radii, spacing } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
-import { StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Platform, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
 import { useAccount } from "../account/AccountProvider.tsx";
 import { forgetHouseholdData } from "../account/forget.ts";
 import { forgetRemembered, readRemembered, remember } from "../account/remembered.ts";
@@ -49,6 +49,13 @@ function PairForm({ revoked }: { revoked: boolean }) {
   const [busy, setBusy] = useState(false);
   const [trouble, setTrouble] = useState<Trouble | null>(null);
   const ready = code.length === pairingCodeDigits && name.trim().length > 0;
+
+  // The app may already be on this page when another code is scanned.
+  useEffect(() => {
+    if (!scanned) return;
+    setCode(digitsOnly(scanned));
+    setTrouble(null);
+  }, [scanned]);
 
   const pair = async () => {
     if (!ready || busy) return;
@@ -190,7 +197,9 @@ const styles = StyleSheet.create({
     fontSize: fontSize.screenHeading * 1.25,
     letterSpacing: 4,
     textAlign: "center",
-    writingDirection: "ltr",
+    // Web and native spell left-to-right differently; without it the two
+    // halves of the code swap places in Arabic.
+    ...((Platform.OS === "web" ? { writingDirection: "ltr" } : { direction: "ltr" }) as object),
     color: colors.textInk,
     backgroundColor: "#FFFFFF",
   },

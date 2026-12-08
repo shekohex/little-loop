@@ -1,6 +1,6 @@
 /**
- * Native. One expo-video player, its source replaced for each clip. Android
- * builds start in a later milestone; this keeps the same rules as the web one.
+ * Android. One expo-video player, its source replaced for each clip, with the
+ * same rules as the web one.
  */
 import { useEventListener } from "expo";
 import { useVideoPlayer, VideoView } from "expo-video";
