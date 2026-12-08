@@ -884,8 +884,11 @@ holding no bytes.
 ### Ports
 
 Production publishes no port: only `cloudflared` reaches the server, over the
-swarm network. The coordinator keeps outbound access, which importing needs.
-There is no inspector port.
+swarm network. There is no inspector port.
+
+Outbound access is not restricted further. `cloudflared` is not the only part
+that needs it: the server calls Google during sign-in, and the coordinator
+fetches what is imported. The decoder has no network at all.
 
 - `dev` publishes its app port on every interface, because swarm cannot publish
   on `127.0.0.1` alone. Run it only when needed.
