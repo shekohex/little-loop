@@ -12,6 +12,7 @@ import * as NodeAv from "node-av";
 import type { Lane, Task } from "../protocol.ts";
 import { processImage } from "./image.ts";
 import { processMux } from "./mux.ts";
+import { processPack } from "./pack.ts";
 import { processVideo } from "./video.ts";
 
 // On Linux arm64 FFmpeg offers a Rockchip hardware encoder first, which fails
@@ -32,6 +33,8 @@ const result =
     ? await processVideo(directory, JSON.parse(limits) as Task["limits"])
     : kind === "mux"
       ? await processMux(directory)
-      : await processImage(directory);
+      : kind === "pack"
+        ? await processPack(directory)
+        : await processImage(directory);
 await writeFile(join(directory, "result.json"), JSON.stringify(result));
 process.exit(0);

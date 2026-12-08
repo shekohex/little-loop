@@ -4,7 +4,7 @@
  * a job needs; and hands every file that has to be opened to the decoder, which
  * has neither a network nor a credential.
  */
-import { mkdir, mkdtemp, rm, statfs } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, statfs } from "node:fs/promises";
 import { join } from "node:path";
 import * as Effect from "effect/Effect";
 import * as Schedule from "effect/Schedule";
@@ -55,6 +55,35 @@ const prepare = async (job: Job, directory: string, handoff: Handoff, signal: Ab
   log("job done", { kind: job.kind, video: job.videoId, note: result.note });
 };
 
+/**
+ * A sprite pack: the decoder opens the zip. What it re-encoded is sent on, with
+ * its verdict, for the server to check.
+ */
+const unpack = async (job: Job, directory: string, handoff: Handoff, signal: AbortSignal) => {
+  const source = join(directory, "source");
+  await getSource(job, source, signal);
+  const result = await handoff.run("pack", { source }, directory, job.limits, signal);
+  if (signal.aborted) return;
+  if (!result.ok) {
+    log("job failed", { pack: job.videoId, failure: result.failure, detail: result.detail });
+    await post(job, "fail", {
+      failure: result.failure,
+      detail: result.detail,
+      retry: result.failure === "internal",
+    });
+    return;
+  }
+  const verdict: unknown = JSON.parse(await readFile(join(directory, "answer.json"), "utf8"));
+  for (const name of result.outputs) {
+    if (name.startsWith("atlas-")) {
+      await putOutput(job, name, join(directory, name), "image/webp");
+    }
+  }
+  await post(job, "complete", { sprites: verdict });
+  const { ok, reason } = (verdict ?? {}) as { ok?: boolean; reason?: string };
+  log("job done", { kind: job.kind, upload: job.videoId, ok, reason: reason && scrub(reason) });
+};
+
 const handle = async (job: Job, tools: Tools) => {
   const about = { kind: job.kind, household: job.householdId, video: job.videoId };
   log("job claimed", { ...about, bytes: job.sourceBytes, source: job.link?.source });
@@ -70,6 +99,10 @@ const handle = async (job: Job, tools: Tools) => {
   const heartbeat = setInterval(beat, job.kind === "download" ? 2000 : 15_000);
 
   try {
+    if (job.kind === "sprites") {
+      await unpack(job, directory, tools.handoff, abort.signal);
+      return;
+    }
     if (job.kind === "ingest" || job.kind === "thumbnail") {
       await prepare(job, directory, tools.handoff, abort.signal);
       return;
@@ -163,6 +196,7 @@ Effect.runFork(
       sayHowItIs(handoff),
       lane("ingest", tools),
       lane("thumbnail", tools),
+      lane("sprites", tools),
       // Two of each, shared fairly: the server gives a household one at a time.
       lane("probe", tools),
       lane("probe", tools),
