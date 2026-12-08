@@ -40,8 +40,14 @@ export const makeThumbnails = (backend: MediaBackend) => {
     if (!isImage(bytes)) return yield* new UploadRejected({ reason: "unsupported-format" });
 
     const key = { householdId, videoId, kind: "thumbnail" } as const;
-    yield* bucket.put(mediaKeys(householdId, videoId).image, bytes).pipe(Effect.orDie);
-    yield* jobs.add(key, bytes.byteLength, null);
+    const generation = [...crypto.getRandomValues(new Uint8Array(16))]
+      .map((byte) => byte.toString(16).padStart(2, "0"))
+      .join("");
+    yield* bucket
+      .put(mediaKeys(householdId, videoId).pictureUpload(generation), bytes)
+      .pipe(Effect.orDie);
+    // Takes the place of any choice still on its way.
+    yield* jobs.add(key, bytes.byteLength, null, generation);
 
     const until = Date.now() + patience;
     let state = yield* jobs.state(key);
@@ -57,8 +63,14 @@ export const makeThumbnails = (backend: MediaBackend) => {
   /** Back to the picture taken from the video. */
   const reset = Effect.fn("thumbnails.reset")(function* (householdId: string, videoId: string) {
     yield* ready(householdId, videoId);
-    yield* bucket.delete(mediaKeys(householdId, videoId).customThumbnail).pipe(Effect.orDie);
-    return (yield* library(householdId).setThumbnail(videoId, 0)) ?? (yield* new NotFound());
+    // A picture still being made is no longer wanted either.
+    yield* jobs.forget({ householdId, videoId, kind: "thumbnail" });
+    const cleared = yield* library(householdId).clearThumbnail(videoId);
+    if (!cleared) return yield* new NotFound();
+    yield* bucket
+      .delete(mediaKeys(householdId, videoId).picture(cleared.generation))
+      .pipe(Effect.orDie);
+    return cleared.video;
   });
 
   return { replace, reset };

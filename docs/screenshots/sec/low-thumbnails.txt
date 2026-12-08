@@ -1,0 +1,17 @@
+# each chosen picture has its own unguessable files (dev stage)
+PUT red -> 200
+served picture: red
+  144c425a-1093-434e-a277-43c8f414b36a/videos/40b2d1dd-f80e-483d-9a04-ec9efc239941/thumbnail.jpg
+  144c425a-1093-434e-a277-43c8f414b36a/videos/40b2d1dd-f80e-483d-9a04-ec9efc239941/custom-thumbnail-d44161802ad8e10a15b79593713220e4.jpg
+## two choices at once (red, then blue): the later one wins
+PUT blue -> 200
+PUT red -> 200
+served picture: blue
+  144c425a-1093-434e-a277-43c8f414b36a/videos/40b2d1dd-f80e-483d-9a04-ec9efc239941/thumbnail.jpg
+  144c425a-1093-434e-a277-43c8f414b36a/videos/40b2d1dd-f80e-483d-9a04-ec9efc239941/image-upload-1cf8baf620cbe585566e7b6034e64086
+  144c425a-1093-434e-a277-43c8f414b36a/videos/40b2d1dd-f80e-483d-9a04-ec9efc239941/custom-thumbnail-891ae42d574e55d9d354feae0c0d0d47.jpg
+## reset; the overtaken choice's source file is cleared later by the staged-file sweep
+DELETE -> 200
+served picture: the video frame (122 130 127)
+  144c425a-1093-434e-a277-43c8f414b36a/videos/40b2d1dd-f80e-483d-9a04-ec9efc239941/thumbnail.jpg
+  144c425a-1093-434e-a277-43c8f414b36a/videos/40b2d1dd-f80e-483d-9a04-ec9efc239941/image-upload-1cf8baf620cbe585566e7b6034e64086

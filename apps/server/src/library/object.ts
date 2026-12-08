@@ -59,7 +59,10 @@ export class HouseholdLibrary extends Workerd.DurableObject<HouseholdLibrary>()(
         overview: () => run(Videos.overview()),
         childFeed: () => run(Videos.childFeed()),
         playable: (id: string) => run(Videos.playable(id)),
-        setThumbnail: (id: string, bytes: number) => run(Videos.setThumbnail(id, bytes)),
+        thumbnailGeneration: (id: string) => run(Videos.thumbnailGeneration(id)),
+        setThumbnail: (id: string, generation: string | null, bytes: number, requestedAt: number) =>
+          run(Videos.setThumbnail(id, generation, bytes, requestedAt)),
+        clearThumbnail: (id: string) => run(Videos.clearThumbnail(id)),
 
         albums: () => run(Albums.listAlbums()),
         album: (key: string) => run(Albums.albumDetail(key)),

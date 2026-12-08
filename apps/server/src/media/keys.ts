@@ -9,11 +9,22 @@ export const mediaKeys = (householdId: string, videoId: string) => {
     source: `${base}/source`,
     video: `${base}/video.mp4`,
     thumbnail: `${base}/thumbnail.jpg`,
+    // The names used before each choice had its own.
     customThumbnail: `${base}/custom-thumbnail.jpg`,
-    /** A picture on its way to becoming the custom thumbnail. */
     image: `${base}/image-upload`,
   };
-  return { ...keys, all: Object.values(keys) };
+  return {
+    ...keys,
+    all: Object.values(keys),
+    /**
+     * A picture a parent chose, and the file it was made from. Every choice has
+     * its own pair, which cannot be guessed, so one never writes over another.
+     */
+    picture: (generation: string | null) =>
+      generation ? `${base}/custom-thumbnail-${generation}.jpg` : keys.customThumbnail,
+    pictureUpload: (generation: string | null) =>
+      generation ? `${base}/image-upload-${generation}` : keys.image,
+  };
 };
 
 /**
