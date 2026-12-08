@@ -23,7 +23,8 @@ const pick = async (type: string[]): Promise<PickedFile | null> => {
       const handle = file.open();
       try {
         handle.offset = start;
-        return handle.readBytes(end - start);
+        // Awaited here, or the handle is closed before it is read.
+        return await handle.readBytes(end - start);
       } finally {
         handle.close();
       }
