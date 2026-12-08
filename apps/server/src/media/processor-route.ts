@@ -4,8 +4,9 @@
  * token is looked at.
  *
  * Two kinds of token. The processor's own, which Alchemy generates, can only
- * ask for work. Each job comes with a token of its own that opens that job's
- * source and outputs and nothing else, for as long as the job is held.
+ * ask for work and say how it is. Each job comes with a token of its own that
+ * opens that job's source and outputs and nothing else, for as long as the job
+ * is held. A look or a download also comes with the importer settings it needs.
  */
 import {
   ImportFailure,
@@ -19,6 +20,7 @@ import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 import type { Imports } from "../importing/imports.ts";
 import { canonical, scrub } from "../importing/link.ts";
+import type { ImporterSettingsStore } from "../importing/settings.ts";
 import type { JobKey, JobKind } from "../jobs/repository.ts";
 import type { MediaBackend } from "./backend.ts";
 import { mediaKeys, stagingKeys } from "./keys.ts";
@@ -56,6 +58,14 @@ const Failure = Schema.Struct({
 
 const Heartbeat = Schema.Struct({ progress: Schema.optional(Schema.Number) });
 
+const Status = Schema.Struct({
+  disk: Schema.NullOr(Schema.Struct({ freeBytes: Schema.Number, totalBytes: Schema.Number })),
+  decoder: Schema.Boolean,
+  tokenServer: Schema.Boolean,
+  deployCookies: Schema.Array(Schema.String),
+  deployProxy: Schema.Boolean,
+});
+
 const answer = (status: number) => HttpServerResponse.empty({ status });
 
 const sameSecret = (given: string, expected: string) => {
@@ -87,6 +97,7 @@ export const makeProcessorRoute = (
   backend: MediaBackend,
   uploads: Uploads,
   imports: Imports,
+  settings: ImporterSettingsStore,
   bounds: ImportBounds,
   token: Effect.Effect<Redacted.Redacted<string>>,
 ) => {
@@ -126,6 +137,7 @@ export const makeProcessorRoute = (
       yield* settle(claimed.key, "internal", record !== null);
       return answer(204);
     }
+    const goesOut = record !== null && (kind === "probe" || kind === "download");
     return HttpServerResponse.jsonUnsafe({
       ...claimed.key,
       token: claimed.token,
@@ -134,10 +146,8 @@ export const makeProcessorRoute = (
         ? bounds
         : { maxBytes: maxUploadBytes, maxDurationSeconds, wallSeconds: bounds.wallSeconds },
       // Which video to look for. Only for the jobs that go and look.
-      link:
-        record && (kind === "probe" || kind === "download")
-          ? { source: record.source, ref: record.ref }
-          : null,
+      link: goesOut ? { source: record.source, ref: record.ref } : null,
+      settings: goesOut ? yield* settings.forJob(record.source) : null,
     });
   });
 
@@ -227,6 +237,13 @@ export const makeProcessorRoute = (
       const request = yield* HttpServerRequest.HttpServerRequest;
       if (request.headers["cf-ray"] || request.headers["cf-connecting-ip"]) return answer(404);
       const given = (request.headers.authorization ?? "").replace(/^Bearer /, "");
+
+      if (url.pathname === "/api/internal/status" && request.method === "POST") {
+        if (!sameSecret(given, Redacted.value(yield* token))) return answer(401);
+        const status = yield* Schema.decodeUnknownEffect(Status)(yield* request.json);
+        yield* jobs.reportProcessor(status);
+        return answer(204);
+      }
 
       if (url.pathname === "/api/internal/jobs/claim" && request.method === "POST") {
         if (!sameSecret(given, Redacted.value(yield* token))) return answer(401);

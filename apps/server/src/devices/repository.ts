@@ -86,9 +86,10 @@ const stillOpens = (sql: SqlClient.SqlClient) => sql`
 
 /**
  * Removes own devices whose sign-in is gone. Only where devices are listed or
- * made: looking one up, which every media range request does, writes nothing.
+ * made, or access is taken away: looking one up, which every media range
+ * request does, writes nothing.
  */
-const dropOrphans = Effect.fn("devices.dropOrphans")(function* () {
+export const dropOrphans = Effect.fn("devices.dropOrphans")(function* () {
   const sql = yield* SqlClient.SqlClient;
   yield* sql`delete from device where kind = 'own' and not (${stillOpens(sql)})`;
 });

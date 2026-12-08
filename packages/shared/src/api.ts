@@ -1,10 +1,22 @@
 import { Context, Schema } from "effect";
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiMiddleware } from "effect/http-api";
 import {
+  AdminHousehold,
+  AdminImport,
+  AdminImportDetail,
+  AdminLibrary,
+  AdminOverview,
+  AdminStorage,
+  AdminUser,
+  AuditPage,
+  CookieSite,
+  ImporterSettings,
+  OrphanReport,
+} from "./admin.ts";
+import {
   AlbumDetail,
   AlbumInput,
   AlbumSummary,
-  AuditEntry,
   ChildFeed,
   ChildProfile,
   ContentLanguage,
@@ -14,7 +26,6 @@ import {
   Health,
   Household,
   Import,
-  ListedAdult,
   Member,
   NewImport,
   NewUpload,
@@ -27,6 +38,7 @@ import {
   VideoDetails,
 } from "./domain.ts";
 import {
+  AdminRefused,
   ConfirmationRequired,
   Conflict,
   Forbidden,
@@ -313,29 +325,155 @@ export class DeviceGroup extends HttpApiGroup.make("devices")
   )
   .middleware(Authentication) {}
 
-/** Server administrators only; everyone else gets 403. */
+/**
+ * A signed-in server administrator, or nothing: no session and device
+ * credentials get 401, any other adult 403.
+ */
+export class AdminAuthentication extends HttpApiMiddleware.Service<
+  AdminAuthentication,
+  { provides: CurrentMember }
+>()("littleloop/AdminAuthentication", {
+  error: [Unauthorized, Forbidden],
+}) {}
+
+const email = Schema.Struct({ email: Schema.String });
+const userAction = { payload: email, success: AdminUser, error: [NotFound, AdminRefused] };
+const oneHousehold = "/api/admin/households/:householdId" as const;
+const adminImport = "/api/admin/imports/:householdId/:importId" as const;
+const householdName = Schema.Struct({ name: Schema.Trim.check(Schema.isMaxLength(60)) });
+
+/**
+ * The server dashboard. Every change is written to the audit log. Two kinds of
+ * request live outside this contract: the bytes of a video under review
+ * (`GET {household}/videos/:videoId/media` and `/thumbnail`), and setting a
+ * secret (`PUT /api/admin/importer/cookies/:site` and `/proxy`), whose body
+ * must never be echoed by a validation error.
+ */
 export class AdminGroup extends HttpApiGroup.make("admin")
   .add(
-    HttpApiEndpoint.get("adults", "/api/admin/adults", {
-      success: Schema.Array(ListedAdult),
-      error: Forbidden,
+    HttpApiEndpoint.get("overview", "/api/admin/overview", { success: AdminOverview }),
+
+    HttpApiEndpoint.get("users", "/api/admin/users", { success: Schema.Array(AdminUser) }),
+    // Approves an exact Google address before its first sign-in. No email is sent.
+    HttpApiEndpoint.post("addUser", "/api/admin/users", {
+      payload: Schema.Struct({ ...email.fields, householdId: Schema.NullOr(Schema.String) }),
+      success: AdminUser,
+      error: [NotFound, AdminRefused],
     }),
-    // The latest administrative changes, newest first.
-    HttpApiEndpoint.get("audit", "/api/admin/audit", {
-      success: Schema.Array(AuditEntry),
-      error: Forbidden,
+    // Ends every sign-in at once.
+    HttpApiEndpoint.post("suspend", "/api/admin/users/suspend", userAction),
+    HttpApiEndpoint.post("reactivate", "/api/admin/users/reactivate", userAction),
+    HttpApiEndpoint.post("signOut", "/api/admin/users/sign-out", userAction),
+    // Takes the address off the list. Their household and its videos stay.
+    HttpApiEndpoint.post("removeUser", "/api/admin/users/remove", {
+      payload: email,
+      error: [NotFound, AdminRefused],
+    }),
+    HttpApiEndpoint.put("setAdmin", "/api/admin/users/admin", {
+      payload: Schema.Struct({ ...email.fields, admin: Schema.Boolean }),
+      success: AdminUser,
+      error: [NotFound, AdminRefused],
     }),
     // Puts a listed adult in an existing household, e.g. the second parent.
-    HttpApiEndpoint.put("assignHousehold", "/api/admin/adults/household", {
-      payload: Schema.Struct({
-        email: Schema.String,
-        householdId: Schema.NullOr(Schema.String),
-      }),
-      success: ListedAdult,
-      error: [Forbidden, NotFound],
+    HttpApiEndpoint.put("assignHousehold", "/api/admin/users/household", {
+      payload: Schema.Struct({ ...email.fields, householdId: Schema.NullOr(Schema.String) }),
+      success: AdminUser,
+      error: [NotFound, AdminRefused],
+    }),
+
+    HttpApiEndpoint.get("households", "/api/admin/households", {
+      success: Schema.Array(AdminHousehold),
+    }),
+    HttpApiEndpoint.post("addHousehold", "/api/admin/households", {
+      payload: householdName,
+      success: AdminHousehold,
+    }),
+    HttpApiEndpoint.get("library", oneHousehold, {
+      params: householdParams,
+      success: AdminLibrary,
+      error: NotFound,
+    }),
+    HttpApiEndpoint.patch("renameHousehold", oneHousehold, {
+      params: householdParams,
+      payload: householdName,
+      success: AdminHousehold,
+      error: NotFound,
+    }),
+    HttpApiEndpoint.post("unpublishVideo", `${oneHousehold}/videos/:videoId/unpublish`, {
+      params: videoParams,
+      success: Video,
+      error: [NotFound, AdminRefused],
+    }),
+    // The same confirmation the parents' delete asks for.
+    HttpApiEndpoint.delete("destroyVideo", `${oneHousehold}/videos/:videoId`, {
+      params: videoParams,
+      query: { confirm: Schema.optional(Schema.String) },
+      error: [NotFound, ConfirmationRequired],
+    }),
+    HttpApiEndpoint.delete("destroyAlbum", `${oneHousehold}/albums/:albumKey`, {
+      params: albumParams,
+      error: NotFound,
+    }),
+    HttpApiEndpoint.delete("removeFromAlbum", `${oneHousehold}/albums/:albumKey/videos/:videoId`, {
+      params: { ...albumParams, videoId: Schema.String },
+      error: NotFound,
+    }),
+
+    HttpApiEndpoint.get("imports", "/api/admin/imports", {
+      query: {
+        state: Schema.optional(Schema.String),
+        householdId: Schema.optional(Schema.String),
+      },
+      success: Schema.Array(AdminImport),
+    }),
+    HttpApiEndpoint.get("readImport", adminImport, {
+      params: importParams,
+      success: AdminImportDetail,
+      error: NotFound,
+    }),
+    HttpApiEndpoint.post("retryImport", `${adminImport}/retry`, {
+      params: importParams,
+      success: AdminImportDetail,
+      error: [NotFound, AdminRefused],
+    }),
+    HttpApiEndpoint.post("cancelImport", `${adminImport}/cancel`, {
+      params: importParams,
+      success: AdminImportDetail,
+      error: [NotFound, AdminRefused],
+    }),
+
+    HttpApiEndpoint.get("storage", "/api/admin/storage", { success: AdminStorage }),
+    HttpApiEndpoint.get("orphans", "/api/admin/storage/orphans", { success: OrphanReport }),
+    // Only keys that are still orphans when asked are removed.
+    HttpApiEndpoint.post("removeOrphans", "/api/admin/storage/orphans/remove", {
+      payload: Schema.Struct({ keys: Schema.Array(Schema.String) }),
+      success: Schema.Struct({ removed: Schema.Number, bytes: Schema.Number }),
+    }),
+
+    HttpApiEndpoint.get("importer", "/api/admin/importer", { success: ImporterSettings }),
+    HttpApiEndpoint.delete("clearCookies", "/api/admin/importer/cookies/:site", {
+      params: { site: CookieSite },
+      success: ImporterSettings,
+    }),
+    HttpApiEndpoint.delete("clearProxy", "/api/admin/importer/proxy", {
+      success: ImporterSettings,
+    }),
+    HttpApiEndpoint.put("setTokenServer", "/api/admin/importer/token-server", {
+      payload: Schema.Struct({ enabled: Schema.Boolean }),
+      success: ImporterSettings,
+    }),
+
+    HttpApiEndpoint.get("audit", "/api/admin/audit", {
+      query: {
+        actor: Schema.optional(Schema.String),
+        action: Schema.optional(Schema.String),
+        q: Schema.optional(Schema.String),
+        before: Schema.optional(Schema.String),
+      },
+      success: AuditPage,
     }),
   )
-  .middleware(Authentication) {}
+  .middleware(AdminAuthentication) {}
 
 export class LittleLoopApi extends HttpApi.make("littleloop")
   .add(SystemGroup)

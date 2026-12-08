@@ -4,8 +4,11 @@ import type { ContentLanguage, ImportFailure, MediaFailure } from "@littleloop/s
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { SqlClient } from "effect/sql";
+import * as Admin from "../importing/admin.ts";
+import * as Attempts from "../importing/attempts.ts";
 import type { Link } from "../importing/link.ts";
 import * as Imports from "../importing/repository.ts";
+import * as Settings from "../importing/settings-store.ts";
 import * as Repository from "./repository.ts";
 
 /**
@@ -23,6 +26,9 @@ export class MediaJobs extends Workerd.DurableObject<MediaJobs>()(
       const context = yield* Layer.build(SqliteClient.layer({ storage: state.raw.storage }));
       const run = <A, E>(effect: Effect.Effect<A, E, SqlClient.SqlClient>) =>
         effect.pipe(Effect.provide(context), Effect.orDie);
+      // What the processor last said about itself. Kept in memory only: it says
+      // so again every few seconds.
+      let processor: Settings.ProcessorStatus | null = null;
 
       return {
         add: (key: Repository.JobKey, sourceBytes: number, abandonAfterMs: number | null) =>
@@ -33,10 +39,11 @@ export class MediaJobs extends Workerd.DurableObject<MediaJobs>()(
         /** The video is gone from the library: its work and its import go too. */
         forgetVideo: (householdId: string, videoId: string) =>
           run(
-            Effect.andThen(
-              Repository.forgetVideo(householdId, videoId),
-              Imports.removeImport(householdId, videoId),
-            ),
+            Effect.gen(function* () {
+              yield* Repository.forgetVideo(householdId, videoId);
+              yield* Attempts.endAttempt(householdId, videoId, "stopped");
+              yield* Imports.removeImport(householdId, videoId);
+            }),
           ),
         takeAbandoned: () => run(Repository.takeAbandoned()),
         claim: (kind: Repository.JobKind) =>
@@ -46,6 +53,14 @@ export class MediaJobs extends Workerd.DurableObject<MediaJobs>()(
               if (!claimed) return null;
               const { householdId, videoId } = claimed.key;
               const record = yield* Imports.findImport(householdId, videoId);
+              if (record && kind !== "thumbnail") {
+                if (claimed.type === "job") yield* Attempts.startAttempt(claimed.key);
+                else {
+                  yield* Attempts.endAttempt(householdId, videoId, "failed", {
+                    failure: "internal",
+                  });
+                }
+              }
               if (claimed.type === "job" && record && kind === "download") {
                 const sql = yield* SqlClient.SqlClient;
                 yield* sql`
@@ -82,6 +97,12 @@ export class MediaJobs extends Workerd.DurableObject<MediaJobs>()(
           run(
             Effect.gen(function* () {
               const outcome = yield* Repository.failJob(key, token, failure, detail, retry);
+              if (outcome !== null && key.kind !== "thumbnail") {
+                yield* Attempts.endAttempt(key.householdId, key.videoId, "failed", {
+                  failure,
+                  detail,
+                });
+              }
               if (outcome === "failed" && key.kind !== "thumbnail") {
                 yield* Imports.failImport(key.householdId, key.videoId, failure, detail);
               } else if (outcome === "queued" && key.kind === "download") {
@@ -108,7 +129,10 @@ export class MediaJobs extends Workerd.DurableObject<MediaJobs>()(
             Effect.gen(function* () {
               const row = yield* Imports.removeImport(householdId, id);
               // A finished one only leaves the history: its video keeps its jobs.
-              if (row && row.state !== "draft") yield* Repository.forgetVideo(householdId, id);
+              if (row && row.state !== "draft") {
+                yield* Repository.forgetVideo(householdId, id);
+                yield* Attempts.endAttempt(householdId, id, "stopped");
+              }
               return row;
             }),
           ),
@@ -121,22 +145,61 @@ export class MediaJobs extends Workerd.DurableObject<MediaJobs>()(
           hasPreview: boolean,
         ) =>
           run(
-            Effect.andThen(
-              Imports.probed(key, found, hasPreview),
-              Repository.finishJob(key, token),
-            ),
+            Effect.gen(function* () {
+              yield* Imports.probed(key, found, hasPreview);
+              yield* Attempts.endAttempt(key.householdId, key.videoId, "ok", {
+                provider: found.provider,
+              });
+              yield* Repository.finishJob(key, token);
+            }),
           ),
         downloaded: (key: Repository.JobKey, token: string, found: Imports.Found, bytes: number) =>
           run(
-            Effect.andThen(Repository.finishJob(key, token), Imports.downloaded(key, found, bytes)),
+            Effect.gen(function* () {
+              yield* Repository.finishJob(key, token);
+              yield* Attempts.endAttempt(key.householdId, key.videoId, "ok", {
+                provider: found.provider,
+              });
+              yield* Imports.downloaded(key, found, bytes);
+            }),
           ),
         imported: (key: Repository.JobKey, token: string) =>
           run(
-            Effect.andThen(
-              Repository.finishJob(key, token),
-              Imports.imported(key.householdId, key.videoId),
-            ),
+            Effect.gen(function* () {
+              yield* Repository.finishJob(key, token);
+              yield* Attempts.endAttempt(key.householdId, key.videoId, "ok");
+              return yield* Imports.imported(key.householdId, key.videoId);
+            }),
           ),
+        /** Whether a video or import still has work going, for orphan checks. */
+        unfinished: (householdId: string, videoId: string) =>
+          run(Repository.unfinished(householdId, videoId)),
+
+        adminImports: (filter: Admin.ImportFilter) => run(Admin.adminImports(filter, 200)),
+        adminImport: (householdId: string, id: string) =>
+          run(
+            Effect.gen(function* () {
+              const row = yield* Imports.findImport(householdId, id);
+              if (!row) return null;
+              return {
+                entry: Admin.toAdminImport(row),
+                attempts: yield* Attempts.listAttempts(householdId, id),
+              };
+            }),
+          ),
+        adminRetry: (householdId: string, id: string) => run(Admin.adminRetry(householdId, id)),
+        adminCancel: (householdId: string, id: string) => run(Admin.adminCancel(householdId, id)),
+        importSources: (householdId: string) => run(Imports.importSourcesOf(householdId)),
+        summary: () => run(Admin.importSummary()),
+
+        settings: () => run(Settings.readSettings()),
+        saveSetting: (name: Settings.SettingName, value: string | null, actor: string) =>
+          run(Settings.saveSetting(name, value, actor)),
+        reportProcessor: (status: Omit<Settings.ProcessorStatus, "at">) =>
+          Effect.sync(() => {
+            processor = { ...status, at: Date.now() };
+          }),
+        processorStatus: () => Effect.sync(() => processor),
         sweepImports: () => run(Imports.sweepImports()),
       };
     });

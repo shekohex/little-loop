@@ -173,6 +173,17 @@ export const failJob = Effect.fn("jobs.fail")(function* (
   return rows[0]?.state ?? null;
 });
 
+export const unfinished = Effect.fn("jobs.unfinished")(function* (
+  householdId: string,
+  videoId: string,
+) {
+  const sql = yield* SqlClient.SqlClient;
+  const rows = yield* sql`
+    select 1 from job where household_id = ${householdId} and video_id = ${videoId}
+      and state in ('receiving', 'queued', 'running') limit 1`;
+  return rows.length > 0;
+});
+
 export const jobState = Effect.fn("jobs.state")(function* (key: JobKey) {
   const sql = yield* SqlClient.SqlClient;
   const [row] = yield* sql<Row>`

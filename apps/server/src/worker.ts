@@ -6,6 +6,8 @@ import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
 import * as Layer from "effect/Layer";
+import { makeAdminRoutes } from "./admin/routes.ts";
+import { makeStorage } from "./admin/storage.ts";
 import { apiLayer } from "./api.ts";
 import { AuthStore } from "./auth/store.ts";
 import { Pool } from "./cluster.ts";
@@ -13,9 +15,13 @@ import { publicOrigin } from "./config.ts";
 import { readDeviceToken } from "./devices/credential.ts";
 import { makeDeviceRoutes } from "./devices/routes.ts";
 import { makeImports } from "./importing/imports.ts";
+import { makeSettings } from "./importing/settings.ts";
+import { ImporterSettingsKey } from "./importing/settings-key.ts";
+import { makeVault } from "./importing/vault.ts";
 import { MediaJobs } from "./jobs/object.ts";
 import { HouseholdLibrary } from "./library/object.ts";
 import {
+  type Auth,
   type Bucket,
   client,
   type Jobs,
@@ -68,6 +74,11 @@ export default class Server extends Workerd.Worker<Server>()(
     const bucket = (yield* Workerd.R2.ReadWriteBucket(Media)) as unknown as Bucket;
     const origin = yield* publicOrigin;
     const token = yield* (yield* ProcessorToken).text;
+    const settingsKey = yield* (yield* ImporterSettingsKey).text;
+    // How old a stored file must be before it can be called an orphan.
+    const orphanGraceSeconds = yield* Config.Number("ORPHAN_GRACE_SECONDS").pipe(
+      Config.withDefault(60 * 60),
+    );
     // How long an upload may sit without a new part before it is thrown away.
     const abandonAfterSeconds = yield* Config.Number("UPLOAD_IDLE_SECONDS").pipe(
       Config.withDefault(6 * 60 * 60),
@@ -123,7 +134,10 @@ export default class Server extends Workerd.Worker<Server>()(
     });
     const imports = makeImports(media, devHosts);
     const servePreview = makePreviewRoute(media, member);
-    const processor = makeProcessorRoute(media, uploads, imports, importBounds, token);
+    const settings = makeSettings(jobs, makeVault(settingsKey));
+    const processor = makeProcessorRoute(media, uploads, imports, settings, importBounds, token);
+    const accounts: Auth = client(auth);
+    const adminRoutes = makeAdminRoutes({ member, auth: accounts, media, settings });
 
     const api = yield* HttpRouter.toHttpEffect(
       apiLayer({
@@ -146,10 +160,14 @@ export default class Server extends Workerd.Worker<Server>()(
         library,
         uploads,
         imports,
-        adults: Effect.suspend(() => call(auth().listAdults())),
-        audit: Effect.suspend(() => call(auth().listAudit())),
-        assignHousehold: (actor, email, householdId) =>
-          call(auth().assignHousehold(actor, email, householdId)),
+        admin: {
+          auth: accounts,
+          media,
+          uploads,
+          imports,
+          storage: makeStorage(media, orphanGraceSeconds),
+          settings,
+        },
       }),
     );
 
@@ -226,7 +244,12 @@ export default class Server extends Workerd.Worker<Server>()(
         const wanted = mediaPath(pathname);
         if (wanted) return yield* serveMedia(wanted);
 
-        return (yield* deviceRoutes(url)) ?? (yield* receive(url)) ?? (yield* api);
+        return (
+          (yield* adminRoutes(url)) ??
+          (yield* deviceRoutes(url)) ??
+          (yield* receive(url)) ??
+          (yield* api)
+        );
       }).pipe(Effect.orDie),
     };
   }).pipe(Effect.provide(Layer.mergeAll(Pool, Workerd.R2.ReadWriteBucketBinding))),

@@ -13,18 +13,18 @@ import type { SqlClient } from "effect/sql";
 import { devAuth } from "#dev-auth";
 import { publicOrigin } from "../config.ts";
 import * as Devices from "../devices/repository.ts";
+import * as Admin from "./admin.ts";
 import {
-  assignHousehold,
   ensureOwnHousehold,
   evaluateAccess,
   findEntry,
-  listAudit,
-  listEntries,
+  markSeen,
   parseEmailList,
   readLocale,
   saveLocale,
   syncEnvAdmins,
 } from "./allowlist.ts";
+import * as Audit from "./audit.ts";
 import { durableObjectDialect } from "./dialect.ts";
 import { authOptions } from "./options.ts";
 
@@ -128,6 +128,7 @@ export class AuthStore extends Workerd.DurableObject<AuthStore>()(
             const found = yield* signedIn(headers);
             if (!found) return null;
             const { user, entry, session } = found;
+            yield* run(markSeen(entry.email));
             const signedInAt = new Date(session.createdAt).getTime();
             const member: Member = {
               userId: user.id,
@@ -176,10 +177,29 @@ export class AuthStore extends Workerd.DurableObject<AuthStore>()(
           run(Devices.revokeDevice(householdId, deviceId)),
 
         createHousehold: (email: string) => run(ensureOwnHousehold(email)),
-        listAdults: () => run(listEntries()),
-        listAudit: () => run(listAudit()),
-        assignHousehold: (actorEmail: string, email: string, householdId: string | null) =>
-          run(assignHousehold(actorEmail, email, householdId)),
+
+        // The dashboard. The caller has already checked that `actor` is a
+        // server admin.
+        adminUsers: () => run(Admin.listUsers()),
+        addUser: (actor: string, email: string, householdId: string | null) =>
+          run(Admin.addUser(actor, email, householdId)),
+        suspendUser: (actor: string, email: string) => run(Admin.suspend(actor, email)),
+        reactivateUser: (actor: string, email: string) => run(Admin.reactivate(actor, email)),
+        signOutUser: (actor: string, email: string) => run(Admin.signOutEverywhere(actor, email)),
+        removeUser: (actor: string, email: string) => run(Admin.removeUser(actor, email)),
+        setAdmin: (actor: string, email: string, admin: boolean) =>
+          run(Admin.setAdmin(actor, email, admin)),
+        assignHousehold: (actor: string, email: string, householdId: string | null) =>
+          run(Admin.assignHousehold(actor, email, householdId)),
+        households: () => run(Admin.listHouseholds()),
+        addHousehold: (actor: string, name: string) => run(Admin.addHousehold(actor, name)),
+        renameHousehold: (actor: string, id: string, name: string) =>
+          run(Admin.renameHousehold(actor, id, name)),
+        audit: (actor: string, action: string, target: string, detail: string | null) =>
+          run(Audit.audit(actor, action, target, detail)),
+        auditHourly: (actor: string, action: string, target: string, detail: string | null) =>
+          run(Audit.auditHourly(actor, action, target, detail)),
+        auditPage: (filter: Audit.AuditFilter) => run(Audit.auditPage(filter)),
 
         /** Reaching this proves storage opened and migrations ran. */
         ping: () => Effect.succeed(true),
