@@ -3,7 +3,7 @@
  * one of these, so a typed URL or the back button lands where it should.
  * The server checks the same things again on every request.
  */
-import { Redirect } from "expo-router";
+import { Redirect, usePathname } from "expo-router";
 import type { ReactNode } from "react";
 import { Loading, NotAllowed, Unreachable } from "../components/Status.tsx";
 import { pairingGraceSeconds } from "../pin/owner.ts";
@@ -57,7 +57,7 @@ const forPaired = (area: Area, account: Paired, unlocked: boolean) => {
 };
 
 /** `denied` is an answer of its own, not a place to be sent. */
-const redirectFor = (area: Area, account: Account, unlocked: boolean) => {
+const redirectFor = (area: Area, account: Account, unlocked: boolean, path: string) => {
   if (account.status === "paired") return forPaired(area, account, unlocked);
   if (account.status !== "member") return "/";
   const home = homeFor(account);
@@ -77,15 +77,16 @@ const redirectFor = (area: Area, account: Account, unlocked: boolean) => {
     case "admin":
       if (!account.member.isServerAdmin) return "denied";
       // Unlock comes back here; a typed address always starts locked.
-      return onboarded(account) && !unlocked ? "/unlock?next=/admin" : null;
+      return onboarded(account) && !unlocked ? (`/unlock?next=${path}` as const) : null;
   }
 };
 
 export function Guard({ area, children }: { area: Area; children: ReactNode }) {
   const { account, unlocked, refresh } = useAccount();
+  const path = usePathname();
   if (account.status === "loading") return <Loading />;
   if (account.status === "unreachable") return <Unreachable onRetry={refresh} />;
-  const target = redirectFor(area, account, unlocked);
+  const target = redirectFor(area, account, unlocked, path);
   if (target === "denied") return <NotAllowed />;
   return target ? <Redirect href={target} /> : children;
 }

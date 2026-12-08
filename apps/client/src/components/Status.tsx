@@ -1,8 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { colors, spacing } from "@littleloop/ui-tokens";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { art } from "../media/artwork.ts";
 import { Button } from "./Button.tsx";
 import { DefaultServer } from "./DefaultServer";
 import { Screen } from "./Screen.tsx";
@@ -39,6 +41,7 @@ export function NotAllowed() {
   return (
     <Screen>
       <View style={styles.centre}>
+        <Image source={art("admin-locked")} style={styles.art} contentFit="contain" alt="" />
         <Txt size="screenHeading" weight="heading" role="heading" style={styles.text}>
           <Trans>You can't open this page</Trans>
         </Txt>
@@ -69,4 +72,5 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
   },
   text: { textAlign: "center" },
+  art: { width: 180, height: 160 },
 });

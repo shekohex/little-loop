@@ -91,6 +91,11 @@ export const useImportFailure = () => {
           title: t`This video can't be played`,
           detail: t`The file from ${source} isn't a video LittleLoop can prepare.`,
         };
+      case "cancelled":
+        return {
+          title: t`Import stopped`,
+          detail: t`The server administrator stopped this import.`,
+        };
       case "storage":
         return {
           title: t`The server couldn't save it`,

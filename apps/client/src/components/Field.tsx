@@ -12,6 +12,7 @@ export function Field({
   language,
   multiline = false,
   address = false,
+  secret = false,
 }: {
   label: string;
   value: string;
@@ -21,9 +22,11 @@ export function Field({
   multiline?: boolean;
   /** A web address: typed left to right, as it is. */
   address?: boolean;
+  /** A password-like value: hidden while typed. */
+  secret?: boolean;
 }) {
   const { locale } = useLocale();
-  const arabic = !address && (language ?? locale) === "ar-EG";
+  const arabic = !address && !secret && (language ?? locale) === "ar-EG";
   return (
     <View style={styles.field}>
       <Txt weight="label">{label}</Txt>
@@ -36,6 +39,9 @@ export function Field({
         autoComplete="off"
         {...(address
           ? { autoCapitalize: "none", autoCorrect: false, inputMode: "url" as const }
+          : {})}
+        {...(secret
+          ? { secureTextEntry: true, autoCapitalize: "none", autoCorrect: false, spellCheck: false }
           : {})}
         style={[
           styles.input,

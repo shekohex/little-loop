@@ -41,16 +41,16 @@ export class ApiError extends Error {
   }
 }
 
-const accept = async (response: Response) => {
+export const accept = async (response: Response) => {
   if (!response.ok) {
     throw new ApiError(response.status, await response.json().catch(() => ({})));
   }
   return response;
 };
 
-const read = async <T>(response: Response) => (await (await accept(response)).json()) as T;
+export const read = async <T>(response: Response) => (await (await accept(response)).json()) as T;
 
-const send = (method: string, path: string, body?: unknown) =>
+export const send = (method: string, path: string, body?: unknown) =>
   request(path, {
     method,
     ...(body === undefined

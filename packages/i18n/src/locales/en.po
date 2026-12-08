@@ -7,6 +7,57 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#. placeholder {0}: household.devices
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "{0, plural, one {# paired device} other {# paired devices}}"
+msgstr "{0, plural, one {# paired device} other {# paired devices}}"
+
+#. placeholder {0}: household.published
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "{0, plural, one {# published} other {# published}}"
+msgstr "{0, plural, one {# published} other {# published}}"
+
+#. placeholder {0}: album.videoCount
+#. placeholder {0}: household.videos
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "{0, plural, one {# video} other {# videos}}"
+msgstr "{0, plural, one {# video} other {# videos}}"
+
+#. placeholder {0}: imports.periodDays
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "{0, plural, one {Last # day} other {Last # days}}"
+msgstr "{0, plural, one {Last # day} other {Last # days}}"
+
+#. placeholder {0}: removed.removed
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "{0, plural, one {Removed # file.} other {Removed # files.}}"
+msgstr "{0, plural, one {Removed # file.} other {Removed # files.}}"
+
+#. placeholder {0}: users.active
+#. placeholder {1}: users.invited
+#. placeholder {2}: users.suspended
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "{0} active, {1} invited, {2} suspended adults"
+msgstr "{0} active, {1} invited, {2} suspended adults"
+
+#. placeholder {0}: ltr(added)
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "{0} can now sign in."
+msgstr "{0} can now sign in."
+
+#. placeholder {0}: videos.published
+#. placeholder {1}: videos.draft
+#. placeholder {2}: videos.hidden
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "{0} published, {1} drafts, {2} hidden"
+msgstr "{0} published, {1} drafts, {2} hidden"
+
+#. placeholder {0}: imports.running
+#. placeholder {1}: imports.queued
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "{0} running, {1} waiting"
+msgstr "{0} running, {1} waiting"
+
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "{arriving, plural, one {# link is being imported} other {# links are being imported}}"
 msgstr "{arriving, plural, one {# link is being imported} other {# links are being imported}}"
@@ -28,6 +79,22 @@ msgstr "{count, plural, one {# video} other {# videos}}"
 msgid "{done} of {total} downloaded"
 msgstr "{done} of {total} downloaded"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "{email} is signed out and can no longer sign in. Their household and its videos stay."
+msgstr "{email} is signed out and can no longer sign in. Their household and its videos stay."
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "{email} is signed out everywhere right now and can't sign in until reactivated."
+msgstr "{email} is signed out everywhere right now and can't sign in until reactivated."
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "{email} stays an approved parent but loses the dashboard."
+msgstr "{email} stays an approved parent but loses the dashboard."
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "{email} will be able to manage every account, library and setting on this server."
+msgstr "{email} will be able to manage every account, library and setting on this server."
+
 #: ../../apps/client/src/components/PinPad.tsx
 msgid "{entered} of {total} digits entered"
 msgstr "{entered} of {total} digits entered"
@@ -35,6 +102,10 @@ msgstr "{entered} of {total} digits entered"
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "{failed, plural, one {# video could not be added} other {# videos could not be added}}"
 msgstr "{failed, plural, one {# video could not be added} other {# videos could not be added}}"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "{free} free. Videos take {media}."
+msgstr "{free} free. Videos take {media}."
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "{limit, plural, one {# minute} other {# minutes}}"
@@ -47,6 +118,10 @@ msgstr "{minutes, plural, one {# minute} other {# minutes}}"
 #: ../../apps/client/src/app/(parent)/devices/pair.tsx
 msgid "{paired} is paired"
 msgstr "{paired} is paired"
+
+#: ../../apps/client/src/components/admin/parts.tsx
+msgid "{percent}%"
+msgstr "{percent}%"
 
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "{processing, plural, one {# video is being prepared} other {# videos are being prepared}}"
@@ -63,6 +138,14 @@ msgstr "{source} doesn't show this video where your server is."
 #: ../../apps/client/src/importing/words.ts
 msgid "{source} only shows this one to grown-ups who sign in, so LittleLoop can't fetch it."
 msgstr "{source} only shows this one to grown-ups who sign in, so LittleLoop can't fetch it."
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "{staging} belongs to imports still in progress."
+msgstr "{staging} belongs to imports still in progress."
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "{used} used of {total}"
+msgstr "{used} used of {total}"
 
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "{usedText} used, {freeText} free"
@@ -106,14 +189,39 @@ msgid "a web address"
 msgstr "a web address"
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
+#: ../../apps/client/src/components/admin/AdminShell.tsx
 msgid "Account"
 msgstr "Account"
+
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "Action"
+msgstr "Action"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Active"
+msgstr "Active"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Active ({active})"
+msgstr "Active ({active})"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Add"
+msgstr "Add"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Add a parent (email allowlist)"
+msgstr "Add a parent (email allowlist)"
 
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 #: ../../apps/client/src/app/(parent)/library.tsx
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Add a video"
 msgstr "Add a video"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Add library"
+msgstr "Add library"
 
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Add private, educational short videos for your child to explore."
@@ -127,9 +235,34 @@ msgstr "Add videos to it from their page or when you publish them."
 msgid "Add your child"
 msgstr "Add your child"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Added"
+msgstr "Added"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Added {added} · {size} on the server"
 msgstr "Added {added} · {size} on the server"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Added {added} · last active {seen}"
+msgstr "Added {added} · last active {seen}"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Added a library"
+msgstr "Added a library"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+#: ../../apps/client/src/components/admin/AdminShell.tsx
+msgid "Admin"
+msgstr "Admin"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Admin · managed by env"
+msgstr "Admin · managed by env"
+
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "Administrator"
+msgstr "Administrator"
 
 #: ../../apps/client/src/app/(child)/albums.tsx
 msgid "Adult gate"
@@ -155,6 +288,7 @@ msgstr "Album title (Egyptian Arabic)"
 msgid "Album title (English)"
 msgstr "Album title (English)"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 #: ../../apps/client/src/app/(parent)/collections/index.tsx
 #: ../../apps/client/src/app/(parent)/parent.tsx
@@ -163,9 +297,21 @@ msgstr "Album title (English)"
 msgid "Albums"
 msgstr "Albums"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "All"
+msgstr "All"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "All ({all})"
+msgstr "All ({all})"
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "All albums"
 msgstr "All albums"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "All households"
+msgstr "All households"
 
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/components/DownloadsManager.tsx
@@ -180,6 +326,10 @@ msgstr "Android only"
 msgid "Answer this to choose a PIN."
 msgstr "Answer this to choose a PIN."
 
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "Any action"
+msgstr "Any action"
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Any language"
 msgstr "Any language"
@@ -188,9 +338,21 @@ msgstr "Any language"
 msgid "Any status"
 msgstr "Any status"
 
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "Anyone"
+msgstr "Anyone"
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "App language"
 msgstr "App language"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Approve email"
+msgstr "Approve email"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Approved an email"
+msgstr "Approved an email"
 
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Arrange album"
@@ -209,6 +371,15 @@ msgstr "Ask a grown-up to add some."
 msgid "Ask a grown-up to check the internet."
 msgstr "Ask a grown-up to check the internet."
 
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "At a glance: households, content and imports."
+msgstr "At a glance: households, content and imports."
+
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+#: ../../apps/client/src/components/admin/AdminShell.tsx
+msgid "Audit log"
+msgstr "Audit log"
+
 #: ../../apps/client/src/components/Page.tsx
 msgid "Back"
 msgstr "Back"
@@ -220,19 +391,29 @@ msgstr "Back to albums"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
-#: ../../apps/client/src/components/Placeholder.tsx
 msgid "Back to library"
 msgstr "Back to library"
+
+#: ../../apps/client/src/components/admin/AdminShell.tsx
+msgid "Back to the app"
+msgstr "Back to the app"
 
 #: ../../apps/client/src/components/NeedsNewCode.tsx
 msgid "Back to videos"
 msgstr "Back to videos"
+
+#. placeholder {0}: ltr(actor)
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "By {0}"
+msgstr "By {0}"
 
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
 msgid "Can't open the videos"
 msgstr "Can't open the videos"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
@@ -240,6 +421,8 @@ msgstr "Can't open the videos"
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/reset-pin.tsx
 #: ../../apps/client/src/app/share.tsx
+#: ../../apps/client/src/components/admin/AdminShell.tsx
+#: ../../apps/client/src/components/admin/parts.tsx
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Cancel"
 msgstr "Cancel"
@@ -259,6 +442,14 @@ msgstr "Change PIN"
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Change thumbnail"
 msgstr "Change thumbnail"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Changed household"
+msgstr "Changed household"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Changed the YouTube token server"
+msgstr "Changed the YouTube token server"
 
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Check connection"
@@ -284,6 +475,10 @@ msgstr "Check your connection, then continue where it left off."
 msgid "Checking the file…"
 msgstr "Checking the file…"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Checking the link"
+msgstr "Checking the link"
+
 #: ../../apps/client/src/importing/words.ts
 msgid "Checking the link…"
 msgstr "Checking the link…"
@@ -295,6 +490,10 @@ msgstr "Child devices"
 #: ../../apps/client/src/app/setup/child.tsx
 msgid "Child name (optional)"
 msgstr "Child name (optional)"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Child profile"
+msgstr "Child profile"
 
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Child's device"
@@ -340,9 +539,31 @@ msgstr "Choose the app language"
 msgid "Chosen by you"
 msgstr "Chosen by you"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Clear"
+msgstr "Clear"
+
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Clear temporary cache"
 msgstr "Clear temporary cache"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Clear this value?"
+msgstr "Clear this value?"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Cleared importer cookies"
+msgstr "Cleared importer cookies"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Cleared the importer proxy"
+msgstr "Cleared the importer proxy"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Close"
+msgstr "Close"
 
 #: ../../apps/client/src/app/setup/pin.tsx
 msgid "Confirm it's you"
@@ -372,6 +593,10 @@ msgstr "Continue upload"
 #: ../../apps/client/src/app/setup/pin.tsx
 msgid "Continue with Google"
 msgstr "Continue with Google"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Cookie header"
+msgstr "Cookie header"
 
 #: ../../apps/client/src/importing/words.ts
 msgid "Couldn't fetch this one"
@@ -410,14 +635,21 @@ msgstr "Default"
 msgid "Delete"
 msgstr "Delete"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "Delete album"
 msgstr "Delete album"
+
+#. placeholder {0}: albumLabel(album, locale)
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Delete album {0}"
+msgstr "Delete album {0}"
 
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "Delete album…"
 msgstr "Delete album…"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "Delete from server…"
 msgstr "Delete from server…"
@@ -426,9 +658,14 @@ msgstr "Delete from server…"
 msgid "Delete from the server"
 msgstr "Delete from the server"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "Delete permanently"
 msgstr "Delete permanently"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Delete the album “{label}”?"
+msgstr "Delete the album “{label}”?"
 
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "Delete this album"
@@ -438,9 +675,18 @@ msgstr "Delete this album"
 msgid "Delete this album?"
 msgstr "Delete this album?"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "Delete this video for good?"
 msgstr "Delete this video for good?"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Deleted a video"
+msgstr "Deleted a video"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Deleted an album"
+msgstr "Deleted an album"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Description (Egyptian Arabic)"
@@ -458,6 +704,14 @@ msgstr "Description (optional)"
 msgid "Details"
 msgstr "Details"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Details and retry"
+msgstr "Details and retry"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Details of {title}"
+msgstr "Details of {title}"
+
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Device name"
 msgstr "Device name"
@@ -469,6 +723,11 @@ msgstr "Did another parent already set one up? Ask the server owner to add you t
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Didn't download. Check the connection and space."
 msgstr "Didn't download. Check the connection and space."
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Disk used"
+msgstr "Disk used"
 
 #: ../../apps/client/src/app/(parent)/devices/pair.tsx
 msgid "Done"
@@ -482,6 +741,7 @@ msgstr "Download {name}"
 msgid "Download {title}"
 msgstr "Download {title}"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Downloading"
 msgstr "Downloading"
@@ -518,6 +778,10 @@ msgstr "Drag {title}"
 msgid "Drag, or use the arrows, to change the order."
 msgstr "Drag, or use the arrows, to change the order."
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Each household's albums and videos, for review and moderation."
+msgstr "Each household's albums and videos, for review and moderation."
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Edit {title}"
 msgstr "Edit {title}"
@@ -538,6 +802,10 @@ msgstr "Egyptian Arabic"
 #: ../../apps/client/src/components/Avatar.tsx
 msgid "Elephant"
 msgstr "Elephant"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Email"
+msgstr "Email"
 
 #: ../../apps/client/src/components/words.ts
 msgid "English"
@@ -561,13 +829,42 @@ msgstr "Enter the PIN again"
 msgid "Enter your parent PIN"
 msgstr "Enter your parent PIN"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Every device where {email} is signed in has to sign in again."
+msgstr "Every device where {email} is signed in has to sign in again."
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Every household's imports, the disk, and the importer's settings."
+msgstr "Every household's imports, the disk, and the importer's settings."
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "Every published video also appears in All Videos."
 msgstr "Every published video also appears in All Videos."
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Facebook cookies"
+msgstr "Facebook cookies"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
 #: ../../apps/client/src/components/words.ts
 msgid "Failed"
 msgstr "Failed"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Failed imports show which step stopped them. Files are kept only for saved videos."
+msgstr "Failed imports show which step stopped them. Files are kept only for saved videos."
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Files no video or import accounts for. Removing them frees space and never deletes a library record. Files changed in the last {minutes} minutes are left alone."
+msgstr "Files no video or import accounts for. Removing them frees space and never deletes a library record. Files changed in the last {minutes} minutes are left alone."
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Filter by state"
+msgstr "Filter by state"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Filter by status"
+msgstr "Filter by status"
 
 #: ../../apps/client/src/app/(parent)/imports/index.tsx
 msgid "Follow your recent link imports and act where needed."
@@ -591,9 +888,17 @@ msgstr "Fox"
 msgid "Frame at {at}"
 msgstr "Frame at {at}"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Freed {freed}."
+msgstr "Freed {freed}."
+
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Frees space without removing downloads."
 msgstr "Frees space without removing downloads."
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "From a Docker secret. A value saved here replaces it."
+msgstr "From a Docker secret. A value saved here replaces it."
 
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "From this device"
@@ -608,6 +913,10 @@ msgstr "Getting the video ready…"
 msgid "Go back"
 msgstr "Go back"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Google account email"
+msgstr "Google account email"
+
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Hi there!"
 msgstr "Hi there!"
@@ -620,9 +929,23 @@ msgstr "Hidden"
 msgid "Hide from child"
 msgstr "Hide from child"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "History"
+msgstr "History"
+
 #: ../../apps/client/src/components/ParentTabs.tsx
 msgid "Home"
 msgstr "Home"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Household"
+msgstr "Household"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Households"
+msgstr "Households"
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "How long one session on this device lasts."
@@ -631,6 +954,10 @@ msgstr "How long one session on this device lasts."
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "HTTPS address"
 msgstr "HTTPS address"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Import"
+msgstr "Import"
 
 #: ../../apps/client/src/app/(parent)/import-link.tsx
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
@@ -644,6 +971,10 @@ msgstr "Import a link"
 msgid "Import another link"
 msgstr "Import another link"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Import leftovers"
+msgstr "Import leftovers"
+
 #: ../../apps/client/src/app/(parent)/import-link.tsx
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 #: ../../apps/client/src/app/(parent)/imports/index.tsx
@@ -651,6 +982,10 @@ msgstr "Import another link"
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Import status"
 msgstr "Import status"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Import stopped"
+msgstr "Import stopped"
 
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 msgid "Import video"
@@ -664,6 +999,59 @@ msgstr "Imported from {source}."
 msgid "Imported from {source}. Review it before your child sees it."
 msgstr "Imported from {source}. Review it before your child sees it."
 
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Importer and video processor"
+msgstr "Importer and video processor"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Importer settings"
+msgstr "Importer settings"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Imports"
+msgstr "Imports"
+
+#: ../../apps/client/src/components/admin/AdminShell.tsx
+msgid "Imports & storage"
+msgstr "Imports & storage"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Imports and storage"
+msgstr "Imports and storage"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Imports failed"
+msgstr "Imports failed"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Imports succeeded"
+msgstr "Imports succeeded"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "In progress"
+msgstr "In progress"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "In use"
+msgstr "In use"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Instagram cookies"
+msgstr "Instagram cookies"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Invited"
+msgstr "Invited"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Invited ({invited})"
+msgstr "Invited ({invited})"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Isolated decoder"
+msgstr "Isolated decoder"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "It is not in any album."
 msgstr "It is not in any album."
@@ -688,6 +1076,7 @@ msgstr "It took too long"
 msgid "It was started somewhere else or before the page was reloaded. Cancel it and add the video again."
 msgstr "It was started somewhere else or before the page was reloaded. Cancel it and add the video again."
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "It will disappear from:"
 msgstr "It will disappear from:"
@@ -695,6 +1084,10 @@ msgstr "It will disappear from:"
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "It will no longer play your videos, and its downloads are removed."
 msgstr "It will no longer play your videos, and its downloads are removed."
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "It's no longer there. Reload the page."
+msgstr "It's no longer there. Reload the page."
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Its PIN and any downloads are removed. Your library stays."
@@ -730,6 +1123,10 @@ msgstr "Language"
 msgid "Largest"
 msgstr "Largest"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Last active"
+msgstr "Last active"
+
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Last used {seen}"
 msgstr "Last used {seen}"
@@ -738,10 +1135,27 @@ msgstr "Last used {seen}"
 msgid "Let's ask a grown-up"
 msgstr "Let's ask a grown-up"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+#: ../../apps/client/src/components/admin/AdminShell.tsx
+msgid "Libraries"
+msgstr "Libraries"
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 #: ../../apps/client/src/components/ParentTabs.tsx
 msgid "Library"
 msgstr "Library"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Library name"
+msgstr "Library name"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Library video"
+msgstr "Library video"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Library with no parents"
+msgstr "Library with no parents"
 
 #: ../../apps/client/src/importing/words.ts
 msgid "Link not allowed"
@@ -759,6 +1173,10 @@ msgstr "Lion"
 msgid "LittleLoop imports one video at a time from YouTube, Instagram or Facebook Reels. Check that the link opens a single video."
 msgstr "LittleLoop imports one video at a time from YouTube, Instagram or Facebook Reels. Check that the link opens a single video."
 
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "Load older"
+msgstr "Load older"
+
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
@@ -771,13 +1189,50 @@ msgstr "Loading"
 msgid "Longest"
 msgstr "Longest"
 
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Made a server admin"
+msgstr "Made a server admin"
+
 #: ../../apps/client/src/app/setup/child.tsx
 msgid "Make a profile for your child. No email or birth date needed."
 msgstr "Make a profile for your child. No email or birth date needed."
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Make a server admin?"
+msgstr "Make a server admin?"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Make admin"
+msgstr "Make admin"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Make server admin"
+msgstr "Make server admin"
+
+#. placeholder {0}: user.email
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Manage {0}"
+msgstr "Manage {0}"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Manage {title}"
+msgstr "Manage {title}"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Manage parents"
+msgstr "Manage parents"
+
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Manage the devices your family uses with LittleLoop."
 msgstr "Manage the devices your family uses with LittleLoop."
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Media storage"
+msgstr "Media storage"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Media stored: {total}"
+msgstr "Media stored: {total}"
 
 #: ../../apps/client/src/components/Arrange.tsx
 msgid "Move {title} down"
@@ -807,6 +1262,10 @@ msgstr "Next artwork"
 msgid "Next video"
 msgstr "Next video"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "No albums yet."
+msgstr "No albums yet."
+
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
 #: ../../apps/client/src/feed/Feed.tsx
@@ -825,6 +1284,22 @@ msgstr "No connection. These videos are on this device."
 msgid "No devices yet."
 msgstr "No devices yet."
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "No household yet"
+msgstr "No household yet"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "No households yet. One is made when a parent first signs in."
+msgstr "No households yet. One is made when a parent first signs in."
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "No imports have failed."
+msgstr "No imports have failed."
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "No imports to show."
+msgstr "No imports to show."
+
 #: ../../apps/client/src/components/words.ts
 msgid "No language"
 msgstr "No language"
@@ -842,6 +1317,10 @@ msgstr "No link to import"
 msgid "No links yet"
 msgstr "No links yet"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "No name given"
+msgstr "No name given"
+
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "No video is deleted. They stay in your library, in their other albums and, if published, in All Videos."
 msgstr "No video is deleted. They stay in your library, in their other albums and, if published, in All Videos."
@@ -853,6 +1332,22 @@ msgstr "No video there"
 #: ../../apps/client/src/app/(child)/albums.tsx
 msgid "No videos yet"
 msgstr "No videos yet"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "No videos yet."
+msgstr "No videos yet."
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Nobody here."
+msgstr "Nobody here."
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Nobody yet."
+msgstr "Nobody yet."
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Not answering"
+msgstr "Not answering"
 
 #: ../../apps/client/src/importing/words.ts
 msgid "Not available here"
@@ -866,13 +1361,37 @@ msgstr "Not imported"
 msgid "Not in an album"
 msgstr "Not in an album"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Not part of this deployment. Set YT_SESSION_ENABLED=1 and redeploy to add it."
+msgstr "Not part of this deployment. Set YT_SESSION_ENABLED=1 and redeploy to add it."
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Not set"
+msgstr "Not set"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Not set up."
+msgstr "Not set up."
+
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Nothing answered at that address."
 msgstr "Nothing answered at that address."
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Nothing has been tried yet."
+msgstr "Nothing has been tried yet."
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Nothing matches these filters"
 msgstr "Nothing matches these filters"
+
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "Nothing matches."
+msgstr "Nothing matches."
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Nothing unused. Storage is tidy."
+msgstr "Nothing unused. Storage is tidy."
 
 #: ../../apps/client/src/app/(settings)/downloads.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
@@ -883,6 +1402,11 @@ msgstr "Offline downloads"
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Oldest"
 msgstr "Oldest"
+
+#. placeholder {0}: ltr(target)
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "On {0}"
+msgstr "On {0}"
 
 #: ../../apps/client/src/app/(settings)/downloads.tsx
 msgid "On iPhone and in the browser, videos play while there is an internet connection."
@@ -908,9 +1432,17 @@ msgstr "Only import videos you have the right to keep."
 msgid "Only parents can see this video."
 msgstr "Only parents can see this video."
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Only server admins see this name."
+msgstr "Only server admins see this name."
+
 #: ../../apps/client/src/importing/words.ts
 msgid "Only some people on {source} can watch it, so LittleLoop can't fetch it. If it's yours, upload the file instead."
 msgstr "Only some people on {source} can watch it, so LittleLoop can't fetch it. If it's yours, upload the file instead."
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Only the album goes. Its videos are not deleted from storage."
+msgstr "Only the album goes. Its videos are not deleted from storage."
 
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "Only the album goes. Its videos stay in your library."
@@ -932,6 +1464,10 @@ msgstr "Open this code on your child's device instead."
 msgid "Optional translations show when the app is used in that language."
 msgstr "Optional translations show when the app is used in that language."
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Optional. Cookies let the importer ask a site as a signed-in browser would. Use an account made for this, never your own."
+msgstr "Optional. Cookies let the importer ask a site as a signed-in browser would. Use an account made for this, never your own."
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Or choose the exact moment"
 msgstr "Or choose the exact moment"
@@ -947,6 +1483,19 @@ msgstr "Or scan with the device's camera."
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Order saved"
 msgstr "Order saved"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Other file"
+msgstr "Other file"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Outbound proxy"
+msgstr "Outbound proxy"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+#: ../../apps/client/src/components/admin/AdminShell.tsx
+msgid "Overview"
+msgstr "Overview"
 
 #: ../../apps/client/src/app/pair.tsx
 msgid "Pair"
@@ -987,6 +1536,10 @@ msgstr "Pairing QR code"
 msgid "Parent unlock"
 msgstr "Parent unlock"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Parents"
+msgstr "Parents"
+
 #: ../../apps/client/src/app/(parent)/import-link.tsx
 msgid "Paste a link to a video from YouTube, Instagram or Facebook Reels."
 msgstr "Paste a link to a video from YouTube, Instagram or Facebook Reels."
@@ -1002,6 +1555,10 @@ msgstr "Play preview"
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Position in the video"
 msgstr "Position in the video"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Preparing the video"
+msgstr "Preparing the video"
 
 #: ../../apps/client/src/importing/words.ts
 msgid "Preparing the video…"
@@ -1027,6 +1584,19 @@ msgstr "Private, parent-curated educational short videos for your child."
 msgid "Processing"
 msgstr "Processing"
 
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Processor last reported {seen}."
+msgstr "Processor last reported {seen}."
+
+#. placeholder {0}: ltr(provider)
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Provider step: {0}"
+msgstr "Provider step: {0}"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Proxy address"
+msgstr "Proxy address"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "Publish settings"
 msgstr "Publish settings"
@@ -1049,10 +1619,26 @@ msgstr "Published!"
 msgid "Rabbit"
 msgstr "Rabbit"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Reactivate"
+msgstr "Reactivate"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Reactivated an account"
+msgstr "Reactivated an account"
+
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 #: ../../apps/client/src/importing/words.ts
 msgid "Ready to import"
 msgstr "Ready to import"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Recent activity"
+msgstr "Recent activity"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Recent failures"
+msgstr "Recent failures"
 
 #: ../../apps/client/src/components/Arrange.tsx
 msgid "Remove {title} from this album"
@@ -1071,6 +1657,10 @@ msgstr "Remove access"
 msgid "Remove access for {called}?"
 msgstr "Remove access for {called}?"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Remove admin"
+msgstr "Remove admin"
+
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Remove all downloads"
 msgstr "Remove all downloads"
@@ -1078,6 +1668,14 @@ msgstr "Remove all downloads"
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Remove all downloads?"
 msgstr "Remove all downloads?"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Remove email"
+msgstr "Remove email"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Remove from “{label}”"
+msgstr "Remove from “{label}”"
 
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Remove from album"
@@ -1087,13 +1685,30 @@ msgstr "Remove from album"
 msgid "Remove from library"
 msgstr "Remove from library"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 msgid "Remove from the list"
 msgstr "Remove from the list"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Remove from the list?"
+msgstr "Remove from the list?"
+
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Remove from this album?"
 msgstr "Remove from this album?"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Remove selected ({size})"
+msgstr "Remove selected ({size})"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Remove server admin"
+msgstr "Remove server admin"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Remove server admin?"
+msgstr "Remove server admin?"
 
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Remove the downloads of {name}"
@@ -1103,9 +1718,41 @@ msgstr "Remove the downloads of {name}"
 msgid "Remove the downloads of {title}"
 msgstr "Remove the downloads of {title}"
 
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Removed a video from an album"
+msgstr "Removed a video from an album"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Removed an email"
+msgstr "Removed an email"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Removed server admin"
+msgstr "Removed server admin"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Removed unused files"
+msgstr "Removed unused files"
+
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "Removes the video and its picture for good. To only keep it from your child, hide it instead."
 msgstr "Removes the video and its picture for good. To only keep it from your child, hide it instead."
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Rename"
+msgstr "Rename"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Rename library"
+msgstr "Rename library"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Renamed a library"
+msgstr "Renamed a library"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Replace"
+msgstr "Replace"
 
 #: ../../apps/client/src/app/reset-pin.tsx
 msgid "Reset parent PIN"
@@ -1115,6 +1762,10 @@ msgstr "Reset parent PIN"
 msgid "Reset to default"
 msgstr "Reset to default"
 
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Retried an import"
+msgstr "Retried an import"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Review and publish"
 msgstr "Review and publish"
@@ -1123,6 +1774,16 @@ msgstr "Review and publish"
 msgid "Review the draft"
 msgstr "Review the draft"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Review unused media"
+msgstr "Review unused media"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Running"
+msgstr "Running"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 #: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Save"
@@ -1141,9 +1802,14 @@ msgstr "Save changes"
 msgid "Save order"
 msgstr "Save order"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Saved"
 msgstr "Saved"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Saved {at} by {by}"
+msgstr "Saved {at} by {by}"
 
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 msgid "Saved as a draft"
@@ -1158,6 +1824,14 @@ msgstr "Saved as draft"
 msgid "Saved. A new session starts now."
 msgstr "Saved. A new session starts now."
 
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "Search"
+msgstr "Search"
+
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "Search targets"
+msgstr "Search targets"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "Select albums"
 msgstr "Select albums"
@@ -1167,14 +1841,37 @@ msgstr "Select albums"
 msgid "Server"
 msgstr "Server"
 
-#: ../../apps/client/src/app/(admin)/admin.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Server admin"
 msgstr "Server admin"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Server admin from ADMIN_EMAILS (managed by env). Change it in the server's .env file."
+msgstr "Server admin from ADMIN_EMAILS (managed by env). Change it in the server's .env file."
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Server and accounts"
+msgstr "Server and accounts"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Server disk"
+msgstr "Server disk"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Server disk: {used} used of {capacity}"
+msgstr "Server disk: {used} used of {capacity}"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Server health"
+msgstr "Server health"
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Session limit"
 msgstr "Session limit"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Set"
+msgstr "Set"
 
 #: ../../apps/client/src/components/ChoosePin.tsx
 msgid "Set a parent PIN"
@@ -1183,6 +1880,14 @@ msgstr "Set a parent PIN"
 #: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Set a session limit"
 msgstr "Set a session limit"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Set importer cookies"
+msgstr "Set importer cookies"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Set the importer proxy"
+msgstr "Set the importer proxy"
 
 #: ../../apps/client/src/app/setup/child.tsx
 #: ../../apps/client/src/app/setup/household.tsx
@@ -1210,12 +1915,25 @@ msgstr "Sign in first, then open \"Import a link\" to continue."
 msgid "Sign in with Google again before setting a PIN on this device."
 msgstr "Sign in with Google again before setting a PIN on this device."
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Sign in with Google only. No passwords, and no email is sent."
+msgstr "Sign in with Google only. No passwords, and no email is sent."
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/app/setup/household.tsx
 #: ../../apps/client/src/app/setup/pin.tsx
+#: ../../apps/client/src/components/admin/AdminShell.tsx
 msgid "Sign out"
 msgstr "Sign out"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Sign out everywhere"
+msgstr "Sign out everywhere"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Sign out everywhere?"
+msgstr "Sign out everywhere?"
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Sign out of this device?"
@@ -1225,6 +1943,10 @@ msgstr "Sign out of this device?"
 #: ../../apps/client/src/app/reset-pin.tsx
 msgid "Sign-in didn't finish. Please try again."
 msgstr "Sign-in didn't finish. Please try again."
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Signed an account out everywhere"
+msgstr "Signed an account out everywhere"
 
 #: ../../apps/client/src/app/index.tsx
 msgid "Signed in as {email}"
@@ -1250,6 +1972,7 @@ msgstr "Sort"
 msgid "Start a new session"
 msgstr "Start a new session"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Status"
 msgstr "Status"
@@ -1257,6 +1980,10 @@ msgstr "Status"
 #: ../../apps/client/src/components/Page.tsx
 msgid "Step {step} of {total}"
 msgstr "Step {step} of {total}"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Stop this import"
+msgstr "Stop this import"
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Stop using as a child's device"
@@ -1266,9 +1993,49 @@ msgstr "Stop using as a child's device"
 msgid "Stop using this device for your child?"
 msgstr "Stop using this device for your child?"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Stopped"
+msgstr "Stopped"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Stopped an import"
+msgstr "Stopped an import"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Storage"
+msgstr "Storage"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Stored encrypted. It is never shown again."
+msgstr "Stored encrypted. It is never shown again."
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Stored size"
+msgstr "Stored size"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Suggested frames"
 msgstr "Suggested frames"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Suspend"
+msgstr "Suspend"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Suspend this account?"
+msgstr "Suspend this account?"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Suspended"
+msgstr "Suspended"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Suspended ({suspended})"
+msgstr "Suspended ({suspended})"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Suspended an account"
+msgstr "Suspended an account"
 
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Switch"
@@ -1302,6 +2069,18 @@ msgstr "That address is not a LittleLoop server."
 msgid "That code didn't work. Make a new one and try again."
 msgstr "That code didn't work. Make a new one and try again."
 
+#: ../../apps/client/src/components/admin/words.ts
+msgid "That email is already on the list."
+msgstr "That email is already on the list."
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "That isn't an email address."
+msgstr "That isn't an email address."
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "That isn't possible in its current state."
+msgstr "That isn't possible in its current state."
+
 #: ../../apps/client/src/app/unlock.tsx
 msgid "That PIN isn't right."
 msgstr "That PIN isn't right."
@@ -1313,6 +2092,10 @@ msgstr "That post has no video to import."
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "That server needs a different version of this app."
 msgstr "That server needs a different version of this app."
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "That value isn't in the expected form."
+msgstr "That value isn't in the expected form."
 
 #: ../../apps/client/src/viewing/ViewingTime.tsx
 msgid "That's all for now. Time for a rest!"
@@ -1326,9 +2109,21 @@ msgstr "That's all the videos"
 msgid "That's not it. Here is another one."
 msgstr "That's not it. Here is another one."
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "The address the importer sends its traffic through, such as http://user:password@host:port."
+msgstr "The address the importer sends its traffic through, such as http://user:password@host:port."
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "The cookie header from a signed-in browser, such as name=value; other=value."
+msgstr "The cookie header from a signed-in browser, such as name=value; other=value."
+
 #: ../../apps/client/src/importing/words.ts
 msgid "The file from {source} isn't a video LittleLoop can prepare."
 msgstr "The file from {source} isn't a video LittleLoop can prepare."
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "The file is erased from the server. This can't be undone."
+msgstr "The file is erased from the server. This can't be undone."
 
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "The file is erased from your server. This can't be undone."
@@ -1346,6 +2141,10 @@ msgstr "The import ran out of time. Try again."
 msgid "The language of the app, not of the videos."
 msgstr "The language of the app, not of the videos."
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "The parents removed this from their list."
+msgstr "The parents removed this from their list."
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "The picture is too large. The limit is 5 MB."
 msgstr "The picture is too large. The limit is 5 MB."
@@ -1353,6 +2152,14 @@ msgstr "The picture is too large. The limit is 5 MB."
 #: ../../apps/client/src/components/ChoosePin.tsx
 msgid "The PINs don't match. Start again."
 msgstr "The PINs don't match. Start again."
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "The processor has not reported the disk yet."
+msgstr "The processor has not reported the disk yet."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "The server administrator stopped this import."
+msgstr "The server administrator stopped this import."
 
 #: ../../apps/client/src/importing/words.ts
 msgid "The server couldn't reach {source}. Check its internet connection and try again."
@@ -1381,6 +2188,10 @@ msgstr "The video stays in your library and in its other albums. Nothing is dele
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "There are no published videos to download yet."
 msgstr "There are no published videos to download yet."
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "This admin comes from ADMIN_EMAILS. Change it in the server's .env file."
+msgstr "This admin comes from ADMIN_EMAILS. Change it in the server's .env file."
 
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "This album is empty"
@@ -1423,6 +2234,10 @@ msgstr "This file is too large. The limit is 1 GB."
 msgid "This Google account isn't approved for this server. Ask its owner to add you."
 msgstr "This Google account isn't approved for this server. Ask its owner to add you."
 
+#: ../../apps/client/src/components/admin/words.ts
+msgid "This import can't be tried again."
+msgstr "This import can't be tried again."
+
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 msgid "This import is gone"
 msgstr "This import is gone"
@@ -1435,6 +2250,10 @@ msgstr "This is a child's device"
 msgid "This is a child's device. Import links from a parent's phone."
 msgstr "This is a child's device. Import links from a parent's phone."
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "This is your own account."
+msgstr "This is your own account."
+
 #: ../../apps/client/src/app/pair.tsx
 msgid "This isn't a child's device"
 msgstr "This isn't a child's device"
@@ -1446,10 +2265,6 @@ msgstr "This isn't a safe public web address, so LittleLoop didn't open it."
 #: ../../apps/client/src/components/words.ts
 msgid "This kind of file isn't supported. Choose an MP4, MOV or WebM video."
 msgstr "This kind of file isn't supported. Choose an MP4, MOV or WebM video."
-
-#: ../../apps/client/src/components/Placeholder.tsx
-msgid "This part of LittleLoop is not built yet."
-msgstr "This part of LittleLoop is not built yet."
 
 #: ../../apps/client/src/importing/words.ts
 msgid "this site"
@@ -1536,6 +2351,7 @@ msgstr "To set a PIN here, make a new pairing code on your own device, under Set
 msgid "Too many wrong codes. Wait ten minutes, then try again."
 msgstr "Too many wrong codes. Wait ten minutes, then try again."
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
@@ -1558,9 +2374,21 @@ msgstr "Turn sound on"
 msgid "Type an address that starts with https://"
 msgstr "Type an address that starts with https://"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Unpublish"
+msgstr "Unpublish"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Unpublish (back to draft)"
 msgstr "Unpublish (back to draft)"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Unpublished a video"
+msgstr "Unpublished a video"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Unused media"
+msgstr "Unused media"
 
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 msgid "Upload a file instead"
@@ -1573,6 +2401,10 @@ msgstr "Upload a picture"
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "Upload progress"
 msgstr "Upload progress"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Uploaded file"
+msgstr "Uploaded file"
 
 #: ../../apps/client/src/components/words.ts
 msgid "Uploading"
@@ -1598,6 +2430,10 @@ msgstr "Use the automatic picture"
 msgid "Use the default server"
 msgstr "Use the default server"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Use the YouTube token server"
+msgstr "Use the YouTube token server"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Use this frame"
 msgstr "Use this frame"
@@ -1606,9 +2442,18 @@ msgstr "Use this frame"
 msgid "Used"
 msgstr "Used"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Used for YouTube imports when turned on."
+msgstr "Used for YouTube imports when turned on."
+
 #: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Used in this session: {used} of {limit, plural, one {# minute} other {# minutes}}"
 msgstr "Used in this session: {used} of {limit, plural, one {# minute} other {# minutes}}"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+#: ../../apps/client/src/components/admin/AdminShell.tsx
+msgid "Users"
+msgstr "Users"
 
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Using another server"
@@ -1649,6 +2494,11 @@ msgstr "Video name"
 msgid "Video unavailable"
 msgstr "Video unavailable"
 
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Videos"
+msgstr "Videos"
+
 #: ../../apps/client/src/importing/words.ts
 msgid "Videos can be up to 1 GB."
 msgstr "Videos can be up to 1 GB."
@@ -1664,6 +2514,18 @@ msgstr "Videos kept on this device, to watch without a connection."
 #: ../../apps/client/src/app/(parent)/imports/index.tsx
 msgid "Videos you import from a link appear here."
 msgstr "Videos you import from a link appear here."
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "View"
+msgstr "View"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "View all"
+msgstr "View all"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "View imports"
+msgstr "View imports"
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/(settings)/viewing-time.tsx
@@ -1682,10 +2544,17 @@ msgstr "Waiting to start…"
 msgid "Watch again"
 msgstr "Watch again"
 
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Watched a video"
+msgstr "Watched a video"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "We couldn't publish the video. Try again."
 msgstr "We couldn't publish the video. Try again."
 
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 #: ../../apps/client/src/app/(parent)/import-link.tsx
@@ -1696,6 +2565,7 @@ msgstr "We couldn't publish the video. Try again."
 #: ../../apps/client/src/app/reset-pin.tsx
 #: ../../apps/client/src/app/setup/child.tsx
 #: ../../apps/client/src/app/setup/household.tsx
+#: ../../apps/client/src/components/admin/words.ts
 #: ../../apps/client/src/components/Arriving.tsx
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 #: ../../apps/client/src/components/DeleteVideo.tsx
@@ -1718,6 +2588,26 @@ msgstr "What shall we watch?"
 msgid "Which device?"
 msgstr "Which device?"
 
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "Who did what, to what, and when. Entries can't be changed or removed."
+msgstr "Who did what, to what, and when. Entries can't be changed or removed."
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Who may sign in, which household they belong to, and who is an admin."
+msgstr "Who may sign in, which household they belong to, and who is an admin."
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Work queue"
+msgstr "Work queue"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Worked"
+msgstr "Worked"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Working"
+msgstr "Working"
+
 #: ../../apps/client/src/app/(parent)/devices/pair.tsx
 msgid "Works once, for {time}"
 msgstr "Works once, for {time}"
@@ -1733,6 +2623,10 @@ msgstr "You can review and edit the details in your Library."
 #: ../../apps/client/src/importing/words.ts
 msgid "You can save it on your phone and upload it instead. {source} may also let us have it later."
 msgstr "You can save it on your phone and upload it instead. {source} may also let us have it later."
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "You can't do this to your own account."
+msgstr "You can't do this to your own account."
 
 #: ../../apps/client/src/components/Status.tsx
 msgid "You can't open this page"
@@ -1783,3 +2677,11 @@ msgstr "Your library is empty"
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Your paired devices"
 msgstr "Your paired devices"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "YouTube cookies"
+msgstr "YouTube cookies"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "YouTube token server"
+msgstr "YouTube token server"
