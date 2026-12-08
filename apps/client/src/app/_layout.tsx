@@ -6,6 +6,9 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AccountProvider } from "../account/AccountProvider.tsx";
 import { LocaleProvider } from "../locale/LocaleProvider.tsx";
+import { registerOfflineScreen } from "../pwa/register";
+
+registerOfflineScreen();
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
