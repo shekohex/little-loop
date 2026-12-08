@@ -7,6 +7,57 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: ar-EG\n"
 
+#. placeholder {0}: household.devices
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "{0, plural, one {# paired device} other {# paired devices}}"
+msgstr "{0, plural, zero {مفيش أجهزة مربوطة} one {جهاز واحد مربوط} two {جهازين مربوطين} few {# أجهزة مربوطة} many {# جهاز مربوط} other {# جهاز مربوط}}"
+
+#. placeholder {0}: household.published
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "{0, plural, one {# published} other {# published}}"
+msgstr "{0, plural, zero {مفيش حاجة منشورة} one {فيديو واحد منشور} two {فيديوهين منشورين} few {# فيديوهات منشورة} many {# فيديو منشور} other {# فيديو منشور}}"
+
+#. placeholder {0}: album.videoCount
+#. placeholder {0}: household.videos
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "{0, plural, one {# video} other {# videos}}"
+msgstr "{0, plural, zero {مفيش فيديوهات} one {فيديو واحد} two {فيديوهين} few {# فيديوهات} many {# فيديو} other {# فيديو}}"
+
+#. placeholder {0}: imports.periodDays
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "{0, plural, one {Last # day} other {Last # days}}"
+msgstr "{0, plural, zero {النهارده} one {آخر يوم} two {آخر يومين} few {آخر # أيام} many {آخر # يوم} other {آخر # يوم}}"
+
+#. placeholder {0}: removed.removed
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "{0, plural, one {Removed # file.} other {Removed # files.}}"
+msgstr "{0, plural, zero {ما اتمسحش أي ملف.} one {اتمسح ملف واحد.} two {اتمسح ملفين.} few {اتمسح # ملفات.} many {اتمسح # ملف.} other {اتمسح # ملف.}}"
+
+#. placeholder {0}: users.active
+#. placeholder {1}: users.invited
+#. placeholder {2}: users.suspended
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "{0} active, {1} invited, {2} suspended adults"
+msgstr "الكبار: {0} نشط، {1} مدعو، {2} موقوف"
+
+#. placeholder {0}: ltr(added)
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "{0} can now sign in."
+msgstr "{0} يقدر يسجّل دخول دلوقتي."
+
+#. placeholder {0}: videos.published
+#. placeholder {1}: videos.draft
+#. placeholder {2}: videos.hidden
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "{0} published, {1} drafts, {2} hidden"
+msgstr "{0} منشور، {1} مسودة، {2} مخفي"
+
+#. placeholder {0}: imports.running
+#. placeholder {1}: imports.queued
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "{0} running, {1} waiting"
+msgstr "{0} شغال، {1} مستني"
+
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "{arriving, plural, one {# link is being imported} other {# links are being imported}}"
 msgstr "{arriving, plural, zero {مفيش لينكات بتتحمّل} one {فيه لينك بيتحمّل} two {فيه لينكين بيتحمّلوا} few {فيه # لينكات بتتحمّل} many {فيه # لينك بيتحمّل} other {فيه # لينك بيتحمّل}}"
@@ -28,6 +79,22 @@ msgstr "{count, plural, zero {مفيش فيديوهات} one {فيديو واح�
 msgid "{done} of {total} downloaded"
 msgstr "اتنزّل {done} من {total}"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "{email} is signed out and can no longer sign in. Their household and its videos stay."
+msgstr "هيتم تسجيل خروج {email} ومش هيقدر يدخل تاني. مكتبة العيلة وفيديوهاتها هتفضل."
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "{email} is signed out everywhere right now and can't sign in until reactivated."
+msgstr "هيتم تسجيل خروج {email} من كل مكان دلوقتي ومش هيقدر يدخل لحد ما يتفعّل تاني."
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "{email} stays an approved parent but loses the dashboard."
+msgstr "{email} هيفضل ولي أمر معتمد بس مش هيدخل لوحة التحكم."
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "{email} will be able to manage every account, library and setting on this server."
+msgstr "{email} هيقدر يدير كل الحسابات والمكتبات والإعدادات على السيرفر ده."
+
 #: ../../apps/client/src/components/PinPad.tsx
 msgid "{entered} of {total} digits entered"
 msgstr "اتكتب {entered} من {total} أرقام"
@@ -35,6 +102,10 @@ msgstr "اتكتب {entered} من {total} أرقام"
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "{failed, plural, one {# video could not be added} other {# videos could not be added}}"
 msgstr "{failed, plural, zero {مفيش فيديوهات فشلت} one {فيديو واحد ما اتضافش} two {فيديوهين ما اتضافوش} few {# فيديوهات ما اتضافتش} many {# فيديو ما اتضافش} other {# فيديو ما اتضافش}}"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "{free} free. Videos take {media}."
+msgstr "فاضي {free}. الفيديوهات واخدة {media}."
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "{limit, plural, one {# minute} other {# minutes}}"
@@ -47,6 +118,10 @@ msgstr "{minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {�
 #: ../../apps/client/src/app/(parent)/devices/pair.tsx
 msgid "{paired} is paired"
 msgstr "{paired} اترَبط"
+
+#: ../../apps/client/src/components/admin/parts.tsx
+msgid "{percent}%"
+msgstr "{percent}%"
 
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "{processing, plural, one {# video is being prepared} other {# videos are being prepared}}"
@@ -63,6 +138,14 @@ msgstr "الفيديو ده {source} مش بيعرضه في البلد اللي 
 #: ../../apps/client/src/importing/words.ts
 msgid "{source} only shows this one to grown-ups who sign in, so LittleLoop can't fetch it."
 msgstr "الفيديو ده {source} مش بيعرضه غير للكبار اللي مسجلين دخول، فـ LittleLoop مش هيقدر يجيبه."
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "{staging} belongs to imports still in progress."
+msgstr "{staging} تبع استيرادات لسه شغالة."
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "{used} used of {total}"
+msgstr "مستخدم {used} من {total}"
 
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "{usedText} used, {freeText} free"
@@ -106,14 +189,39 @@ msgid "a web address"
 msgstr "عنوان على الإنترنت"
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
+#: ../../apps/client/src/components/admin/AdminShell.tsx
 msgid "Account"
 msgstr "الحساب"
+
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "Action"
+msgstr "الإجراء"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Active"
+msgstr "نشط"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Active ({active})"
+msgstr "نشط ({active})"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Add"
+msgstr "ضيف"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Add a parent (email allowlist)"
+msgstr "ضيف ولي أمر (قائمة الإيميلات المسموحة)"
 
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 #: ../../apps/client/src/app/(parent)/library.tsx
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Add a video"
 msgstr "ضيف فيديو"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Add library"
+msgstr "ضيف مكتبة"
 
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Add private, educational short videos for your child to explore."
@@ -127,9 +235,34 @@ msgstr "ضيف له فيديوهات من صفحة الفيديو أو وإنت 
 msgid "Add your child"
 msgstr "ضيف طفلك"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Added"
+msgstr "اتضاف"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Added {added} · {size} on the server"
 msgstr "اتضاف {added} · {size} على السيرفر"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Added {added} · last active {seen}"
+msgstr "اتضاف {added} · آخر نشاط {seen}"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Added a library"
+msgstr "ضاف مكتبة"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+#: ../../apps/client/src/components/admin/AdminShell.tsx
+msgid "Admin"
+msgstr "مدير"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Admin · managed by env"
+msgstr "مدير · من إعدادات السيرفر"
+
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "Administrator"
+msgstr "المدير"
 
 #: ../../apps/client/src/app/(child)/albums.tsx
 msgid "Adult gate"
@@ -155,6 +288,7 @@ msgstr "اسم الألبوم (بالعربي المصري)"
 msgid "Album title (English)"
 msgstr "اسم الألبوم (بالإنجليزي)"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 #: ../../apps/client/src/app/(parent)/collections/index.tsx
 #: ../../apps/client/src/app/(parent)/parent.tsx
@@ -163,9 +297,21 @@ msgstr "اسم الألبوم (بالإنجليزي)"
 msgid "Albums"
 msgstr "الألبومات"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "All"
+msgstr "الكل"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "All ({all})"
+msgstr "الكل ({all})"
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "All albums"
 msgstr "كل الألبومات"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "All households"
+msgstr "كل العائلات"
 
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/components/DownloadsManager.tsx
@@ -180,6 +326,10 @@ msgstr "أندرويد بس"
 msgid "Answer this to choose a PIN."
 msgstr "جاوب على ده عشان تختار رقم سري."
 
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "Any action"
+msgstr "أي إجراء"
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Any language"
 msgstr "أي لغة"
@@ -188,9 +338,21 @@ msgstr "أي لغة"
 msgid "Any status"
 msgstr "أي حالة"
 
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "Anyone"
+msgstr "أي حد"
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "App language"
 msgstr "لغة التطبيق"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Approve email"
+msgstr "اسمح للإيميل"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Approved an email"
+msgstr "سمح لإيميل"
 
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Arrange album"
@@ -209,6 +371,15 @@ msgstr "اطلب من حد كبير يضيف فيديوهات."
 msgid "Ask a grown-up to check the internet."
 msgstr "اطلب من حد كبير يشوف الإنترنت."
 
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "At a glance: households, content and imports."
+msgstr "نظرة سريعة على العائلات والمحتوى والاستيراد."
+
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+#: ../../apps/client/src/components/admin/AdminShell.tsx
+msgid "Audit log"
+msgstr "سجل الإجراءات"
+
 #: ../../apps/client/src/components/Page.tsx
 msgid "Back"
 msgstr "رجوع"
@@ -220,19 +391,29 @@ msgstr "ارجع للألبومات"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
-#: ../../apps/client/src/components/Placeholder.tsx
 msgid "Back to library"
 msgstr "ارجع للمكتبة"
+
+#: ../../apps/client/src/components/admin/AdminShell.tsx
+msgid "Back to the app"
+msgstr "ارجع للتطبيق"
 
 #: ../../apps/client/src/components/NeedsNewCode.tsx
 msgid "Back to videos"
 msgstr "ارجع للفيديوهات"
+
+#. placeholder {0}: ltr(actor)
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "By {0}"
+msgstr "بواسطة {0}"
 
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
 msgid "Can't open the videos"
 msgstr "مش عارفين نفتح الفيديوهات"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
@@ -240,6 +421,8 @@ msgstr "مش عارفين نفتح الفيديوهات"
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/reset-pin.tsx
 #: ../../apps/client/src/app/share.tsx
+#: ../../apps/client/src/components/admin/AdminShell.tsx
+#: ../../apps/client/src/components/admin/parts.tsx
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Cancel"
 msgstr "إلغاء"
@@ -259,6 +442,14 @@ msgstr "غيّر الرقم السري"
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Change thumbnail"
 msgstr "غيّر الصورة المصغّرة"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Changed household"
+msgstr "غيّر العيلة"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Changed the YouTube token server"
+msgstr "غيّر إعداد سيرفر توكن يوتيوب"
 
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Check connection"
@@ -284,6 +475,10 @@ msgstr "اتأكد من الإنترنت وكمّل من مكان ما وقف."
 msgid "Checking the file…"
 msgstr "بنفحص الملف…"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Checking the link"
+msgstr "فحص اللينك"
+
 #: ../../apps/client/src/importing/words.ts
 msgid "Checking the link…"
 msgstr "بنفحص اللينك…"
@@ -295,6 +490,10 @@ msgstr "أجهزة الأطفال"
 #: ../../apps/client/src/app/setup/child.tsx
 msgid "Child name (optional)"
 msgstr "اسم الطفل (اختياري)"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Child profile"
+msgstr "ملف الطفل"
 
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Child's device"
@@ -340,9 +539,31 @@ msgstr "اختار لغة التطبيق"
 msgid "Chosen by you"
 msgstr "إنت اللي اخترتها"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Clear"
+msgstr "امسح"
+
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Clear temporary cache"
 msgstr "امسح الملفات المؤقتة"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Clear this value?"
+msgstr "تمسح القيمة دي؟"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Cleared importer cookies"
+msgstr "مسح كوكيز الاستيراد"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Cleared the importer proxy"
+msgstr "مسح بروكسي الاستيراد"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Close"
+msgstr "اقفل"
 
 #: ../../apps/client/src/app/setup/pin.tsx
 msgid "Confirm it's you"
@@ -372,6 +593,10 @@ msgstr "كمّل الرفع"
 #: ../../apps/client/src/app/setup/pin.tsx
 msgid "Continue with Google"
 msgstr "المتابعة باستخدام Google"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Cookie header"
+msgstr "هيدر الكوكيز"
 
 #: ../../apps/client/src/importing/words.ts
 msgid "Couldn't fetch this one"
@@ -410,14 +635,21 @@ msgstr "الأساسي"
 msgid "Delete"
 msgstr "امسح"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "Delete album"
 msgstr "امسح الألبوم"
+
+#. placeholder {0}: albumLabel(album, locale)
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Delete album {0}"
+msgstr "امسح ألبوم {0}"
 
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "Delete album…"
 msgstr "امسح الألبوم…"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "Delete from server…"
 msgstr "امسح من السيرفر…"
@@ -426,9 +658,14 @@ msgstr "امسح من السيرفر…"
 msgid "Delete from the server"
 msgstr "المسح من السيرفر"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "Delete permanently"
 msgstr "امسح نهائي"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Delete the album “{label}”?"
+msgstr "تمسح ألبوم «{label}»؟"
 
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "Delete this album"
@@ -438,9 +675,18 @@ msgstr "مسح الألبوم ده"
 msgid "Delete this album?"
 msgstr "تمسح الألبوم ده؟"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "Delete this video for good?"
 msgstr "تمسح الفيديو ده نهائي؟"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Deleted a video"
+msgstr "مسح فيديو"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Deleted an album"
+msgstr "مسح ألبوم"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Description (Egyptian Arabic)"
@@ -458,6 +704,14 @@ msgstr "الوصف (اختياري)"
 msgid "Details"
 msgstr "التفاصيل"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Details and retry"
+msgstr "التفاصيل وإعادة المحاولة"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Details of {title}"
+msgstr "تفاصيل {title}"
+
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Device name"
 msgstr "اسم الجهاز"
@@ -469,6 +723,11 @@ msgstr "حد تاني من الأهل عملها قبل كده؟ اطلب من �
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Didn't download. Check the connection and space."
 msgstr "ما نزلش. اتأكد من النت والمساحة."
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Disk used"
+msgstr "المستخدم من القرص"
 
 #: ../../apps/client/src/app/(parent)/devices/pair.tsx
 msgid "Done"
@@ -482,6 +741,7 @@ msgstr "نزّل {name}"
 msgid "Download {title}"
 msgstr "نزّل {title}"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Downloading"
 msgstr "بينزّل"
@@ -518,6 +778,10 @@ msgstr "اسحب {title}"
 msgid "Drag, or use the arrows, to change the order."
 msgstr "اسحب أو استخدم الأسهم عشان تغيّر الترتيب."
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Each household's albums and videos, for review and moderation."
+msgstr "ألبومات وفيديوهات كل عيلة، للمراجعة والإشراف."
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Edit {title}"
 msgstr "عدّل {title}"
@@ -538,6 +802,10 @@ msgstr "العربي المصري"
 #: ../../apps/client/src/components/Avatar.tsx
 msgid "Elephant"
 msgstr "فيل"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Email"
+msgstr "الإيميل"
 
 #: ../../apps/client/src/components/words.ts
 msgid "English"
@@ -561,13 +829,42 @@ msgstr "اكتب الرقم السري تاني"
 msgid "Enter your parent PIN"
 msgstr "اكتب الرقم السري بتاع الأهل"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Every device where {email} is signed in has to sign in again."
+msgstr "كل جهاز {email} مسجّل دخول عليه هيحتاج يسجّل تاني."
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Every household's imports, the disk, and the importer's settings."
+msgstr "استيرادات كل العائلات، والقرص، وإعدادات الاستيراد."
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "Every published video also appears in All Videos."
 msgstr "كل فيديو منشور بيظهر كمان في كل الفيديوهات."
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Facebook cookies"
+msgstr "كوكيز فيسبوك"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
 #: ../../apps/client/src/components/words.ts
 msgid "Failed"
 msgstr "فشل"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Failed imports show which step stopped them. Files are kept only for saved videos."
+msgstr "الاستيرادات الفاشلة بتبيّن وقفت في أنهي خطوة. الملفات بتتحفظ للفيديوهات المحفوظة بس."
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Files no video or import accounts for. Removing them frees space and never deletes a library record. Files changed in the last {minutes} minutes are left alone."
+msgstr "ملفات مش تبع أي فيديو أو استيراد. مسحها بيفضّي مساحة ومش بيمسح أي سجل من المكتبة. الملفات اللي اتغيرت في آخر {minutes} دقيقة بتتساب."
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Filter by state"
+msgstr "صفّي بالحالة"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Filter by status"
+msgstr "صفّي بحالة الحساب"
 
 #: ../../apps/client/src/app/(parent)/imports/index.tsx
 msgid "Follow your recent link imports and act where needed."
@@ -591,9 +888,17 @@ msgstr "تعلب"
 msgid "Frame at {at}"
 msgstr "لقطة عند {at}"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Freed {freed}."
+msgstr "اتفضّى {freed}."
+
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Frees space without removing downloads."
 msgstr "بيفضّي مساحة من غير ما يمسح التنزيلات."
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "From a Docker secret. A value saved here replaces it."
+msgstr "جاية من Docker secret. القيمة اللي تتحفظ هنا بتحل محلها."
 
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "From this device"
@@ -608,6 +913,10 @@ msgstr "بنجهّز الفيديو…"
 msgid "Go back"
 msgstr "ارجع"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Google account email"
+msgstr "إيميل حساب جوجل"
+
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Hi there!"
 msgstr "أهلاً بيك!"
@@ -620,9 +929,23 @@ msgstr "مخفي"
 msgid "Hide from child"
 msgstr "اخفيه عن الطفل"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "History"
+msgstr "السجل"
+
 #: ../../apps/client/src/components/ParentTabs.tsx
 msgid "Home"
 msgstr "الرئيسية"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Household"
+msgstr "العيلة"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Households"
+msgstr "العائلات"
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "How long one session on this device lasts."
@@ -631,6 +954,10 @@ msgstr "الجلسة الواحدة على الجهاز ده مدتها قد إ�
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "HTTPS address"
 msgstr "عنوان HTTPS"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Import"
+msgstr "استيراد"
 
 #: ../../apps/client/src/app/(parent)/import-link.tsx
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
@@ -644,6 +971,10 @@ msgstr "استيراد لينك"
 msgid "Import another link"
 msgstr "استورد لينك تاني"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Import leftovers"
+msgstr "بواقي استيراد"
+
 #: ../../apps/client/src/app/(parent)/import-link.tsx
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 #: ../../apps/client/src/app/(parent)/imports/index.tsx
@@ -651,6 +982,10 @@ msgstr "استورد لينك تاني"
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Import status"
 msgstr "حالة الاستيراد"
+
+#: ../../apps/client/src/importing/words.ts
+msgid "Import stopped"
+msgstr "الاستيراد اتوقف"
 
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 msgid "Import video"
@@ -664,6 +999,59 @@ msgstr "اتجاب من {source}."
 msgid "Imported from {source}. Review it before your child sees it."
 msgstr "اتجاب من {source}. راجعه قبل ما طفلك يشوفه."
 
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Importer and video processor"
+msgstr "الاستيراد ومعالجة الفيديو"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Importer settings"
+msgstr "إعدادات الاستيراد"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Imports"
+msgstr "الاستيرادات"
+
+#: ../../apps/client/src/components/admin/AdminShell.tsx
+msgid "Imports & storage"
+msgstr "الاستيراد والتخزين"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Imports and storage"
+msgstr "الاستيراد والتخزين"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Imports failed"
+msgstr "استيرادات فشلت"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Imports succeeded"
+msgstr "استيرادات نجحت"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "In progress"
+msgstr "شغالة"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "In use"
+msgstr "المستخدم حاليًا"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Instagram cookies"
+msgstr "كوكيز إنستجرام"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Invited"
+msgstr "مدعو"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Invited ({invited})"
+msgstr "مدعو ({invited})"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Isolated decoder"
+msgstr "مفكّك الفيديو المعزول"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "It is not in any album."
 msgstr "مش موجود في أي ألبوم."
@@ -688,6 +1076,7 @@ msgstr "أخد وقت طويل قوي"
 msgid "It was started somewhere else or before the page was reloaded. Cancel it and add the video again."
 msgstr "الرفع ده بدأ من مكان تاني أو قبل ما الصفحة تتحمّل من جديد. الغيه وضيف الفيديو تاني."
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "It will disappear from:"
 msgstr "هيختفي من:"
@@ -695,6 +1084,10 @@ msgstr "هيختفي من:"
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "It will no longer play your videos, and its downloads are removed."
 msgstr "مش هيشغّل فيديوهاتك تاني، والتنزيلات اللي عليه هتتمسح."
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "It's no longer there. Reload the page."
+msgstr "ما بقاش موجود. حدّث الصفحة."
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Its PIN and any downloads are removed. Your library stays."
@@ -730,6 +1123,10 @@ msgstr "اللغة"
 msgid "Largest"
 msgstr "الأكبر حجمًا"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Last active"
+msgstr "آخر نشاط"
+
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Last used {seen}"
 msgstr "آخر استخدام {seen}"
@@ -738,10 +1135,27 @@ msgstr "آخر استخدام {seen}"
 msgid "Let's ask a grown-up"
 msgstr "يلا ننادي حد كبير"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+#: ../../apps/client/src/components/admin/AdminShell.tsx
+msgid "Libraries"
+msgstr "المكتبات"
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 #: ../../apps/client/src/components/ParentTabs.tsx
 msgid "Library"
 msgstr "المكتبة"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Library name"
+msgstr "اسم المكتبة"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Library video"
+msgstr "فيديو مكتبة"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Library with no parents"
+msgstr "مكتبة من غير أولياء أمور"
 
 #: ../../apps/client/src/importing/words.ts
 msgid "Link not allowed"
@@ -759,6 +1173,10 @@ msgstr "أسد"
 msgid "LittleLoop imports one video at a time from YouTube, Instagram or Facebook Reels. Check that the link opens a single video."
 msgstr "تطبيق LittleLoop بيستورد فيديو واحد في المرة من يوتيوب أو إنستجرام أو ريلز فيسبوك. اتأكد إن اللينك بيفتح فيديو واحد."
 
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "Load older"
+msgstr "هات الأقدم"
+
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
@@ -771,13 +1189,50 @@ msgstr "بيحمّل"
 msgid "Longest"
 msgstr "الأطول"
 
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Made a server admin"
+msgstr "خلّى حد مدير للسيرفر"
+
 #: ../../apps/client/src/app/setup/child.tsx
 msgid "Make a profile for your child. No email or birth date needed."
 msgstr "اعمل ملف لطفلك. مش محتاجين إيميل ولا تاريخ ميلاد."
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Make a server admin?"
+msgstr "تخليه مدير للسيرفر؟"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Make admin"
+msgstr "خليه مدير"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Make server admin"
+msgstr "خليه مدير للسيرفر"
+
+#. placeholder {0}: user.email
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Manage {0}"
+msgstr "إدارة {0}"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Manage {title}"
+msgstr "إدارة {title}"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Manage parents"
+msgstr "إدارة أولياء الأمور"
+
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Manage the devices your family uses with LittleLoop."
 msgstr "تحكّم في الأجهزة اللي عيلتك بتستخدم عليها LittleLoop."
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Media storage"
+msgstr "تخزين الفيديوهات"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Media stored: {total}"
+msgstr "المخزّن: {total}"
 
 #: ../../apps/client/src/components/Arrange.tsx
 msgid "Move {title} down"
@@ -807,6 +1262,10 @@ msgstr "الرسمة اللي بعدها"
 msgid "Next video"
 msgstr "الفيديو اللي بعده"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "No albums yet."
+msgstr "لسه مفيش ألبومات."
+
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
 #: ../../apps/client/src/feed/Feed.tsx
@@ -825,6 +1284,22 @@ msgstr "مفيش اتصال. الفيديوهات دي موجودة على ال�
 msgid "No devices yet."
 msgstr "لسه مفيش أجهزة."
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "No household yet"
+msgstr "لسه من غير عيلة"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "No households yet. One is made when a parent first signs in."
+msgstr "لسه مفيش عائلات. العيلة بتتعمل لما ولي أمر يسجّل دخول لأول مرة."
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "No imports have failed."
+msgstr "مفيش استيرادات فشلت."
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "No imports to show."
+msgstr "مفيش استيرادات."
+
 #: ../../apps/client/src/components/words.ts
 msgid "No language"
 msgstr "من غير لغة"
@@ -842,6 +1317,10 @@ msgstr "مفيش لينك نستورده"
 msgid "No links yet"
 msgstr "لسه مفيش لينكات"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "No name given"
+msgstr "من غير اسم"
+
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "No video is deleted. They stay in your library, in their other albums and, if published, in All Videos."
 msgstr "مفيش أي فيديو هيتمسح. هيفضلوا في مكتبتك وفي ألبوماتهم التانية، والمنشور منهم هيفضل في كل الفيديوهات."
@@ -853,6 +1332,22 @@ msgstr "مفيش فيديو هناك"
 #: ../../apps/client/src/app/(child)/albums.tsx
 msgid "No videos yet"
 msgstr "لسه مفيش فيديوهات"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "No videos yet."
+msgstr "لسه مفيش فيديوهات."
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Nobody here."
+msgstr "مفيش حد هنا."
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Nobody yet."
+msgstr "لسه مفيش حد."
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Not answering"
+msgstr "مش بيرد"
 
 #: ../../apps/client/src/importing/words.ts
 msgid "Not available here"
@@ -866,13 +1361,37 @@ msgstr "ما اتستوردش"
 msgid "Not in an album"
 msgstr "مش في ألبوم"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Not part of this deployment. Set YT_SESSION_ENABLED=1 and redeploy to add it."
+msgstr "مش جزء من النسخة المنشورة. اضبط YT_SESSION_ENABLED=1 وانشر تاني عشان تضيفه."
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Not set"
+msgstr "مش متسجلة"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Not set up."
+msgstr "لسه ما اتعملش."
+
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Nothing answered at that address."
 msgstr "مفيش حاجة ردت على العنوان ده."
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Nothing has been tried yet."
+msgstr "لسه ما اتجربش حاجة."
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Nothing matches these filters"
 msgstr "مفيش حاجة مطابقة للاختيارات دي"
+
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "Nothing matches."
+msgstr "مفيش نتايج."
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Nothing unused. Storage is tidy."
+msgstr "مفيش ملفات زيادة. التخزين نضيف."
 
 #: ../../apps/client/src/app/(settings)/downloads.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
@@ -883,6 +1402,11 @@ msgstr "التنزيلات"
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Oldest"
 msgstr "الأقدم"
+
+#. placeholder {0}: ltr(target)
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "On {0}"
+msgstr "على {0}"
 
 #: ../../apps/client/src/app/(settings)/downloads.tsx
 msgid "On iPhone and in the browser, videos play while there is an internet connection."
@@ -908,9 +1432,17 @@ msgstr "استورد بس الفيديوهات اللي من حقك تحتفظ �
 msgid "Only parents can see this video."
 msgstr "الأهل بس هما اللي يقدروا يشوفوا الفيديو ده."
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Only server admins see this name."
+msgstr "الاسم ده بيشوفه مديرين السيرفر بس."
+
 #: ../../apps/client/src/importing/words.ts
 msgid "Only some people on {source} can watch it, so LittleLoop can't fetch it. If it's yours, upload the file instead."
 msgstr "ناس معيّنة بس على {source} يقدروا يشوفوه، فـ LittleLoop مش هيقدر يجيبه. لو الفيديو بتاعك، ارفع الملف بدل كده."
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Only the album goes. Its videos are not deleted from storage."
+msgstr "الألبوم بس اللي هيتمسح. فيديوهاته مش هتتمسح من التخزين."
 
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "Only the album goes. Its videos stay in your library."
@@ -932,6 +1464,10 @@ msgstr "افتح الكود ده على جهاز طفلك."
 msgid "Optional translations show when the app is used in that language."
 msgstr "الترجمة اختيارية، وبتظهر لما التطبيق يكون باللغة دي."
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Optional. Cookies let the importer ask a site as a signed-in browser would. Use an account made for this, never your own."
+msgstr "اختياري. الكوكيز بتخلي الاستيراد يطلب من الموقع كأنه متصفح مسجّل دخول. استخدم حساب معمول للغرض ده، مش حسابك الشخصي."
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Or choose the exact moment"
 msgstr "أو اختار اللحظة بالظبط"
@@ -947,6 +1483,19 @@ msgstr "أو صوّره بكاميرا الجهاز."
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Order saved"
 msgstr "الترتيب اتحفظ"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Other file"
+msgstr "ملف تاني"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Outbound proxy"
+msgstr "بروكسي الاتصال الخارجي"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+#: ../../apps/client/src/components/admin/AdminShell.tsx
+msgid "Overview"
+msgstr "نظرة عامة"
 
 #: ../../apps/client/src/app/pair.tsx
 msgid "Pair"
@@ -987,6 +1536,10 @@ msgstr "كود QR للربط"
 msgid "Parent unlock"
 msgstr "دخول الأهل"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Parents"
+msgstr "أولياء الأمور"
+
 #: ../../apps/client/src/app/(parent)/import-link.tsx
 msgid "Paste a link to a video from YouTube, Instagram or Facebook Reels."
 msgstr "الزق لينك فيديو من يوتيوب أو إنستجرام أو ريلز فيسبوك."
@@ -1002,6 +1555,10 @@ msgstr "شغّل المعاينة"
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Position in the video"
 msgstr "المكان في الفيديو"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Preparing the video"
+msgstr "تجهيز الفيديو"
 
 #: ../../apps/client/src/importing/words.ts
 msgid "Preparing the video…"
@@ -1027,6 +1584,19 @@ msgstr "فيديوهات تعليمية قصيرة وخاصة، بيختارها
 msgid "Processing"
 msgstr "بيتجهّز"
 
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Processor last reported {seen}."
+msgstr "آخر تقرير من المعالج {seen}."
+
+#. placeholder {0}: ltr(provider)
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Provider step: {0}"
+msgstr "خطوة المزوّد: {0}"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Proxy address"
+msgstr "عنوان البروكسي"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "Publish settings"
 msgstr "إعدادات النشر"
@@ -1049,10 +1619,26 @@ msgstr "اتنشر!"
 msgid "Rabbit"
 msgstr "أرنب"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Reactivate"
+msgstr "فعّله تاني"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Reactivated an account"
+msgstr "فعّل حساب تاني"
+
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 #: ../../apps/client/src/importing/words.ts
 msgid "Ready to import"
 msgstr "جاهز للاستيراد"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Recent activity"
+msgstr "آخر النشاط"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Recent failures"
+msgstr "آخر الأعطال"
 
 #: ../../apps/client/src/components/Arrange.tsx
 msgid "Remove {title} from this album"
@@ -1071,6 +1657,10 @@ msgstr "الغي الوصول"
 msgid "Remove access for {called}?"
 msgstr "تلغي وصول {called}؟"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Remove admin"
+msgstr "شيل صلاحية المدير"
+
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Remove all downloads"
 msgstr "امسح كل التنزيلات"
@@ -1078,6 +1668,14 @@ msgstr "امسح كل التنزيلات"
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Remove all downloads?"
 msgstr "تمسح كل التنزيلات؟"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Remove email"
+msgstr "امسح الإيميل"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Remove from “{label}”"
+msgstr "شيله من «{label}»"
 
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Remove from album"
@@ -1087,13 +1685,30 @@ msgstr "شيله من الألبوم"
 msgid "Remove from library"
 msgstr "شيله من المكتبة"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 msgid "Remove from the list"
 msgstr "شيله من القايمة"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Remove from the list?"
+msgstr "تشيله من القائمة؟"
+
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Remove from this album?"
 msgstr "تشيله من الألبوم ده؟"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Remove selected ({size})"
+msgstr "امسح المحدد ({size})"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Remove server admin"
+msgstr "شيل صلاحية مدير السيرفر"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Remove server admin?"
+msgstr "تشيل صلاحية مدير السيرفر؟"
 
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Remove the downloads of {name}"
@@ -1103,9 +1718,41 @@ msgstr "امسح تنزيلات {name}"
 msgid "Remove the downloads of {title}"
 msgstr "امسح تنزيلات {title}"
 
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Removed a video from an album"
+msgstr "شال فيديو من ألبوم"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Removed an email"
+msgstr "مسح إيميل"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Removed server admin"
+msgstr "شال صلاحية مدير"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Removed unused files"
+msgstr "مسح ملفات زيادة"
+
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "Removes the video and its picture for good. To only keep it from your child, hide it instead."
 msgstr "بيمسح الفيديو وصورته نهائي. لو عايز بس تمنعه عن طفلك، اخفيه بدل المسح."
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Rename"
+msgstr "غيّر الاسم"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Rename library"
+msgstr "غيّر اسم المكتبة"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Renamed a library"
+msgstr "غيّر اسم مكتبة"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Replace"
+msgstr "استبدل"
 
 #: ../../apps/client/src/app/reset-pin.tsx
 msgid "Reset parent PIN"
@@ -1115,6 +1762,10 @@ msgstr "رقم سري جديد للأهل"
 msgid "Reset to default"
 msgstr "ارجع للأساسي"
 
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Retried an import"
+msgstr "أعاد محاولة استيراد"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Review and publish"
 msgstr "راجع وانشر"
@@ -1123,6 +1774,16 @@ msgstr "راجع وانشر"
 msgid "Review the draft"
 msgstr "راجع المسودة"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Review unused media"
+msgstr "راجع الملفات الزيادة"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Running"
+msgstr "شغال"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 #: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Save"
@@ -1141,9 +1802,14 @@ msgstr "احفظ التغييرات"
 msgid "Save order"
 msgstr "احفظ الترتيب"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Saved"
 msgstr "اتحفظ"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Saved {at} by {by}"
+msgstr "اتحفظت {at} بواسطة {by}"
 
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 msgid "Saved as a draft"
@@ -1158,6 +1824,14 @@ msgstr "اتحفظ كمسودة"
 msgid "Saved. A new session starts now."
 msgstr "اتحفظ. جلسة جديدة بتبدأ دلوقتي."
 
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "Search"
+msgstr "دوّر"
+
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "Search targets"
+msgstr "دوّر في الأهداف"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "Select albums"
 msgstr "اختار الألبومات"
@@ -1167,14 +1841,37 @@ msgstr "اختار الألبومات"
 msgid "Server"
 msgstr "السيرفر"
 
-#: ../../apps/client/src/app/(admin)/admin.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Server admin"
 msgstr "إدارة السيرفر"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Server admin from ADMIN_EMAILS (managed by env). Change it in the server's .env file."
+msgstr "مدير سيرفر من ADMIN_EMAILS (من إعدادات السيرفر). غيّرها من ملف .env على السيرفر."
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Server and accounts"
+msgstr "السيرفر والحسابات"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Server disk"
+msgstr "قرص السيرفر"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Server disk: {used} used of {capacity}"
+msgstr "قرص السيرفر: مستخدم {used} من {capacity}"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Server health"
+msgstr "حالة السيرفر"
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Session limit"
 msgstr "حد الجلسة"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Set"
+msgstr "متسجلة"
 
 #: ../../apps/client/src/components/ChoosePin.tsx
 msgid "Set a parent PIN"
@@ -1183,6 +1880,14 @@ msgstr "اعمل رقم سري للأهل"
 #: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Set a session limit"
 msgstr "حدد وقت الجلسة"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Set importer cookies"
+msgstr "سجّل كوكيز الاستيراد"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Set the importer proxy"
+msgstr "سجّل بروكسي الاستيراد"
 
 #: ../../apps/client/src/app/setup/child.tsx
 #: ../../apps/client/src/app/setup/household.tsx
@@ -1210,12 +1915,25 @@ msgstr "سجّل دخول الأول، وبعدين افتح \"استيراد ل
 msgid "Sign in with Google again before setting a PIN on this device."
 msgstr "سجّل دخول بحساب Google تاني قبل ما تعمل رقم سري على الجهاز ده."
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Sign in with Google only. No passwords, and no email is sent."
+msgstr "الدخول بحساب جوجل بس. مفيش كلمات سر، ومفيش إيميل بيتبعت."
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/app/setup/household.tsx
 #: ../../apps/client/src/app/setup/pin.tsx
+#: ../../apps/client/src/components/admin/AdminShell.tsx
 msgid "Sign out"
 msgstr "تسجيل الخروج"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Sign out everywhere"
+msgstr "سجّل خروج من كل مكان"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Sign out everywhere?"
+msgstr "تسجّل خروج من كل مكان؟"
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Sign out of this device?"
@@ -1225,6 +1943,10 @@ msgstr "تسجّل خروج من الجهاز ده؟"
 #: ../../apps/client/src/app/reset-pin.tsx
 msgid "Sign-in didn't finish. Please try again."
 msgstr "تسجيل الدخول ما كملش. جرّب تاني."
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Signed an account out everywhere"
+msgstr "سجّل خروج حساب من كل مكان"
 
 #: ../../apps/client/src/app/index.tsx
 msgid "Signed in as {email}"
@@ -1250,6 +1972,7 @@ msgstr "الترتيب"
 msgid "Start a new session"
 msgstr "ابدأ جلسة جديدة"
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Status"
 msgstr "الحالة"
@@ -1257,6 +1980,10 @@ msgstr "الحالة"
 #: ../../apps/client/src/components/Page.tsx
 msgid "Step {step} of {total}"
 msgstr "الخطوة {step} من {total}"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Stop this import"
+msgstr "وقّف الاستيراد ده"
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Stop using as a child's device"
@@ -1266,9 +1993,49 @@ msgstr "ما تستخدمهوش كجهاز طفل"
 msgid "Stop using this device for your child?"
 msgstr "تبطّل تستخدم الجهاز ده لطفلك؟"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Stopped"
+msgstr "اتوقف"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Stopped an import"
+msgstr "وقّف استيراد"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Storage"
+msgstr "التخزين"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Stored encrypted. It is never shown again."
+msgstr "بتتحفظ مشفّرة ومش بتظهر تاني أبدًا."
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Stored size"
+msgstr "الحجم المخزّن"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Suggested frames"
 msgstr "لقطات مقترحة"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Suspend"
+msgstr "أوقف"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Suspend this account?"
+msgstr "توقف الحساب ده؟"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Suspended"
+msgstr "موقوف"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Suspended ({suspended})"
+msgstr "موقوف ({suspended})"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Suspended an account"
+msgstr "أوقف حساب"
 
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Switch"
@@ -1302,6 +2069,18 @@ msgstr "العنوان ده مش سيرفر LittleLoop."
 msgid "That code didn't work. Make a new one and try again."
 msgstr "الكود ده ما اشتغلش. اعمل كود جديد وجرّب تاني."
 
+#: ../../apps/client/src/components/admin/words.ts
+msgid "That email is already on the list."
+msgstr "الإيميل ده موجود في القائمة بالفعل."
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "That isn't an email address."
+msgstr "ده مش عنوان إيميل."
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "That isn't possible in its current state."
+msgstr "مش ممكن وهو في الحالة دي."
+
 #: ../../apps/client/src/app/unlock.tsx
 msgid "That PIN isn't right."
 msgstr "الرقم السري ده غلط."
@@ -1313,6 +2092,10 @@ msgstr "البوست ده مفيهوش فيديو نستورده."
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "That server needs a different version of this app."
 msgstr "السيرفر ده محتاج نسخة تانية من التطبيق."
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "That value isn't in the expected form."
+msgstr "القيمة مش بالشكل المطلوب."
 
 #: ../../apps/client/src/viewing/ViewingTime.tsx
 msgid "That's all for now. Time for a rest!"
@@ -1326,9 +2109,21 @@ msgstr "خلصت الفيديوهات"
 msgid "That's not it. Here is another one."
 msgstr "مش هي دي. خد سؤال تاني."
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "The address the importer sends its traffic through, such as http://user:password@host:port."
+msgstr "العنوان اللي الاستيراد بيمرّر اتصاله منه، زي http://user:password@host:port."
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "The cookie header from a signed-in browser, such as name=value; other=value."
+msgstr "هيدر الكوكيز من متصفح مسجّل دخول، زي name=value; other=value."
+
 #: ../../apps/client/src/importing/words.ts
 msgid "The file from {source} isn't a video LittleLoop can prepare."
 msgstr "الملف اللي جه من {source} مش فيديو LittleLoop يقدر يجهّزه."
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "The file is erased from the server. This can't be undone."
+msgstr "الملف هيتمسح من السيرفر ومش هينفع يرجع."
 
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "The file is erased from your server. This can't be undone."
@@ -1346,6 +2141,10 @@ msgstr "وقت الاستيراد خلص. جرّب تاني."
 msgid "The language of the app, not of the videos."
 msgstr "لغة التطبيق، مش لغة الفيديوهات."
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "The parents removed this from their list."
+msgstr "أولياء الأمور شالوه من قايمتهم."
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "The picture is too large. The limit is 5 MB."
 msgstr "الصورة كبيرة قوي. الحد الأقصى 5 MB."
@@ -1353,6 +2152,14 @@ msgstr "الصورة كبيرة قوي. الحد الأقصى 5 MB."
 #: ../../apps/client/src/components/ChoosePin.tsx
 msgid "The PINs don't match. Start again."
 msgstr "الرقمين مش زي بعض. ابدأ من الأول."
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "The processor has not reported the disk yet."
+msgstr "المعالج لسه ما بلّغش بحالة القرص."
+
+#: ../../apps/client/src/importing/words.ts
+msgid "The server administrator stopped this import."
+msgstr "مدير السيرفر وقّف الاستيراد ده."
 
 #: ../../apps/client/src/importing/words.ts
 msgid "The server couldn't reach {source}. Check its internet connection and try again."
@@ -1381,6 +2188,10 @@ msgstr "الفيديو هيفضل في مكتبتك وفي ألبوماته ال
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "There are no published videos to download yet."
 msgstr "لسه مفيش فيديوهات منشورة تتنزّل."
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "This admin comes from ADMIN_EMAILS. Change it in the server's .env file."
+msgstr "المدير ده جاي من ADMIN_EMAILS. غيّره من ملف .env على السيرفر."
 
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "This album is empty"
@@ -1423,6 +2234,10 @@ msgstr "الملف كبير قوي. الحد الأقصى 1 GB."
 msgid "This Google account isn't approved for this server. Ask its owner to add you."
 msgstr "حساب Google ده مش متوافق عليه على السيرفر ده. اطلب من صاحب السيرفر يضيفك."
 
+#: ../../apps/client/src/components/admin/words.ts
+msgid "This import can't be tried again."
+msgstr "الاستيراد ده مش ممكن يتعاد."
+
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 msgid "This import is gone"
 msgstr "الاستيراد ده مبقاش موجود"
@@ -1435,6 +2250,10 @@ msgstr "ده جهاز طفل"
 msgid "This is a child's device. Import links from a parent's phone."
 msgstr "ده جهاز طفل. استورد اللينكات من موبايل واحد من الأهل."
 
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "This is your own account."
+msgstr "ده حسابك إنت."
+
 #: ../../apps/client/src/app/pair.tsx
 msgid "This isn't a child's device"
 msgstr "ده مش جهاز طفل"
@@ -1446,10 +2265,6 @@ msgstr "ده مش عنوان آمن ومتاح للكل، عشان كده Little
 #: ../../apps/client/src/components/words.ts
 msgid "This kind of file isn't supported. Choose an MP4, MOV or WebM video."
 msgstr "نوع الملف ده مش مدعوم. اختار فيديو MP4 أو MOV أو WebM."
-
-#: ../../apps/client/src/components/Placeholder.tsx
-msgid "This part of LittleLoop is not built yet."
-msgstr "الجزء ده من LittleLoop لسه ما اتعملش."
 
 #: ../../apps/client/src/importing/words.ts
 msgid "this site"
@@ -1536,6 +2351,7 @@ msgstr "عشان تعمل رقم سري هنا، اعمل كود ربط جديد
 msgid "Too many wrong codes. Wait ten minutes, then try again."
 msgstr "أكواد غلط كتير. استنى عشر دقايق وجرّب تاني."
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
@@ -1558,9 +2374,21 @@ msgstr "شغّل الصوت"
 msgid "Type an address that starts with https://"
 msgstr "اكتب عنوان بيبدأ بـ https://"
 
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Unpublish"
+msgstr "الغي النشر"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Unpublish (back to draft)"
 msgstr "الغي النشر (ارجعه مسودة)"
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Unpublished a video"
+msgstr "لغى نشر فيديو"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Unused media"
+msgstr "ملفات زيادة"
 
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 msgid "Upload a file instead"
@@ -1573,6 +2401,10 @@ msgstr "ارفع صورة"
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "Upload progress"
 msgstr "تقدّم الرفع"
+
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Uploaded file"
+msgstr "ملف مرفوع"
 
 #: ../../apps/client/src/components/words.ts
 msgid "Uploading"
@@ -1598,6 +2430,10 @@ msgstr "استخدم الصورة التلقائية"
 msgid "Use the default server"
 msgstr "استخدم السيرفر الأساسي"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Use the YouTube token server"
+msgstr "استخدم سيرفر توكن يوتيوب"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Use this frame"
 msgstr "استخدم اللقطة دي"
@@ -1606,9 +2442,18 @@ msgstr "استخدم اللقطة دي"
 msgid "Used"
 msgstr "مستخدم"
 
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Used for YouTube imports when turned on."
+msgstr "بيتستخدم لاستيراد يوتيوب لما يكون متفعّل."
+
 #: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Used in this session: {used} of {limit, plural, one {# minute} other {# minutes}}"
 msgstr "اللي اتستخدم في الجلسة دي: {used} من {limit, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقايق} many {# دقيقة} other {# دقيقة}}"
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+#: ../../apps/client/src/components/admin/AdminShell.tsx
+msgid "Users"
+msgstr "المستخدمين"
 
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Using another server"
@@ -1649,6 +2494,11 @@ msgstr "اسم الفيديو"
 msgid "Video unavailable"
 msgstr "الفيديو مش متاح"
 
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "Videos"
+msgstr "الفيديوهات"
+
 #: ../../apps/client/src/importing/words.ts
 msgid "Videos can be up to 1 GB."
 msgstr "أقصى حجم للفيديو 1 GB."
@@ -1664,6 +2514,18 @@ msgstr "فيديوهات محفوظة على الجهاز، تتشاف من غي
 #: ../../apps/client/src/app/(parent)/imports/index.tsx
 msgid "Videos you import from a link appear here."
 msgstr "الفيديوهات اللي تستوردها من لينك هتظهر هنا."
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "View"
+msgstr "عرض"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "View all"
+msgstr "عرض الكل"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "View imports"
+msgstr "عرض الاستيرادات"
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/(settings)/viewing-time.tsx
@@ -1682,10 +2544,17 @@ msgstr "مستني دوره…"
 msgid "Watch again"
 msgstr "اتفرّج تاني"
 
+#: ../../apps/client/src/components/admin/words.ts
+msgid "Watched a video"
+msgstr "شاف فيديو"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "We couldn't publish the video. Try again."
 msgstr "ما قدرناش ننشر الفيديو. جرّب تاني."
 
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 #: ../../apps/client/src/app/(parent)/import-link.tsx
@@ -1696,6 +2565,7 @@ msgstr "ما قدرناش ننشر الفيديو. جرّب تاني."
 #: ../../apps/client/src/app/reset-pin.tsx
 #: ../../apps/client/src/app/setup/child.tsx
 #: ../../apps/client/src/app/setup/household.tsx
+#: ../../apps/client/src/components/admin/words.ts
 #: ../../apps/client/src/components/Arriving.tsx
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 #: ../../apps/client/src/components/DeleteVideo.tsx
@@ -1718,6 +2588,26 @@ msgstr "نتفرّج على إيه؟"
 msgid "Which device?"
 msgstr "أنهي جهاز؟"
 
+#: ../../apps/client/src/app/(admin)/admin/audit.tsx
+msgid "Who did what, to what, and when. Entries can't be changed or removed."
+msgstr "مين عمل إيه، وعلى إيه، وإمتى. السجلات ما بتتعدلش وما بتتمسحش."
+
+#: ../../apps/client/src/app/(admin)/admin/users.tsx
+msgid "Who may sign in, which household they belong to, and who is an admin."
+msgstr "مين يقدر يدخل، وتبع أنهي عيلة، ومين مدير."
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Work queue"
+msgstr "طابور الشغل"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "Worked"
+msgstr "نجحت"
+
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Working"
+msgstr "شغال"
+
 #: ../../apps/client/src/app/(parent)/devices/pair.tsx
 msgid "Works once, for {time}"
 msgstr "بيشتغل مرة واحدة، لمدة {time}"
@@ -1733,6 +2623,10 @@ msgstr "تقدر تراجع التفاصيل وتعدّلها من المكتب�
 #: ../../apps/client/src/importing/words.ts
 msgid "You can save it on your phone and upload it instead. {source} may also let us have it later."
 msgstr "تقدر تحفظه على موبايلك وترفعه بدل كده. وممكن {source} يسمح لنا بيه بعدين."
+
+#: ../../apps/client/src/components/admin/words.ts
+msgid "You can't do this to your own account."
+msgstr "مش ممكن تعمل ده على حسابك."
 
 #: ../../apps/client/src/components/Status.tsx
 msgid "You can't open this page"
@@ -1783,3 +2677,11 @@ msgstr "المكتبة لسه فاضية"
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Your paired devices"
 msgstr "أجهزتك المربوطة"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "YouTube cookies"
+msgstr "كوكيز يوتيوب"
+
+#: ../../apps/client/src/app/(admin)/admin/imports.tsx
+msgid "YouTube token server"
+msgstr "سيرفر توكن يوتيوب"

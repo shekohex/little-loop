@@ -1,6 +1,6 @@
 /**
- * The parent's preview: the same private stream and picture a child would get.
- * The swipeable child feed is a later milestone.
+ * A preview of one video: the parent's, or the server administrator's review,
+ * which reads the same files from addresses of its own.
  */
 import { useLingui } from "@lingui/react/macro";
 import type { Video } from "@littleloop/shared";
@@ -12,12 +12,18 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { privateSource, thumbnailPath, videoPath } from "../api/media";
 import { Icon } from "./Icon.tsx";
 
-export function Player({ video }: { video: Video }) {
+export function Player({
+  video,
+  media = { video: videoPath(video.id), thumbnail: thumbnailPath(video) },
+}: {
+  video: Video;
+  media?: { video: string; thumbnail: string };
+}) {
   const { t } = useLingui();
   const [started, setStarted] = useState(false);
   // The player exists before the tap: browsers only start sound from the tap
   // itself, on a video element that is already there.
-  const player = useVideoPlayer(privateSource(videoPath(video.id)));
+  const player = useVideoPlayer(privateSource(media.video));
   const portrait = (video.height ?? 0) > (video.width ?? 0);
   return (
     <View style={[styles.frame, portrait ? styles.portrait : styles.landscape]}>
@@ -39,7 +45,7 @@ export function Player({ video }: { video: Video }) {
           style={styles.cover}
         >
           <Image
-            source={privateSource(thumbnailPath(video))}
+            source={privateSource(media.thumbnail)}
             style={styles.fill}
             contentFit="contain"
             cachePolicy="memory"

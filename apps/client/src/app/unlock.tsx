@@ -117,7 +117,14 @@ function Unlock() {
   }
   if (account.status !== "member") return <Redirect href="/" />;
   if (!unlocked) return <ParentUnlock owner={account.member.userId} />;
-  const known = next === "/admin" || next === "/viewing-time" || next === "/import-link";
+  const known =
+    next === "/admin" ||
+    next === "/admin/users" ||
+    next === "/admin/libraries" ||
+    next === "/admin/imports" ||
+    next === "/admin/audit" ||
+    next === "/viewing-time" ||
+    next === "/import-link";
   return <Redirect href={known ? next : "/parent"} />;
 }
 
