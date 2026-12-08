@@ -10,6 +10,7 @@ import type { Link } from "../importing/link.ts";
 import * as Imports from "../importing/repository.ts";
 import * as Settings from "../importing/settings-store.ts";
 import * as Sprites from "../sprites/repository.ts";
+import * as Multipart from "./multipart.ts";
 import * as Repository from "./repository.ts";
 
 /**
@@ -31,8 +32,23 @@ export class MediaJobs extends Workerd.DurableObject<MediaJobs>()(
       // What the processor last said about itself. Kept in memory only: it says
       // so again every few seconds.
       let processor: Settings.ProcessorStatus | null = null;
+      let reconciledAt = 0;
 
       return {
+        recordMultipart: (householdId: string, videoId: string, uploadId: string) =>
+          run(Multipart.record(householdId, videoId, uploadId)),
+        forgetMultipart: (uploadId: string) => run(Multipart.forget(uploadId)),
+        multipartsOf: (householdId: string, videoId: string) =>
+          run(Multipart.ofVideo(householdId, videoId)),
+        multipartsBefore: (before: number) => run(Multipart.openedBefore(before)),
+        /** `true` for one caller per interval: whose turn it is to clean up. */
+        reconcileTurn: (everyMs: number) =>
+          Effect.sync(() => {
+            if (Date.now() - reconciledAt < everyMs) return false;
+            reconciledAt = Date.now();
+            return true;
+          }),
+
         add: (key: Repository.JobKey, sourceBytes: number, abandonAfterMs: number | null) =>
           run(Repository.addJob(key, sourceBytes, abandonAfterMs)),
         keepReceiving: (key: Repository.JobKey, abandonAfterMs: number) =>
@@ -210,6 +226,7 @@ export class MediaJobs extends Workerd.DurableObject<MediaJobs>()(
         decideSpriteUpload: (id: string, outcome: Sprites.UploadOutcome) =>
           run(Sprites.decideUpload(id, outcome)),
         endSpriteUpload: (id: string) => run(Sprites.endUpload(id)),
+        sweepSpriteUploads: (before: number) => run(Sprites.forgetUploads(before)),
 
         settings: () => run(Settings.readSettings()),
         saveSetting: (name: Settings.SettingName, value: string | null, actor: string) =>
