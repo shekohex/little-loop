@@ -1,0 +1,57 @@
+M4 on prod, 2026-12-08 15:29 +0200
+# http://localhost:8787
+GET /health (expect 200)                                       200
+GET /api/server-info: {"name":"LittleLoop","version":"0.4.0","apiVersion":1}
+GET / (web app, expect 200)                                    200
+GET /pair (expect 200)                                         200
+GET /api/child/feed, no credential (expect 401)                401
+GET /api/child/feed, made-up device token (expect 401)         401
+GET /api/child/session, made-up cookie (expect 401)            401
+GET /api/me, signed out (expect 401)                           401
+GET /api/me, made-up device token (expect 401)                 401
+GET /api/admin/adults, signed out (expect 401)                 401
+POST /api/auth/dev/sign-in (expect 404, not in prod)           404
+GET /api/internal/jobs, no token                               401
+# https://little-loop.0iq.xyz
+GET /health (expect 200)                                       200
+GET /api/server-info: {"name":"LittleLoop","version":"0.4.0","apiVersion":1}
+GET / (web app, expect 200)                                    200
+GET /pair (expect 200)                                         200
+GET /api/child/feed, no credential (expect 401)                401
+GET /api/child/feed, made-up device token (expect 401)         401
+GET /api/child/session, made-up cookie (expect 401)            401
+GET /api/me, signed out (expect 401)                           401
+GET /api/me, made-up device token (expect 401)                 401
+GET /api/admin/adults, signed out (expect 401)                 401
+POST /api/auth/dev/sign-in (expect 404, not in prod)           404
+GET /api/internal/jobs, no token                               404
+
+# data, read from the state volume (row counts only)
+--- before the deploy (the backup)
+accounts: integrity=ok
+  migrations: ['0001_better_auth.sql', '0002_allowlist.sql', '0003_households.sql', '0004_admin_grants.sql']
+  rows: account=1, admin_audit=0, allowed_email=1, household=1, session=2, user=1, verification=0
+household library: integrity=ok
+  migrations: ['0001_household_and_media.sql', '0002_child_profile_and_albums.sql']
+  rows: album=0, child_profile=1, household=1, media=0
+  child avatar: ['rabbit']
+media jobs: integrity=ok
+  migrations: ['0001_jobs.sql']
+  rows: job=0
+--- after the deploy
+accounts: integrity=ok
+  migrations: ['0001_better_auth.sql', '0002_allowlist.sql', '0003_households.sql', '0004_admin_grants.sql', '0005_devices_and_locale.sql']
+  rows: account=1, admin_audit=0, allowed_email=1, device=0, household=1, pairing_attempt=0, pairing_code=0, session=2, user=1, verification=0
+household library: integrity=ok
+  migrations: ['0001_household_and_media.sql', '0002_child_profile_and_albums.sql']
+  rows: album=0, child_profile=1, household=1, media=0
+  child avatar: ['rabbit']
+media jobs: integrity=ok
+  migrations: ['0001_jobs.sql']
+  rows: job=0
+
+The household library files are byte-identical before and after: that object only
+migrates when its household is next opened, which needs a Google sign-in. Its
+pending 0003_videos.sql was applied to a copy first: household and child profile
+kept, three starter albums added, integrity ok.
+Prod held no videos before this deploy.
