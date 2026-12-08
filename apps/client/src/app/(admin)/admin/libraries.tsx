@@ -486,7 +486,8 @@ export default function Libraries() {
 }
 
 const styles = StyleSheet.create({
-  grow: { flex: 1, gap: spacing.xs },
+  // Names in either script keep to the page's reading side.
+  grow: { flex: 1, gap: spacing.xs, alignItems: "flex-start" },
   households: { flexDirection: "row", flexWrap: "wrap", gap: spacing.m },
   household: {
     flexGrow: 1,
@@ -534,5 +535,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceSand,
   },
   fill: { width: "100%", height: "100%" },
-  list: { gap: spacing.xs },
+  list: { gap: spacing.xs, alignItems: "flex-start" },
 });

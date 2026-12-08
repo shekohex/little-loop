@@ -157,9 +157,10 @@ export default function Audit() {
 const styles = StyleSheet.create({
   filters: { flexDirection: "row", flexWrap: "wrap", gap: spacing.s },
   search: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end", gap: spacing.s },
-  line: { flexDirection: "row", alignItems: "center", gap: spacing.s },
+  line: { flexDirection: "row", alignSelf: "stretch", alignItems: "center", gap: spacing.s },
   grow: { flex: 1, minWidth: 220 },
   row: {
+    alignItems: "flex-start",
     gap: spacing.xs,
     paddingTop: spacing.s,
     borderTopWidth: 1,

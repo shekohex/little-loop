@@ -33,24 +33,10 @@ msgstr "{0, plural, zero {النهارده} one {آخر يوم} two {آخر يو
 msgid "{0, plural, one {Removed # file.} other {Removed # files.}}"
 msgstr "{0, plural, zero {ما اتمسحش أي ملف.} one {اتمسح ملف واحد.} two {اتمسح ملفين.} few {اتمسح # ملفات.} many {اتمسح # ملف.} other {اتمسح # ملف.}}"
 
-#. placeholder {0}: users.active
-#. placeholder {1}: users.invited
-#. placeholder {2}: users.suspended
-#: ../../apps/client/src/app/(admin)/admin/index.tsx
-msgid "{0} active, {1} invited, {2} suspended adults"
-msgstr "الكبار: {0} نشط، {1} مدعو، {2} موقوف"
-
 #. placeholder {0}: ltr(added)
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "{0} can now sign in."
 msgstr "{0} يقدر يسجّل دخول دلوقتي."
-
-#. placeholder {0}: videos.published
-#. placeholder {1}: videos.draft
-#. placeholder {2}: videos.hidden
-#: ../../apps/client/src/app/(admin)/admin/index.tsx
-msgid "{0} published, {1} drafts, {2} hidden"
-msgstr "{0} منشور، {1} مسودة، {2} مخفي"
 
 #. placeholder {0}: imports.running
 #. placeholder {1}: imports.queued
@@ -267,6 +253,13 @@ msgstr "المدير"
 #: ../../apps/client/src/app/(child)/albums.tsx
 msgid "Adult gate"
 msgstr "دخول الكبار"
+
+#. placeholder {0}: users.active
+#. placeholder {1}: users.invited
+#. placeholder {2}: users.suspended
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Adults: {0} active, {1} invited, {2} suspended"
+msgstr "الكبار: {0} نشط، {1} مدعو، {2} موقوف"
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Advanced"
@@ -1610,6 +1603,13 @@ msgstr "انشر الفيديو"
 #: ../../apps/client/src/components/words.ts
 msgid "Published"
 msgstr "منشور"
+
+#. placeholder {0}: videos.published
+#. placeholder {1}: videos.draft
+#. placeholder {2}: videos.hidden
+#: ../../apps/client/src/app/(admin)/admin/index.tsx
+msgid "Published: {0} · Drafts: {1} · Hidden: {2}"
+msgstr "منشور: {0} · مسودات: {1} · مخفي: {2}"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "Published!"

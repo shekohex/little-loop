@@ -78,7 +78,7 @@ export function Stat({
   return (
     <View style={[styles.stat, tone !== "neutral" && { backgroundColor: look.surface }]}>
       <Icon name={icon} size={30} color={colors.brandPlum} />
-      <View style={styles.grow}>
+      <View style={styles.figures}>
         <Txt size="screenHeading" weight="heading">
           {value}
         </Txt>
@@ -221,6 +221,34 @@ export function Confirm({
   );
 }
 
+export function Toggle({
+  label,
+  value,
+  disabled = false,
+  onChange,
+}: {
+  label: string;
+  value: boolean;
+  disabled?: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <Pressable
+      role="switch"
+      aria-label={label}
+      aria-checked={value}
+      aria-disabled={disabled}
+      disabled={disabled}
+      onPress={() => onChange(!value)}
+      style={styles.toggleArea}
+    >
+      <View style={[styles.toggle, value && styles.toggleOn, disabled && styles.off]}>
+        <View style={styles.knob} />
+      </View>
+    </Pressable>
+  );
+}
+
 export function Bar({ fraction, label }: { fraction: number; label: string }) {
   const percent = Math.min(100, Math.max(0, Math.round(fraction * 100)));
   const { t } = useLingui();
@@ -254,6 +282,7 @@ const styles = StyleSheet.create({
   },
   cardHead: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.s },
   grow: { flex: 1 },
+  figures: { flex: 1, alignItems: "flex-start" },
   pill: {
     flexDirection: "row",
     alignItems: "center",
@@ -286,7 +315,7 @@ const styles = StyleSheet.create({
   },
   off: { opacity: 0.45 },
   more: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  filters: { flexDirection: "row", flexWrap: "wrap", gap: spacing.s },
+  filters: { flexDirection: "row", flexShrink: 1, flexWrap: "wrap", gap: spacing.s },
   filter: {
     minHeight: 40,
     justifyContent: "center",
@@ -305,4 +334,17 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceSand,
   },
   done: { height: 12, backgroundColor: colors.brandPlum },
+  toggleArea: { minWidth: 56, minHeight: 44, alignItems: "center", justifyContent: "center" },
+  // A row, so "on" is at the far end in both reading directions.
+  toggle: {
+    width: 48,
+    height: 28,
+    flexDirection: "row",
+    justifyContent: "flex-start",
+    padding: 3,
+    borderRadius: 14,
+    backgroundColor: "#22182759",
+  },
+  toggleOn: { justifyContent: "flex-end", backgroundColor: colors.brandPlum },
+  knob: { width: 22, height: 22, borderRadius: 11, backgroundColor: "#FFFFFF" },
 });

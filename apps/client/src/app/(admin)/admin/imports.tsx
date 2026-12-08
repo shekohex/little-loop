@@ -11,7 +11,7 @@ import { colors, radii, spacing } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, Switch, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { adminApi } from "../../../api/admin.ts";
 import { AdminShell } from "../../../components/admin/AdminShell.tsx";
 import {
@@ -22,6 +22,7 @@ import {
   More,
   Pill,
   SmallButton,
+  Toggle,
   type Tone,
   useChange,
 } from "../../../components/admin/parts.tsx";
@@ -189,6 +190,8 @@ function History({ households }: { households: AdminStorage["households"] }) {
   const sourceName = useSourceName();
   const stage = useStageName();
   const failure = useImportFailure();
+  // A narrow screen has room for the "⋯" only.
+  const roomy = useWindowDimensions().width >= 600;
   const [state, setState] = useState<State>(
     states.find((value) => value === params.state) ?? "all",
   );
@@ -273,7 +276,7 @@ function History({ households }: { households: AdminStorage["households"] }) {
                 }
               />
             </View>
-            {entry.canRetry && (
+            {entry.canRetry && roomy && (
               <SmallButton label={t`Details and retry`} onPress={() => setChosen(entry)} />
             )}
             <More label={t`Details of ${title}`} onPress={() => setChosen(entry)} />
@@ -589,12 +592,11 @@ function Importer() {
             )}
           </Txt>
         </View>
-        <Switch
-          aria-label={t`Use the YouTube token server`}
+        <Toggle
+          label={t`Use the YouTube token server`}
           value={deployed && data.tokenServer.enabled}
           disabled={!deployed}
-          trackColor={{ true: colors.brandPlum, false: "#22182740" }}
-          onValueChange={(enabled) =>
+          onChange={(enabled) =>
             void run(async () => setData(await adminApi.setTokenServer(enabled)))
           }
         />
@@ -639,11 +641,13 @@ const styles = StyleSheet.create({
   intro: { flexDirection: "row", alignItems: "center", gap: spacing.m },
   art: { width: 72, height: 72 },
   columns: { flexDirection: "row", flexWrap: "wrap", gap: spacing.l, alignItems: "flex-start" },
-  wide: { flexGrow: 3, flexBasis: 440, gap: spacing.l },
-  narrow: { flexGrow: 2, flexBasis: 320, gap: spacing.l },
+  // They shrink, so neither is ever wider than a phone.
+  wide: { flexGrow: 3, flexShrink: 1, flexBasis: 440, gap: spacing.l },
+  narrow: { flexGrow: 2, flexShrink: 1, flexBasis: 320, gap: spacing.l },
   filterRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.s },
   line: { flexDirection: "row", alignItems: "center", gap: spacing.s },
-  grow: { flex: 1, gap: spacing.xs },
+  // Titles and addresses keep to the page's reading side.
+  grow: { flex: 1, gap: spacing.xs, alignItems: "flex-start" },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -653,6 +657,7 @@ const styles = StyleSheet.create({
     borderTopColor: "#2218271A",
   },
   attempt: {
+    alignItems: "stretch",
     gap: spacing.xs,
     padding: spacing.m,
     borderRadius: radii.control,
