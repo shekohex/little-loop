@@ -1,5 +1,6 @@
 import type { BetterAuthOptions, BetterAuthPlugin } from "better-auth";
 import { accountNotApproved } from "./not-approved.ts";
+import { authBasePath, disabledAuthPaths } from "./surface.ts";
 
 export interface AuthSettings {
   readonly publicOrigin: string;
@@ -13,12 +14,23 @@ export interface AuthSettings {
   readonly plugins: ReadonlyArray<BetterAuthPlugin>;
 }
 
+const noProviderTokens = {
+  accessToken: null,
+  refreshToken: null,
+  idToken: null,
+  accessTokenExpiresAt: null,
+  refreshTokenExpiresAt: null,
+};
+
 /** Better Auth configuration, minus the database and the signing secret. */
 export const authOptions = (settings: AuthSettings) =>
   ({
     appName: "LittleLoop",
     baseURL: settings.publicOrigin,
-    basePath: "/api/auth",
+    basePath: authBasePath,
+    disabledPaths: disabledAuthPaths,
+    // Where a failed sign-in lands when it names nowhere else: our own page.
+    onAPIError: { errorURL: `${settings.publicOrigin}/` },
     // Nothing returns to a custom scheme: the Android app signs in with an ID
     // token (`google-id-token.ts`) or through `app-handoff.ts`, so no session
     // can be asked into a `littleloop://` link.
@@ -41,6 +53,12 @@ export const authOptions = (settings: AuthSettings) =>
       },
     },
     databaseHooks: {
+      // Google is only asked who someone is. Its tokens are never used again,
+      // so none is kept, including any a client sends along with an ID token.
+      account: {
+        create: { before: async (account) => ({ data: { ...account, ...noProviderTokens } }) },
+        update: { before: async (account) => ({ data: { ...account, ...noProviderTokens } }) },
+      },
       session: {
         create: {
           before: async (session, context) => {
