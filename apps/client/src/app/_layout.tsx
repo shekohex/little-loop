@@ -1,3 +1,4 @@
+import "../locale/intl";
 import { colors, fonts } from "@littleloop/ui-tokens";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
