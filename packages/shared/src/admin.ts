@@ -89,6 +89,14 @@ export const AdminImportDetail = Schema.Struct({
 });
 export type AdminImportDetail = typeof AdminImportDetail.Type;
 
+export const AdminImportPage = Schema.Struct({
+  /** Most recently changed first. */
+  entries: Schema.Array(AdminImport),
+  /** Pass as `before` for older ones, or `null` at the end. */
+  next: Schema.NullOr(Schema.String),
+});
+export type AdminImportPage = typeof AdminImportPage.Type;
+
 /** `null` where the media processor has not reported. */
 export const Disk = Schema.Struct({ freeBytes: Schema.Number, totalBytes: Schema.Number });
 export type Disk = typeof Disk.Type;

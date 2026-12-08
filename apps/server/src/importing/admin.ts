@@ -49,14 +49,19 @@ export interface ImportFilter {
   /** A state, or `active` for every unfinished one. */
   readonly state?: string | undefined;
   readonly householdId?: string | undefined;
+  /** The `next` of the page before: only what is older than that. */
+  readonly before?: string | undefined;
 }
 
-export const adminImports = Effect.fn("imports.admin")(function* (
-  filter: ImportFilter,
-  limit: number,
-) {
+const pageSize = 50;
+
+export const adminImports = Effect.fn("imports.admin")(function* (filter: ImportFilter) {
   const sql = yield* SqlClient.SqlClient;
+  const [, at, after] = /^(\d{1,15}):([\w-]{1,64})$/.exec(filter.before ?? "") ?? [];
   const where = [
+    ...(at && after
+      ? [sql`(updated_at < ${Number(at)} or (updated_at = ${Number(at)} and id > ${after}))`]
+      : []),
     ...(filter.householdId ? [sql`household_id = ${filter.householdId}`] : []),
     ...(filter.state === "active"
       ? [sql`removed_at is null and ${sql.in("state", cancellable)}`]
@@ -66,8 +71,13 @@ export const adminImports = Effect.fn("imports.admin")(function* (
   ];
   const rows = yield* sql<ImportRow>`
     select * from import where ${where.length > 0 ? sql.and(where) : sql`1 = 1`}
-    order by updated_at desc, id limit ${limit}`;
-  return rows.map(toAdminImport);
+    order by updated_at desc, id limit ${pageSize + 1}`;
+  const page = rows.slice(0, pageSize);
+  const last = page.at(-1);
+  return {
+    entries: page.map(toAdminImport),
+    next: rows.length > pageSize && last ? `${last.updated_at}:${last.id}` : null,
+  };
 });
 
 export const adminRetry = Effect.fn("imports.adminRetry")(function* (
