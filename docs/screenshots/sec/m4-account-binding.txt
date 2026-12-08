@@ -1,0 +1,36 @@
+# M4: approval bound to Google iss+sub. dev stage; the accounts below were created on the OLD code (1313483), then the new code was deployed over them.
+## server log at start after the migration
+approvals bound to a Google account: 3, not yet: 0, users signed up without a binding: 0
+## the admin session from before the change still works
+GET /api/me (admin, old cookie) -> {"email":"admin","name":"admin","isServerAdmin":true,"householdId":null,} 200
+## bound accounts sign in; any other Google account on the same address is refused
+200 email=admin sub=google-sub-admin signed in
+200 email=parent-b sub=google-sub-b-original signed in
+403 email=parent-b sub=google-sub-b-impostor {"code":"account_not_approved","message":"account_not_approved"}
+200 email=parent-a sub=google-sub-parent-a signed in
+403 email=parent-a sub=google-sub-parent-a-recreated {"code":"account_not_approved","message":"account_not_approved"}
+403 email=admin sub=google-sub-admin-other {"code":"account_not_approved","message":"account_not_approved"}
+## a new approval binds at first sign-in
+POST /api/admin/users invited -> 200
+200 email=invited sub=google-sub-invited-1 signed in
+403 email=invited sub=google-sub-invited-2 {"code":"account_not_approved","message":"account_not_approved"}
+## parent-b's Google account now reports another, unapproved email
+before: parent-b session -> {"email":"parent-b","name":"parent-b","isServerAdmin":false,"householdId":null,} 200
+403 email=parent-b-renamed sub=google-sub-b-original {"code":"account_not_approved","message":"account_not_approved"}
+after: parent-b session -> {"_tag":"Unauthorized"} 401
+## an administrator approves the new address
+POST /api/admin/users parent-b-renamed -> 200
+200 email=parent-b-renamed sub=google-sub-b-original signed in
+new session -> {"email":"parent-b-renamed","name":"parent-b-renamed","isServerAdmin":false,"householdId":null,} 200
+## the old address stays closed, to whoever holds it next too, until removed and approved again
+403 email=parent-b sub=google-sub-b-new-owner {"code":"account_not_approved","message":"account_not_approved"}
+403 email=parent-b sub=google-sub-b-original {"code":"account_not_approved","message":"account_not_approved"}
+## audit
+sign-in refused_other_account parent-b 
+sign-in refused_other_account parent-a 
+sign-in refused_other_account admin 
+sign-in email_changed parent-a parent-a-renamed
+sign-in refused_other_account invited 
+sign-in email_changed parent-b parent-b-renamed
+sign-in email_changed parent-b parent-b-renamed
+sign-in email_changed parent-b-renamed parent-b
