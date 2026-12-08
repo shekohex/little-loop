@@ -1,0 +1,36 @@
+# M3: only the used Better Auth routes are served (dev stage, signed in as an admin)
+GET /api/auth/list-accounts -> 404
+GET /api/auth/list-sessions -> 404
+POST /api/auth/get-access-token -> 404
+POST /api/auth/refresh-token -> 404
+GET /api/auth/account-info -> 404
+POST /api/auth/link-social -> 404
+POST /api/auth/unlink-account -> 404
+POST /api/auth/update-user -> 404
+POST /api/auth/delete-user -> 404
+POST /api/auth/revoke-sessions -> 404
+POST /api/auth/revoke-session -> 404
+POST /api/auth/change-email -> 404
+POST /api/auth/sign-in/email -> 404
+POST /api/auth/sign-up/email -> 404
+GET /api/auth/ok -> 404
+GET /api/auth/error -> 404
+GET /api/auth/verify-email -> 404
+GET /api/auth/get-session -> 200
+GET /api/auth/callback/github -> 404
+GET /api/auth/reference -> 404
+GET /api/auth/get-session/ -> 404
+POST /api/auth/get-session -> 404
+GET /api/auth/app/google/nonce -> 404
+## a failed Google return lands on the app, not on Better Auth's error page
+HTTP/1.1 302 FOUND
+Location: http://localhost:8788/?error=state_mismatch
+## suspending revokes the sessions at once
+invited: GET /api/me -> 200
+POST /api/admin/users/suspend invited -> 200
+invited: GET /api/me -> 401, GET /api/auth/get-session -> null
+POST /api/admin/users/reactivate invited -> 200
+invited: GET /api/me after reactivation, old cookie -> 401
+## stored provider tokens (copy of the dev AuthStore database; invited signed in with a client-supplied accessToken)
+accounts|access_tokens|refresh_tokens|id_tokens
+4|0|0|0

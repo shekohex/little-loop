@@ -12,6 +12,7 @@ import { makeStorage } from "./admin/storage.ts";
 import { apiLayer } from "./api.ts";
 import { appLinkRoute } from "./app-links.ts";
 import { AuthStore } from "./auth/store.ts";
+import { authBasePath, isUsedAuthRoute } from "./auth/surface.ts";
 import { Pool } from "./cluster.ts";
 import { publicOrigin } from "./config.ts";
 import { readDeviceToken } from "./devices/credential.ts";
@@ -279,7 +280,12 @@ export default class Server extends Workerd.Worker<Server>()(
         if (appLink) return appLink;
         if (!serverPath(pathname)) return yield* asset(request.source as Request);
         // Better Auth runs inside its store and applies its own origin checks.
-        if (pathname.startsWith("/api/auth/")) return unstored(yield* auth().fetch(request));
+        if (pathname.startsWith(`${authBasePath}/`)) {
+          if (!isUsedAuthRoute(stage, request.method, pathname)) {
+            return unstored(HttpServerResponse.empty({ status: 404 }));
+          }
+          return unstored(yield* auth().fetch(request));
+        }
         if (pathname.startsWith("/api/internal/")) return yield* processor(url);
 
         // Cookies are `SameSite=Lax`, which still trusts sibling subdomains, so
@@ -308,9 +314,7 @@ export default class Server extends Workerd.Worker<Server>()(
       fetch: Effect.gen(function* () {
         const request = yield* HttpServerRequest.HttpServerRequest;
         const url = new URL(request.url, origin);
-        return (
-          transport.upgrade(request.headers, url) ?? transport.mark(yield* route(url))
-        );
+        return transport.upgrade(request.headers, url) ?? transport.mark(yield* route(url));
       }).pipe(Effect.orDie),
     };
   }).pipe(Effect.provide(Layer.mergeAll(Pool, Workerd.R2.ReadWriteBucketBinding))),
