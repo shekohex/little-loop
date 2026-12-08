@@ -93,7 +93,7 @@ A server with no pack yet can be given one without signing in. The app has the
 classic pack built in, so this only matters for the dashboard:
 
 ```sh
-docker exec -i "$(docker ps -qf name=<stage's coordinator>)" node src/seed.ts \
+docker exec -i "$(docker ps -qf name=littleloop-mediaprocessor-prod)" node src/seed.ts \
   < design-handoff/LittleLoop/assets/sprites/packs/littleloop-classic-v1.zip
 ```
 
