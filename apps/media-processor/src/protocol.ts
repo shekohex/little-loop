@@ -21,6 +21,25 @@ export interface Job {
   readonly sourceBytes: number;
   readonly limits: Limits;
   readonly link: { readonly source: string; readonly ref: string } | null;
+  /** The dashboard's importer settings, for a job that goes out to a site. */
+  readonly settings: JobSettings | null;
+}
+
+/** What the coordinator tells the server about itself, for the dashboard. */
+export interface Status {
+  /** The disk it works on, which on one host is also where the media is. */
+  readonly disk: { readonly freeBytes: number; readonly totalBytes: number } | null;
+  readonly decoder: boolean;
+  readonly tokenServer: boolean;
+  /** Which settings the deploy provided; never their values. */
+  readonly deployCookies: ReadonlyArray<string>;
+  readonly deployProxy: boolean;
+}
+
+export interface JobSettings {
+  readonly cookie: { readonly value: string; readonly version: number } | null;
+  readonly proxy: string | null;
+  readonly youtubeTokens: boolean;
 }
 
 /**

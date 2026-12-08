@@ -1,6 +1,7 @@
 /**
- * An optional proxy for what the importer fetches, from the file named by
- * `IMPORT_PROXY_FILE`: one line, `http://user:password@host:port`.
+ * An optional proxy for what the importer fetches, `http://user:password@host:port`:
+ * set in the dashboard, or else the one line of the file named by
+ * `IMPORT_PROXY_FILE`. Neither the address nor anything about it is logged.
  *
  * The proxy is never given a name to look up. `net.ts` resolves and checks the
  * target itself and asks for a tunnel to that very address, and TLS still checks
@@ -11,25 +12,34 @@ import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import type { Socket } from "node:net";
 import { log } from "../log.ts";
-import { importError } from "./errors.ts";
+import { ImportError, importError } from "./errors.ts";
 
-const load = (path: string | undefined) => {
-  if (!path) return null;
-  let url: URL;
-  try {
-    url = new URL(readFileSync(path, "utf8").trim());
-  } catch {
-    // Stop, rather than go out directly when told not to. No quoting the file.
-    throw new Error("IMPORT_PROXY_FILE does not hold a proxy address");
+/** Stops rather than go out directly when told not to, and quotes nothing. */
+const parse = (value: string) => {
+  const url = URL.parse(value.trim());
+  if (!url || (url.protocol !== "http:" && url.protocol !== "https:")) {
+    throw importError("network", "the proxy setting is not an http or https address");
   }
-  if (url.protocol !== "http:" && url.protocol !== "https:") {
-    throw new Error("the proxy must be an http or https one");
-  }
-  log("outbound proxy in use");
   return url;
 };
 
-export const proxy = load(process.env.IMPORT_PROXY_FILE);
+const load = (path: string | undefined) => {
+  if (!path) return null;
+  const url = parse(readFileSync(path, "utf8"));
+  log("outbound proxy from the deploy in use");
+  return url;
+};
+
+export const deployProxy = load(process.env.IMPORT_PROXY_FILE);
+
+export let proxy = deployProxy;
+
+/** The dashboard's proxy, or `null` to go back to the deploy's. */
+export const useProxy = (address: string | null) => {
+  const next = address === null ? deployProxy : parse(address);
+  if (next?.href !== proxy?.href) log("outbound proxy changed", { inUse: next !== null });
+  proxy = next;
+};
 
 const authorization = (url: URL): Record<string, string> => {
   if (!url.username) return {};
@@ -57,6 +67,13 @@ export const tunnel = (through: URL, address: string, signal: AbortSignal, timeo
       fail(importError("network", `the proxy answered ${response.statusCode}`));
     });
     sent.on("timeout", () => sent.destroy(importError("timeout", "the proxy went quiet")));
-    sent.on("error", fail);
+    // Node's messages name the proxy's host and port, which are part of the secret.
+    sent.on("error", (error) =>
+      fail(
+        error instanceof ImportError
+          ? error
+          : importError("network", "the proxy could not be reached"),
+      ),
+    );
     sent.end();
   });

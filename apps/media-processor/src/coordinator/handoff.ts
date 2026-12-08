@@ -259,7 +259,10 @@ export const makeHandoff = async (socket: string) => {
   // The directory is the decoder's group's to enter, not to change.
   await chmod(socket, 0o660);
 
-  return { run };
+  /** The decoder holds a connection for every kind of work. */
+  const connected = () => lanes.every((lane) => owners[lane] && !owners[lane].destroyed);
+
+  return { run, connected };
 };
 
 export type Handoff = Awaited<ReturnType<typeof makeHandoff>>;

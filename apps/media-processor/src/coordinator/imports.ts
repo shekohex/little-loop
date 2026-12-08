@@ -10,6 +10,7 @@ import { importError } from "../importer/errors.ts";
 import { segments } from "../importer/hls.ts";
 import { asImportError, type Download, fetchFile, type Http, httpFor } from "../importer/net.ts";
 import type { Found, Media, Source } from "../importer/source.ts";
+import type { makeSources } from "../importer/sources.ts";
 import { log } from "../log.ts";
 import type { Job } from "../protocol.ts";
 import type { Handoff } from "./handoff.ts";
@@ -21,13 +22,16 @@ const maxPictureBytes = 5 * 1024 * 1024;
 
 export interface Tools {
   readonly handoff: Handoff;
-  readonly sources: Record<string, Source>;
+  readonly sources: ReturnType<typeof makeSources>;
 }
 
 const plan = (job: Job, tools: Tools) =>
   Effect.gen(function* () {
     const link = job.link;
-    const source = link ? tools.sources[link.source] : undefined;
+    const source = yield* Effect.try({
+      try: () => (link ? tools.sources(link.source, job.settings) : undefined),
+      catch: asImportError,
+    });
     if (!link || !source) {
       return yield* importError("unsupported-link", `no source ${link?.source}`);
     }
