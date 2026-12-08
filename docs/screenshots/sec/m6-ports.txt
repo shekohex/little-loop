@@ -9,3 +9,22 @@ OrbStack *:34863
 OrbStack *:8787
 OrbStack *:34863
 OrbStack *:8787
+
+## prod, after the deploy (2026-12-09)
+docker service inspect littleloop-connector-prod-6i4s4hkng2uhj4wl: published ports = null
+docker service inspect littleloop-mediaprocessor-prod-zixvpjhxkf3rc46n: published ports = null
+docker service inspect littleloop-prod-pool: published ports = null
+docker service inspect littleloop-statestore-prod-efpqi7mp7pnhyj6j: published ports = null
+docker port littleloop-prod-pool: ''
+docker port littleloop-mediaprocessor-prod-zixvpjhxkf3rc46n: ''
+docker port littleloop-mediadecoder-prod-mjzwubbpughoxirh: ''
+docker port littleloop-statestore-prod-efpqi7mp7pnhyj6j: ''
+docker port littleloop-connector-prod-6i4s4hkng2uhj4wl: ''
+lsof -iTCP -sTCP:LISTEN on 8787, 34863, 8788 (dev destroyed):
+(nothing above = nothing listening)
+curl http://localhost:8787/health -> 000 (000 = refused)
+docker service ls:
+littleloop-connector-prod-6i4s4hkng2uhj4wl 1/1 []
+littleloop-mediaprocessor-prod-zixvpjhxkf3rc46n 1/1 []
+littleloop-prod-pool 1/1 []
+littleloop-statestore-prod-efpqi7mp7pnhyj6j 1/1 []

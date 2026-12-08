@@ -1,0 +1,57 @@
+# prod after the SEC deploy, 2026-12-09 01:25 EET, checked through the public hostname
+
+## GET https://little-loop.0iq.xyz/health
+HTTP/2 200 
+strict-transport-security: max-age=31536000
+
+## GET https://little-loop.0iq.xyz/
+HTTP/2 200 
+content-security-policy: default-src 'none'; script-src 'self' 'sha256-Q26nWsYbaxBq/bx4Pe/f5o0RgTh+gXSqsRLoNeZ4W64='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' blob: data:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+referrer-policy: strict-origin-when-cross-origin
+strict-transport-security: max-age=31536000
+x-content-type-options: nosniff
+
+## health body
+{"status":"ok"}
+
+## GET http://little-loop.0iq.xyz/
+HTTP/1.1 308 Permanent Redirect
+location: https://little-loop.0iq.xyz/
+
+## GET http://little-loop.0iq.xyz/albums?x=1
+HTTP/1.1 308 Permanent Redirect
+location: https://little-loop.0iq.xyz/albums?x=1
+
+## GET http://little-loop.0iq.xyz/health
+HTTP/1.1 308 Permanent Redirect
+location: https://little-loop.0iq.xyz/health
+
+## sign-in surface
+GET /api/auth/get-session -> 200
+POST /api/auth/get-access-token -> 404
+POST /api/auth/refresh-token -> 404
+POST /api/auth/link-social -> 404
+GET /api/auth/list-accounts -> 404
+POST /api/auth/dev/sign-in -> 404
+
+## internal and removed routes, from outside
+POST /api/internal/jobs/claim?kind=ingest -> 404
+POST /api/internal/status -> 404
+POST /api/internal/sprites/seed -> 404
+
+## signed out
+GET /api/me -> 401
+GET /api/admin/households -> 401
+
+## sign-in still starts at Google, back to the https callback
+https://accounts.google.com/o/oauth2/v2/auth redirect_uri=https://little-loop.0iq.xyz/api/auth/callback/google
+
+## WebKit on the public site, signed out
+https://little-loop.0iq.xyz/ renders (prod-01-welcome.png); the Google button reaches accounts.google.com; CSP violations: 0; console errors: two 401s from the signed-out account check.
+(This headless WebKit cannot load any plain-http public site, example.com included, so the redirect is shown with curl above.)
+
+## data
+Backup before the deploy: ~/littleloop-backups/prod-2026-12-09-before-sec/ (statedata.tar, alchemy-state.tar), server and processor paused while copying.
+alchemy plan: StateData, StateStore and every secret noop.
+Sprite atlases in the media bucket: 14. Backup files no longer in the live volume: 3 log/snapshot files of two databases that now have newer generations, and the old server node's registration.
+Approval bound to a Google account: 1, unbound: 0, users without a binding: 0 (m4-account-binding.txt).

@@ -34,3 +34,8 @@ sign-in refused_other_account invited
 sign-in email_changed parent-b parent-b-renamed
 sign-in email_changed parent-b parent-b-renamed
 sign-in email_changed parent-b-renamed parent-b
+
+## prod, first start after the deploy (server log)
+approvals bound to a Google account: 1, not yet: 0, users signed up without a binding: 0
+approvals bound to a Google account: 1, not yet: 0, users signed up without a binding: 0
+approvals bound to a Google account: 1, not yet: 0, users signed up without a binding: 0
