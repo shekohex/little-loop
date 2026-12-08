@@ -8,7 +8,7 @@ overrides:
   minimatch: '>=11.0.8'
 
 patchedDependencies:
-  '@alchemy.run/workerd': 07c6288ef8b72d3c7a517e35ee4c6f5e485c44f6b120b916ebc69bbbc52d8773
+  '@alchemy.run/workerd': d32e3180d17a16412ce732d7d7ed2e806e5514d416a15ad4a637840c79dfd29f
 
 importers:
 
@@ -198,7 +198,7 @@ importers:
         version: https://pkg.alchemy.run/@alchemy.run/docker/-/39b36b073ceebc6176c74932fdb8af4395557400d83cc3fb0ce26d3923d1e7e0.tgz(alchemy@https://pkg.alchemy.run/alchemy/-/89aa1890d07653497252de88385dbca0435baa2562feec267b7ee26e866a547f.tgz(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.3.3)(effect@4.2.1)(react-devtools-core@6.1.5)(ws@8.23.1))(effect@4.2.1)
       '@alchemy.run/workerd':
         specifier: https://pkg.alchemy.run/@alchemy.run/workerd/-/aadbc5e709decfa44bcbd29704574c87908f15729d7ee440a721684c03707a25.tgz
-        version: https://pkg.alchemy.run/@alchemy.run/workerd/-/aadbc5e709decfa44bcbd29704574c87908f15729d7ee440a721684c03707a25.tgz(patch_hash=07c6288ef8b72d3c7a517e35ee4c6f5e485c44f6b120b916ebc69bbbc52d8773)(7be2923dae0d3bcdb42eda29f267ff0c)
+        version: https://pkg.alchemy.run/@alchemy.run/workerd/-/aadbc5e709decfa44bcbd29704574c87908f15729d7ee440a721684c03707a25.tgz(patch_hash=d32e3180d17a16412ce732d7d7ed2e806e5514d416a15ad4a637840c79dfd29f)(7be2923dae0d3bcdb42eda29f267ff0c)
       '@effect/platform-node':
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1)(redis@6.4.0)
@@ -4500,7 +4500,7 @@ snapshots:
       '@cloudflare/workers-types': 5.20261203.1
       '@effect/sql-d1': 4.2.0(effect@4.2.1)
 
-  '@alchemy.run/workerd@https://pkg.alchemy.run/@alchemy.run/workerd/-/aadbc5e709decfa44bcbd29704574c87908f15729d7ee440a721684c03707a25.tgz(patch_hash=07c6288ef8b72d3c7a517e35ee4c6f5e485c44f6b120b916ebc69bbbc52d8773)(7be2923dae0d3bcdb42eda29f267ff0c)':
+  '@alchemy.run/workerd@https://pkg.alchemy.run/@alchemy.run/workerd/-/aadbc5e709decfa44bcbd29704574c87908f15729d7ee440a721684c03707a25.tgz(patch_hash=d32e3180d17a16412ce732d7d7ed2e806e5514d416a15ad4a637840c79dfd29f)(7be2923dae0d3bcdb42eda29f267ff0c)':
     dependencies:
       '@alchemy.run/cloudflare-runtime': https://pkg.alchemy.run/@alchemy.run/cloudflare-runtime/-/4b22ff4529b3bfb52336686c1a55ea9d22dcef8e6a397a0e171f8c5a09c74f20.tgz(@distilled.cloud/cloudflare@https://pkg.alchemy.run/@distilled.cloud/cloudflare/-/103ed9629519b3390a175fea933ad19b8131c03d634731cadc882233243e0a6a.tgz(effect@4.2.1))(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/node@24.19.4)(effect@4.2.1)(rolldown@1.2.16)(typescript@6.0.3)
       '@alchemy.run/sql': https://pkg.alchemy.run/@alchemy.run/sql/-/38d340ff690576c7fdc58130e4971feb6134a683ec802e854201e093d478484a.tgz(@cloudflare/workers-types@5.20261117.1)(@effect/sql-d1@4.2.0(effect@4.2.1))(alchemy@https://pkg.alchemy.run/alchemy/-/89aa1890d07653497252de88385dbca0435baa2562feec267b7ee26e866a547f.tgz(@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.4.0))(@types/react@19.3.3)(effect@4.2.1)(react-devtools-core@6.1.5)(ws@8.23.1))(effect@4.2.1)

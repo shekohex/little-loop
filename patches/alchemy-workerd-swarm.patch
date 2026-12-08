@@ -15,10 +15,18 @@ index c6e5f7c..d6ca721 100644
  /**
   * Run a workerd pool on a Docker swarm: a swarm service whose tasks are
 diff --git a/lib/Docker/SwarmPool.js b/lib/Docker/SwarmPool.js
-index 159dae4..579bffe 100644
+index 159dae4..9e93aaf 100644
 --- a/lib/Docker/SwarmPool.js
 +++ b/lib/Docker/SwarmPool.js
-@@ -85,7 +85,9 @@ export const SwarmPool = (id, options = {}) => {
+@@ -1,7 +1,6 @@
+ import * as Docker from "@alchemy.run/docker";
+ import * as Output from "alchemy/Output";
+ import * as Effect from "effect/Effect";
+-import * as Redacted from "effect/Redacted";
+ import { makePoolLayer } from "../internal/PoolHost.js";
+ const isOnDocker = (bucket) => typeof bucket === "object" && bucket !== null && "network" in bucket;
+ /**
+@@ -85,12 +84,14 @@ export const SwarmPool = (id, options = {}) => {
                      ...(isOnDocker(bucket) ? [{ name: bucket.network.name }] : []),
                  ],
                  // Every Worker's socket, published on the same port of the swarm.
@@ -29,11 +37,25 @@ index 159dae4..579bffe 100644
                  // workerd hands its objects to the other nodes before it exits.
                  stopGracePeriod: `${stopGracePeriod}s`,
                  environment: Output.all(environment, secrets).pipe(Output.map(([env, secret]) => ({
+                     ...env,
+-                    ...Object.fromEntries(Object.entries(secret).map(([key, value]) => [key, Redacted.value(value)])),
++                    ...secret,
+                     // Each node finds its own address among the service's tasks.
+                     WORKERD_CLUSTER_DISCOVER: `tasks.${name}`,
+                 }))),
 diff --git a/src/Docker/SwarmPool.ts b/src/Docker/SwarmPool.ts
-index d0a0eb1..7b0c8f0 100644
+index d0a0eb1..f00c690 100644
 --- a/src/Docker/SwarmPool.ts
 +++ b/src/Docker/SwarmPool.ts
-@@ -23,6 +23,13 @@ export interface SwarmPoolOptions extends PoolSettings {
+@@ -4,7 +4,6 @@ import * as Output from "alchemy/Output";
+ import type { Stack } from "alchemy/Stack";
+ import * as Effect from "effect/Effect";
+ import type * as Layer from "effect/Layer";
+-import * as Redacted from "effect/Redacted";
+ import type { ClusterBucket, PoolHost } from "../Host.ts";
+ import { makePoolLayer, type PoolSettings } from "../internal/PoolHost.ts";
+ import type { Providers } from "../Providers.ts";
+@@ -23,6 +22,13 @@ export interface SwarmPoolOptions extends PoolSettings {
     * @default "localhost"
     */
    hostname?: string;
@@ -47,7 +69,7 @@ index d0a0eb1..7b0c8f0 100644
    /**
     * The overlay network the nodes reach each other on, when the pool was
     * given a bucket that is on no Docker network (R2, S3): a
-@@ -133,7 +140,13 @@ export const SwarmPool = (
+@@ -133,7 +139,13 @@ export const SwarmPool = (
            // Every Worker's socket, published on the same port of the swarm.
            ports: sockets.pipe(
              Output.map((all) =>
@@ -62,3 +84,16 @@ index d0a0eb1..7b0c8f0 100644
              ),
            ) as unknown as Docker.Service.PortMapping[],
            // workerd hands its objects to the other nodes before it exits.
+@@ -141,9 +153,9 @@ export const SwarmPool = (
+           environment: Output.all(environment, secrets).pipe(
+             Output.map(([env, secret]) => ({
+               ...env,
+-              ...Object.fromEntries(
+-                Object.entries(secret).map(([key, value]) => [key, Redacted.value(value)]),
+-              ),
++              // Left wrapped: Docker.Service unwraps them as it applies, and
++              // the state keeps them as secrets, which it can encrypt.
++              ...secret,
+               // Each node finds its own address among the service's tasks.
+               WORKERD_CLUSTER_DISCOVER: `tasks.${name}`,
+             })),
