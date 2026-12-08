@@ -1,0 +1,21 @@
+# BEFORE: 2026-12-08T22:38:27Z
+## docker service inspect (published ports)
+littleloop-connector-prod-6i4s4hkng2uhj4wl: null
+littleloop-mediaprocessor-prod-zixvpjhxkf3rc46n: null
+littleloop-prod-pool: [{"Protocol":"tcp","TargetPort":8787,"PublishedPort":8787,"PublishMode":"ingress"},{"Protocol":"tcp","TargetPort":34863,"PublishedPort":34863,"PublishMode":"ingress"}]
+littleloop-statestore-prod-efpqi7mp7pnhyj6j: null
+## lsof -nP -iTCP -sTCP:LISTEN (app ports)
+COMMAND PID TYPE NAME
+OrbStack 81405 IPv4 127.0.0.1:32222
+OrbStack 81405 IPv6 [::1]:32222
+OrbStack 81405 IPv4 *:34863
+OrbStack 81405 IPv4 *:8787
+OrbStack 81405 IPv6 *:34863
+OrbStack 81405 IPv6 *:8787
+OrbStack 81405 IPv4 *:8788
+OrbStack 81405 IPv4 *:38764
+OrbStack 81405 IPv6 *:8788
+OrbStack 81405 IPv6 *:38764
+## from the LAN address of the Mac (en0)
+app port 8787 /health -> 200
+admin port 34863 /health -> 200

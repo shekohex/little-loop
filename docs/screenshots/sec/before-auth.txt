@@ -1,0 +1,25 @@
+# BEFORE (code at 1313483), dev stage
+200 email=admin@dev.littleloop.test sub=google-sub-admin signed in
+200 email=parent-a@dev.littleloop.test sub=google-sub-parent-a signed in
+## a second Google account (different sub) for an already bound email:
+200 email=parent-b@dev.littleloop.test sub=google-sub-b-original signed in
+200 email=parent-b@dev.littleloop.test sub=google-sub-b-impostor signed in
+## Better Auth routes reachable with a session:
+GET /api/auth/list-accounts -> 200
+GET /api/auth/list-sessions -> 200
+POST /api/auth/get-access-token -> 400
+POST /api/auth/refresh-token -> 400
+GET /api/auth/account-info -> 400
+POST /api/auth/link-social -> 400
+POST /api/auth/unlink-account -> 400
+POST /api/auth/update-user -> 400
+POST /api/auth/delete-user -> 404
+POST /api/auth/revoke-sessions -> 200
+POST /api/auth/revoke-session -> 400
+POST /api/auth/change-email -> 400
+POST /api/auth/sign-in/email -> 400
+POST /api/auth/sign-up/email -> 400
+GET /api/auth/ok -> 200
+GET /api/auth/error -> 200
+GET /api/auth/verify-email -> 400
+GET /api/auth/get-session -> 200

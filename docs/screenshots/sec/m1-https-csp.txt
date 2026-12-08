@@ -1,0 +1,62 @@
+# M1 HTTPS and CSP on the dev stage, run with DEV_PUBLIC_ORIGIN=https://dev.littleloop.test
+
+$ curl -sD - http://localhost:8788/
+HTTP/1.1 200 OK
+Content-Length: 1589
+Content-Type: text/html; charset=utf-8
+Cache-Control: public, max-age=0, must-revalidate, no-transform
+ETag: "f11705f5580fc877-635-18ef688d6ea37200"
+Strict-Transport-Security: max-age=31536000
+content-security-policy: default-src 'none'; script-src 'self' 'sha256-Q26nWsYbaxBq/bx4Pe/f5o0RgTh+gXSqsRLoNeZ4W64='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' blob: data:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+
+$ curl -sD - http://localhost:8788/health
+HTTP/1.1 200 OK
+Content-Length: 15
+Content-Type: application/json
+Cache-Control: no-store
+Strict-Transport-Security: max-age=31536000
+
+
+$ curl -sD - http://localhost:8788/app/auth
+HTTP/1.1 200 OK
+Content-Length: 1055
+Content-Type: text/html; charset=utf-8
+Cache-Control: no-store, no-transform
+Strict-Transport-Security: max-age=31536000
+content-security-policy: default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+
+$ curl -sD - http://localhost:8788/_expo/static/js/web/entry-c4edff7255487b5c03389a0045589dbc.js
+HTTP/1.1 200 OK
+Content-Length: 1134849
+Content-Type: text/javascript; charset=utf-8
+Cache-Control: public, max-age=31536000, immutable
+ETag: "d05179585dc0b8c8-115101-18ef688d6ea37200"
+Strict-Transport-Security: max-age=31536000
+content-security-policy: default-src 'none'; script-src 'self' 'sha256-Q26nWsYbaxBq/bx4Pe/f5o0RgTh+gXSqsRLoNeZ4W64='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' blob: data:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+
+$ curl -sD - -H 'CF-Visitor: {"scheme":"http"}' -H 'Host: evil.example' 'http://localhost:8788/pair?x=1'
+HTTP/1.1 308 Permanent Redirect
+Content-Length: 0
+Location: https://dev.littleloop.test/pair?x=1
+Cache-Control: no-store
+
+$ curl -sD - -X POST -H 'X-Forwarded-Proto: http' http://localhost:8788/api/auth/sign-out
+HTTP/1.1 308 Permanent Redirect
+Content-Length: 0
+Location: https://dev.littleloop.test/api/auth/sign-out
+Cache-Control: no-store
+
+# A non-dev stage given an http origin (alchemy plan --stage sectest, DEV_PUBLIC_ORIGIN also set to an https value, which is ignored):
+Error: PUBLIC_ORIGIN must be a bare https origin such as https://app.example.com
