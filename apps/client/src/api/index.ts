@@ -6,14 +6,21 @@ import type {
   ChildFeed,
   ChildProfile,
   ContentLanguage,
+  Device,
+  DeviceSession,
   Household,
+  IssuedDevice,
   Member,
+  NewDevice,
   NewUpload,
   Overview,
+  PairingCode,
+  PairRequest,
   Upload,
   Video,
   VideoDetails,
 } from "@littleloop/shared";
+import type { Locale } from "@littleloop/shared/locale";
 import { request } from "./request";
 
 /** What the server said, when it said no. */
@@ -50,6 +57,13 @@ const send = (method: string, path: string, body?: unknown) =>
       : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   });
 
+/** For the questions asked while opening: better to say "no connection" than wait. */
+const soon = () => {
+  const abort = new AbortController();
+  setTimeout(() => abort.abort(), 10_000);
+  return { signal: abort.signal };
+};
+
 const household = (id: string) => `/api/households/${encodeURIComponent(id)}`;
 const video = (h: string, id: string) => `${household(h)}/videos/${encodeURIComponent(id)}`;
 const upload = (h: string, id: string) => `${household(h)}/uploads/${encodeURIComponent(id)}`;
@@ -58,11 +72,14 @@ const album = (h: string, key: string) => `${household(h)}/albums/${encodeURICom
 export const api = {
   /** `null` without a session, or when the account is not on the allowlist. */
   me: async () => {
-    const response = await request("/api/me");
+    const response = await request("/api/me", soon());
     return response.status === 401 ? null : read<Member>(response);
   },
+  saveLocale: async (locale: Locale) => {
+    await accept(await send("PUT", "/api/me/locale", { locale }));
+  },
   createHousehold: async () => read<Household>(await send("POST", "/api/household")),
-  household: async (id: string) => read<Household>(await request(household(id))),
+  household: async (id: string) => read<Household>(await request(household(id), soon())),
   saveChild: async (id: string, profile: ChildProfile | null) =>
     read<Household>(await send("PUT", `${household(id)}/child`, { profile })),
   overview: async (h: string) => read<Overview>(await request(`${household(h)}/overview`)),
@@ -124,5 +141,29 @@ export const api = {
       await send("DELETE", `${album(h, key)}/videos/${encodeURIComponent(videoId)}`),
     ),
 
-  childFeed: async () => read<ChildFeed>(await request("/api/child/feed")),
+  childFeed: async () => read<ChildFeed>(await request("/api/child/feed", soon())),
+
+  /** What this device's credential says, or `null` if it opens nothing. */
+  deviceSession: async () => {
+    const response = await request("/api/child/session", soon());
+    return response.status === 401 ? null : read<DeviceSession>(response);
+  },
+  forgetDevice: async () => {
+    await accept(await request("/api/child/session", { method: "DELETE", ...soon() }));
+  },
+  pair: async (input: PairRequest) =>
+    read<IssuedDevice>(await send("POST", "/api/child/pair", input)),
+  createOwnDevice: async (h: string, device: NewDevice) =>
+    read<IssuedDevice>(await send("POST", `${household(h)}/devices/self`, device)),
+  pairingCode: async (h: string) =>
+    read<PairingCode>(await send("POST", `${household(h)}/pairing-codes`)),
+  devices: async (h: string) => read<Device[]>(await request(`${household(h)}/devices`)),
+  renameDevice: async (h: string, id: string, name: string) => {
+    await accept(
+      await send("PATCH", `${household(h)}/devices/${encodeURIComponent(id)}`, { name }),
+    );
+  },
+  revokeDevice: async (h: string, id: string) => {
+    await accept(await send("DELETE", `${household(h)}/devices/${encodeURIComponent(id)}`));
+  },
 };
