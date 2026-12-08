@@ -47,9 +47,6 @@ importers:
       '@littleloop/ui-tokens':
         specifier: workspace:*
         version: link:../../packages/ui-tokens
-      '@noble/hashes':
-        specifier: 2.4.0
-        version: 2.4.0
       better-auth:
         specifier: 1.7.30
         version: 1.7.30(react-dom@19.3.0(react@19.3.0))(react@19.3.0)

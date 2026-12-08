@@ -18,7 +18,6 @@
     "@littleloop/i18n": "workspace:*",
     "@littleloop/shared": "workspace:*",
     "@littleloop/ui-tokens": "workspace:*",
-    "@noble/hashes": "2.4.0",
     "better-auth": "1.7.30",
     "expo": "58.1.1",
     "expo-constants": "58.0.16",
