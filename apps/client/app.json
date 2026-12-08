@@ -18,6 +18,11 @@
       "output": "single",
       "favicon": "./public/icon-192.png"
     },
-    "plugins": ["expo-router", "expo-font", "expo-secure-store"]
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      "./plugins/with-share-intent.js"
+    ]
   }
 }
