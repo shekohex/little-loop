@@ -49,6 +49,8 @@ export const importFailures = [
   "format",
   "storage",
   "internal",
+  /** The server administrator stopped it. */
+  "cancelled",
 ] as const;
 
 /** Failures that may well go away by themselves. */
@@ -59,7 +61,11 @@ export const retryableImportFailures: ReadonlyArray<string> = [
   "timeout",
   "storage",
   "internal",
+  "cancelled",
 ];
+
+/** The sites the operator may give cookies for. */
+export const cookieSites = ["youtube", "instagram", "facebook"] as const;
 
 export const linkMaxLength = 2048;
 

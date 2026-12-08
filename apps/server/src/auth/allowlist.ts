@@ -1,9 +1,16 @@
-import type { AdminSource, AuditEntry, ListedAdult } from "@littleloop/shared";
+import type { AdminSource } from "@littleloop/shared";
 import type { Locale } from "@littleloop/shared/locale";
 import { Effect, Schema } from "effect";
 import { SqlClient } from "effect/sql";
+import { audit } from "./audit.ts";
 
-export type AllowlistEntry = ListedAdult;
+export interface AllowlistEntry {
+  readonly email: string;
+  readonly isServerAdmin: boolean;
+  readonly adminSources: ReadonlyArray<AdminSource>;
+  readonly householdId: string | null;
+  readonly status: "active" | "suspended";
+}
 
 export class AccessDenied extends Schema.TaggedError<AccessDenied>()("AccessDenied", {
   reason: Schema.Literals(["unverified_email", "not_listed", "suspended"]),
@@ -50,10 +57,16 @@ export const findEntry = Effect.fn("allowlist.findEntry")(function* (email: stri
   return row === undefined ? undefined : toEntry(row);
 });
 
-export const listEntries = Effect.fn("allowlist.listEntries")(function* () {
+/** "Last active" is not written more often than this. */
+const seenEveryMs = 5 * 60_000;
+
+export const markSeen = Effect.fn("allowlist.markSeen")(function* (email: string) {
   const sql = yield* SqlClient.SqlClient;
-  const rows = yield* sql<Row>`SELECT * FROM allowed_email ORDER BY email`;
-  return rows.map(toEntry);
+  const now = Date.now();
+  yield* sql`
+    UPDATE allowed_email SET last_seen_at = ${now}
+    WHERE email = ${normalizeEmail(email)}
+      AND (last_seen_at IS NULL OR last_seen_at < ${now - seenEveryMs})`;
 });
 
 /**
@@ -83,38 +96,6 @@ export const saveLocale = Effect.fn("allowlist.saveLocale")(function* (
   const sql = yield* SqlClient.SqlClient;
   yield* sql`
     UPDATE allowed_email SET ui_locale = ${locale} WHERE email = ${normalizeEmail(email)}`;
-});
-
-const audit = Effect.fn("allowlist.audit")(function* (
-  actor: string,
-  action: string,
-  target: string,
-  detail: string | null = null,
-) {
-  const sql = yield* SqlClient.SqlClient;
-  yield* sql`
-    INSERT INTO admin_audit (actor_email, action, target, detail, at)
-    VALUES (${actor}, ${action}, ${target}, ${detail}, ${Date.now()})`;
-});
-
-export const listAudit = Effect.fn("allowlist.listAudit")(function* () {
-  const sql = yield* SqlClient.SqlClient;
-  const rows = yield* sql<{
-    actor_email: string;
-    action: string;
-    target: string;
-    detail: string | null;
-    at: number;
-  }>`SELECT actor_email, action, target, detail, at FROM admin_audit ORDER BY id DESC LIMIT 100`;
-  return rows.map(
-    (row): AuditEntry => ({
-      actor: row.actor_email,
-      action: row.action,
-      target: row.target,
-      detail: row.detail,
-      at: row.at,
-    }),
-  );
 });
 
 /** `ADMIN_EMAILS`: comma separated. */
@@ -176,25 +157,4 @@ export const ensureOwnHousehold = Effect.fn("allowlist.ensureOwnHousehold")(func
     INSERT INTO household (id, created_at) VALUES (${householdId}, ${Date.now()})
     ON CONFLICT (id) DO NOTHING`;
   return householdId;
-});
-
-/**
- * The administrator's assignment of a listed adult to an existing household, or
- * to none. `null` when the email or the household is unknown.
- */
-export const assignHousehold = Effect.fn("allowlist.assignHousehold")(function* (
-  actorEmail: string,
-  email: string,
-  householdId: string | null,
-) {
-  const sql = yield* SqlClient.SqlClient;
-  if (!(yield* findEntry(email))) return null;
-  if (householdId !== null) {
-    const known = yield* sql`SELECT 1 FROM household WHERE id = ${householdId}`;
-    if (known.length === 0) return null;
-  }
-  const target = normalizeEmail(email);
-  yield* sql`UPDATE allowed_email SET household_id = ${householdId} WHERE email = ${target}`;
-  yield* audit(actorEmail, "assign_household", target, householdId);
-  return (yield* findEntry(email)) ?? null;
 });

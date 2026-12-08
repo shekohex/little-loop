@@ -240,28 +240,6 @@ export type Household = typeof Household.Type;
 export const AdminSource = Schema.Literals(["env", "dashboard"]);
 export type AdminSource = typeof AdminSource.Type;
 
-/** An allowlisted email, as the server administrator sees it. */
-export const ListedAdult = Schema.Struct({
-  email: Schema.String,
-  isServerAdmin: Schema.Boolean,
-  /** Empty for everyone who is not a server admin. */
-  adminSources: Schema.Array(AdminSource),
-  householdId: Schema.NullOr(Schema.String),
-  status: Schema.Literals(["active", "suspended"]),
-});
-export type ListedAdult = typeof ListedAdult.Type;
-
-/** One recorded administrative change. */
-export const AuditEntry = Schema.Struct({
-  /** The administrator's email, or `ADMIN_EMAILS` for the operator's setting. */
-  actor: Schema.String,
-  action: Schema.String,
-  target: Schema.String,
-  detail: Schema.NullOr(Schema.String),
-  at: Schema.Number,
-});
-export type AuditEntry = typeof AuditEntry.Type;
-
 export const DevicePlatformName = Schema.Literals(devicePlatforms);
 export const DeviceKind = Schema.Literals(deviceKinds);
 export const DeviceName = Schema.Trim.check(

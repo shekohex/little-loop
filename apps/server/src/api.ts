@@ -1,5 +1,5 @@
 import {
-  type AuditEntry,
+  AdminAuthentication,
   Authentication,
   type ChildProfile,
   Conflict,
@@ -10,7 +10,6 @@ import {
   type DeviceSession,
   Forbidden,
   type Household,
-  type ListedAdult,
   LittleLoopApi,
   type Member,
   NotFound,
@@ -25,6 +24,7 @@ import * as Effect from "effect/Effect";
 import { HttpServer, type HttpServerRequest } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import * as Layer from "effect/Layer";
+import { type AdminBackend, adminGroup } from "./admin/api.ts";
 import type { Imports } from "./importing/imports.ts";
 import type { Library } from "./media/backend.ts";
 import type { Uploads } from "./media/uploads.ts";
@@ -54,13 +54,7 @@ export interface ApiBackend {
   readonly library: (householdId: string) => Library;
   readonly uploads: Uploads;
   readonly imports: Imports;
-  readonly adults: Effect.Effect<ReadonlyArray<ListedAdult>>;
-  readonly audit: Effect.Effect<ReadonlyArray<AuditEntry>>;
-  readonly assignHousehold: (
-    actorEmail: string,
-    email: string,
-    householdId: string | null,
-  ) => Effect.Effect<ListedAdult | null>;
+  readonly admin: AdminBackend;
 }
 
 /**
@@ -88,12 +82,6 @@ const changed = <A extends object>(
       ? Effect.fail(new NotFound())
       : Effect.fail(new Conflict({ reason: result }));
 
-const serverAdmin = Effect.gen(function* () {
-  const member = yield* CurrentMember;
-  if (!member.isServerAdmin) return yield* new Forbidden();
-  return member;
-});
-
 export const apiLayer = (backend: ApiBackend) => {
   const authentication = Layer.succeed(Authentication)((httpEffect) =>
     Effect.gen(function* () {
@@ -108,6 +96,15 @@ export const apiLayer = (backend: ApiBackend) => {
       const device = yield* backend.device;
       if (!device) return yield* new Unauthorized();
       return yield* Effect.provideService(httpEffect, CurrentDevice, device);
+    }),
+  );
+
+  const adminAuthentication = Layer.succeed(AdminAuthentication)((httpEffect) =>
+    Effect.gen(function* () {
+      const member = yield* backend.member;
+      if (!member) return yield* new Unauthorized();
+      if (!member.isServerAdmin) return yield* new Forbidden();
+      return yield* Effect.provideService(httpEffect, CurrentMember, member);
     }),
   );
 
@@ -337,24 +334,6 @@ export const apiLayer = (backend: ApiBackend) => {
     ),
   );
 
-  const admin = HttpApiBuilder.group(LittleLoopApi, "admin", (handlers) =>
-    handlers
-      .handle("adults", () => Effect.andThen(serverAdmin, backend.adults))
-      .handle("audit", () => Effect.andThen(serverAdmin, backend.audit))
-      .handle("assignHousehold", ({ payload }) =>
-        Effect.gen(function* () {
-          const actor = yield* serverAdmin;
-          const adult = yield* backend.assignHousehold(
-            actor.email,
-            payload.email,
-            payload.householdId,
-          );
-          if (!adult) return yield* new NotFound();
-          return adult;
-        }),
-      ),
-  );
-
   return HttpApiBuilder.layer(LittleLoopApi).pipe(
     Layer.provide([
       system,
@@ -366,9 +345,9 @@ export const apiLayer = (backend: ApiBackend) => {
       albums,
       child,
       devices,
-      admin,
+      adminGroup(backend.admin),
     ]),
-    Layer.provide([authentication, deviceAuthentication]),
+    Layer.provide([authentication, deviceAuthentication, adminAuthentication]),
     Layer.provide(HttpServer.layerServices),
   );
 };

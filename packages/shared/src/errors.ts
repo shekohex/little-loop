@@ -67,3 +67,21 @@ export class TooManyImports extends Schema.TaggedError<TooManyImports>()(
   { reason: Schema.Literals(["busy", "too-many-checks"]) },
   { httpApiStatus: 429 },
 ) {}
+
+/** The administrator asked for something the server will not do. */
+export class AdminRefused extends Schema.TaggedError<AdminRefused>()(
+  "AdminRefused",
+  {
+    reason: Schema.Literals([
+      "invalid-email",
+      "already-listed",
+      /** The role or the account comes from `ADMIN_EMAILS`. */
+      "managed-by-env",
+      /** Nobody locks themselves out from here. */
+      "own-account",
+      "not-retryable",
+      "not-ready",
+    ]),
+  },
+  { httpApiStatus: 409 },
+) {}

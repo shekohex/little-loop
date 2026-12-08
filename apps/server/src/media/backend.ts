@@ -1,5 +1,6 @@
 import type { MultipartUpload, R2Error } from "alchemy/Workers/Workerd/R2";
 import * as Effect from "effect/Effect";
+import type { AuthStore } from "../auth/store.ts";
 import type { MediaJobs } from "../jobs/object.ts";
 import type { HouseholdLibrary } from "../library/object.ts";
 
@@ -35,6 +36,7 @@ type Methods<Object> =
       : never
     : never;
 
+export type Auth = Client<Methods<typeof AuthStore>>;
 export type Library = Client<Methods<typeof HouseholdLibrary>>;
 export type Jobs = Client<Methods<typeof MediaJobs>>;
 
@@ -53,6 +55,18 @@ export interface Bucket {
     value: Uint8Array | ReadableStream,
   ) => Effect.Effect<unknown, R2Error>;
   readonly delete: (keys: string | string[]) => Effect.Effect<void, R2Error>;
+  readonly list: (options?: { readonly cursor?: string }) => Effect.Effect<
+    {
+      readonly objects: ReadonlyArray<{
+        readonly key: string;
+        readonly size: number;
+        readonly uploaded: Date;
+      }>;
+      readonly truncated: boolean;
+      readonly cursor?: string | undefined;
+    },
+    R2Error
+  >;
   readonly createMultipartUpload: (key: string) => Effect.Effect<MultipartUpload, R2Error>;
   readonly resumeMultipartUpload: (
     key: string,

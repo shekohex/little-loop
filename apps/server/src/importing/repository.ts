@@ -14,6 +14,7 @@ import {
 import * as Effect from "effect/Effect";
 import { SqlClient } from "effect/sql";
 import { addJob, type JobKey } from "../jobs/repository.ts";
+import { endAttempt } from "./attempts.ts";
 import type { Link } from "./link.ts";
 
 /** Per household: how much may be going on at once. */
@@ -39,6 +40,8 @@ export interface ImportRow {
   readonly ref: string | null;
   readonly url: string;
   readonly canonical_url: string | null;
+  readonly provider: string | null;
+  readonly detail: string | null;
   readonly content_language: ContentLanguage;
   readonly state: ImportState;
   readonly failure: ImportFailure | null;
@@ -106,6 +109,15 @@ export const listImports = Effect.fn("imports.list")(function* (householdId: str
   return yield* sql<ImportRow>`
     select * from import where household_id = ${householdId} and removed_at is null
     order by created_at desc, id limit 50`;
+});
+
+/** Which of a household's videos came from a link, and from where. */
+export const importSourcesOf = Effect.fn("imports.sources")(function* (householdId: string) {
+  const sql = yield* SqlClient.SqlClient;
+  const rows = yield* sql<{ id: string; source: ImportSource }>`
+    select id, source from import
+    where household_id = ${householdId} and imported_at is not null and source is not null`;
+  return Object.fromEntries(rows.map((row) => [row.id, row.source]));
 });
 
 const count = Effect.fn("imports.count")(function* (
@@ -177,9 +189,20 @@ export const startImport = Effect.fn("imports.start")(function* (householdId: st
   return (yield* findImport(householdId, id)) as ImportRow;
 });
 
+/** The download if the parent had confirmed it, otherwise the look. */
+export const requeue = Effect.fn("imports.requeue")(function* (row: ImportRow) {
+  const sql = yield* SqlClient.SqlClient;
+  const confirmed = row.confirmed_at !== null;
+  const { household_id: householdId, id } = row;
+  yield* sql`
+    update import set state = ${confirmed ? "queued" : "probing"}, failure = null, detail = null,
+      progress = null, retries = retries + 1, updated_at = ${Date.now()}
+    where household_id = ${householdId} and id = ${id}`;
+  yield* addJob({ householdId, videoId: id, kind: confirmed ? "download" : "probe" }, 0, null);
+});
+
 /** Again from where it makes sense: the look, or the whole download. */
 export const retryImport = Effect.fn("imports.retry")(function* (householdId: string, id: string) {
-  const sql = yield* SqlClient.SqlClient;
   const row = yield* visibleImport(householdId, id);
   if (!row) return "not-found" as const;
   if (!toImport(row).canRetry) return "not-ready" as const;
@@ -190,11 +213,7 @@ export const retryImport = Effect.fn("imports.retry")(function* (householdId: st
   if (!confirmed && (yield* count(householdId, ["probing"])) >= importLimits.checking) {
     return "too-many-checks" as const;
   }
-  yield* sql`
-    update import set state = ${confirmed ? "queued" : "probing"}, failure = null, detail = null,
-      progress = null, retries = retries + 1, updated_at = ${Date.now()}
-    where household_id = ${householdId} and id = ${id}`;
-  yield* addJob({ householdId, videoId: id, kind: confirmed ? "download" : "probe" }, 0, null);
+  yield* requeue(row);
   return (yield* findImport(householdId, id)) as ImportRow;
 });
 
@@ -258,21 +277,23 @@ export const downloaded = Effect.fn("imports.downloaded")(function* (
 ) {
   const sql = yield* SqlClient.SqlClient;
   yield* record(key, found);
-  yield* sql`
+  const moved = yield* sql`
     update import set state = 'processing', size_bytes = ${bytes}, progress = null
-    where household_id = ${key.householdId} and id = ${key.videoId} and state = 'downloading'`;
-  yield* addJob({ ...key, kind: "ingest" }, bytes, null);
+    where household_id = ${key.householdId} and id = ${key.videoId} and state = 'downloading'
+    returning id`;
+  // Cancelled meanwhile: nothing more is done for it.
+  if (moved.length > 0) yield* addJob({ ...key, kind: "ingest" }, bytes, null);
 });
 
-/** `false` if it was discarded while being prepared, so the video must go. */
+/** `false` if it was discarded or cancelled while being prepared: the video must go. */
 export const imported = Effect.fn("imports.imported")(function* (householdId: string, id: string) {
   const sql = yield* SqlClient.SqlClient;
   const now = Date.now();
   yield* sql`
     update import set state = 'draft', failure = null, progress = null, has_preview = 0,
       imported_at = ${now}, updated_at = ${now}
-    where household_id = ${householdId} and id = ${id}`;
-  return (yield* visibleImport(householdId, id)) !== null;
+    where household_id = ${householdId} and id = ${id} and state = 'processing'`;
+  return (yield* visibleImport(householdId, id))?.state === "draft";
 });
 
 /**
@@ -296,12 +317,19 @@ export const sweepImports = Effect.fn("imports.sweep")(function* () {
   for (const row of stuck) {
     yield* sql`
       delete from job where household_id = ${row.household_id} and video_id = ${row.id}`;
+    yield* endAttempt(row.household_id, row.id, "failed", { failure: "timeout" });
   }
   const stale = yield* sql<ImportRow>`
     update import set removed_at = ${now}, has_preview = 0
     where removed_at is null and state = 'ready' and updated_at < ${now - day}
     returning *`;
   // The history is bounded too.
-  yield* sql`delete from import where removed_at is not null and removed_at < ${now - 90 * day}`;
+  const forgotten = yield* sql<ImportRow>`
+    delete from import where removed_at is not null and removed_at < ${now - 90 * day}
+    returning *`;
+  for (const row of forgotten) {
+    yield* sql`
+      delete from import_attempt where household_id = ${row.household_id} and import_id = ${row.id}`;
+  }
   return [...stuck, ...stale].map((row) => ({ householdId: row.household_id, id: row.id }));
 });

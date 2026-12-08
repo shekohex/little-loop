@@ -69,31 +69,23 @@ export const makePreviewRoute = (
     });
 };
 
-export const makeMediaRoute = (
-  backend: MediaBackend,
-  member: Effect.Effect<Member | null, never, HttpServerRequest.HttpServerRequest>,
-  device: Effect.Effect<DeviceSession | null, never, HttpServerRequest.HttpServerRequest>,
-) => {
-  const { bucket, library } = backend;
+/**
+ * The bytes of a video or its picture, with ranges. Whoever calls this has
+ * already decided that the caller may have them.
+ */
+export const makeSendMedia = (backend: MediaBackend) => {
+  const { bucket } = backend;
 
-  return (path: MediaPath) =>
+  return (
+    householdId: string,
+    videoId: string,
+    thumbnail: boolean,
+    video: { readonly customThumbnail: boolean },
+  ) =>
     Effect.gen(function* () {
       const request = yield* HttpServerRequest.HttpServerRequest;
-      if (request.method !== "GET" && request.method !== "HEAD") {
-        return problem(405, { Allow: "GET, HEAD" });
-      }
-
-      const caller = path.audience === "child" ? yield* device : yield* member;
-      if (!caller) return problem(401);
-      const { householdId } = caller;
-      if (!householdId) return problem(403);
-
-      // Another household's media is indistinguishable from media that never existed.
-      const video = yield* library(householdId).playable(path.videoId);
-      if (!video || (path.audience === "child" && !video.published)) return problem(404);
-
-      const keys = mediaKeys(householdId, path.videoId);
-      const key = !path.thumbnail
+      const keys = mediaKeys(householdId, videoId);
+      const key = !thumbnail
         ? keys.video
         : video.customThumbnail
           ? keys.customThumbnail
@@ -112,7 +104,7 @@ export const makeMediaRoute = (
         "Accept-Ranges": "bytes",
         // Never let a shared cache, Cloudflare's included, keep private media.
         "Cache-Control": "private, no-store",
-        "Content-Type": path.thumbnail ? "image/jpeg" : "video/mp4",
+        "Content-Type": thumbnail ? "image/jpeg" : "video/mp4",
         "Content-Length": String(length),
         "X-Content-Type-Options": "nosniff",
         ...(partial ? { "Content-Range": `bytes ${range.start}-${range.end}/${head.size}` } : {}),
@@ -125,5 +117,33 @@ export const makeMediaRoute = (
         .pipe(Effect.orDie);
       if (!object?.readable) return problem(404);
       return HttpServerResponse.raw(new Response(object.readable, { status, headers }));
+    });
+};
+
+export const makeMediaRoute = (
+  backend: MediaBackend,
+  member: Effect.Effect<Member | null, never, HttpServerRequest.HttpServerRequest>,
+  device: Effect.Effect<DeviceSession | null, never, HttpServerRequest.HttpServerRequest>,
+) => {
+  const { library } = backend;
+  const send = makeSendMedia(backend);
+
+  return (path: MediaPath) =>
+    Effect.gen(function* () {
+      const request = yield* HttpServerRequest.HttpServerRequest;
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return problem(405, { Allow: "GET, HEAD" });
+      }
+
+      const caller = path.audience === "child" ? yield* device : yield* member;
+      if (!caller) return problem(401);
+      const { householdId } = caller;
+      if (!householdId) return problem(403);
+
+      // Another household's media is indistinguishable from media that never existed.
+      const video = yield* library(householdId).playable(path.videoId);
+      if (!video || (path.audience === "child" && !video.published)) return problem(404);
+
+      return yield* send(householdId, path.videoId, path.thumbnail, video);
     });
 };
