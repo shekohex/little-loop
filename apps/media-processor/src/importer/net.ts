@@ -8,6 +8,9 @@
  *   differently a moment later;
  * - answers are bounded in size and in time;
  * - a cookie is never carried on to another host by a redirect.
+ *
+ * With an outbound proxy (`proxy.ts`) the checks are the same, and the proxy is
+ * told which checked address to connect to.
  */
 import { type LookupAddress, lookup as resolve } from "node:dns";
 import { createWriteStream } from "node:fs";
@@ -16,11 +19,13 @@ import { request as httpsRequest } from "node:https";
 import { BlockList, isIP, type LookupFunction } from "node:net";
 import { PassThrough, type Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import { connect as tlsConnect } from "node:tls";
 import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
 import * as Effect from "effect/Effect";
 import { redact, scrub } from "../log.ts";
 import type { Jar } from "./cookies.ts";
 import { ImportError, importError } from "./errors.ts";
+import { proxy, tunnel } from "./proxy.ts";
 
 /** Everything that is this machine, this network or reserved. */
 const reserved4 = new BlockList();
@@ -100,6 +105,8 @@ export interface Request {
   readonly method?: "GET" | "POST";
   readonly headers?: Record<string, string>;
   readonly body?: string | Uint8Array;
+  /** The operator's cookies: sent, and updated by every answer from this host. */
+  readonly jar?: Jar | null;
 }
 
 export interface Opened {
@@ -112,28 +119,51 @@ const maxRedirects = 5;
 /** Without a byte for this long, a connection is given up. */
 const idleMs = 30_000;
 
-const once = (url: URL, request: Request, signal: AbortSignal) =>
-  new Promise<IncomingMessage>((done, fail) => {
+/** An address of `hostname`, if every one it has is public. */
+const checkedAddress = (hostname: string) =>
+  new Promise<string>((done, fail) => {
+    guardedLookup(hostname, { all: true }, (error, found) => {
+      if (error) return fail(error);
+      const addresses = found as LookupAddress[];
+      // Proxies reach IPv4 more reliably.
+      const [first] = [...addresses].sort((a, b) => a.family - b.family);
+      done(first?.address ?? "");
+    });
+  });
+
+/** How the connection is made: to a checked address, directly or by proxy. */
+const connection = async (url: URL, signal: AbortSignal) => {
+  // A new connection each time, so the check covers every one.
+  if (!proxy) return { agent: false as const, lookup: guardedLookup };
+  const socket = await tunnel(proxy, await checkedAddress(url.hostname), signal, idleMs);
+  return { createConnection: () => tlsConnect({ socket, servername: url.hostname }) };
+};
+
+const once = async (url: URL, request: Request, signal: AbortSignal) => {
+  const how = await connection(url, signal);
+  return new Promise<IncomingMessage>((done, fail) => {
     const sent = httpsRequest(
       url,
       {
         method: request.method ?? "GET",
         headers: {
           ...request.headers,
+          ...(request.jar ? { cookie: request.jar.header() } : {}),
           ...(request.body ? { "content-length": String(Buffer.byteLength(request.body)) } : {}),
         },
-        // A new connection each time, so the check above covers every one.
-        agent: false,
-        lookup: guardedLookup,
+        ...how,
         signal,
         timeout: idleMs,
       },
       (response) => {
+        // Through a proxy this is the proxy's address, and the target's was
+        // checked before asking for it.
         const address = response.socket.remoteAddress ?? "";
-        if (!isPublicAddress(address)) {
+        if (!proxy && !isPublicAddress(address)) {
           response.destroy();
           return fail(refuse(`connected to ${address}`));
         }
+        request.jar?.keep(response.headers["set-cookie"]);
         done(response);
       },
     );
@@ -141,6 +171,7 @@ const once = (url: URL, request: Request, signal: AbortSignal) =>
     sent.on("error", fail);
     sent.end(request.body);
   });
+};
 
 /** Follows redirects one at a time, checking each place before going there. */
 export const open = async (
@@ -160,11 +191,11 @@ export const open = async (
     response.destroy();
     const from = url.host;
     url = new URL(location, url);
-    if (url.host !== from && next.headers) {
-      const kept = Object.entries(next.headers).filter(
+    if (url.host !== from) {
+      const kept = Object.entries(next.headers ?? {}).filter(
         ([name]) => !/^(cookie|authorization)$/i.test(name),
       );
-      next = { ...next, headers: Object.fromEntries(kept) };
+      next = { ...next, headers: Object.fromEntries(kept), jar: null };
     }
     if (status === 303 || ((status === 301 || status === 302) && next.method === "POST")) {
       const { body: _, method: __, ...rest } = next;
@@ -275,7 +306,7 @@ export const httpFor = (hosts: ReadonlyArray<string>): Http => ({
 
 /**
  * `fetch` for a library that wants one, with the same guard on every request it
- * makes. Cookies it sends are replaced by the jar's newest.
+ * makes. Where it sends cookies, the jar's newest go instead.
  */
 export const guardedFetch =
   (hosts: ReadonlyArray<string>, jar: Jar | null) =>
@@ -285,15 +316,19 @@ export const guardedFetch =
       ...Object.fromEntries(request.headers),
       "accept-encoding": "gzip, br",
     };
-    if (jar && headers.cookie) headers.cookie = jar.header();
+    const signedIn = jar !== null && headers.cookie !== undefined;
     const body = request.body ? new Uint8Array(await request.arrayBuffer()) : undefined;
     const { response } = await open(
       request.url,
       hosts,
-      { method: request.method === "POST" ? "POST" : "GET", headers, ...(body ? { body } : {}) },
+      {
+        method: request.method === "POST" ? "POST" : "GET",
+        headers,
+        ...(body ? { body } : {}),
+        ...(signedIn ? { jar } : {}),
+      },
       AbortSignal.timeout(idleMs),
     );
-    jar?.keep(response.headers["set-cookie"]);
     const status = response.statusCode ?? 502;
     const type = response.headers["content-type"];
     return new Response(status === 204 || status === 304 ? null : await read(response), {

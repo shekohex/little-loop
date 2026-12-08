@@ -79,9 +79,9 @@ const visit = (ref: string, http: Http, jar: Jar | null, which: number) =>
         ? `https://www.facebook.com/${ref}/`
         : `https://www.facebook.com/reel/${ref}`;
     const page = yield* http.page(address, {
-      headers: { ...browserHeaders, ...(jar ? { cookie: jar.header() } : {}) },
+      headers: browserHeaders,
+      jar,
     });
-    jar?.keep(page.headers["set-cookie"]);
     if (page.url.pathname.startsWith("/login")) {
       return yield* importError("unavailable", "Facebook asks to sign in");
     }

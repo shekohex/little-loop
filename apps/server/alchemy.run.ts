@@ -53,6 +53,7 @@ export default Alchemy.Stack(
     const devHosts = stage === "dev" ? yield* setting("IMPORT_DEV_HOSTS") : "";
     // Optional, and off unless the operator asks: see docs/decisions.md.
     const cookiesSecret = yield* setting("IMPORT_COOKIES_SECRET");
+    const proxySecret = yield* setting("IMPORT_PROXY_SECRET");
     const youtubeSteps = yield* setting("YT_STEPS");
     const useTokens = ["1", "true"].includes(yield* setting("YT_SESSION_ENABLED"));
 
@@ -79,12 +80,16 @@ export default Alchemy.Stack(
         ...(youtubeSteps ? { YT_STEPS: youtubeSteps } : {}),
         ...(session ? { YT_SESSION_SERVER: Output.interpolate`http://${session.name}:4416` } : {}),
         ...(cookiesSecret ? { IMPORT_COOKIES_FILE: "/run/secrets/cookies.json" } : {}),
+        ...(proxySecret ? { IMPORT_PROXY_FILE: "/run/secrets/proxy" } : {}),
       },
       // Made by the operator with `docker secret create`. Only the coordinator
-      // is given it.
-      secrets: cookiesSecret
-        ? [{ source: cookiesSecret, target: "cookies.json", uid: "10001", mode: 0o400 }]
-        : [],
+      // is given them.
+      secrets: [
+        [cookiesSecret, "cookies.json"],
+        [proxySecret, "proxy"],
+      ].flatMap(([source, target]) =>
+        source && target ? [{ source, target, uid: "10001", mode: 0o400 }] : [],
+      ),
       volumes: [{ hostPath: handoff.name as unknown as string, containerPath: "/handoff" }],
       networks: [network, ...(sessionNetwork ? [sessionNetwork] : [])].map((each) => ({
         name: each.name as unknown as string,
