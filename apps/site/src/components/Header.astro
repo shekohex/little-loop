@@ -20,9 +20,10 @@ const current = (target: Page) => (target === page ? "page" : undefined);
       <span dir="ltr">LittleLoop</span>
     </a>
     <nav class="nav" aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main"}>
+      <a class="nav-section" href={pagePath(locale, "pricing")} aria-current={current("pricing")}>{t.nav.pricing}</a>
       <a class="nav-section" href={pagePath(locale, "lan-remote")} aria-current={current("lan-remote")}>{t.nav.remote}</a>
       <a class="nav-section" href={pagePath(locale, "self-hosting")} aria-current={current("self-hosting")}>{t.nav.selfHosting}</a>
-      <a class="nav-section" href={pagePath(locale, "privacy")} aria-current={current("privacy")}>{t.nav.privacy}</a>
+      <a class="nav-section" href={pagePath(locale, "roadmap")} aria-current={current("roadmap")}>{t.nav.roadmap}</a>
       <a class="nav-beta" href={`${pagePath(locale, "home")}#beta`}>{t.nav.beta}</a>
       <a
         class="language"

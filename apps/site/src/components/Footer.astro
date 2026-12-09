@@ -2,6 +2,7 @@
 import { config } from "../config.ts";
 import { type Locale, ui } from "../i18n/ui.ts";
 import { pagePath } from "../i18n/utils.ts";
+import StoreButtons from "./StoreButtons.astro";
 
 interface Props {
   locale: Locale;
@@ -13,11 +14,18 @@ const t = ui[locale];
   <div class="wrap footer-inner">
     <p class="footer-note">{t.footerNote}</p>
     <nav aria-label={locale === "ar" ? "روابط إضافية" : "More"}>
-      <a href={pagePath(locale, "privacy")}>{t.nav.privacy}</a>
+      <a href={pagePath(locale, "pricing")}>{t.nav.pricing}</a>
+      <a href={pagePath(locale, "roadmap")}>{t.nav.roadmap}</a>
+      <a href={pagePath(locale, "changelog")}>{t.nav.changelog}</a>
       <a href={pagePath(locale, "lan-remote")}>{t.nav.remote}</a>
       <a href={pagePath(locale, "self-hosting")}>{t.nav.selfHosting}</a>
+      <a href={pagePath(locale, "privacy")}>{t.nav.privacy}</a>
       {config.repoUrl ? <a href={config.repoUrl} rel="noopener">{t.footerSource}</a> : null}
       {config.contactEmail ? <a href={`mailto:${config.contactEmail}`}>{t.footerContact}:&nbsp;<bdi dir="ltr">{config.contactEmail}</bdi></a> : null}
     </nav>
+  </div>
+  <div class="wrap footer-legal">
+    <StoreButtons locale={locale} />
+    <p class="trademark">{t.footerTrademark.map((sentence) => <span>{sentence}</span>)}</p>
   </div>
 </footer>

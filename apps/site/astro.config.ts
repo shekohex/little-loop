@@ -15,6 +15,13 @@ const sources: Record<string, string[]> = {
   "privacy/": ["docs/store/privacy-policy.md", "apps/site/src/config.ts"],
   "self-hosting/": ["apps/site/src/content/guides"],
   "lan-remote/": ["apps/site/src/content/guides"],
+  "pricing/": [
+    "apps/site/src/i18n/extra.ts",
+    "apps/site/src/views/Pricing.astro",
+    "apps/site/src/config.ts",
+  ],
+  "roadmap/": ["apps/site/src/content/roadmap"],
+  "changelog/": ["apps/site/src/content/changelog"],
 };
 
 function lastModified(pathname: string): string | undefined {

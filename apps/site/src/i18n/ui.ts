@@ -9,10 +9,21 @@ export interface Ui {
   name: string;
   switchShort: string;
   skip: string;
-  nav: { home: string; remote: string; selfHosting: string; privacy: string; beta: string };
+  nav: {
+    home: string;
+    remote: string;
+    selfHosting: string;
+    privacy: string;
+    beta: string;
+    pricing: string;
+    roadmap: string;
+    changelog: string;
+  };
   footerNote: string;
   footerSource: string;
   footerContact: string;
+  footerTrademark: [string, string];
+  footerFeed: string;
   /** Names for the mascots once they react to a touch, hover or key press. */
   mascots: { elephant: string; chick: string; sleepy: string };
   siteDescription: string;
@@ -45,7 +56,6 @@ export interface Ui {
     paidText: string;
     playBadgeAlt: string;
     playBetaNote: string;
-    iosNote: string;
     priceNote: string;
     openTitle: string;
     openText: (live: boolean) => string;
@@ -84,10 +94,18 @@ export const ui: Record<Locale, Ui> = {
       selfHosting: "السيرفر الخاص",
       privacy: "الخصوصية",
       beta: "جرّب النسخة التجريبية",
+      pricing: "الأسعار",
+      roadmap: "الخطة",
+      changelog: "آخر التحديثات",
     },
     footerNote: "فيديوهات لطفلك من اختيارك. من غير إعلانات.",
     footerSource: "الكود المفتوح",
     footerContact: "تواصل معانا",
+    footerTrademark: [
+      "Google Play وشعار Google Play وAndroid علامات تجارية لشركة Google LLC. Apple وشعار Apple علامات تجارية لشركة Apple Inc.",
+      "تطبيق LittleLoop مش تابع لجوجل ولا لأبل، ومش معتمد منهم.",
+    ],
+    footerFeed: "تحديثات RSS",
     mascots: { elephant: "سلّم على الفيل", chick: "خلّي الكتكوت يقفز", sleepy: "الفيل النعسان" },
     siteDescription:
       "مكتبة فيديوهات خاصة لطفلك بالمصري والإنجليزي. اختار الفيديوهات اللي يتفرج عليها من غير نت أو إعلانات.",
@@ -154,7 +172,6 @@ export const ui: Record<Locale, Ui> = {
         "ولي أمر واحد يدفع مرة واحدة، والحدود بتتشال عن العيلة كلها، على الجهاز المشترك أو مع تليفون الأهل المربوط. ومش اشتراك: بتدفع مرة واحدة بس.",
       playBadgeAlt: "احصل عليه من جوجل بلاي",
       playBetaNote: "نسخة تجريبية مغلقة",
-      iosNote: "قريبًا على آيفون وآيباد",
       priceNote: "السعر ده سعر الإطلاق في مصر، والسعر النهائي بتشوفه في جوجل بلاي.",
       openTitle: "كود مفتوح وسيرفر خاص",
       openText: (live) =>
@@ -239,10 +256,18 @@ export const ui: Record<Locale, Ui> = {
       selfHosting: "Self-hosting",
       privacy: "Privacy",
       beta: "Join the beta",
+      pricing: "Pricing",
+      roadmap: "Roadmap",
+      changelog: "Changelog",
     },
     footerNote: "Videos for your child, chosen by you. No ads.",
     footerSource: "Source code",
     footerContact: "Contact",
+    footerTrademark: [
+      "Google Play, the Google Play logo and Android are trademarks of Google LLC. Apple and the Apple logo are trademarks of Apple Inc.",
+      "LittleLoop is not affiliated with or endorsed by Google or Apple.",
+    ],
+    footerFeed: "Changelog feed",
     mascots: {
       elephant: "Say hi to the elephant",
       chick: "Make the chick hop",
@@ -313,7 +338,6 @@ export const ui: Record<Locale, Ui> = {
         "One parent pays once and the limits are lifted for the whole household, on a shared device or with a paired parent phone. The unlock is not a subscription.",
       playBadgeAlt: "Get it on Google Play",
       playBetaNote: "Closed beta",
-      iosNote: "Coming soon to iPhone and iPad",
       priceNote:
         "This is the launch price in Egypt. Google Play shows the final price for your region.",
       openTitle: "Open source and self-hosting",

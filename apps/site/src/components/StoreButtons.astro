@@ -1,0 +1,13 @@
+---
+import type { Locale } from "../i18n/ui.ts";
+import StoreButton from "./StoreButton.astro";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+---
+<div class="store-btns">
+  <StoreButton locale={locale} store="play" />
+  <StoreButton locale={locale} store="apple" />
+</div>

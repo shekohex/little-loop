@@ -24,9 +24,11 @@ interface Props {
   noindex?: boolean;
   /** schema.org objects, written as one JSON-LD block each. */
   jsonLd?: Record<string, unknown>[];
+  /** An Atom feed this page advertises to feed readers. */
+  feed?: { href: string; title: string };
 }
 
-const { locale, page, title, description, noindex = false, jsonLd = [] } = Astro.props;
+const { locale, page, title, description, noindex = false, jsonLd = [], feed } = Astro.props;
 const t = ui[locale];
 const favicon = await getImage({ src: icon, width: 64, height: 64, format: "png" });
 const touchIcon = await getImage({ src: icon, width: 180, height: 180, format: "png" });
@@ -56,6 +58,7 @@ const { brandPlum, brandMint, brandButter, surfaceCream, textInk, surfaceLavende
     <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large"} />
     {noindex ? null : <link rel="canonical" href={canonical} />}
     {noindex ? null : alternates(page).map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    {feed ? <link rel="alternate" type="application/atom+xml" title={feed.title} href={feed.href} /> : null}
     <link rel="icon" type="image/png" href={favicon.src} />
     <link rel="apple-touch-icon" href={touchIcon.src} />
     <meta property="og:type" content="website" />

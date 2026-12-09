@@ -1,13 +1,23 @@
 import { config } from "../config.ts";
 import { defaultLocale, type Locale, locales } from "./ui.ts";
 
-export type Page = "home" | "privacy" | "self-hosting" | "lan-remote";
+export type Page =
+  | "home"
+  | "privacy"
+  | "self-hosting"
+  | "lan-remote"
+  | "pricing"
+  | "roadmap"
+  | "changelog";
 
 const slugs: Record<Page, string> = {
   home: "",
   privacy: "privacy/",
   "self-hosting": "self-hosting/",
   "lan-remote": "lan-remote/",
+  pricing: "pricing/",
+  roadmap: "roadmap/",
+  changelog: "changelog/",
 };
 
 /** Site-relative path of a page in a language: Arabic at the root, English under /en/. */

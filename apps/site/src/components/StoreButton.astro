@@ -1,0 +1,24 @@
+---
+import { playPath } from "../config.ts";
+import { extra } from "../i18n/extra.ts";
+import type { Locale } from "../i18n/ui.ts";
+import { glyphs } from "./icons.ts";
+
+interface Props {
+  locale: Locale;
+  store: "play" | "apple";
+}
+const { locale, store } = Astro.props;
+const t = extra[locale].stores;
+---
+{store === "play" ? (
+  <a class="store-btn" href={playPath} rel="noopener" aria-label={t.getPlay}>
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d={glyphs.googleplay} fill="currentColor" /></svg>
+    <span dir="ltr">{t.play}</span>
+  </a>
+) : (
+  <span class="store-btn is-soon" role="group" aria-label={t.appleSoon}>
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d={glyphs.apple} fill="currentColor" /></svg>
+    <span>{t.soon}</span>
+  </span>
+)}
