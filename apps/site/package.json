@@ -5,12 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "DO_NOT_TRACK=1 astro dev",
-    "build": "DO_NOT_TRACK=1 astro build",
+    "build": "node scripts/og.mjs && DO_NOT_TRACK=1 astro build",
     "preview": "DO_NOT_TRACK=1 astro preview",
     "typecheck": "DO_NOT_TRACK=1 astro check && tsc --noEmit",
     "stack:plan": "DO_NOT_TRACK=1 alchemy plan --stage prod --env-file ../../.env && rm -rf .alchemy/log",
     "stack:up": "DO_NOT_TRACK=1 alchemy deploy --stage prod --env-file ../../.env && rm -rf .alchemy/log",
-    "deploy": "pnpm run stack:up"
+    "deploy": "pnpm run stack:up",
+    "og": "node scripts/og.mjs --force"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.7",

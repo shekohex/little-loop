@@ -8,7 +8,7 @@ import { type Locale, ui } from "../i18n/ui.ts";
 import {
   absoluteUrl,
   alternates,
-  hreflang,
+  ogLocale,
   otherLocale,
   type Page,
   pagePath,
@@ -20,14 +20,23 @@ interface Props {
   page: Page;
   title: string;
   description: string;
+  /** Keep the page out of search: no canonical, no hreflang. Used for the 404. */
+  noindex?: boolean;
+  /** schema.org objects, written as one JSON-LD block each. */
+  jsonLd?: Record<string, unknown>[];
 }
 
-const { locale, page, title, description } = Astro.props;
+const { locale, page, title, description, noindex = false, jsonLd = [] } = Astro.props;
 const t = ui[locale];
 const favicon = await getImage({ src: icon, width: 64, height: 64, format: "png" });
 const touchIcon = await getImage({ src: icon, width: 180, height: 180, format: "png" });
 const canonical = absoluteUrl(pagePath(locale, page));
-const ogImage = absoluteUrl(`/og-${locale}.png`);
+const ogImage = absoluteUrl(`/og/${locale}/${page}.png`);
+const ogAlt = locale === "ar" ? "LittleLoop: فيديوهات لطفلك من اختيارك" : "LittleLoop: videos for your child, chosen by you";
+const fonts =
+  locale === "ar"
+    ? ["Rubik-Regular", "BalooBhaijaan2-Bold"]
+    : ["Nunito-SemiBold", "Nunito-ExtraBold"];
 const dir = locale === "ar" ? "rtl" : "ltr";
 const other = otherLocale(locale);
 const { brandPlum, brandMint, brandButter, surfaceCream, textInk, surfaceLavender, surfaceSand } =
@@ -41,26 +50,31 @@ const { brandPlum, brandMint, brandButter, surfaceCream, textInk, surfaceLavende
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content={surfaceCream} />
-    <meta name="robots" content="index, follow" />
-    <link rel="canonical" href={canonical} />
-    {alternates(page).map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large"} />
+    {noindex ? null : <link rel="canonical" href={canonical} />}
+    {noindex ? null : alternates(page).map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
     <link rel="icon" type="image/png" href={favicon.src} />
     <link rel="apple-touch-icon" href={touchIcon.src} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="LittleLoop" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:locale" content={hreflang[locale].replace("-", "_")} />
-    <meta property="og:locale:alternate" content={hreflang[other].replace("-", "_")} />
+    {noindex ? null : <meta property="og:url" content={canonical} />}
+    <meta property="og:locale" content={ogLocale[locale]} />
+    <meta property="og:locale:alternate" content={ogLocale[other]} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={locale === "ar" ? "LittleLoop: فيديوهات لطفلك من اختيارك" : "LittleLoop: videos for your child, chosen by you"} />
+    <meta property="og:image:alt" content={ogAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
     <meta name="generator" content={Astro.generator} />
-    <link rel="preload" href="/fonts/Nunito-SemiBold.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/Rubik-Medium.woff2" as="font" type="font/woff2" crossorigin />
+    {fonts.map((f) => <link rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />)}
+    {jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data).replaceAll("<", "\\u003c")} />)}
     <style
       is:global
       define:vars={{ plum: brandPlum, mint: brandMint, butter: brandButter, cream: surfaceCream, ink: textInk, lavender: surfaceLavender, sand: surfaceSand }}
