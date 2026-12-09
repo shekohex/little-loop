@@ -10,6 +10,8 @@
 #   GOOGLE_CLIENT_ID=...
 #   GOOGLE_CLIENT_SECRET=...
 #   COMPOSE_PROFILES=caddy          # or: tunnel (with TUNNEL_TOKEN=...), or leave it empty
+#                                   # add ",lan" (with CLOUDFLARE_DNS_API_TOKEN=...) for
+#                                   # direct HTTPS on the home network
 #
 #   docker compose up -d
 #
@@ -19,7 +21,8 @@
 # Four containers run: the server, the media processor (which fetches links and moves
 # files) and the decoder (which opens untrusted video files, and has no network at all),
 # plus a one-time `init` that makes the secrets. A fifth, for HTTPS, is switched on by a
-# profile: COMPOSE_PROFILES=caddy or COMPOSE_PROFILES=tunnel in .env.
+# profile: COMPOSE_PROFILES=caddy or COMPOSE_PROFILES=tunnel in .env. The `lan` profile
+# adds direct HTTPS on the home network, next to the tunnel or on its own.
 name: littleloop
 
 x-image: &image # Pin LITTLELOOP_VERSION (for example 0.1.0) to update when you choose to.
@@ -151,11 +154,56 @@ services:
       - "${HTTPS_PORT:-443}:443"
       - "${HTTPS_PORT:-443}:443/udp"
     configs:
+      - source: caddy_littleloop
+        target: /etc/caddy/littleloop.caddy
       - source: caddyfile
         target: /etc/caddy/Caddyfile
     volumes:
       - caddy_data:/data
       - caddy_config:/config
+
+  # HTTPS on the home network, so devices at home skip the long way round. A DNS server at
+  # home (AdGuard Home, Pi-hole, the router) answers PUBLIC_ORIGIN's name with this
+  # machine's LAN address; everyone else keeps using the tunnel or other public route.
+  # The certificate is a real one, proven over DNS-01 with a Cloudflare API token (Zone >
+  # DNS > Edit and Zone > Zone > Read, for that one zone), so nothing has to be reachable
+  # from the internet.
+  # COMPOSE_PROFILES=lan, or tunnel,lan. Not together with caddy: that one already serves
+  # the home network, on the same ports. See docs/self-hosting.md.
+  caddy-lan:
+    profiles: [lan]
+    <<: [*image, *logs]
+    image: ${LITTLELOOP_IMAGE_PREFIX:-ghcr.io/shekohex/littleloop}-caddy:${LITTLELOOP_VERSION:-latest}
+    restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_healthy
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
+      CLOUDFLARE_DNS_API_TOKEN: ${CLOUDFLARE_DNS_API_TOKEN:-}
+      # Where Caddy checks that its DNS record is visible. Not the home DNS server, which
+      # answers for this domain itself and would never show the record.
+      LITTLELOOP_ACME_DNS_RESOLVERS: ${LITTLELOOP_ACME_DNS_RESOLVERS:-1.1.1.1 1.0.0.1}
+      # Empty: Caddy's usual certificate authorities. Set LITTLELOOP_ACME_CA to try
+      # Let's Encrypt's staging directory first.
+      ACME_CA_OPTION: ${LITTLELOOP_ACME_CA:+acme_ca ${LITTLELOOP_ACME_CA}}
+    # Every address of this machine, unless LITTLELOOP_LAN_BIND names one.
+    ports:
+      - "${LITTLELOOP_LAN_BIND:+${LITTLELOOP_LAN_BIND}:}${HTTP_PORT:-80}:80"
+      - "${LITTLELOOP_LAN_BIND:+${LITTLELOOP_LAN_BIND}:}${HTTPS_PORT:-443}:443"
+      - "${LITTLELOOP_LAN_BIND:+${LITTLELOOP_LAN_BIND}:}${HTTPS_PORT:-443}:443/udp"
+    configs:
+      - source: caddy_littleloop
+        target: /etc/caddy/littleloop.caddy
+      - source: caddyfile_lan
+        target: /etc/caddy/Caddyfile
+    # The certificate is in caddy_lan_data: keep it, or it is requested again.
+    volumes:
+      - caddy_lan_data:/data
+      - caddy_lan_config:/config
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
 
   # HTTPS through a Cloudflare Tunnel: no open ports and no DNS to point at your IP.
   # COMPOSE_PROFILES=tunnel, with TUNNEL_TOKEN from the tunnel's page in Cloudflare Zero
@@ -188,11 +236,13 @@ services:
 
 configs:
   # Caddy's configuration, written here so that this file is all there is to copy. The
-  # site is PUBLIC_ORIGIN, which the `caddy` service hands in as an environment variable
-  # (`$$` keeps Compose from filling it in, so Caddy does).
-  caddyfile:
+  # site is PUBLIC_ORIGIN, which the `caddy` and `caddy-lan` services hand in as an
+  # environment variable (`$$` keeps Compose from filling it in, so Caddy does).
+  #
+  # What both of them do with a request.
+  caddy_littleloop:
     content: |
-      {$$PUBLIC_ORIGIN} {
+      (littleloop) {
       	# Only the media processor, over the compose network, talks to these. They need a
       	# token as well, but nothing outside has a reason to ask.
       	@internal path /api/internal/*
@@ -210,6 +260,33 @@ configs:
       	}
       }
 
+  # `caddy`: the certificate is proven by connections from the internet.
+  caddyfile:
+    content: |
+      import /etc/caddy/littleloop.caddy
+
+      {$$PUBLIC_ORIGIN} {
+      	import littleloop
+      }
+
+  # `caddy-lan`: the certificate is proven by a DNS record. The token is read when Caddy
+  # runs (`{env...}`), so it is in no file that Caddy writes.
+  caddyfile_lan:
+    content: |
+      {
+      	{$$ACME_CA_OPTION}
+      }
+
+      import /etc/caddy/littleloop.caddy
+
+      {$$PUBLIC_ORIGIN} {
+      	tls {
+      		dns cloudflare {env.CLOUDFLARE_DNS_API_TOKEN}
+      		resolvers {$$LITTLELOOP_ACME_DNS_RESOLVERS}
+      	}
+      	import littleloop
+      }
+
 volumes:
   # The database (every object's SQLite file) and caches.
   data:
@@ -224,3 +301,5 @@ volumes:
   scratch:
   caddy_data:
   caddy_config:
+  caddy_lan_data:
+  caddy_lan_config:
