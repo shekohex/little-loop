@@ -5,6 +5,10 @@
  * `littleloop://share?file=<content address>&name=…`, so the app handles both like
  * any other address (`src/app/share.tsx`). The video's bytes are read later, by
  * the app, from the address Android granted it; nothing is copied here.
+ *
+ * Option `text` (default true): the store build passes `false`, so it is offered
+ * video files only and the code that turns shared text into an address is not
+ * generated at all.
  */
 const { withAndroidManifest, withMainActivity, AndroidConfig } = require("expo/config-plugins");
 
@@ -16,8 +20,6 @@ const filterFor = (mimeType) => ({
   data: [{ $: { "android:mimeType": mimeType } }],
 });
 
-const mimeTypes = ["text/plain", "video/*"];
-
 const marker = "private fun asLink(";
 
 const imports = [
@@ -27,7 +29,15 @@ const imports = [
   "android.provider.OpenableColumns",
 ];
 
-const methods = `
+const textBranch = `
+    if (intent.type != "text/plain") return intent
+    val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return intent
+    val address = Uri.Builder().scheme("littleloop").authority("share")
+      .appendQueryParameter("text", text.take(4096))
+      .build()
+    return Intent(Intent.ACTION_VIEW, address, this, MainActivity::class.java)`;
+
+const methods = (withText) => `
   /** A shared text becomes an address the app already knows how to open. */
   @Suppress("DEPRECATION")
   private fun asLink(intent: Intent): Intent {
@@ -46,12 +56,7 @@ const methods = `
         .build()
       return Intent(Intent.ACTION_VIEW, file, this, MainActivity::class.java)
     }
-    if (intent.type != "text/plain") return intent
-    val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return intent
-    val address = Uri.Builder().scheme("littleloop").authority("share")
-      .appendQueryParameter("text", text.take(4096))
-      .build()
-    return Intent(Intent.ACTION_VIEW, address, this, MainActivity::class.java)
+${withText ? textBranch : "    return intent"}
   }
 
   override fun onNewIntent(intent: Intent) {
@@ -61,7 +66,7 @@ const methods = `
   }
 `;
 
-const withIntentFilter = (config) =>
+const withIntentFilter = (config, mimeTypes) =>
   withAndroidManifest(config, (manifest) => {
     const activity = AndroidConfig.Manifest.getMainActivityOrThrow(manifest.modResults);
     const filters = activity["intent-filter"] ?? [];
@@ -78,7 +83,7 @@ const withIntentFilter = (config) =>
     return manifest;
   });
 
-const withShareHandling = (config) =>
+const withShareHandling = (config, withText) =>
   withMainActivity(config, (activity) => {
     let source = activity.modResults.contents;
     if (source.includes(marker)) return activity;
@@ -97,8 +102,14 @@ const withShareHandling = (config) =>
       (line, indent) => `${indent}setIntent(asLink(intent))\n${line}`,
     );
     const end = source.lastIndexOf("}");
-    activity.modResults.contents = `${source.slice(0, end)}${methods}}\n`;
+    activity.modResults.contents = `${source.slice(0, end)}${methods(withText)}}\n`;
     return activity;
   });
 
-module.exports = (config) => withShareHandling(withIntentFilter(config));
+module.exports = (config, options = {}) => {
+  const withText = options.text !== false;
+  return withShareHandling(
+    withIntentFilter(config, withText ? ["text/plain", "video/*"] : ["video/*"]),
+    withText,
+  );
+};

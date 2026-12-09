@@ -15,12 +15,18 @@
  * pull them in by accident (lint calls them redundant, so the check is
  * silenced on these two files). The same rules apply to cloud backup and to
  * device-to-device transfer.
+ *
+ * Option `backup: false` (the store build): nothing is backed up or transferred.
+ * `allowBackup` is off (`app.config.js`) and the rules exclude every domain, for
+ * the old full-backup rules and the Android 12+ cloud and device-transfer rules,
+ * so the Data safety answer "no data leaves the device" is true of Auto Backup
+ * too.
  */
 const { withAndroidManifest, withDangerousMod } = require("expo/config-plugins");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const rules = `  <include domain="file" path="SQLite/littleloop.db" />
+const librarySqlite = `  <include domain="file" path="SQLite/littleloop.db" />
   <exclude domain="file" path="SQLite/littleloop.db-wal" />
   <exclude domain="file" path="SQLite/littleloop.db-shm" />
   <exclude domain="file" path="library" />
@@ -28,13 +34,19 @@ const rules = `  <include domain="file" path="SQLite/littleloop.db" />
   <exclude domain="sharedpref" path="SecureStore.xml" />
   <exclude domain="root" path="no_backup" />`;
 
-const backupRules = `<?xml version="1.0" encoding="utf-8"?>
+const nothing = ["root", "file", "database", "sharedpref", "external"]
+  .flatMap((domain) => [domain, `device_${domain}`])
+  .filter((domain) => domain !== "device_external")
+  .map((domain) => `  <exclude domain="${domain}" path="." />`)
+  .join("\n");
+
+const fullBackup = (rules) => `<?xml version="1.0" encoding="utf-8"?>
 <full-backup-content xmlns:tools="http://schemas.android.com/tools" tools:ignore="FullBackupContent">
 ${rules}
 </full-backup-content>
 `;
 
-const extractionRules = `<?xml version="1.0" encoding="utf-8"?>
+const extraction = (rules) => `<?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules xmlns:tools="http://schemas.android.com/tools" tools:ignore="FullBackupContent">
   <cloud-backup>
 ${rules.replace(/^ {2}/gm, "    ")}
@@ -45,11 +57,13 @@ ${rules.replace(/^ {2}/gm, "    ")}
 </data-extraction-rules>
 `;
 
-module.exports = (config) => {
+module.exports = (config, options = {}) => {
+  const backup = options.backup !== false;
+  const rules = backup ? librarySqlite : nothing;
   config = withAndroidManifest(config, (mod) => {
     const application = mod.modResults.manifest.application?.[0];
     if (application) {
-      application.$["android:allowBackup"] = "true";
+      application.$["android:allowBackup"] = backup ? "true" : "false";
       application.$["android:fullBackupContent"] = "@xml/littleloop_backup_rules";
       application.$["android:dataExtractionRules"] = "@xml/littleloop_data_extraction_rules";
     }
@@ -60,10 +74,10 @@ module.exports = (config) => {
     (mod) => {
       const directory = path.join(mod.modRequest.platformProjectRoot, "app/src/main/res/xml");
       fs.mkdirSync(directory, { recursive: true });
-      fs.writeFileSync(path.join(directory, "littleloop_backup_rules.xml"), backupRules);
+      fs.writeFileSync(path.join(directory, "littleloop_backup_rules.xml"), fullBackup(rules));
       fs.writeFileSync(
         path.join(directory, "littleloop_data_extraction_rules.xml"),
-        extractionRules,
+        extraction(rules),
       );
       return mod;
     },

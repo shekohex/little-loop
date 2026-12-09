@@ -43,8 +43,8 @@ module.exports = (config) =>
     // Only inside `buildTypes.release`: the debug type keeps the debug key.
     source = replaceOnce(
       source,
-      /(buildTypes \{[\s\S]*?release \{[\s\S]*?)signingConfig signingConfigs\.debug/,
-      "$1signingConfig littleLoopSigningFile.exists() ? signingConfigs.release : null",
+      /(buildTypes \{[\s\S]*?release \{[\s\S]*?signingConfig\s*=?\s*)signingConfigs\.debug/,
+      "$1littleLoopSigningFile.exists() ? signingConfigs.release : null",
     );
     gradle.modResults.contents = source;
     return gradle;

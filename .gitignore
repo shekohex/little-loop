@@ -22,6 +22,8 @@ expo-env.d.ts
 apps/client/android/
 apps/client/modules/*/android/build/
 apps/client/ios/
+# Release builds from scripts/build-android.sh
+apps/client/dist-android/
 
 # Lingui compiled catalogs
 packages/i18n/src/locales/*.ts
