@@ -57,7 +57,8 @@ const onDevice = async () => {
     if (!isSuccessResponse(response) || !response.data.idToken) return null;
     return { token: response.data.idToken, nonce };
   } catch (error) {
-    console.warn("Google sign-in on the device failed", (error as { code?: string }).code);
+    if (__DEV__)
+      console.warn("Google sign-in on the device failed", (error as { code?: string }).code);
     return null;
   }
 };

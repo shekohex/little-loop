@@ -1,7 +1,6 @@
 package me.shadykhalifa.littleloop.lan
 
 import android.util.Base64
-import android.util.Log
 import org.json.JSONObject
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
@@ -65,7 +64,7 @@ object LanServer {
     Peers.rememberPort(socket.localPort)
     serverSocket = socket
     acceptThread = Thread({ acceptLoop(socket) }, "littleloop-lan-accept").also { it.isDaemon = true; it.start() }
-    Log.i(TAG, "server listening on ${socket.localPort}")
+    Trace.i(TAG, "server listening on ${socket.localPort}")
     return socket.localPort
   }
 
@@ -77,7 +76,7 @@ object LanServer {
     open.clear()
     pending.values.forEach { it.complete(JsResponse(503, emptyMap(), "{\"error\":\"stopped\"}", null)) }
     pending.clear()
-    Log.i(TAG, "server stopped")
+    Trace.i(TAG, "server stopped")
   }
 
   fun port() = serverSocket?.localPort ?: 0
@@ -106,7 +105,7 @@ object LanServer {
       val client = try {
         socket.accept() as SSLSocket
       } catch (error: Exception) {
-        if (!socket.isClosed) Log.w(TAG, "accept failed: ${error.message}")
+        if (!socket.isClosed) Trace.w(TAG, "accept failed: ${error.message}")
         continue
       }
       if (!slots.tryAcquire()) { runCatching { client.close() }; continue }
@@ -124,7 +123,7 @@ object LanServer {
       socket.startHandshake()
       fingerprint = fingerprintOf(socket)
     } catch (error: Exception) {
-      Log.d(TAG, "handshake failed: ${error.message}")
+      Trace.d(TAG, "handshake failed: ${error.message}")
       return
     }
     socket.soTimeout = 60_000
@@ -247,11 +246,11 @@ object LanServer {
     val peer = if (secret.isEmpty()) null
     else Peers.redeem(secret, fingerprint, parsed?.optString("name").orEmpty(), parsed?.optString("platform").orEmpty())
     if (peer == null) {
-      Log.w(TAG, "pairing refused")
+      Trace.w(TAG, "pairing refused")
       json(out, 401, "{\"error\":\"unauthorized\"}", false)
       return false
     }
-    Log.i(TAG, "paired a phone")
+    Trace.i(TAG, "paired a phone")
     onPaired?.invoke(peer)
     json(
       out, 200,

@@ -39,6 +39,15 @@ object Identity {
 
   private fun store(): KeyStore = KeyStore.getInstance(PROVIDER).apply { load(null) }
 
+  /** Deletes both key pairs; the next use makes new ones. */
+  @Synchronized
+  fun erase() {
+    val keys = store()
+    for (alias in listOf(SERVER_ALIAS, CLIENT_ALIAS)) {
+      if (keys.containsAlias(alias)) keys.deleteEntry(alias)
+    }
+  }
+
   @Synchronized
   fun certificate(alias: String): X509Certificate {
     val keys = store()

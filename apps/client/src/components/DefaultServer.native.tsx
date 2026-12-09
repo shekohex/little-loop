@@ -18,7 +18,8 @@ export function DefaultServer() {
   const { origin: serverOrigin, defaultOrigin } = backend.server;
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
-  if (serverOrigin === defaultOrigin) return null;
+  // The store build has no default to go back to.
+  if (serverOrigin === defaultOrigin || !defaultOrigin) return null;
   // Changing the server address wipes this device's PIN and sign-in, so it is a
   // grown-up's: the question stands in for the PIN, which these screens cannot ask.
   if (asking) {

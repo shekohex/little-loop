@@ -57,9 +57,13 @@ export interface NativeResponse {
   readonly bodyText: string;
 }
 
+/**
+ * A device seen on the network. `beacon` is all it advertises: a short value
+ * derived from its id (`beaconOf`), never the id itself.
+ */
 export interface FoundService {
   readonly name: string;
-  readonly id: string;
+  readonly beacon: string;
   readonly host: string;
   readonly port: number;
 }
@@ -82,6 +86,8 @@ interface Module {
   serviceInfo(): ServiceInfo | null;
   newPairingOffer(deviceName: string): PairingOfferNative;
   cancelPairingOffer(): void;
+  /** "Delete all my data": the service, every paired phone, the keys, the settings and every file the app keeps. */
+  eraseAll(): Promise<void>;
   peers(): PeerNative[];
   removePeer(id: string): boolean;
   renamePeer(id: string, name: string): void;
@@ -94,6 +100,10 @@ interface Module {
   ): void;
   clientFingerprint(): string;
   request(options: NativeRequest): Promise<NativeResponse>;
+  /** What a device with this id advertises on the network. */
+  beaconOf(deviceId: string): string;
+  /** The ZXing capture screen: the text of the QR code, or null if none was read. */
+  scanQr(prompt: string): Promise<string | null>;
   startDiscovery(): void;
   stopDiscovery(): void;
   setProxyTargets(
@@ -109,3 +119,6 @@ interface Module {
 }
 
 export const lanLink = requireNativeModule<Module>("LanLink");
+
+/** Opens the ZXing capture screen; the text of the code, or `null` if none was read. */
+export const scanQrCode = (prompt: string) => lanLink.scanQr(prompt);

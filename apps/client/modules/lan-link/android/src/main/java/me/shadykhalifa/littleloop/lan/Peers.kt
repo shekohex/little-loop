@@ -94,6 +94,15 @@ object Peers {
     return gone
   }
 
+  /** Every paired phone and this device's id, gone: a fresh start for "Delete all my data". */
+  @Synchronized fun eraseAll() {
+    peers.clear()
+    offer = null
+    port = 0
+    deviceId = UUID.randomUUID().toString()
+    save()
+  }
+
   @Synchronized fun rename(id: String, name: String) {
     val index = peers.indexOfFirst { it.id == id }
     if (index >= 0) { peers[index] = peers[index].copy(name = name.take(60)); save() }

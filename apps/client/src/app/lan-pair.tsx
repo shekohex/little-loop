@@ -2,13 +2,14 @@
  * Pair this phone with a child's device: scan the QR code its grown-up settings
  * show, or paste the same code as text where a camera is awkward. Used first,
  * before any device is paired (the Welcome screen leads here), and again from
- * the list of devices to add another. The camera is asked for only here.
+ * the list of devices to add another. The camera is asked for only here, by the
+ * ZXing capture screen of the LAN module (`lanLink.scanQr`): no Google services,
+ * no telemetry.
  */
 import { Trans, useLingui } from "@lingui/react/macro";
 import { colors, radii, spacing } from "@littleloop/ui-tokens";
-import { CameraView, useCameraPermissions } from "expo-camera";
 import { Redirect, useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 import { useAccount } from "../account/AccountProvider.tsx";
 import { useBackend } from "../backend/BackendProvider.tsx";
@@ -21,6 +22,7 @@ import { Illustrated } from "../components/Illustrated.tsx";
 import { Page } from "../components/Page.tsx";
 import { Problem } from "../components/Status.tsx";
 import { Txt } from "../components/Txt.tsx";
+import { scanQrCode } from "../lan/link";
 
 const failures: ReadonlyArray<PairingFailure> = [
   "invalid-code",
@@ -40,12 +42,10 @@ function Pair() {
   const router = useRouter();
   const { lan } = useBackend();
   const { account, refresh, unlocked } = useAccount();
-  const [how, setHow] = useState<"scan" | "paste" | null>(null);
+  const [how, setHow] = useState<"paste" | null>(null);
   const [pasted, setPasted] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<PairingFailure | null>(null);
-  const [permission, askPermission] = useCameraPermissions();
-  const handled = useRef(false);
 
   // Finding the device on the network helps pairing along, so browse while this is open.
   useEffect(() => lan?.watch(), [lan]);
@@ -67,7 +67,6 @@ function Pair() {
     } catch (error) {
       setFailure(failureOf(error));
       setBusy(false);
-      handled.current = false;
     }
   };
 
@@ -129,15 +128,12 @@ function Pair() {
           <Button
             label={<Trans>Scan the QR code</Trans>}
             icon={(color) => <Icon name="smartphone" color={color} />}
+            busy={busy}
             onPress={async () => {
-              if (!permission?.granted) {
-                const result = await askPermission();
-                if (!result.granted) {
-                  setHow("paste");
-                  return;
-                }
-              }
-              setHow("scan");
+              const code = await scanQrCode(
+                t`Point the camera at the code on your child's device.`,
+              );
+              if (code) void pair(code);
             }}
           />
           <Button
@@ -149,37 +145,8 @@ function Pair() {
         </>
       )}
 
-      {how === "scan" && (
-        <View style={styles.camera}>
-          <CameraView
-            style={StyleSheet.absoluteFill}
-            facing="back"
-            barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
-            onBarcodeScanned={({ data }) => {
-              if (handled.current || busy) return;
-              handled.current = true;
-              void pair(data);
-            }}
-          />
-        </View>
-      )}
-      {how === "scan" && (
-        <Txt style={styles.centred}>
-          {busy ? (
-            <Trans>Pairing…</Trans>
-          ) : (
-            <Trans>Point the camera at the code on your child's device.</Trans>
-          )}
-        </Txt>
-      )}
-
       {how === "paste" && (
         <View style={styles.paste}>
-          {permission && !permission.granted && !permission.canAskAgain && (
-            <Txt size="supporting">
-              <Trans>Camera access is off, so paste the code instead.</Trans>
-            </Txt>
-          )}
           <Txt weight="label">
             <Trans>Pairing code</Trans>
           </Txt>
@@ -218,13 +185,6 @@ export default function LanPair() {
 }
 
 const styles = StyleSheet.create({
-  camera: {
-    height: 320,
-    overflow: "hidden",
-    borderRadius: radii.card,
-    backgroundColor: colors.surfaceSand,
-  },
-  centred: { textAlign: "center" },
   paste: { gap: spacing.s },
   input: {
     minHeight: 120,
