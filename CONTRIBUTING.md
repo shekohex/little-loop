@@ -115,6 +115,9 @@ by Biome, and a push runs the same checks as CI. `LEFTHOOK=0 git push` skips the
 
 (The maintainer pushes small commits directly to `main`. Outside contributors send pull requests.)
 
+Releases are the maintainer's job: publishing a GitHub release puts a draft on Google Play
+([docs/release.md](docs/release.md)), so pull requests do not bump the version.
+
 ## Contributor agreement
 
 LittleLoop is AGPL-3.0-or-later in public, and the maintainer also publishes it in app stores

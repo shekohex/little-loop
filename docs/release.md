@@ -22,6 +22,7 @@ to Play without clicking.
 | The `household_unlock` product                   | `bundle exec fastlane iap apply:true`         | `packages/play-release/data/products/`                              |
 | The Data safety form                             | `bundle exec fastlane data_safety apply:true` | `packages/play-release/data/data-safety/`                           |
 | Does the service account work?                   | `bundle exec fastlane doctor`                 | `fastlane/Fastfile`                                                 |
+| Build and upload a draft, ar + en notes          | publish a GitHub release                      | `.github/workflows/android-release.yml`                             |
 | All of the upload lanes, in CI                   | Actions → **Android release** → Run workflow  | `.github/workflows/android-release.yml`                             |
 
 Every command that writes to Play needs the service account (section 1.6). Without one the
@@ -332,47 +333,116 @@ file chosen), because the emulator's photo picker closed without handing the app
 
 - **`.github/workflows/checks.yml`**: every push to `main` and every pull request runs
   `pnpm typecheck`, `pnpm lint` (Biome) and the listing `--check`. No tests, on purpose.
-- **`.github/workflows/android-release.yml`**: manual (**Actions → Android release → Run
-  workflow**: choose `internal`, `beta`, `production`, `rollout`, `metadata` or `build`, plus the rollout
-  percentage) or on a tag `v*`, which runs `internal`; the tag must equal the version name in
-  `apps/client/app.json` or the job stops. It sets up Node 24, pnpm, Ruby (the gems are cached),
-  and for `internal` and `build` JDK 17 and the Android SDK; restores the keystore from
-  `ANDROID_KEYSTORE_BASE64`; writes `signing.properties` and the service account file under
-  `$RUNNER_TEMP` with owner-only permissions; runs `bundle exec fastlane android <lane>`; and
-  deletes the keys. Releases never overlap (one concurrency group).
+- **`.github/workflows/android-release.yml`**: runs when a GitHub release is **published** (section 4),
+  or by hand (**Actions → Android release → Run workflow**: `internal`, `beta`, `production`,
+  `rollout`, `metadata`, `build` or `dry-run`, plus the rollout percentage). It sets up Node 24,
+  pnpm and Ruby (the gems are cached), and for builds JDK 17 and the Android SDK; restores the
+  keystore from `ANDROID_KEYSTORE_BASE64`; writes `signing.properties` and the service account file
+  under `$RUNNER_TEMP` with owner-only permissions; runs `bundle exec fastlane android <lane>`; and
+  deletes the keys. Releases never overlap (one concurrency group). Nothing is attached to the
+  GitHub release: no APKs are published, and the AAB is signed with the upload key.
+
+**What a published release does.** A **pre-release** goes to Internal testing (`internal`), a
+**release** to Closed testing (`alpha`), both as a **draft**: nothing reaches anyone until the draft
+is rolled out in Console. Before building, `preflight`
+(`packages/play-release/src/preflight.ts`) stops the job when
+
+- the tag is not `v<version in apps/client/app.json>`,
+- `versionCode` is not higher than every code Play has (read from an edit that is thrown away), or
+- the `ar` or `en-US` notes are missing or longer than 500 characters.
+
+The job summary shows those checks and the notes, then every Play track after the upload.
+
+A pushed tag alone does not release anything to Play. Publishing a release creates its tag, so a
+tag trigger would build the same version code twice and the second upload would fail.
+
+**Why the draft is not uploaded with `fastlane supply`.** A track update states the whole track,
+and supply sends only the new release. The `draft` lane uploads with
+`release.ts upload <track> <aab>` instead, which keeps what is already released on the track
+and replaces only an older draft. Play takes a draft straight onto the closed track; it does not
+have to pass through Internal testing first.
 
 ---
 
 ## 4. A typical release
 
+Bump, write the notes, commit, publish a GitHub release, roll out the draft.
+
 ```sh
-# 1. bump and commit
-bundle exec fastlane bump                 # code + 1 (bump name:0.2.0 for a new name)
-git add apps/client/app.json && git commit -m "Version 0.1.1 (4)" && git push
+# 1. bump the version name and code
+bundle exec fastlane bump name:0.1.1
 
-# 2. Internal testing: build and upload, with the release notes from listing.md
-bundle exec fastlane internal             # or: git tag v0.1.1 && git push --tags   (CI does it)
+# 2. write the notes (ar and en) in the "Release notes" blocks of docs/store/listing.md, then
+pnpm --filter @littleloop/play-release run listing
 
-# 3. install it from Play on a phone, check the unlock, then:
-bundle exec fastlane beta                 # Internal -> Closed testing
+# 3. commit and push
+git add apps/client/app.json docs/store/listing.md fastlane/metadata
+git commit -m "Version 0.1.1" && git push origin main
 
-# 4. when you are ready for production (LittleLoop's 2022 account needs no 12-tester wait):
+# 4. publish the GitHub release (it creates the tag on that commit)
+gh release create v0.1.1 --target "$(git rev-parse HEAD)" --title v0.1.1 --notes "What changed."
+#    add --prerelease to send it to Internal testing instead of Closed testing
+
+# 5. watch the build; its summary shows the draft and its notes
+gh run watch "$(gh run list --workflow android-release.yml --event release --limit 1 --json databaseId -q '.[0].databaseId')"
+```
+
+6. In Play Console open **Test and release → Testing → Closed testing** (or **Internal testing**)
+   **→ Releases**, edit the draft, check it and roll it out.
+
+From a pre-release, once its draft is rolled out and tried on a phone, `bundle exec fastlane beta`
+moves the same build to Closed testing. Do not publish a second GitHub release for the same
+version code. Then, when you are ready for production (LittleLoop's 2022 account needs no
+12-tester wait):
+
+```sh
 bundle exec fastlane production rollout:10     # 10 % of users
 bundle exec fastlane rollout rollout:50        # later: 50 %
 bundle exec fastlane rollout rollout:100       # everyone
 ```
 
-**Every release has release notes, in Arabic and English.** Before step 2, add the new
-version's notes to the "Release notes" blocks in [store/listing.md](store/listing.md) and run
-`pnpm --filter @littleloop/play-release run listing` (it writes `changelogs/default.txt`; a
-`changelogs/<versionCode>.txt` overrides it for one version). `internal` uploads them, and `beta`
-and `production` put them on the promoted release. To check or fix the notes on any track:
+**Rehearse a release** without building or uploading (run it from `main` after step 3):
+
+```sh
+gh workflow run android-release.yml -f lane=dry-run -f tag=v0.1.1 -f prerelease=false
+```
+
+**Publishing a release also publishes the self-hosting images** (`.github/workflows/images.yml`
+runs on the `v*` tag), tagged with the version and `latest`, pre-releases included.
+
+**If the run fails.** Before the upload, a passing failure (network, runner) is fixed with
+**Re-run failed jobs**. If the commit itself is wrong, delete the release and its tag
+(`gh release delete v0.1.1 --cleanup-tag`), fix, push, and publish again. Once the upload has
+gone through, that version code is used up, even if you discard the draft: bump before releasing
+again.
+
+**Every release has release notes, in Arabic and English.** They come from
+`changelogs/<versionCode>.txt` where that file exists, else `changelogs/default.txt`, which
+`listing` writes from [store/listing.md](store/listing.md). A GitHub release body can replace them
+for that one upload with both of these sections (500 characters each; one alone is an error):
+
+```md
+## en
+
+What changed, in English.
+
+## ar
+
+اللي اتغيّر، بالمصري.
+```
+
+`beta`, `production` and `release.ts notes` put the **repo's** notes on a track, so keep the
+repo's notes right too. To check or fix the notes on any track:
 
 ```sh
 pnpm --filter @littleloop/play-release run release                         # tracks, releases, notes
 pnpm --filter @littleloop/play-release run release -- notes alpha --apply  # re-apply the repo's notes
 pnpm --filter @littleloop/play-release run release -- promote internal alpha --apply
 ```
+
+Without GitHub, `bundle exec fastlane draft track:alpha` (or `track:internal`) builds and uploads
+the same draft from your machine, and `bundle exec fastlane internal` releases straight to
+Internal testing testers.
 
 Changed the listing text or screenshots? Edit [store/listing.md](store/listing.md), run
 `pnpm --filter @littleloop/play-release run listing`, commit, then `bundle exec fastlane metadata`.
@@ -392,6 +462,8 @@ rollout**): the staged release can be halted there; nothing here un-publishes.
 | "Package not found" / "Application not found"                 | the app was not created (1.3), or the first AAB was never uploaded (1.9)                          |
 | "Only releases with status draft may be created on draft app" | the app has never been published: use `internal status:draft`, or do the first release in Console |
 | "Version code N has already been used"                        | run `fastlane bump` and build again                                                               |
+| "versionCode N is not higher than M"                          | the same, caught before the build: bump, commit, publish the release again                        |
+| "Tag … does not match version …"                              | the release's tag must be `v<version in app.json>` of the commit it points at                     |
 | "You need to provide a rollout value…"                        | `production` and `rollout` need `rollout:<percent>`                                               |
 | "Track 'alpha' doesn't have any releases"                     | run `internal` first, or set `PLAY_CLOSED_TRACK` to your closed track's name                      |
 | `iap`: product not creatable                                  | no build with the Billing permission is uploaded yet                                              |
@@ -407,3 +479,8 @@ workflows; typecheck and Biome.
 Only provable once the account, the app and the service account exist: any real upload, a
 promotion, the staged rollout, `metadata` being accepted, the product and its regional prices,
 the Data safety upload, the release workflow in GitHub, and the first-upload behaviour in 1.9.
+
+The release path (2026-12-09) was checked as far as it can be without using up a version code:
+`preflight` against the live account, passing and failing; a draft on `alpha` validated in an edit
+that was thrown away; and the AAB upload call into another such edit. The first published release
+is the first committed draft: check in Console that the release already on the track is still there.
