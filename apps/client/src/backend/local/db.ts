@@ -1,0 +1,126 @@
+/**
+ * The on-device library: one SQLite file in the app's private storage, shaped
+ * like the server's per-household library so both answer with the same
+ * `@littleloop/shared` types. One household and its albums and videos per
+ * install; the child table can hold more than one profile, ready for later.
+ *
+ * The schema version is SQLite's own `user_version`: each entry of `migrations`
+ * runs once, in order, inside a transaction.
+ */
+import { openDatabaseSync, type SQLiteDatabase } from "expo-sqlite";
+
+const migrations: ReadonlyArray<string> = [
+  `
+  create table household (
+    id text not null primary key,
+    name text not null,
+    created_at integer not null,
+    -- Set once the optional child profile step was answered, saved or skipped.
+    child_setup_at integer,
+    -- "Motion & celebrations", as JSON. Null means the defaults.
+    motion text
+  );
+
+  create table child (
+    id text not null primary key,
+    household_id text not null,
+    display_name text,
+    avatar text not null,
+    created_at integer not null,
+    updated_at integer not null
+  );
+
+  create table album (
+    id text not null primary key,
+    artwork text not null,
+    label_ar text,
+    label_en text,
+    position integer not null,
+    created_at integer not null
+  );
+
+  -- Metadata only: the file is videos/<id>.<ext> and the pictures are
+  -- thumbnails/<id>.<thumbnail_version>.jpg, all in the app's private storage.
+  create table video (
+    id text not null primary key,
+    file_name text not null,
+    file_ext text not null,
+    title text not null,
+    description text,
+    title_ar text,
+    title_en text,
+    description_ar text,
+    description_en text,
+    content_language text not null,
+    status text not null,
+    failure text,
+    source_bytes integer not null,
+    stored_bytes integer not null,
+    -- Changes whenever the shown picture does, so no loader keeps an old one.
+    thumbnail_version integer not null default 1,
+    -- 0 while the picture is the one taken from the video.
+    custom_thumbnail_bytes integer not null default 0,
+    duration_ms integer,
+    width integer,
+    height integer,
+    created_at integer not null,
+    updated_at integer not null,
+    published_at integer
+  );
+
+  create table album_video (
+    album_id text not null,
+    video_id text not null,
+    position integer not null,
+    primary key (album_id, video_id)
+  );
+  create index album_video_by_video on album_video (video_id);
+
+  -- Small things this install remembers: the language, when it began.
+  create table setting (
+    key text not null primary key,
+    value text not null
+  );
+
+  -- The first learning collections, as the server gives every household.
+  insert into album (id, artwork, label_ar, label_en, position, created_at) values
+    ('animals', 'animals', 'الحيوانات', 'Animals', 1, cast(strftime('%s', 'now') as integer) * 1000),
+    ('numbers', 'numbers', 'الأرقام', 'Numbers', 2, cast(strftime('%s', 'now') as integer) * 1000),
+    ('songs', 'songs', 'أغاني تعليمية', 'Learning Songs', 3, cast(strftime('%s', 'now') as integer) * 1000);
+  `,
+];
+
+const open = (): SQLiteDatabase => {
+  const db = openDatabaseSync("littleloop.db");
+  db.execSync("pragma journal_mode = wal");
+  const row = db.getFirstSync<{ user_version: number }>("pragma user_version");
+  for (let version = row?.user_version ?? 0; version < migrations.length; version += 1) {
+    const sql = migrations[version] ?? "";
+    db.withTransactionSync(() => {
+      db.execSync(sql);
+      db.execSync(`pragma user_version = ${version + 1}`);
+    });
+  }
+  return db;
+};
+
+let opened: SQLiteDatabase | null = null;
+
+/** Opened on first use, and migrated before anything reads it. */
+export const database = () => {
+  opened ??= open();
+  return opened;
+};
+
+export const setting = {
+  get: (key: string) =>
+    database().getFirstSync<{ value: string }>("select value from setting where key = ?", key)
+      ?.value ?? null,
+  set: (key: string, value: string) => {
+    database().runSync(
+      "insert into setting (key, value) values (?, ?) on conflict (key) do update set value = excluded.value",
+      key,
+      value,
+    );
+  },
+};

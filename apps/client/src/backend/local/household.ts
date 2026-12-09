@@ -1,0 +1,157 @@
+/**
+ * Who uses the device: the household, its child profile, the language and the
+ * motion switches. There is no account. The device's owner is the one grown-up,
+ * kept behind the PIN, and the household exists from the first setup step.
+ */
+import type { ChildProfile, Household, Member } from "@littleloop/shared";
+import type { Locale } from "@littleloop/shared/locale";
+import { locales } from "@littleloop/shared/locale";
+import { defaultMotion, type MotionSettings } from "@littleloop/shared/sprites";
+import { randomUUID } from "expo-crypto";
+import { ApiError } from "../errors.ts";
+import type { HouseholdApi, SessionApi, SettingsApi } from "../types.ts";
+import { database, setting } from "./db.ts";
+import { libraryOverview } from "./library.ts";
+
+/** The one grown-up of a device with no accounts. Their PIN is kept under this name. */
+export const localOwner = "local";
+
+interface HouseholdRow {
+  readonly id: string;
+  readonly child_setup_at: number | null;
+  readonly motion: string | null;
+}
+
+const householdRow = () =>
+  database().getFirstSync<HouseholdRow>("select id, child_setup_at, motion from household limit 1");
+
+/** The first profile: the interface has one child today, and the table has room for more. */
+const firstChild = (householdId: string) =>
+  database().getFirstSync<{
+    id: string;
+    display_name: string | null;
+    avatar: ChildProfile["avatar"];
+  }>(
+    "select id, display_name, avatar from child where household_id = ? order by created_at limit 1",
+    householdId,
+  );
+
+const toHousehold = (row: HouseholdRow): Household => {
+  const child = firstChild(row.id);
+  return {
+    id: row.id,
+    childSetupDone: row.child_setup_at !== null,
+    child: child ? { name: child.display_name, avatar: child.avatar } : null,
+  };
+};
+
+const mustHaveHousehold = (id: string) => {
+  const row = householdRow();
+  if (!row || row.id !== id) throw new ApiError(404);
+  return row;
+};
+
+export const household: HouseholdApi = {
+  create: async () => {
+    const existing = householdRow();
+    if (existing) return toHousehold(existing);
+    const id = randomUUID();
+    database().runSync(
+      "insert into household (id, name, created_at) values (?, '', ?)",
+      id,
+      Date.now(),
+    );
+    return toHousehold(mustHaveHousehold(id));
+  },
+  get: async (id) => toHousehold(mustHaveHousehold(id)),
+  saveChild: async (id, profile) => {
+    mustHaveHousehold(id);
+    const db = database();
+    const now = Date.now();
+    db.withTransactionSync(() => {
+      // Skipping never removes a profile that is already there.
+      if (profile) {
+        const child = firstChild(id);
+        if (child) {
+          db.runSync(
+            "update child set display_name = ?, avatar = ?, updated_at = ? where id = ?",
+            profile.name || null,
+            profile.avatar,
+            now,
+            child.id,
+          );
+        } else {
+          db.runSync(
+            `insert into child (id, household_id, display_name, avatar, created_at, updated_at)
+             values (?, ?, ?, ?, ?, ?)`,
+            randomUUID(),
+            id,
+            profile.name || null,
+            profile.avatar,
+            now,
+            now,
+          );
+        }
+      }
+      db.runSync(
+        "update household set child_setup_at = coalesce(child_setup_at, ?) where id = ?",
+        now,
+        id,
+      );
+    });
+    return toHousehold(mustHaveHousehold(id));
+  },
+  overview: async () => libraryOverview(),
+};
+
+const installedAt = () => {
+  const kept = setting.get("installed_at");
+  if (kept) return Number(kept);
+  const now = Date.now();
+  setting.set("installed_at", String(now));
+  return now;
+};
+
+const storedLocale = (): Locale | null => {
+  const value = setting.get("locale");
+  return locales.find((locale) => locale === value) ?? null;
+};
+
+const unavailable = (): never => {
+  throw new ApiError(501);
+};
+
+export const session: SessionApi = {
+  // Always "signed in": this device's owner is the household's parent. Nothing
+  // reaches a server, so the sign-in is never stale and never needs renewing.
+  me: async (): Promise<Member> => ({
+    userId: localOwner,
+    email: "",
+    name: "",
+    isServerAdmin: false,
+    householdId: householdRow()?.id ?? null,
+    signedInAt: installedAt(),
+    signInAgeSeconds: 0,
+    locale: storedLocale(),
+  }),
+  accountEmail: async () => null,
+  signInWithGoogle: async () => unavailable(),
+  finishSignIn: async () => unavailable(),
+  signOut: async () => false,
+};
+
+const motionOf = (row: HouseholdRow | null): MotionSettings => ({
+  ...defaultMotion,
+  ...(row?.motion ? (JSON.parse(row.motion) as Partial<MotionSettings>) : {}),
+});
+
+export const settings: SettingsApi = {
+  saveLocale: async (locale) => setting.set("locale", locale),
+  motion: async (id) => motionOf(mustHaveHousehold(id)),
+  saveMotion: async (id, next) => {
+    mustHaveHousehold(id);
+    database().runSync("update household set motion = ? where id = ?", JSON.stringify(next), id);
+    return motionOf(mustHaveHousehold(id));
+  },
+  childMotion: async () => motionOf(householdRow()),
+};
