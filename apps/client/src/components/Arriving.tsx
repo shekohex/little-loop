@@ -64,15 +64,28 @@ export function Uploading({
   const percent = Math.floor((sent / Math.max(video.sourceBytes, 1)) * 100);
   // All sent: the page is only waiting to hear that the server has it.
   const sending = transfer?.state === "sending" || (!transfer && percent >= 100);
+  const waiting = transfer?.state === "waiting";
   const done = bytes(sent);
   const total = bytes(video.sourceBytes);
 
   return (
     <Illustrated
       picture="video-processing"
-      title={sending ? <Trans>Uploading…</Trans> : <Trans>This upload stopped</Trans>}
-      detail={
+      title={
         sending ? (
+          <Trans>Uploading…</Trans>
+        ) : waiting ? (
+          <Trans>Waiting for your child's device</Trans>
+        ) : (
+          <Trans>This upload stopped</Trans>
+        )
+      }
+      detail={
+        waiting ? (
+          <Trans>
+            It will be sent by itself when this phone and the device are on the same Wi-Fi.
+          </Trans>
+        ) : sending ? (
           <Trans>Keep this page open until it finishes.</Trans>
         ) : transfer ? (
           <Trans>Check your connection, then continue where it left off.</Trans>

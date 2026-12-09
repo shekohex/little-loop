@@ -8,7 +8,13 @@ import Svg, { Ellipse } from "react-native-svg";
 import { useAccount } from "../account/AccountProvider.tsx";
 import { homeFor } from "../account/Guard.tsx";
 import { useBackend } from "../backend/BackendProvider.tsx";
-import { canKeepOnDevice, chooseBackendMode, keepOnDevice } from "../backend/mode";
+import {
+  canKeepOnDevice,
+  chooseBackendMode,
+  keepOnDevice,
+  leaveLanMode,
+  manageChildDevice,
+} from "../backend/mode";
 import { Button } from "../components/Button.tsx";
 import { ChildNotice } from "../components/ChildNotice.tsx";
 import { DefaultServer } from "../components/DefaultServer";
@@ -21,7 +27,7 @@ import { Txt } from "../components/Txt.tsx";
 
 /** Screen 01: an adult keeps everything on this device, or signs in to a server with Google. */
 function Welcome() {
-  const { session, capabilities } = useBackend();
+  const { session, capabilities, mode } = useBackend();
   const { t } = useLingui();
   const router = useRouter();
   const { account, refresh, signOut } = useAccount();
@@ -36,7 +42,12 @@ function Welcome() {
   const [chosen, setChosen] = useState<"device" | "server" | null>(
     email || error ? "server" : null,
   );
-  const choosing = canKeepOnDevice && chosen !== "server";
+  const choosing = canKeepOnDevice && chosen !== "server" && mode !== "lan";
+
+  const manage = async () => {
+    setBusy(true);
+    await manageChildDevice();
+  };
 
   const keep = async () => {
     setChosen("device");
@@ -104,8 +115,31 @@ function Welcome() {
         </View>
 
         <View style={styles.actions}>
-          {problem && !choosing && <Problem>{problem}</Problem>}
-          {choosing ? (
+          {problem && !choosing && mode !== "lan" && <Problem>{problem}</Problem>}
+          {mode === "lan" ? (
+            <>
+              <Txt style={styles.centred}>
+                <Trans>
+                  Pair this phone with your child's device over your home Wi-Fi to add videos and
+                  change settings from here.
+                </Trans>
+              </Txt>
+              <Button
+                label={<Trans>Pair with my child's device</Trans>}
+                icon={(color) => <Icon name="tablet" color={color} />}
+                onPress={() => router.push("/lan-pair")}
+              />
+              <Button
+                look="quiet"
+                label={<Trans>Back</Trans>}
+                disabled={busy}
+                onPress={() => {
+                  setBusy(true);
+                  void leaveLanMode();
+                }}
+              />
+            </>
+          ) : choosing ? (
             <>
               <Button
                 label={<Trans>Keep everything on this device</Trans>}
@@ -118,6 +152,13 @@ function Welcome() {
                   Recommended. No account and no internet needed: your videos stay on this device.
                 </Trans>
               </Txt>
+              <Button
+                look="outline"
+                label={<Trans>Manage my child's device</Trans>}
+                icon={(color) => <Icon name="tablet" color={color} />}
+                disabled={busy}
+                onPress={manage}
+              />
               <Button
                 look="outline"
                 label={<Trans>Connect to my own server</Trans>}
@@ -143,7 +184,7 @@ function Welcome() {
               onPress={signIn}
             />
           )}
-          {canKeepOnDevice && !choosing && !email && !busy && (
+          {canKeepOnDevice && mode !== "lan" && !choosing && !email && !busy && (
             <Button
               look="quiet"
               label={<Trans>Back</Trans>}
@@ -153,7 +194,7 @@ function Welcome() {
               }}
             />
           )}
-          {!email && capabilities.linkPairing && (
+          {!email && mode !== "lan" && capabilities.linkPairing && (
             <Button
               look="quiet"
               label={<Trans>This is a child's device</Trans>}

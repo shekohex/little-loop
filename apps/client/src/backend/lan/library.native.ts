@@ -311,6 +311,11 @@ export const lanLibrary: LibraryApi = {
   // Deleting for good needs the device's answer: no queueing, no guess.
   deleteVideo: async (_h, videoId, permanent) => {
     const id = requireDevice();
+    // Still on its way: nothing exists on the device to delete, only the send to drop.
+    if (transferQueue.snapshot().has(videoId)) {
+      await transferQueue.cancel(videoId);
+      return;
+    }
     const reply = await send(id, {
       method: "DELETE",
       path: `/v1/videos/${encode(videoId)}${permanent ? "?confirm=permanent" : ""}`,

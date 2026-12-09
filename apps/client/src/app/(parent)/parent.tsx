@@ -11,6 +11,7 @@ import { Avatar, useAvatarName } from "../../components/Avatar.tsx";
 import { Button } from "../../components/Button.tsx";
 import { Icon, type IconName } from "../../components/Icon.tsx";
 import { Illustrated } from "../../components/Illustrated.tsx";
+import { LanSyncNote } from "../../components/LanSyncNote.tsx";
 import { ParentTabs } from "../../components/ParentTabs.tsx";
 import { Screen } from "../../components/Screen.tsx";
 import { Loading, Unreachable } from "../../components/Status.tsx";
@@ -77,6 +78,8 @@ export default function ParentHome() {
             LittleLoop
           </Text>
         </View>
+
+        <LanSyncNote />
 
         {videos === 0 ? (
           <Illustrated
@@ -169,13 +172,15 @@ export default function ParentHome() {
           icon={(color) => <Icon name="folderOpen" color={color} />}
           onPress={() => router.push("/create-album")}
         />
-        <Button
-          look="mint"
-          label={<Trans>Enter child mode</Trans>}
-          icon={(color) => <Icon name="play" color={color} />}
-          // Child mode locks parent controls as it opens.
-          onPress={() => router.replace("/albums")}
-        />
+        {backend.capabilities.childMode && (
+          <Button
+            look="mint"
+            label={<Trans>Enter child mode</Trans>}
+            icon={(color) => <Icon name="play" color={color} />}
+            // Child mode locks parent controls as it opens.
+            onPress={() => router.replace("/albums")}
+          />
+        )}
 
         {child && (
           <View style={styles.child}>

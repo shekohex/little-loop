@@ -33,6 +33,7 @@ export function DeleteVideo({
 }) {
   const backend = useBackend();
   const onDevice = backend.capabilities.deviceLibrary;
+  const remote = backend.capabilities.lanRemote;
   const { locale } = useLocale();
   const [affected, setAffected] = useState<Albums | null>(null);
   const [busy, setBusy] = useState(false);
@@ -70,6 +71,10 @@ export function DeleteVideo({
     <Problem>
       {onDevice ? (
         <Trans>We couldn't delete it. Try again.</Trans>
+      ) : remote ? (
+        <Trans>
+          We couldn't reach your child's device. Check that you're on the same Wi-Fi and try again.
+        </Trans>
       ) : (
         <Trans>We couldn't reach the server. Check your connection and try again.</Trans>
       )}
@@ -94,7 +99,13 @@ export function DeleteVideo({
   return (
     <View style={styles.danger}>
       <Txt weight="heading">
-        {onDevice ? <Trans>Delete from this device</Trans> : <Trans>Delete from the server</Trans>}
+        {onDevice ? (
+          <Trans>Delete from this device</Trans>
+        ) : remote ? (
+          <Trans>Delete from your child's device</Trans>
+        ) : (
+          <Trans>Delete from the server</Trans>
+        )}
       </Txt>
       <Txt size="supporting">
         <Trans>
@@ -106,7 +117,13 @@ export function DeleteVideo({
       <Button
         look="outline"
         label={
-          onDevice ? <Trans>Delete from this device…</Trans> : <Trans>Delete from server…</Trans>
+          onDevice ? (
+            <Trans>Delete from this device…</Trans>
+          ) : remote ? (
+            <Trans>Delete from your child's device…</Trans>
+          ) : (
+            <Trans>Delete from server…</Trans>
+          )
         }
         icon={(color) => <Icon name="trash" color={color} />}
         busy={busy && !affected}
@@ -120,6 +137,8 @@ export function DeleteVideo({
           <Txt>
             {onDevice ? (
               <Trans>The file is erased from this device. This can't be undone.</Trans>
+            ) : remote ? (
+              <Trans>The file is erased from your child's device. This can't be undone.</Trans>
             ) : (
               <Trans>The file is erased from your server. This can't be undone.</Trans>
             )}

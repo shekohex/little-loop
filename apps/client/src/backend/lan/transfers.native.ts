@@ -102,7 +102,7 @@ const detailsOf = (row: Row) => JSON.parse(row.details) as Details;
 export const pendingVideos = (deviceId: string): Video[] =>
   rows(deviceId)
     .filter((row) => row.state !== "done")
-    .map((row) => {
+    .map((row): Video => {
       const details = detailsOf(row);
       return {
         id: row.id,
@@ -111,8 +111,8 @@ export const pendingVideos = (deviceId: string): Video[] =>
         titles: {},
         descriptions: {},
         contentLanguage: details.contentLanguage as ContentLanguage,
-        status: "uploading",
-        failure: null,
+        status: row.state === "refused" ? "failed" : "uploading",
+        failure: row.state === "refused" ? ((row.reason ?? "internal") as Video["failure"]) : null,
         storedBytes: (inFlight.get(row.id) ?? 0) + row.sent,
         thumbnailVersion: 1,
         customThumbnail: false,
@@ -124,7 +124,7 @@ export const pendingVideos = (deviceId: string): Video[] =>
         createdAt: row.created_at,
         updatedAt: row.created_at,
         publishedAt: null,
-      } satisfies Video;
+      };
     });
 
 const announce = async (row: Row): Promise<LanUpload> => {
