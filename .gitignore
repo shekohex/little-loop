@@ -47,3 +47,25 @@ play-service-account*.json
 *.keystore
 *.jks
 signing.properties
+
+# More secret and credential shapes (belt and braces; keep real ones outside the repo)
+*.p12
+*.pfx
+*.pem
+*.key
+*.p8
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+client_secret*.json
+*credentials*.json
+*.secret
+*.secrets
+# Backups of the Alchemy state or the signing keys, wherever they are made
+.alchemy*/
+*.alchemy-backup*
+littleloop-keys/
+*-backup/
+backups/
+*.bak
+*.tar.gz.enc
