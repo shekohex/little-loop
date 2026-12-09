@@ -64,14 +64,6 @@
           "microphonePermission": false
         }
       ],
-      [
-        "expo-camera",
-        {
-          "cameraPermission": false,
-          "microphonePermission": false,
-          "recordAudioAndroid": false
-        }
-      ],
       "./plugins/with-share-intent.js",
       "./plugins/with-release-signing.js",
       "./plugins/with-backup-rules.js"
