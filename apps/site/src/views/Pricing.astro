@@ -1,0 +1,90 @@
+---
+import { Image } from "astro:assets";
+import settings from "../assets/illustrations/settings.png";
+import StoreButtons from "../components/StoreButtons.astro";
+import { config } from "../config.ts";
+import { extra } from "../i18n/extra.ts";
+import { type Locale, ui } from "../i18n/ui.ts";
+import { pagePath } from "../i18n/utils.ts";
+import Base from "../layouts/Base.astro";
+import { breadcrumbs, pricingFaqPage, unlockProduct } from "../seo.ts";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = extra[locale].pricing;
+const jsonLd = [
+  unlockProduct(locale),
+  pricingFaqPage(locale),
+  breadcrumbs(locale, [[pagePath(locale, "pricing"), ui[locale].nav.pricing]]),
+];
+---
+<Base locale={locale} page="pricing" title={t.title} description={t.description} jsonLd={jsonLd}>
+  <article class="wrap doc doc-wide">
+    <header class="doc-header">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h1>{t.heading}</h1>
+      <p>{t.lead}</p>
+    </header>
+
+    <div class="price-card">
+      <div>
+        <h2>{t.priceLabel}</h2>
+        <p class="price"><bdi>{config.price[locale]}</bdi></p>
+        <p class="price-sub">{t.priceSub}</p>
+        <p class="note">{t.priceNote}</p>
+      </div>
+      <div class="price-art"><Image src={settings} alt="" widths={[240, 360]} sizes="12rem" format="webp" /></div>
+    </div>
+
+    <div class="table-scroll" role="region" tabindex="0" aria-label={t.tableCaption}>
+      <table class="compare">
+        <caption class="sr-only">{t.tableCaption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t.feature}</th>
+            <th scope="col">{t.free}</th>
+            <th scope="col" class="col-paid">{t.unlocked}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {t.limits.map((row) => (
+            <tr>
+              <th scope="row">{row.name}{row.note ? <small>{row.note}</small> : null}</th>
+              <td>{row.free}</td>
+              <td class="col-paid">{row.unlocked}</td>
+            </tr>
+          ))}
+          <tr class="group"><th scope="rowgroup" colspan="3">{t.alwaysTitle}</th></tr>
+          {t.always.map((name) => (
+            <tr>
+              <th scope="row">{name}</th>
+              <td><span class="tick" role="img" aria-label={t.yes}>✓</span></td>
+              <td class="col-paid"><span class="tick" role="img" aria-label={t.yes}>✓</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="not-sub">{t.notSubscription}</p>
+
+    <section class="section" aria-labelledby="pricing-faq">
+      <h2 id="pricing-faq">{t.faqTitle}</h2>
+      <div class="questions">
+        {t.faq.map((item) => (
+          <details>
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="section get-app" aria-labelledby="get-app">
+      <h2 id="get-app">{t.getTitle}</h2>
+      <p>{t.getText}</p>
+      <StoreButtons locale={locale} />
+    </section>
+  </article>
+</Base>
