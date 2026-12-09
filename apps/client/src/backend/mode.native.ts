@@ -1,6 +1,7 @@
 /** Android: the mode is kept in the keystore, next to the server address. */
 import { reloadAppAsync } from "expo";
 import * as SecureStore from "expo-secure-store";
+import { entitlement } from "../entitlement/entitlement.ts";
 import { type BackendMode, backendModes } from "./types.ts";
 
 const key = "littleloop.backend-mode";
@@ -34,6 +35,8 @@ export const hasChosenMode = (): boolean => {
 
 /** Takes effect when the app starts again. `self-hosted` is stored too, as an answer. */
 export const chooseBackendMode = async (mode: BackendMode) => {
+  // A server household's unlock is read again when the app is back on that server.
+  entitlement.setHousehold(false);
   await SecureStore.setItemAsync(key, mode);
 };
 

@@ -5,6 +5,7 @@
 
 import { isStore } from "../../config/flavor.ts";
 import { deviceViewing } from "../../viewing/allowance.ts";
+import { ApiError } from "../errors.ts";
 import type {
   AdminApi,
   Backend,
@@ -50,14 +51,20 @@ const household: HouseholdApi = {
   get: api.household,
   saveChild: api.saveChild,
   overview: api.overview,
-  // The server's contract has one child per household (`Household.child`).
+  // A grown-up reads the list with their session. A child's device has none, and asks
+  // with its own credential, so a 401 here means "ask as a child's device".
   children: async (id) => {
-    const { child } = await api.household(id);
-    return child ? [{ id: "child", name: child.name, avatar: child.avatar }] : [];
+    try {
+      return await api.children(id);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) return api.childChildren();
+      throw error;
+    }
   },
-  addChild: todo<HouseholdApi["addChild"]>("self-hosted", "household.addChild"),
-  updateChild: todo<HouseholdApi["updateChild"]>("self-hosted", "household.updateChild"),
-  removeChild: todo<HouseholdApi["removeChild"]>("self-hosted", "household.removeChild"),
+  addChild: api.addChild,
+  updateChild: api.updateChild,
+  removeChild: api.removeChild,
+  unlock: { read: api.entitlement, save: api.saveEntitlement },
 };
 
 const library: LibraryApi = {
@@ -86,10 +93,9 @@ const library: LibraryApi = {
   },
   queue: null,
   addFromDevice: todo<LibraryApi["addFromDevice"]>("self-hosted", "library.addFromDevice"),
-  childFeed: () => api.childFeed(),
-  // Albums are for every child: the server has one.
-  albumAudience: async () => ({}),
-  setAlbumAudience: todo<LibraryApi["setAlbumAudience"]>("self-hosted", "library.setAlbumAudience"),
+  childFeed: api.childFeed,
+  albumAudience: api.audience,
+  setAlbumAudience: api.saveAudience,
 };
 
 const media: MediaApi = {
@@ -147,7 +153,7 @@ export const createRemoteBackend = (): Backend => ({
     lanHost: false,
     childMode: true,
     queuedUploads: false,
-    multiChild: false,
+    multiChild: true,
   },
   session,
   household,

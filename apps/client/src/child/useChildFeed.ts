@@ -38,7 +38,11 @@ export const useChildFeed = () => {
       if (signedInAt !== null) await backend.devices.ensureOwn({ householdId, signedInAt });
       const next = await backend.library.childFeed(childId);
       keepFeed(keptAs, next);
-      downloads.reconcile(householdId, next);
+      // A child's feed holds only what their albums allow, so what may stay on the
+      // device is judged against the whole household's (Android keeps copies).
+      const everything =
+        childId && downloads.supported ? await backend.library.childFeed(null) : next;
+      downloads.reconcile(householdId, next, childId ? { childId, everything } : undefined);
       setFeed(next);
       setFailed(false);
     } catch (error) {
@@ -67,7 +71,7 @@ export const useChildFeed = () => {
     }
   }, [online, foreground, refresh]);
 
-  const saved = !online || failed ? downloads.offlineFeed(householdId) : null;
+  const saved = !online || failed ? downloads.offlineFeed(householdId, childId) : null;
   return {
     feed: saved ?? feed,
     /** Only downloaded videos are being offered. */

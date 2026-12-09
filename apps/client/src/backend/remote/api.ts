@@ -1,14 +1,17 @@
 // Types only: the schemas and the HTTP API runtime stay out of the bundle.
 import type {
+  AlbumAudience,
   AlbumDetail,
   AlbumInput,
   AlbumSummary,
+  Child,
   ChildFeed,
   ChildProfile,
   ContentLanguage,
   Device,
   DeviceSession,
   Household,
+  HouseholdEntitlement,
   IssuedDevice,
   Member,
   NewDevice,
@@ -43,6 +46,20 @@ export const api = {
   household: async (id: string) => read<Household>(await request(household(id), soon())),
   saveChild: async (id: string, profile: ChildProfile | null) =>
     read<Household>(await send("PUT", `${household(id)}/child`, { profile })),
+  children: async (h: string) => read<Child[]>(await request(`${household(h)}/children`, soon())),
+  /** What a child's device asks, with its own credential. */
+  childChildren: async () => read<Child[]>(await request("/api/child/children", soon())),
+  addChild: async (h: string, profile: ChildProfile) =>
+    read<Child>(await send("POST", `${household(h)}/children`, profile)),
+  updateChild: async (h: string, id: string, profile: ChildProfile) =>
+    read<Child>(await send("PUT", `${household(h)}/children/${encodeURIComponent(id)}`, profile)),
+  removeChild: async (h: string, id: string) => {
+    await accept(await send("DELETE", `${household(h)}/children/${encodeURIComponent(id)}`));
+  },
+  entitlement: async (h: string) =>
+    read<HouseholdEntitlement>(await request(`${household(h)}/entitlement`, soon())),
+  saveEntitlement: async (h: string, unlocked: boolean) =>
+    read<HouseholdEntitlement>(await send("PUT", `${household(h)}/entitlement`, { unlocked })),
   overview: async (h: string) => read<Overview>(await request(`${household(h)}/overview`)),
 
   videos: async (h: string) => read<Video[]>(await request(`${household(h)}/videos`)),
@@ -97,6 +114,10 @@ export const api = {
   },
   reorderAlbum: async (h: string, key: string, videoIds: ReadonlyArray<string>) =>
     read<AlbumDetail>(await send("PUT", `${album(h, key)}/order`, { videoIds })),
+  audience: async (h: string) => read<AlbumAudience>(await request(`${household(h)}/audience`)),
+  saveAudience: async (h: string, key: string, childIds: ReadonlyArray<string>) => {
+    await accept(await send("PUT", `${album(h, key)}/audience`, { childIds }));
+  },
   removeFromAlbum: async (h: string, key: string, videoId: string) =>
     read<AlbumDetail>(
       await send("DELETE", `${album(h, key)}/videos/${encodeURIComponent(videoId)}`),
@@ -115,7 +136,13 @@ export const api = {
     return response.ok ? ((await response.json()) as SpriteManifest) : null;
   },
 
-  childFeed: async () => read<ChildFeed>(await request("/api/child/feed", soon())),
+  childFeed: async (childId?: string | null) =>
+    read<ChildFeed>(
+      await request(
+        `/api/child/feed${childId ? `?child=${encodeURIComponent(childId)}` : ""}`,
+        soon(),
+      ),
+    ),
 
   /** What this device's credential says, or `null` if it opens nothing. */
   deviceSession: async () => {

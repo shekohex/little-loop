@@ -25,6 +25,8 @@ interface Kept {
 interface Index {
   readonly householdId: string | null;
   readonly feed: ChildFeed | null;
+  /** Each child's own feed, when the household has several (the one above is everything). */
+  readonly feeds?: Readonly<Record<string, ChildFeed>>;
   readonly videos: Readonly<Record<string, Kept>>;
 }
 
@@ -86,7 +88,11 @@ const snapshot = (): DownloadState => ({
   failed: new Set(failed),
 });
 let current = snapshot();
-let offline: { readonly householdId: string; readonly feed: ChildFeed | null } | null = null;
+let offline: {
+  readonly householdId: string;
+  readonly childId: string | null;
+  readonly feed: ChildFeed | null;
+} | null = null;
 
 const changed = () => {
   current = snapshot();
@@ -224,12 +230,19 @@ export const downloads: Downloads = {
     changed();
   },
   removeAll,
-  reconcile: (householdId, feed) => {
+  reconcile: (householdId, feed, child) => {
     if (index.householdId !== null && index.householdId !== householdId) removeAll();
-    const allowed = new Map(feed.allVideos.map((video) => [video.id, video]));
+    // What may stay is what the household still offers to anyone.
+    const whole = child?.everything ?? feed;
+    const allowed = new Map(whole.allVideos.map((video) => [video.id, video]));
     const gone = [...Object.keys(index.videos), ...waiting].filter((id) => !allowed.has(id));
     forget(gone);
-    save({ ...index, householdId, feed });
+    save({
+      ...index,
+      householdId,
+      feed: whole,
+      feeds: child ? { ...index.feeds, [child.childId]: feed } : index.feeds,
+    });
     changed();
     // Pictures the parent changed since they were downloaded.
     for (const [id, kept] of Object.entries(index.videos)) {
@@ -244,10 +257,12 @@ export const downloads: Downloads = {
       });
     }
   },
-  offlineFeed: (householdId) => {
-    if (offline?.householdId !== householdId) {
-      const feed = index.householdId === householdId && index.feed ? onDevice(index.feed) : null;
-      offline = { householdId, feed };
+  offlineFeed: (householdId, childId = null) => {
+    if (offline?.householdId !== householdId || offline.childId !== childId) {
+      // A child with no feed of their own kept sees what they last saw: nothing.
+      const kept = childId ? index.feeds?.[childId] : index.feed;
+      const feed = index.householdId === householdId && kept ? onDevice(kept) : null;
+      offline = { householdId, childId, feed };
     }
     return offline.feed;
   },
