@@ -52,7 +52,11 @@ function AddChild() {
         <>
           {failed && (
             <Problem>
-              <Trans>We couldn't reach the server. Check your connection and try again.</Trans>
+              {backend.capabilities.accounts ? (
+                <Trans>We couldn't reach the server. Check your connection and try again.</Trans>
+              ) : (
+                <Trans>We couldn't save that. Try again.</Trans>
+              )}
             </Problem>
           )}
           <Button
