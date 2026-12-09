@@ -16,18 +16,30 @@ ARG WORKERD_VERSION=1.20261202.1
 
 FROM docker.io/cloudflare/workerd:${WORKERD_VERSION} AS workerd
 
+# What `pnpm install` reads, and nothing else, so that a change to the app's source reuses
+# the installed dependencies. The root postinstall is left out here (it compiles the
+# message catalogs, from sources this stage does not copy) and run by the build below.
+FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS manifests
+WORKDIR /repo
+COPY . .
+RUN mkdir /manifests \
+    && cp -r --parents package.json pnpm-lock.yaml pnpm-workspace.yaml patches \
+         apps/*/package.json packages/*/package.json /manifests \
+    && cd /manifests && npm pkg delete scripts.postinstall
+
 # The build runs on the builder's own architecture: JavaScript is the same everywhere,
 # so one build serves both architectures of the image.
 FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS build
 ENV CI=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 EXPO_NO_TELEMETRY=1 DO_NOT_TRACK=1
 WORKDIR /repo
 RUN corepack enable
-COPY . .
+COPY --from=manifests /manifests ./
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile \
       --filter @littleloop/server... --filter @littleloop/client...
+COPY . .
 # The web app: parents' installable app and the server dashboard, on the server's origin.
-RUN pnpm --filter @littleloop/client run build
+RUN pnpm run codegen && pnpm --filter @littleloop/client run build
 # "selfhost" is a production build. "dev" adds a fake sign-in that needs no Google account:
 # only for trying an image on your own machine, never to be published.
 ARG BUNDLE_STAGE=selfhost
