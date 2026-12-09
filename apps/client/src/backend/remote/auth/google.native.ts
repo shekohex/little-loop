@@ -2,14 +2,20 @@
  * Android signs in with Google through Credential Manager: the phone shows its
  * own account sheet, and the server trades the ID token for a session.
  *
+ * Google gives a token only to an app whose signing key is registered in the
+ * project of the client asked for. A build with a client of its own
+ * (`config/google.ts`) asks with that one, which the server has to accept;
+ * otherwise it asks with the server's.
+ *
  * Where the phone cannot do that (no Play services, or an error from Credential
  * Manager), sign-in happens in the browser and comes back through the App Link
  * `/app/auth` with a one-time code. The code is only worth a session together
- * with a secret made here. A build the server's Google project does not know may
+ * with a secret made here. A build the client's Google project does not know may
  * be reported as a closed sheet instead, which does nothing.
  *
  * Both ways end on `/app/auth`, which reloads the account and goes back.
  */
+import { boundNoncePrefix, boundNonceText } from "@littleloop/shared/google";
 import * as Crypto from "expo-crypto";
 import { router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
@@ -20,6 +26,7 @@ import {
   isNoSavedCredentialFoundResponse,
   isSuccessResponse,
 } from "react-native-nitro-google-signin";
+import { googleAppClientId } from "../../../config/google.ts";
 import { checkServer } from "../check.ts";
 import { authClient } from "./client.native";
 import { serverOrigin } from "./origin.native";
@@ -37,17 +44,41 @@ const refusal = (error: { code?: string; message?: string }) =>
     ? "account_not_approved"
     : "sign_in_failed";
 
-/** `null` when this phone cannot do it, so the browser should. */
-const onDevice = async () => {
+/**
+ * Ties the token to the address this app is talking to. A server could hand out
+ * another server's challenge, but the nonce made here would still name its own.
+ */
+const boundNonce = async (challenge: string) =>
+  boundNoncePrefix +
+  (await Crypto.digestStringAsync(
+    Crypto.CryptoDigestAlgorithm.SHA256,
+    boundNonceText(serverOrigin, challenge),
+  ));
+
+/**
+ * `null` when this phone cannot do it, so the browser should. `bind` is false
+ * for a server that would not understand a bound nonce.
+ */
+const onDevice = async (bind: boolean) => {
   try {
     const issued = await authClient.$fetch<{ nonce: string; clientId: string }>(
       "/app/google/nonce",
       { method: "POST" },
     );
     if (!issued.data) return null;
-    const { nonce, clientId } = issued.data;
+    const { nonce: challenge, clientId } = issued.data;
+    // Passed on as it is to an older server, so it must not pass for a bound one.
+    if (!/^[0-9a-f]{64}$/.test(challenge)) return null;
+    const webClientId = googleAppClientId || clientId;
+    if (__DEV__) {
+      const whose = googleAppClientId ? "the app's" : "the server's";
+      console.log(`Google sign-in asks with ${whose} client: ${webClientId}, bound: ${bind}`);
+    }
     await GoogleOneTapSignIn.checkPlayServices(false);
-    GoogleOneTapSignIn.configure({ webClientId: clientId, nonce });
+    GoogleOneTapSignIn.configure({
+      webClientId,
+      nonce: bind ? await boundNonce(challenge) : challenge,
+    });
     let response = await GoogleOneTapSignIn.createAccount();
     // No account to offer: Google's button flow can add one.
     if (isNoSavedCredentialFoundResponse(response)) {
@@ -55,7 +86,8 @@ const onDevice = async () => {
     }
     if (isCancelledResponse(response)) return "cancelled" as const;
     if (!isSuccessResponse(response) || !response.data.idToken) return null;
-    return { token: response.data.idToken, nonce };
+    // The server is sent its challenge back; the nonce is in the token.
+    return { token: response.data.idToken, nonce: challenge };
   } catch (error) {
     if (__DEV__)
       console.warn("Google sign-in on the device failed", (error as { code?: string }).code);
@@ -81,8 +113,14 @@ const inBrowser = async (returnTo: string) => {
 
 export const signInWithGoogle = async (returnTo = "/") => {
   // An error from Google or a browser would say less than the app can.
-  if (!(await checkServer(serverOrigin)).ok) return "unreachable" as const;
-  const credential = await onDevice();
+  const server = await checkServer(serverOrigin);
+  if (!server.ok) return "unreachable" as const;
+  const { appSignIn } = server;
+  if (googleAppClientId) {
+    if (appSignIn && !appSignIn.enabled) return "app-refused" as const;
+    if (!appSignIn?.googleAudiences.includes(googleAppClientId)) return "server-outdated" as const;
+  }
+  const credential = await onDevice(appSignIn !== undefined);
   if (credential === null) {
     await inBrowser(returnTo);
   } else if (credential !== "cancelled") {

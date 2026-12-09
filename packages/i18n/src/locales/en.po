@@ -3509,6 +3509,10 @@ msgstr "This phone will manage a child's device over your home Wi-Fi. The videos
 msgid "This removes your videos, albums, children, PIN and settings from this device, and any phones paired with it. It cannot be undone. Nothing is held anywhere else for us to delete."
 msgstr "This removes your videos, albums, children, PIN and settings from this device, and any phones paired with it. It cannot be undone. Nothing is held anywhere else for us to delete."
 
+#: ../../apps/client/src/components/SignInRefused.tsx
+msgid "This server needs an update before this app can sign in with Google. Ask whoever runs it."
+msgstr "This server needs an update before this app can sign in with Google. Ask whoever runs it."
+
 #: ../../apps/client/src/importing/words.ts
 msgid "this site"
 msgstr "this site"
@@ -4035,6 +4039,10 @@ msgstr "Who is watching?"
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "Who may sign in, which household they belong to, and who is an admin."
 msgstr "Who may sign in, which household they belong to, and who is an admin."
+
+#: ../../apps/client/src/components/SignInRefused.tsx
+msgid "Whoever runs this server has turned off Google sign-in from this app."
+msgstr "Whoever runs this server has turned off Google sign-in from this app."
 
 #: ../../apps/client/src/app/(admin)/admin/index.tsx
 msgid "Work queue"

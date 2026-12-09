@@ -1,9 +1,7 @@
 /** Is there a LittleLoop server we can talk to at this address? */
+import type { ServerInfo } from "@littleloop/shared";
 import { serverApiVersion, serverName } from "@littleloop/shared/server";
-
-export type ServerCheck =
-  | { readonly ok: true; readonly origin: string }
-  | { readonly ok: false; readonly reason: "address" | "unreachable" | "other" | "incompatible" };
+import type { ServerCheck } from "../types.ts";
 
 /** The origin of what was typed. HTTPS only, except in development builds. */
 const originOf = (typed: string) => {
@@ -16,6 +14,17 @@ const originOf = (typed: string) => {
     return null;
   }
 };
+
+/** The server is not trusted to have sent the shape it should. */
+const appSignInOf = (
+  value: { enabled?: unknown; googleAudiences?: unknown } | undefined,
+): ServerInfo["appSignIn"] =>
+  typeof value?.enabled === "boolean" && Array.isArray(value.googleAudiences)
+    ? {
+        enabled: value.enabled,
+        googleAudiences: value.googleAudiences.filter((id) => typeof id === "string"),
+      }
+    : undefined;
 
 export const checkServer = async (typed: string): Promise<ServerCheck> => {
   const origin = originOf(typed);
@@ -30,10 +39,11 @@ export const checkServer = async (typed: string): Promise<ServerCheck> => {
     const info = (await response.json().catch(() => null)) as {
       name?: unknown;
       apiVersion?: unknown;
+      appSignIn?: { enabled?: unknown; googleAudiences?: unknown };
     } | null;
     if (!response.ok || info?.name !== serverName) return { ok: false, reason: "other" };
     if (info.apiVersion !== serverApiVersion) return { ok: false, reason: "incompatible" };
-    return { ok: true, origin };
+    return { ok: true, origin, appSignIn: appSignInOf(info.appSignIn) };
   } catch {
     return { ok: false, reason: "unreachable" };
   } finally {

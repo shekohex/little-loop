@@ -9,6 +9,9 @@
 # EXPO_PUBLIC_LITTLELOOP_FLAVOR, which this script sets. Prebuild runs with
 # --clean every time, so nothing generated for the other flavor is left behind.
 #
+# EXPO_PUBLIC_GOOGLE_APP_CLIENT_ID, if set, is the Google client the app signs
+# in with (src/config/google.ts).
+#
 # Signing uses ~/littleloop-keys/signing.properties (or $LITTLELOOP_SIGNING); the
 # key and its passwords are read by Gradle and never printed. Needs JDK 17 and the
 # Android SDK (JAVA_HOME, ANDROID_HOME).

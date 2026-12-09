@@ -4,12 +4,14 @@ import { StyleSheet } from "react-native";
 import { useAccount } from "../../account/AccountProvider.tsx";
 import { Guard, mayChoosePin, useMember } from "../../account/Guard.tsx";
 import { useBackend } from "../../backend/BackendProvider.tsx";
+import type { SignInRefusal } from "../../backend/types.ts";
 import { Button } from "../../components/Button.tsx";
 import { ChoosePin } from "../../components/ChoosePin.tsx";
 import { GoogleMark } from "../../components/GoogleMark.tsx";
 import { GrownUpsBadge } from "../../components/GrownUpsBadge.tsx";
 import { NeedsNewCode } from "../../components/NeedsNewCode.tsx";
 import { Page } from "../../components/Page.tsx";
+import { SignInRefused } from "../../components/SignInRefused.tsx";
 import { Txt } from "../../components/Txt.tsx";
 import { deviceOwner, pairingGraceSeconds } from "../../pin/owner.ts";
 import { freshSignInSeconds } from "../../pin/reset.ts";
@@ -22,11 +24,14 @@ function ConfirmItIsYou() {
   const { refresh, signOut } = useAccount();
   const { session } = useBackend();
   const [busy, setBusy] = useState(false);
+  const [refused, setRefused] = useState<SignInRefusal | null>(null);
 
   const confirm = async () => {
     setBusy(true);
-    await session.signInWithGoogle("/");
-    await refresh();
+    setRefused(null);
+    const result = await session.signInWithGoogle("/");
+    if (result === "started" || result === "unreachable") await refresh();
+    else setRefused(result);
     setBusy(false);
   };
 
@@ -52,6 +57,7 @@ function ConfirmItIsYou() {
       <Txt style={styles.centred}>
         <Trans>Sign in with Google again before setting a PIN on this device.</Trans>
       </Txt>
+      {refused && <SignInRefused reason={refused} />}
     </Page>
   );
 }

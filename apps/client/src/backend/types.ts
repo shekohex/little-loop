@@ -38,6 +38,7 @@ import type {
   OrphanReport,
   Overview,
   PairingCode,
+  ServerInfo,
   Upload,
   Video,
   VideoDetails,
@@ -119,7 +120,7 @@ export interface SessionApi {
   readonly me: () => Promise<Member | null>;
   /** The email of the signed-in account, even if it is not allowed in. `null` if there is none. Rejects if the backend did not answer. */
   readonly accountEmail: () => Promise<string | null>;
-  readonly signInWithGoogle: (returnTo?: string) => Promise<"started" | "unreachable">;
+  readonly signInWithGoogle: (returnTo?: string) => Promise<SignInStart>;
   /** What `/app/auth` finds: where to go, and why not signed in if so. */
   readonly finishSignIn: (
     code: string | undefined,
@@ -128,6 +129,11 @@ export interface SessionApi {
   /** False if the backend could not be told, in which case nothing changed. */
   readonly signOut: () => Promise<boolean>;
 }
+
+/** The server will not take a Google sign-in from this build of the app. */
+export type SignInRefusal = "server-outdated" | "app-refused";
+
+export type SignInStart = "started" | "unreachable" | SignInRefusal;
 
 /** A file on this device, as a picker handed it over. */
 export interface DeviceFile {
@@ -416,7 +422,12 @@ export interface SpritesApi {
 }
 
 export type ServerCheck =
-  | { readonly ok: true; readonly origin: string }
+  | {
+      readonly ok: true;
+      readonly origin: string;
+      /** Absent on a server from before the app had a Google client of its own. */
+      readonly appSignIn?: ServerInfo["appSignIn"];
+    }
   | { readonly ok: false; readonly reason: "address" | "unreachable" | "other" | "incompatible" };
 
 /** Which server this install talks to. Self-hosted only; see `capabilities.customServer`. */

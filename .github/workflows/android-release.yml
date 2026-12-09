@@ -189,6 +189,10 @@ jobs:
           ROLLOUT: ${{ inputs.rollout }}
           FIRST_RELEASE: ${{ inputs.first_release }}
           TRACK: ${{ steps.plan.outputs.track }}
+          # Optional, and public: a repository *variable*, not a secret. Empty uses the
+          # ID in packages/shared/src/google.ts (docs/release.md, "The app's Google
+          # identity").
+          EXPO_PUBLIC_GOOGLE_APP_CLIENT_ID: ${{ vars.GOOGLE_APP_CLIENT_ID }}
         run: |
           args=()
           case "$LANE" in

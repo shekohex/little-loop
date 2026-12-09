@@ -5,6 +5,7 @@ import { StyleSheet } from "react-native";
 import { useAccount } from "../account/AccountProvider.tsx";
 import { Guard, useMember } from "../account/Guard.tsx";
 import { useBackend } from "../backend/BackendProvider.tsx";
+import type { SignInRefusal } from "../backend/types.ts";
 import { Button } from "../components/Button.tsx";
 import { ChoosePin } from "../components/ChoosePin.tsx";
 import { GoogleMark } from "../components/GoogleMark.tsx";
@@ -12,6 +13,7 @@ import { GrownUpsBadge } from "../components/GrownUpsBadge.tsx";
 import { Icon } from "../components/Icon.tsx";
 import { NeedsNewCode } from "../components/NeedsNewCode.tsx";
 import { Page } from "../components/Page.tsx";
+import { SignInRefused } from "../components/SignInRefused.tsx";
 import { Loading, Problem } from "../components/Status.tsx";
 import { Txt } from "../components/Txt.tsx";
 import { deviceLockSet, proveDeviceOwner } from "../pin/deviceCredential";
@@ -114,6 +116,7 @@ function ResetAdultPin() {
   const { error } = useLocalSearchParams<{ error?: string }>();
   const [busy, setBusy] = useState(false);
   const [unreachable, setUnreachable] = useState(false);
+  const [refused, setRefused] = useState<SignInRefusal | null>(null);
   const [ready, setReady] = useResetReady(member.userId, member.signedInAt);
   const [deviceProved, setDeviceProved] = useState(false);
   // The grown-up question stays only for a phone with no screen lock.
@@ -122,14 +125,16 @@ function ResetAdultPin() {
   const reauthenticate = async () => {
     setBusy(true);
     setUnreachable(false);
+    setRefused(null);
     await requestPinReset(member);
     const result = await backend.session.signInWithGoogle("/reset-pin");
-    if (result === "unreachable") {
-      await cancelPinReset();
-      setUnreachable(true);
-    } else {
+    if (result === "started") {
       // The web page has left by now; Android carries on here.
       await refresh();
+    } else {
+      await cancelPinReset();
+      if (result === "unreachable") setUnreachable(true);
+      else setRefused(result);
     }
     setBusy(false);
   };
@@ -194,7 +199,9 @@ function ResetAdultPin() {
       <Txt weight="label" style={styles.centred}>
         {member.email}
       </Txt>
-      {unreachable ? (
+      {refused ? (
+        <SignInRefused reason={refused} />
+      ) : unreachable ? (
         <Problem>
           <Trans>We couldn't reach the server. Check your connection and try again.</Trans>
         </Problem>

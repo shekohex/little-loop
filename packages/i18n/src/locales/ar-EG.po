@@ -3509,6 +3509,10 @@ msgstr "التليفون ده هيدير جهاز طفلك على واي فاي 
 msgid "This removes your videos, albums, children, PIN and settings from this device, and any phones paired with it. It cannot be undone. Nothing is held anywhere else for us to delete."
 msgstr "ده بيمسح الفيديوهات والألبومات والأطفال والرقم السري والإعدادات من الجهاز ده ومن أي تليفونات مربوطة بيه. مش هينفع تتراجع. ومفيش حاجة محفوظة عندنا في مكان تاني عشان نمسحها."
 
+#: ../../apps/client/src/components/SignInRefused.tsx
+msgid "This server needs an update before this app can sign in with Google. Ask whoever runs it."
+msgstr "السيرفر ده محتاج تحديث قبل ما التطبيق يقدر يسجّل الدخول بـ Google. اطلب كده من اللي بيديره."
+
 #: ../../apps/client/src/importing/words.ts
 msgid "this site"
 msgstr "الموقع ده"
@@ -4035,6 +4039,10 @@ msgstr "مين بيتفرّج؟"
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "Who may sign in, which household they belong to, and who is an admin."
 msgstr "مين يقدر يدخل، وتبع أنهي عيلة، ومين مدير."
+
+#: ../../apps/client/src/components/SignInRefused.tsx
+msgid "Whoever runs this server has turned off Google sign-in from this app."
+msgstr "اللي بيدير السيرفر ده قافل تسجيل الدخول بـ Google من التطبيق ده."
 
 #: ../../apps/client/src/app/(admin)/admin/index.tsx
 msgid "Work queue"

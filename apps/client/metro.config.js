@@ -47,7 +47,8 @@ config.server.enhanceMiddleware = (middleware) => (req, res, next) => {
  * `cacheVersion` keeps one flavor's transformed files from serving the other.
  */
 const flavor = process.env.EXPO_PUBLIC_LITTLELOOP_FLAVOR === "store" ? "store" : "full";
-config.cacheVersion = `littleloop-${flavor}`;
+// Likewise the app's Google client (`src/config/google.ts`), which is inlined too.
+config.cacheVersion = `littleloop-${flavor}-${process.env.EXPO_PUBLIC_GOOGLE_APP_CLIENT_ID ?? ""}`;
 
 const flavored = new Map();
 const flavoredFile = (filePath) => {

@@ -17,6 +17,7 @@ import {
   manageChildDevice,
   switchBackendMode,
 } from "../backend/mode";
+import type { SignInRefusal } from "../backend/types.ts";
 import { Button } from "../components/Button.tsx";
 import { ChildNotice } from "../components/ChildNotice.tsx";
 import { DefaultServer } from "../components/DefaultServer";
@@ -28,6 +29,7 @@ import { LanguageToggle } from "../components/LanguageToggle.tsx";
 import { ModeCard } from "../components/ModeCard.tsx";
 import { Screen } from "../components/Screen.tsx";
 import { ServerAddressGate } from "../components/ServerAddressGate.tsx";
+import { SignInRefused } from "../components/SignInRefused.tsx";
 import { Loading, Problem } from "../components/Status.tsx";
 import { Txt } from "../components/Txt.tsx";
 import { isStore } from "../config/flavor.ts";
@@ -44,6 +46,7 @@ function Welcome() {
   const short = useWindowDimensions().height < 760;
   const [busy, setBusy] = useState(false);
   const [unreachable, setUnreachable] = useState(false);
+  const [refused, setRefused] = useState<SignInRefusal | null>(null);
   const email = account.status === "notApproved" ? account.email : null;
   // Where Google already said something, or a server was chosen (here before, or from
   // Settings), there is no choice left to make: only the way back to this screen.
@@ -83,11 +86,15 @@ function Welcome() {
   const signIn = async () => {
     setBusy(true);
     setUnreachable(false);
-    if ((await session.signInWithGoogle()) === "unreachable") {
+    setRefused(null);
+    const result = await session.signInWithGoogle();
+    if (result === "unreachable") {
       setUnreachable(true);
-    } else {
+    } else if (result === "started") {
       // The web page has left by now; Android carries on here.
       await refresh();
+    } else {
+      setRefused(result);
     }
     setBusy(false);
   };
@@ -155,7 +162,13 @@ function Welcome() {
         )}
 
         <View style={styles.actions}>
-          {problem && !choosing && mode !== "lan" && <Problem>{problem}</Problem>}
+          {!choosing &&
+            mode !== "lan" &&
+            (refused ? (
+              <SignInRefused reason={refused} />
+            ) : (
+              problem && <Problem>{problem}</Problem>
+            ))}
           {mode === "lan" ? (
             <>
               <Txt style={styles.centred}>
@@ -252,6 +265,7 @@ function Welcome() {
               onPress={() => {
                 setChosen(null);
                 setUnreachable(false);
+                setRefused(null);
               }}
             />
           )}
