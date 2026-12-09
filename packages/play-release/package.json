@@ -11,6 +11,7 @@
     "iap": "node src/iap.ts",
     "data-safety": "node src/data-safety.ts",
     "release": "node src/release.ts",
+    "preflight": "node src/preflight.ts",
     "screenshots": "node src/screenshots.ts"
   },
   "dependencies": {

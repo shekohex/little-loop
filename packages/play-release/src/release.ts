@@ -5,38 +5,22 @@
  *   node src/release.ts notes <track> [--apply]         put the repo's notes on that track's releases
  *   node src/release.ts promote <from> <to> [--draft] [--apply]
  *                                                       copy <from>'s newest release to <to>, with notes
+ *   node src/release.ts upload <track> <file.aab> [--apply]
+ *                                                       upload a build as a draft release, never live
  *
  * Tracks: internal, alpha (closed testing), beta (open testing), production.
  * Notes come from fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt, else
  * default.txt. docs/store/listing.md is their source (`pnpm run listing` writes them), so every
  * new version gets its notes there first. Without --apply nothing is sent.
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { createReadStream, existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { appConfig, metadataRoot, parseFlags, publisher, run } from "./play.ts";
+import { notesFor } from "./notes.ts";
+import { appConfig, parseFlags, publisher, repoRoot, run } from "./play.ts";
 
 const tracks = new Set(["internal", "alpha", "beta", "production"]);
-
-interface Note {
-  readonly language: string;
-  readonly text: string;
-}
-
-/** Notes for one version code, one per locale that has a changelog. */
-export const notesFor = (code: string): Note[] =>
-  readdirSync(metadataRoot, { withFileTypes: true })
-    .filter((d) => d.isDirectory())
-    .flatMap((d) => {
-      const dir = resolve(metadataRoot, d.name, "changelogs");
-      const file = [`${code}.txt`, "default.txt"]
-        .map((f) => resolve(dir, f))
-        .find((f) => existsSync(f));
-      if (!file) return [];
-      const text = readFileSync(file, "utf8").trim();
-      if (text.length > 500)
-        throw new Error(`${file}: Play allows 500 characters, it has ${text.length}`);
-      return text ? [{ language: d.name, text }] : [];
-    });
+// A closed track of your own, as in the Fastfile.
+if (process.env.PLAY_CLOSED_TRACK) tracks.add(process.env.PLAY_CLOSED_TRACK);
 
 const track = (name: string | undefined): string => {
   if (!name || !tracks.has(name))
@@ -44,10 +28,31 @@ const track = (name: string | undefined): string => {
   return name;
 };
 
+/** `notesFor` says where each text came from; Play takes only the language and text. */
+const releaseNotes = (code: string) =>
+  notesFor(code).map(({ language, text }) => ({ language, text }));
+
+/**
+ * Commits the edit. Play sometimes refuses to send changes for review by itself and asks
+ * for this flag instead; the changes then wait in Console, which suits a draft.
+ */
+const commit = async (
+  api: ReturnType<typeof publisher>,
+  params: { packageName: string; editId: string },
+) => {
+  try {
+    await api.edits.commit(params);
+  } catch (error) {
+    if (!(error instanceof Error && /changesNotSentForReview/.test(error.message))) throw error;
+    await api.edits.commit({ ...params, changesNotSentForReview: true });
+    console.log("Play did not send this for review: do that from Console when you roll out.");
+  }
+};
+
 const main = async () => {
   const flags = parseFlags(process.argv.slice(2));
   const [command, a, b] = flags.rest;
-  const { packageName } = appConfig();
+  const { name: version, packageName } = appConfig();
   const api = publisher();
   const edit = await api.edits.insert({ packageName });
   const editId = edit.data.id as string;
@@ -71,7 +76,7 @@ const main = async () => {
       const current = await api.edits.tracks.get({ packageName, editId, track: name });
       const releases = (current.data.releases ?? []).map((r) => ({
         ...r,
-        releaseNotes: notesFor(r.versionCodes?.at(-1) ?? ""),
+        releaseNotes: releaseNotes(r.versionCodes?.at(-1) ?? ""),
       }));
       if (releases.length === 0) throw new Error(`${name} has no releases`);
       for (const r of releases) {
@@ -96,7 +101,7 @@ const main = async () => {
         name: newest.name,
         versionCodes: newest.versionCodes,
         status: flags.has("draft") ? "draft" : "completed",
-        releaseNotes: notesFor(newest.versionCodes.at(-1) as string),
+        releaseNotes: releaseNotes(newest.versionCodes.at(-1) as string),
       };
       console.log(
         `${from} -> ${to}: ${release.name} [${release.versionCodes.join(",")}] ${release.status}`,
@@ -110,12 +115,42 @@ const main = async () => {
         requestBody: { track: to, releases: [release] },
       });
       changed = true;
+    } else if (command === "upload") {
+      const to = track(a);
+      // A relative path is taken from the repository root: pnpm runs this in its package.
+      const file = resolve(repoRoot, b ?? "");
+      if (!b?.endsWith(".aab") || !existsSync(file)) throw new Error(`no AAB at ${file}`);
+      console.log(`${file} -> ${to}, as a draft`);
+      if (!flags.apply) return console.log("DRY RUN: add --apply to send.");
+      const bundle = await api.edits.bundles.upload({
+        packageName,
+        editId,
+        media: { mimeType: "application/octet-stream", body: createReadStream(file) },
+      });
+      const code = String(bundle.data.versionCode);
+      const draft = {
+        name: `${version} (${code})`,
+        versionCodes: [code],
+        status: "draft",
+        releaseNotes: releaseNotes(code),
+      };
+      // An update states the whole track, so what is already released there goes back in
+      // unchanged; only an older draft is replaced.
+      const current = await api.edits.tracks.get({ packageName, editId, track: to });
+      const released = (current.data.releases ?? []).filter((r) => r.status !== "draft");
+      await api.edits.tracks.update({
+        packageName,
+        editId,
+        track: to,
+        requestBody: { track: to, releases: [...released, draft] },
+      });
+      changed = true;
     } else {
-      throw new Error(`unknown command "${command}" (notes, promote, or nothing to list)`);
+      throw new Error(`unknown command "${command}" (notes, promote, upload, or nothing to list)`);
     }
 
     if (changed) {
-      await api.edits.commit({ packageName, editId });
+      await commit(api, { packageName, editId });
       console.log("Committed.");
     }
   } finally {

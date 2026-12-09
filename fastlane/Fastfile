@@ -3,6 +3,8 @@
 #   bundle exec fastlane lanes            what there is
 #   bundle exec fastlane build            store AAB + full APK, from apps/client/scripts/build-android.sh
 #   bundle exec fastlane internal         build, upload the store AAB to Internal testing
+#   bundle exec fastlane draft track:alpha
+#                                         build, upload as a draft release (a GitHub release does this)
 #   bundle exec fastlane beta             promote Internal to Closed testing
 #   bundle exec fastlane production rollout:10
 #   bundle exec fastlane metadata         push listing text, images and screenshots
@@ -12,6 +14,7 @@
 require "json"
 require "digest"
 require "open3"
+require "shellwords"
 
 opt_out_usage
 skip_docs # no generated fastlane/README.md; docs/release.md is the documentation
@@ -131,6 +134,20 @@ platform :android do
       skip_upload_screenshots: true,
       skip_upload_changelogs: false
     )
+  end
+
+  desc "Build the store AAB and upload it as a draft release, never live, with notes. draft track:internal|alpha"
+  lane :draft do |options|
+    require_service_account!
+    track = options[:track].to_s
+    allowed = ["internal", closed_track]
+    UI.user_error!("draft takes track:#{allowed.join(" or track:")}") unless allowed.include?(track)
+    build(only: "store") unless options[:skip_build]
+    aab = artifact("store", "aab")
+    UI.user_error!("No store AAB at #{aab}. Run the build lane, or drop skip_build.") unless File.file?(aab)
+    # Not supply: it sends the new release alone, and a track update states the whole
+    # track. release.ts keeps what is already released there.
+    play_release("release -- upload #{track} #{aab.shellescape} --apply")
   end
 
   desc "Promote the current version from Internal testing to Closed testing (PLAY_CLOSED_TRACK, default alpha)"
