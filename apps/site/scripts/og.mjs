@@ -45,6 +45,21 @@ const pages = {
     en: "Run your own LittleLoop server",
     screens: ["05", "06"],
   },
+  pricing: {
+    ar: "ابدأ مجانًا. افتح كل حاجة بدفعة واحدة",
+    en: "Start free. Unlock once.",
+    screens: ["08", "01"],
+  },
+  roadmap: {
+    ar: "إيه الجاي في LittleLoop",
+    en: "What’s next for LittleLoop",
+    screens: ["06", "03"],
+  },
+  changelog: {
+    ar: "إيه الجديد في LittleLoop",
+    en: "What’s new in LittleLoop",
+    screens: ["04", "02"],
+  },
   privacy: {
     ar: "مكتبة عيلتك تفضل معاكم",
     en: "Your library stays with your family",
