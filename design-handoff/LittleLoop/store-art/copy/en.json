@@ -1,0 +1,97 @@
+{
+  "lang": "en",
+  "dir": "ltr",
+  "feature": {
+    "name": "LittleLoop",
+    "headline": [
+      "A video library",
+      "for little viewers"
+    ]
+  },
+  "phone": [
+    {
+      "headline": [
+        "Videos",
+        "you pick"
+      ],
+      "capture": "design-handoff/LittleLoop/store-art/captures/en/01.png",
+      "trim": [
+        100,
+        0
+      ]
+    },
+    {
+      "headline": [
+        "One video",
+        "at a time"
+      ],
+      "capture": "design-handoff/LittleLoop/store-art/captures/en/02.png",
+      "trim": [
+        100,
+        0
+      ]
+    },
+    {
+      "headline": [
+        "Saved videos",
+        "play offline"
+      ],
+      "capture": "design-handoff/LittleLoop/store-art/captures/en/03.png"
+    },
+    {
+      "headline": [
+        "Clips from",
+        "your device"
+      ],
+      "capture": "design-handoff/LittleLoop/store-art/captures/en/04.png",
+      "trim": [
+        100,
+        0
+      ]
+    },
+    {
+      "headline": [
+        "You decide",
+        "what they see"
+      ],
+      "capture": "design-handoff/LittleLoop/store-art/captures/en/05.png",
+      "trim": [
+        100,
+        0
+      ]
+    },
+    {
+      "headline": [
+        "Clips in the",
+        "order you choose"
+      ],
+      "capture": "design-handoff/LittleLoop/store-art/captures/en/06.png",
+      "trim": [
+        100,
+        0
+      ]
+    },
+    {
+      "headline": [
+        "A limit for",
+        "viewing time"
+      ],
+      "capture": "design-handoff/LittleLoop/store-art/captures/en/07.png",
+      "trim": [
+        100,
+        0
+      ]
+    },
+    {
+      "headline": [
+        "A PIN for",
+        "grown-up settings"
+      ],
+      "capture": "design-handoff/LittleLoop/store-art/captures/en/08.png",
+      "trim": [
+        100,
+        0
+      ]
+    }
+  ]
+}

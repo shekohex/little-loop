@@ -1,0 +1,97 @@
+{
+  "lang": "ar-EG",
+  "dir": "rtl",
+  "feature": {
+    "name": "LittleLoop",
+    "headline": [
+      "مكتبة فيديوهات",
+      "للصغيرين"
+    ]
+  },
+  "phone": [
+    {
+      "headline": [
+        "فيديوهات",
+        "من اختيارك"
+      ],
+      "capture": "design-handoff/LittleLoop/store-art/captures/ar/01.png",
+      "trim": [
+        100,
+        0
+      ]
+    },
+    {
+      "headline": [
+        "فيديو واحد",
+        "في كل مرة"
+      ],
+      "capture": "design-handoff/LittleLoop/store-art/captures/ar/02.png",
+      "trim": [
+        100,
+        0
+      ]
+    },
+    {
+      "headline": [
+        "الفيديوهات المحفوظة",
+        "بتشتغل من غير نت"
+      ],
+      "capture": "design-handoff/LittleLoop/store-art/captures/ar/03.png"
+    },
+    {
+      "headline": [
+        "فيديوهات",
+        "من جهازك"
+      ],
+      "capture": "design-handoff/LittleLoop/store-art/captures/ar/04.png",
+      "trim": [
+        100,
+        0
+      ]
+    },
+    {
+      "headline": [
+        "إنت بتحدد",
+        "طفلك يشوف إيه"
+      ],
+      "capture": "design-handoff/LittleLoop/store-art/captures/ar/05.png",
+      "trim": [
+        100,
+        0
+      ]
+    },
+    {
+      "headline": [
+        "الفيديوهات",
+        "بالترتيب اللي تحبه"
+      ],
+      "capture": "design-handoff/LittleLoop/store-art/captures/ar/06.png",
+      "trim": [
+        100,
+        0
+      ]
+    },
+    {
+      "headline": [
+        "وقت الفرجة",
+        "بحد تختاره"
+      ],
+      "capture": "design-handoff/LittleLoop/store-art/captures/ar/07.png",
+      "trim": [
+        100,
+        0
+      ]
+    },
+    {
+      "headline": [
+        "رقم سري",
+        "لإعدادات الكبار"
+      ],
+      "capture": "design-handoff/LittleLoop/store-art/captures/ar/08.png",
+      "trim": [
+        100,
+        0
+      ]
+    }
+  ]
+}
