@@ -1694,13 +1694,53 @@ Not proven:
   back after a refund, is the client half that needs Google Play; only the server half
   and the cache were run, with `curl` standing in for A's phone, as the brief allows. No
   fake purchase provider or debug switch was added.
-- **Android.** No native (Kotlin) code was touched. The shared parent screens were run on
-  web; the Android-only TypeScript (`remote/downloads/index.native.ts`,
-  `backend/mode.native.ts`) was only type-checked, because the emulator and the Gradle
-  build in `apps/client/android` were in use by another session. The Android offline
-  index with several children is the part most worth a run on a device.
+- **Android.** Run later: see "Self-hosted parity on Android" below. Nothing here is left
+  unrun on a device except a real Google Play purchase.
 - Server-held time limits (above), a parent assigning a device to one child, and copying
   children and audiences with "Copy my library".
+
+### Self-hosted parity on Android (2026-12-09)
+
+Run on an Android 36 emulator (Pixel profile, no audio), store flavor, debug build against
+the dev stack (`adb reverse` for the server and Metro). Screenshots are in
+`docs/screenshots/feedback-and-parity-android/`. No bug was found in the parity code, so
+nothing was changed for it.
+
+- **"Who is watching?"** On a paired child device with three children (Mimi, Nour, Sami)
+  the picker appears when child mode is entered and again from the avatar in the child
+  header; also on the signed-in parent's phone. (`who-is-watching-picker.png`)
+- **Per-child albums.** The server's audience has Numbers for Mimi only and Bedtime for
+  Nour only; Animals is open to everyone. The device showed Mimi: Animals and Numbers,
+  Nour: Animals and Bedtime, Sami: Animals only (`child-*-albums.png`).
+- **Per-child time limit.** Parent side, Viewing time, with the child chips: Mimi set to
+  1 minute, Nour still "No limit". Mimi playing for a minute ended on "Time's up"; the
+  grown-up gate then lands on Viewing time with "Time is up for this session" and
+  "Start a new session". Nour, picked afterwards, played with no limit. Mimi's record is
+  kept per child on the device, so it survived the device being un-paired and
+  signed in again.
+- **Offline downloads with several children.** The downloads manager on the parent side
+  offers the household's whole feed. "All Videos" downloaded 6 videos (23 MB; Animals 3,
+  Numbers 4, Bedtime 1, with overlap). With the server unreachable (`adb reverse` removed)
+  each child was offered only what the server had shown that child and that is on the
+  device: Mimi: Animals and Numbers, Nour: Animals and Bedtime, Sami: Animals, with the
+  "No connection. These videos are on this device." banner, and Sami's video played from
+  the downloaded file. "Stop using as a child's device" removed every download
+  (`files/downloads` is gone).
+- **Household unlock flag, store flavor.** Signed in as parent A on the phone (see the
+  sign-in note below). Settings, Unlock everything said "Free". Parent B marked the
+  household unlocked on the server; after the parent side was opened again the card said
+  "Unlocked", with no purchase on this phone. The flag was set back to unlocked: false
+  afterwards.
+
+How the sign-in was done: the emulator has Google Play services, whose account sheet
+wants a real Google account, so Play services was disabled for the run (re-enabled
+after). The app then took its browser route: Chrome's Custom Tab showed the dev chooser.
+The App Link cannot reach the app from `localhost`, so the app's one-time challenge
+(read from Chrome through the DevTools socket) was run through
+`/api/auth/app/start`, `/api/auth/dev/app-sign-in?persona=parent-a` and
+`/api/auth/app/handoff` with `curl`, and the code from that redirect was delivered as
+`littleloop://app/auth?code=…` with `adb shell am start`. The app's own `/app/exchange`
+did the rest. Still not run: Google's real sign-in sheet and a real purchase.
 
 ## Security
 
