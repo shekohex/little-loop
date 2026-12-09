@@ -29,7 +29,19 @@ interface TypeAnswer {
 interface Answers {
   readonly collectsData: boolean;
   readonly encryptedInTransit: boolean;
-  readonly userCanRequestDeletion: boolean;
+  /** PSL_SUPPORT_DATA_DELETION_BY_USER: DATA_DELETION_YES, _NO or _NO_AUTO_DELETED. */
+  readonly dataDeletion: string;
+  /** Required with DATA_DELETION_YES. */
+  readonly dataDeletionUrl?: string;
+  /** PSL_ACM_* ids; PSL_ACM_NONE when the app creates no accounts. */
+  readonly accountCreation: readonly string[];
+  /** Required (as PSL_ACCOUNT_DELETION_URL) when the app creates accounts. */
+  readonly accountDeletionUrl?: string;
+  readonly accountCreationOther?: string;
+  /** Accounts made outside the app that can sign in (Play only accepts this with PSL_ACM_NONE). */
+  readonly outsideAppAccounts?: { readonly types: readonly string[]; readonly describe?: string };
+  /** Families: the collection follows the Families policy. */
+  readonly compliesFamilyPolicy?: boolean;
   readonly types: Readonly<Record<string, TypeAnswer>>;
 }
 
@@ -101,6 +113,19 @@ export const fill = (template: string[][], answers: Answers): string[][] => {
       throw new Error(`answers.json: ${id} is shared but has no sharedPurposes`);
     }
   }
+  const createsAccounts = !answers.accountCreation.includes("PSL_ACM_NONE");
+  if (answers.accountCreation.length === 0)
+    throw new Error("answers.json: accountCreation is empty");
+  if (createsAccounts && !answers.accountDeletionUrl) {
+    throw new Error("answers.json: an app that creates accounts needs accountDeletionUrl");
+  }
+  if (answers.outsideAppAccounts && createsAccounts) {
+    throw new Error("answers.json: Play accepts outsideAppAccounts only with PSL_ACM_NONE");
+  }
+  if (answers.dataDeletion === "DATA_DELETION_YES" && !answers.dataDeletionUrl) {
+    throw new Error("answers.json: DATA_DELETION_YES needs dataDeletionUrl");
+  }
+  const outside = answers.outsideAppAccounts;
   const declared = (id: string) => (answers.collectsData ? answers.types[id] : undefined);
 
   const filled = body.map((source) => {
@@ -112,8 +137,42 @@ export const fill = (template: string[][], answers: Answers): string[][] => {
     if (question === "PSL_DATA_COLLECTION_ENCRYPTED_IN_TRANSIT") {
       return out(answers.collectsData ? bool(answers.encryptedInTransit) : "");
     }
-    if (question === "PSL_DATA_COLLECTION_USER_REQUEST_DELETE") {
-      return out(answers.collectsData ? bool(answers.userCanRequestDeletion) : "");
+    if (question === "PSL_SUPPORTED_ACCOUNT_CREATION_METHODS") {
+      return out(answers.accountCreation.includes(response) ? "TRUE" : "");
+    }
+    if (question === "PSL_ACM_SPECIFY") {
+      return out(
+        answers.accountCreation.includes("PSL_ACM_OTHER")
+          ? (answers.accountCreationOther ?? "")
+          : "",
+      );
+    }
+    if (question === "PSL_ACCOUNT_DELETION_URL") {
+      return out(createsAccounts ? (answers.accountDeletionUrl ?? "") : "");
+    }
+    if (question === "PSL_SUPPORT_DATA_DELETION_BY_USER") {
+      return out(answers.collectsData && answers.dataDeletion === response ? "TRUE" : "");
+    }
+    if (question === "PSL_DATA_DELETION_URL") {
+      return out(
+        answers.collectsData && answers.dataDeletion === "DATA_DELETION_YES"
+          ? (answers.dataDeletionUrl ?? "")
+          : "",
+      );
+    }
+    if (question === "PSL_HAS_OUTSIDE_APP_ACCOUNTS") return out(bool(outside !== undefined));
+    if (question === "PSL_OUTSIDE_APP_ACCOUNT_TYPES") {
+      return out(outside?.types.includes(response) ? "TRUE" : "");
+    }
+    if (question === "PSL_OUTSIDE_APP_ACCOUNT_TYPE_SPECIFY") return out(outside?.describe ?? "");
+    if (question === "PSL_DATA_COLLECTION_COMPLIES_FAMILY_POLICY") {
+      return out(
+        answers.compliesFamilyPolicy === undefined ? "" : bool(answers.compliesFamilyPolicy),
+      );
+    }
+    // Optional badges we do not claim: no independent security review, no UPI badge.
+    if (question === "PSL_INDEPENDENTLY_VALIDATED" || question === "PSL_UPI_BADGE_OPT_IN") {
+      return out("");
     }
     if (question.startsWith("PSL_DATA_TYPES_")) return out(declared(response) ? "TRUE" : "");
 
@@ -173,8 +232,8 @@ const main = async () => {
   }
 
   if (!flags.apply) {
-    const set = rows.filter(
-      (r) => r[2] === "TRUE" || (r[2] === "FALSE" && r[3] !== "MULTIPLE_CHOICE"),
+    const set = rows.slice(1).filter(
+      (r) => r[2] !== "" && !(r[2] === "FALSE" && r[3] === "MULTIPLE_CHOICE"),
     );
     console.log("DRY RUN: nothing is sent. Add --apply to upload.");
     console.log(

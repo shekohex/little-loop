@@ -2,7 +2,14 @@
   "$comment": "Candidate Data safety answers for the Play (store) build, from docs/store/data-safety.md: the mixed-mode release with Self-hosted and Billing under the conservative answers. A draft for the owner to confirm against the signed build (see docs/release.md) before the first --apply. Type ids are the response ids in template.csv.",
   "collectsData": true,
   "encryptedInTransit": true,
-  "userCanRequestDeletion": true,
+  "dataDeletion": "DATA_DELETION_YES",
+  "dataDeletionUrl": "https://littleloop.page/en/privacy/#deleting-data-and-asking-for-help",
+  "accountCreation": ["PSL_ACM_NONE"],
+  "outsideAppAccounts": {
+    "types": ["PSL_OUTSIDE_APP_ACCOUNT_TYPE_OTHER"],
+    "describe": "Only in the optional Self-hosted mode: a parent signs in with a Google account that the administrator of the family's own LittleLoop server has approved. The developer runs no account service, and Local mode has no accounts."
+  },
+  "compliesFamilyPolicy": true,
   "types": {
     "PSL_NAME": {
       "why": "Self-hosted: optional child nickname, parent's Google name.",
