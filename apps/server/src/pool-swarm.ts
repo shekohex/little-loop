@@ -1,11 +1,8 @@
-import * as Docker from "@alchemy.run/docker";
 import * as WorkerdDocker from "@alchemy.run/workerd/Docker";
 import * as Alchemy from "alchemy";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-
-/** The network the workerd nodes share with the tunnel connector. */
-export const EdgeNetwork = Docker.Network("EdgeNetwork", { driver: "overlay" });
+import { EdgeNetwork } from "./cluster.ts";
 
 /**
  * One workerd node on the host's Docker swarm. Durable Object and media writes
@@ -15,6 +12,9 @@ export const EdgeNetwork = Docker.Network("EdgeNetwork", { driver: "overlay" });
  * deployed stage publishes none: the tunnel connector and the media processor
  * reach the node over the network above. `dev` publishes the app alone, to be
  * opened on this machine. Neither publishes Alchemy's admin Worker.
+ *
+ * This is what `#pool` resolves to. `pool-bundle.ts` replaces it when the
+ * container image is built (see `alchemy.bundle.ts`).
  */
 export const Pool = Layer.unwrap(
   Effect.map(Alchemy.Stage, (stage) =>

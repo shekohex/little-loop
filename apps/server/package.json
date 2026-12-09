@@ -4,7 +4,11 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#dev-auth": "./src/auth/dev/off.ts"
+    "#dev-auth": "./src/auth/dev/off.ts",
+    "#pool": {
+      "bundle": "./src/pool-bundle.ts",
+      "default": "./src/pool-swarm.ts"
+    }
   },
   "scripts": {
     "dev": "mkdir -p ../client/dist && DO_NOT_TRACK=1 LITTLELOOP_PORT=8788 DEV_PUBLIC_ORIGIN=http://localhost:8081 DEV_ADMIN_EMAILS=${DEV_ADMIN_EMAILS:-admin@dev.littleloop.test} alchemy dev --stage dev --env-file ../../.env",
