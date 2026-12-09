@@ -15,7 +15,7 @@ Placeholders to fill in before testers arrive (each lives in one place):
 | What                    | Where                                | Now                                  |
 | ----------------------- | ------------------------------------ | ------------------------------------ |
 | Privacy-policy page URL | `apps/client/src/config/privacy.ts`  | `https://littleloop.page/privacy/` (set) |
-| "Send feedback" address | `apps/client/src/config/feedback.ts` | `feedback@littleloop.example`        |
+| "Send feedback" address | `apps/client/src/config/feedback.ts` | `feedback@littleloop.page` (set)     |
 
 Change them, bump the version (below) and build again. The privacy-policy text is
 in [store/privacy-policy.md](store/privacy-policy.md); put it on a public web page
