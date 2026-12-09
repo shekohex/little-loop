@@ -3,8 +3,7 @@ import { useState } from "react";
 import { StyleSheet } from "react-native";
 import { useAccount } from "../../account/AccountProvider.tsx";
 import { Guard, mayChoosePin, useMember } from "../../account/Guard.tsx";
-import { api } from "../../api";
-import { signInWithGoogle } from "../../auth/google";
+import { useBackend } from "../../backend/BackendProvider.tsx";
 import { Button } from "../../components/Button.tsx";
 import { ChoosePin } from "../../components/ChoosePin.tsx";
 import { GoogleMark } from "../../components/GoogleMark.tsx";
@@ -21,11 +20,12 @@ import { freshSignInSeconds } from "../../pin/reset.ts";
  */
 function ConfirmItIsYou() {
   const { refresh, signOut } = useAccount();
+  const { session } = useBackend();
   const [busy, setBusy] = useState(false);
 
   const confirm = async () => {
     setBusy(true);
-    await signInWithGoogle("/");
+    await session.signInWithGoogle("/");
     await refresh();
     setBusy(false);
   };
@@ -57,6 +57,7 @@ function ConfirmItIsYou() {
 }
 
 function AdultPin() {
+  const backend = useBackend();
   const { member } = useMember();
   const { unlock } = useAccount();
   const [stale, setStale] = useState(member.signInAgeSeconds > freshSignInSeconds);
@@ -66,7 +67,7 @@ function AdultPin() {
       owner={member.userId}
       step={3}
       stillAllowed={async () => {
-        const current = await api.me();
+        const current = await backend.session.me();
         return current !== null && current.signInAgeSeconds <= freshSignInSeconds;
       }}
       onRefused={() => setStale(true)}
@@ -77,6 +78,7 @@ function AdultPin() {
 
 /** The PIN of a child device, chosen on it right after pairing. */
 function DevicePin({ allowed }: { allowed: boolean }) {
+  const backend = useBackend();
   const { unlock } = useAccount();
   const [refused, setRefused] = useState(!allowed);
   if (refused) return <NeedsNewCode />;
@@ -84,7 +86,7 @@ function DevicePin({ allowed }: { allowed: boolean }) {
     <ChoosePin
       owner={deviceOwner}
       stillAllowed={async () => {
-        const device = await api.deviceSession();
+        const device = await backend.devices.session();
         return device !== null && device.pairedSecondsAgo < pairingGraceSeconds;
       }}
       onRefused={() => setRefused(true)}

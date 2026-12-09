@@ -5,7 +5,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useAccount } from "../../account/AccountProvider.tsx";
 import { Guard } from "../../account/Guard.tsx";
-import { api } from "../../api";
+import { useBackend } from "../../backend/BackendProvider.tsx";
 import { Button } from "../../components/Button.tsx";
 import { LanguageToggle } from "../../components/LanguageToggle.tsx";
 import { Page } from "../../components/Page.tsx";
@@ -14,6 +14,7 @@ import { Txt } from "../../components/Txt.tsx";
 
 /** Setup step 1: an approved adult with no household makes one. */
 function CreateHousehold() {
+  const backend = useBackend();
   const { setHousehold, signOut } = useAccount();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -22,7 +23,7 @@ function CreateHousehold() {
     setBusy(true);
     setFailed(false);
     try {
-      setHousehold(await api.createHousehold());
+      setHousehold(await backend.household.create());
     } catch {
       setFailed(true);
       setBusy(false);

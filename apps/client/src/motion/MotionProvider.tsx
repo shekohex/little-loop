@@ -14,7 +14,7 @@ import {
   useState,
 } from "react";
 import { useAccount } from "../account/AccountProvider.tsx";
-import { api } from "../api";
+import { useBackend } from "../backend/BackendProvider.tsx";
 import { useForeground, useOnline, useReducedMotion } from "../child/device.ts";
 import { refreshSprites, showKeptSprites } from "../sprites/store.ts";
 import { buzz, type Haptic } from "./haptics";
@@ -42,6 +42,7 @@ const MotionContext = createContext<Motion | null>(null);
 const everyMs = 30_000;
 
 export function MotionProvider({ children }: { children: ReactNode }) {
+  const backend = useBackend();
   const { account } = useAccount();
   const reduced = useReducedMotion();
   const online = useOnline();
@@ -84,10 +85,12 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     if (!signedIn || !online || !foreground) return;
     let gone = false;
     const ask = () => {
-      void refreshSprites(paired ? "/api/child/sprites" : "/api/sprites");
+      if (backend.capabilities.remoteSprites) {
+        void refreshSprites(backend, paired ? "child" : "parent");
+      }
       if (householdId === null) return;
       const mine = turn.current;
-      (paired ? api.childMotion() : api.motion(householdId)).then(
+      (paired ? backend.settings.childMotion() : backend.settings.motion(householdId)).then(
         (next) => {
           if (gone || mine !== turn.current) return;
           setSettings(next);
@@ -102,7 +105,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       gone = true;
       clearInterval(timer);
     };
-  }, [signedIn, paired, householdId, online, foreground]);
+  }, [backend, signedIn, paired, householdId, online, foreground]);
 
   const save = useCallback(
     async (next: MotionSettings) => {
@@ -111,14 +114,14 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       const before = settings;
       setSettings(next);
       try {
-        await api.saveMotion(householdId, next);
+        await backend.settings.saveMotion(householdId, next);
         await writeMotion(next);
       } catch (error) {
         setSettings(before);
         throw error;
       }
     },
-    [householdId, settings],
+    [backend, householdId, settings],
   );
 
   const still = reduced || settings.calm;

@@ -9,9 +9,9 @@
 import type { ChildFeed, ChildVideo } from "@littleloop/shared";
 import { Directory, File, Paths } from "expo-file-system";
 import { Image } from "expo-image";
+import type { DownloadState, Downloads } from "../../downloads.ts";
 import { serverOrigin } from "../auth/origin.native";
-import { deviceToken } from "../device/credential.native";
-import type { DownloadState, Downloads } from "./types.ts";
+import { deviceToken } from "../credential.native";
 
 /** Left free, so downloading never fills the device. */
 const reserveBytes = 200 * 1024 * 1024;

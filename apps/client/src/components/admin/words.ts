@@ -2,7 +2,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { formattingLocale } from "@littleloop/i18n";
 import type { AdultStatus, AuditEntry } from "@littleloop/shared";
-import { ApiError } from "../../api";
+import { ApiError } from "../../backend/errors.ts";
 import { useLocale } from "../../locale/LocaleProvider.tsx";
 
 /** Addresses and ids read left to right even inside an Arabic sentence. */

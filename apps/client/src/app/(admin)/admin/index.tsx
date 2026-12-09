@@ -5,7 +5,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { adminApi } from "../../../api/admin.ts";
+import { useBackend } from "../../../backend/BackendProvider.tsx";
 import { AdminShell } from "../../../components/admin/AdminShell.tsx";
 import { Bar, Card, Pill, SmallButton, Stat } from "../../../components/admin/parts.tsx";
 import { ltr, useActionName, useWhen } from "../../../components/admin/words.ts";
@@ -169,9 +169,10 @@ function Activity({ entries }: { entries: AdminOverview["activity"] }) {
 
 /** Screen 14. */
 export default function Overview() {
+  const backend = useBackend();
   const router = useRouter();
   const { t } = useLingui();
-  const { data, error, reload } = useLoad(adminApi.overview, () => 10_000);
+  const { data, error, reload } = useLoad(backend.admin.overview, () => 10_000);
   if (!data) return error ? <Unreachable onRetry={reload} /> : <Loading />;
 
   const { videos, users, imports } = data;

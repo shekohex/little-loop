@@ -3,6 +3,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type { Video } from "@littleloop/shared";
 import { useState } from "react";
 import { StyleSheet } from "react-native";
+import { useBackend } from "../backend/BackendProvider.tsx";
 import { bytes } from "../media/format.ts";
 import { ProgressBar } from "../motion/ProgressBar.tsx";
 import { cancelUpload, resumeUpload, useTransfer } from "../upload/uploader.ts";
@@ -21,13 +22,14 @@ function Cancel({
   videoId: string;
   onGone: () => void;
 }) {
+  const backend = useBackend();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const cancel = async () => {
     setBusy(true);
     setFailed(false);
     try {
-      await cancelUpload(householdId, videoId);
+      await cancelUpload(backend, householdId, videoId);
       onGone();
     } catch {
       setFailed(true);
@@ -56,6 +58,7 @@ export function Uploading({
   onGone: () => void;
 }) {
   const { t } = useLingui();
+  const { capabilities } = useBackend();
   const transfer = useTransfer(video.id);
   const sent = transfer?.sent ?? video.storedBytes;
   const percent = Math.floor((sent / Math.max(video.sourceBytes, 1)) * 100);
@@ -85,7 +88,7 @@ export function Uploading({
       <Txt weight="label" style={styles.centred}>
         {percent}% · {done} / {total}
       </Txt>
-      {transfer?.state === "stopped" && (
+      {transfer?.state === "stopped" && capabilities.serverUploadResume && (
         <Button label={<Trans>Continue upload</Trans>} onPress={() => resumeUpload(video.id)} />
       )}
       <Cancel householdId={householdId} videoId={video.id} onGone={onGone} />

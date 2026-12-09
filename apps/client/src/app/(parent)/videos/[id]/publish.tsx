@@ -6,7 +6,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useMember } from "../../../../account/Guard.tsx";
-import { api } from "../../../../api";
+import { useBackend } from "../../../../backend/BackendProvider.tsx";
 import { AlbumChecklist } from "../../../../components/AlbumChecklist.tsx";
 import { Button } from "../../../../components/Button.tsx";
 import { Icon } from "../../../../components/Icon.tsx";
@@ -33,6 +33,7 @@ function Choose({
   video: Video;
   albums: ReadonlyArray<AlbumSummary>;
 }) {
+  const backend = useBackend();
   const router = useRouter();
   const back = useBack("/library");
   const { t } = useLingui();
@@ -47,7 +48,10 @@ function Choose({
   const publish = async () => {
     setState("publishing");
     try {
-      await api.publish(householdId, video.id, { albumKeys, contentLanguage: language });
+      await backend.library.publish(householdId, video.id, {
+        albumKeys,
+        contentLanguage: language,
+      });
       setState("published");
     } catch {
       setState("failed");
@@ -128,12 +132,13 @@ function Choose({
 
 /** Screens 20 and 28: look at it once more, then let the child have it. */
 export default function PublishSettings() {
+  const backend = useBackend();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { household } = useMember();
   const householdId = household?.id ?? "";
   const router = useRouter();
   const { data, error, reload } = useLoad(() =>
-    Promise.all([api.video(householdId, id), api.albums(householdId)]),
+    Promise.all([backend.library.video(householdId, id), backend.library.albums(householdId)]),
   );
 
   if (!data) return error ? <Unreachable onRetry={reload} /> : <Loading />;

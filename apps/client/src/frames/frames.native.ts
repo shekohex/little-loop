@@ -5,7 +5,7 @@
 import { File } from "expo-file-system";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { createVideoPlayer, type VideoPlayer } from "expo-video";
-import { privateSource } from "../api/media";
+import type { MediaSource } from "../backend/types.ts";
 import type { Frames, Still } from "./frames.ts";
 
 export type { Frames, Still };
@@ -28,11 +28,11 @@ const lengthOf = (player: VideoPlayer) =>
     });
   });
 
-export const openFrames = async (path: string): Promise<Frames | null> => {
+export const openFrames = async (source: MediaSource): Promise<Frames | null> => {
   // Never played or shown: it only holds the source and its credential.
   const player = createVideoPlayer(null);
   const length = lengthOf(player);
-  await player.replaceAsync(privateSource(path));
+  await player.replaceAsync(source);
   const seconds = await length;
   if (!seconds) {
     player.release();

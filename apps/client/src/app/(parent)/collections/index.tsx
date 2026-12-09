@@ -5,7 +5,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useMember } from "../../../account/Guard.tsx";
-import { api } from "../../../api";
+import { useBackend } from "../../../backend/BackendProvider.tsx";
 import { Button } from "../../../components/Button.tsx";
 import { Icon } from "../../../components/Icon.tsx";
 import { ParentTabs } from "../../../components/ParentTabs.tsx";
@@ -45,9 +45,10 @@ function Row({ album }: { album: AlbumSummary }) {
 }
 
 export default function Albums() {
+  const backend = useBackend();
   const { household } = useMember();
   const router = useRouter();
-  const { data, error, reload } = useLoad(() => api.albums(household?.id ?? ""));
+  const { data, error, reload } = useLoad(() => backend.library.albums(household?.id ?? ""));
 
   if (!data) return error ? <Unreachable onRetry={reload} /> : <Loading />;
 

@@ -1,8 +1,8 @@
 import { getCookie, storageAdapter } from "@better-auth/expo/client";
 import * as SecureStore from "expo-secure-store";
-import { serverOrigin } from "../auth/origin.native";
-import { deviceToken } from "../device/credential.native";
-import { localMedia } from "../downloads/index.native";
+import { serverOrigin } from "./auth/origin.native";
+import { deviceToken } from "./credential.native";
+import { localMedia } from "./downloads/index.native";
 
 const session = storageAdapter(SecureStore);
 

@@ -20,7 +20,7 @@ import {
   isNoSavedCredentialFoundResponse,
   isSuccessResponse,
 } from "react-native-nitro-google-signin";
-import { checkServer } from "../server/check.ts";
+import { checkServer } from "../check.ts";
 import { authClient } from "./client.native";
 import { serverOrigin } from "./origin.native";
 

@@ -10,7 +10,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { useAccount } from "../../account/AccountProvider.tsx";
 import { Guard, useMember } from "../../account/Guard.tsx";
-import { api } from "../../api";
+import { useBackend } from "../../backend/BackendProvider.tsx";
 import { Avatar, useAvatarName } from "../../components/Avatar.tsx";
 import { Button } from "../../components/Button.tsx";
 import { Icon } from "../../components/Icon.tsx";
@@ -21,6 +21,7 @@ import { useLocale } from "../../locale/LocaleProvider.tsx";
 
 /** Screen 02. The name starts empty and may stay empty. */
 function AddChild() {
+  const backend = useBackend();
   const { t } = useLingui();
   const { script, isRtl } = useLocale();
   const { household } = useMember();
@@ -36,7 +37,7 @@ function AddChild() {
     setBusy(true);
     setFailed(false);
     try {
-      setHousehold(await api.saveChild(household.id, profile));
+      setHousehold(await backend.household.saveChild(household.id, profile));
     } catch {
       setFailed(true);
       setBusy(false);

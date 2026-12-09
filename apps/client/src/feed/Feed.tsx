@@ -11,7 +11,7 @@ import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { privateSource } from "../api/media";
+import { useBackend } from "../backend/BackendProvider.tsx";
 import { useForeground, useOnline } from "../child/device.ts";
 import { Button } from "../components/Button.tsx";
 import { ChildNotice } from "../components/ChildNotice.tsx";
@@ -92,6 +92,7 @@ export function Feed({
   onUnavailable: () => void;
 }) {
   const { t } = useLingui();
+  const { media } = useBackend();
   const router = useRouter();
   const { locale, isRtl } = useLocale();
   const insets = useSafeAreaInsets();
@@ -174,7 +175,7 @@ export function Feed({
     return (
       <Image
         key={`${video.id}.${reconnects}`}
-        source={privateSource(video.thumbnailUrl)}
+        source={media.source(video.thumbnailUrl)}
         style={styles.poster}
         contentFit="contain"
         cachePolicy="memory"

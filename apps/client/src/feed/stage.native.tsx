@@ -6,7 +6,7 @@ import { useEventListener } from "expo";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet } from "react-native";
-import { privateSource } from "../api/media";
+import { useBackend } from "../backend/BackendProvider.tsx";
 import type { PlaybackStatus, Stage, StageOptions } from "./types.ts";
 
 let wantsSilence = false;
@@ -15,6 +15,7 @@ let wantsSilence = false;
 export const primeStage = () => {};
 
 export const useStage = ({ clip, active }: StageOptions): Stage => {
+  const { media } = useBackend();
   const player = useVideoPlayer(null, (created) => {
     created.timeUpdateEventInterval = 0.25;
     created.muted = wantsSilence;
@@ -38,7 +39,7 @@ export const useStage = ({ clip, active }: StageOptions): Stage => {
     let current = true;
     // `attempt` makes a retry load the same clip again.
     void player
-      .replaceAsync(path && attempt >= 0 ? privateSource(path) : null)
+      .replaceAsync(path && attempt >= 0 ? media.source(path) : null)
       .then(() => {
         if (current && path && activeNow.current) player.play();
       })
@@ -46,7 +47,7 @@ export const useStage = ({ clip, active }: StageOptions): Stage => {
     return () => {
       current = false;
     };
-  }, [player, path, attempt]);
+  }, [player, media, path, attempt]);
 
   useEffect(() => {
     if (!active) player.pause();

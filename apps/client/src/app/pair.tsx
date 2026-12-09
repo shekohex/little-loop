@@ -13,7 +13,8 @@ import { Platform, StyleSheet, TextInput, useWindowDimensions, View } from "reac
 import { useAccount } from "../account/AccountProvider.tsx";
 import { forgetHouseholdData } from "../account/forget.ts";
 import { forgetRemembered, readRemembered, remember } from "../account/remembered.ts";
-import { ApiError, api } from "../api";
+import { useBackend } from "../backend/BackendProvider.tsx";
+import { ApiError } from "../backend/errors.ts";
 import { Button } from "../components/Button.tsx";
 import { DefaultServer } from "../components/DefaultServer";
 import { Field } from "../components/Field.tsx";
@@ -23,7 +24,6 @@ import { LanguageToggle } from "../components/LanguageToggle.tsx";
 import { Page } from "../components/Page.tsx";
 import { Loading, Problem } from "../components/Status.tsx";
 import { Txt } from "../components/Txt.tsx";
-import { credentialDelivery, keepDeviceToken } from "../device/credential";
 import { defaultDeviceName } from "../device/name.ts";
 import { devicePlatform } from "../device/platform";
 import { art } from "../media/artwork.ts";
@@ -38,6 +38,7 @@ const grouped = (digits: string) => digits.replace(/^(\d{4})(\d)/, "$1 $2");
 type Trouble = "refused" | "limited" | "unreachable";
 
 function PairForm({ revoked }: { revoked: boolean }) {
+  const backend = useBackend();
   const { t } = useLingui();
   const router = useRouter();
   const { refresh } = useAccount();
@@ -62,18 +63,12 @@ function PairForm({ revoked }: { revoked: boolean }) {
     setBusy(true);
     setTrouble(null);
     try {
-      const issued = await api.pair({
-        code,
-        name: name.trim(),
-        platform,
-        credential: credentialDelivery,
-      });
-      await keepDeviceToken(issued.token);
+      const session = await backend.devices.pair({ code, name: name.trim(), platform });
       const before = await readRemembered();
-      if (before?.status !== "paired" || before.device.householdId !== issued.session.householdId) {
-        await forgetHouseholdData();
+      if (before?.status !== "paired" || before.device.householdId !== session.householdId) {
+        await forgetHouseholdData(backend);
       }
-      await remember({ status: "paired", device: issued.session });
+      await remember({ status: "paired", device: session });
       // The code proves a grown-up is here, so a forgotten PIN can be replaced.
       const again = await hasPin(deviceOwner);
       if (again) await allowDevicePinReset();

@@ -6,7 +6,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useMember } from "../../account/Guard.tsx";
-import { api } from "../../api";
+import { useBackend } from "../../backend/BackendProvider.tsx";
 import { Button } from "../../components/Button.tsx";
 import { Icon } from "../../components/Icon.tsx";
 import { Illustrated } from "../../components/Illustrated.tsx";
@@ -66,6 +66,8 @@ function Row({ video, albums }: { video: Video; albums: ReadonlyArray<AlbumSumma
 
 /** Screen 10: everything in the household's library, whatever its status. */
 export default function Library() {
+  const backend = useBackend();
+  const { importer } = backend.capabilities;
   const { household } = useMember();
   const householdId = household?.id ?? "";
   const router = useRouter();
@@ -79,7 +81,7 @@ export default function Library() {
   const [language, setLanguage] = useState<ContentLanguage | "">("");
   const [sort, setSort] = useState<Sort>("newest");
   const { data, error, reload } = useLoad(
-    () => Promise.all([api.videos(householdId), api.albums(householdId)]),
+    () => Promise.all([backend.library.videos(householdId), backend.library.albums(householdId)]),
     ([videos]) => (busy(videos) ? 2000 : null),
   );
 
@@ -173,12 +175,14 @@ export default function Library() {
           icon={(color) => <Icon name="plus" color={color} />}
           onPress={() => router.push("/add-video")}
         />
-        <Button
-          look="quiet"
-          label={<Trans>Import status</Trans>}
-          icon={(color) => <Icon name="download" color={color} />}
-          onPress={() => router.push("/imports")}
-        />
+        {importer && (
+          <Button
+            look="quiet"
+            label={<Trans>Import status</Trans>}
+            icon={(color) => <Icon name="download" color={color} />}
+            onPress={() => router.push("/imports")}
+          />
+        )}
       </ScrollView>
       <ParentTabs current="library" />
     </Screen>

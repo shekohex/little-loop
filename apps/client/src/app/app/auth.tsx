@@ -6,21 +6,22 @@
 import { type Href, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect } from "react";
 import { useAccount } from "../../account/AccountProvider.tsx";
-import { finishSignIn } from "../../auth/google";
+import { useBackend } from "../../backend/BackendProvider.tsx";
 import { Loading } from "../../components/Status.tsx";
 
 export default function AppAuth() {
   const { code, error } = useLocalSearchParams<{ code?: string; error?: string }>();
   const { refresh } = useAccount();
+  const { session } = useBackend();
   const router = useRouter();
 
   useEffect(() => {
     void (async () => {
-      const { returnTo, problem } = await finishSignIn(code, error);
+      const { returnTo, problem } = await session.finishSignIn(code, error);
       await refresh();
       router.replace((problem ? `${returnTo}?error=${problem}` : returnTo) as Href);
     })();
-  }, [code, error, refresh, router]);
+  }, [code, error, refresh, router, session]);
 
   return <Loading />;
 }

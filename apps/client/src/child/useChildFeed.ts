@@ -1,5 +1,5 @@
 /**
- * What may be watched, from `/api/child/feed`. The last answer is kept in
+ * What may be watched, from the backend's child feed. The last answer is kept in
  * memory so a feed opens at once from the picker, and stays usable if the
  * connection drops. It is asked for again whenever a screen is shown, the app
  * comes back to the front or the connection returns, so removed videos stop
@@ -8,13 +8,14 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAccount } from "../account/AccountProvider.tsx";
-import { ApiError, api } from "../api";
-import { downloads } from "../downloads";
+import { useBackend } from "../backend/BackendProvider.tsx";
+import { ApiError } from "../backend/errors.ts";
 import { useForeground, useOnline } from "./device.ts";
 import { dropKeptFeed, keepFeed, keptFeed } from "./keptFeed.ts";
-import { ensureOwnDevice } from "./ownDevice.ts";
 
 export const useChildFeed = () => {
+  const backend = useBackend();
+  const { downloads } = backend;
   const { account, refresh: refreshAccount } = useAccount();
   const member = account.status === "member" ? account.member : null;
   const householdId =
@@ -29,8 +30,8 @@ export const useChildFeed = () => {
   const signedInAt = member?.signedInAt ?? null;
   const refresh = useCallback(async () => {
     try {
-      if (signedInAt !== null) await ensureOwnDevice({ householdId, signedInAt });
-      const next = await api.childFeed();
+      if (signedInAt !== null) await backend.devices.ensureOwn({ householdId, signedInAt });
+      const next = await backend.library.childFeed();
       keepFeed(householdId, next);
       downloads.reconcile(householdId, next);
       setFeed(next);
@@ -44,7 +45,7 @@ export const useChildFeed = () => {
         void refreshAccount();
       }
     }
-  }, [householdId, signedInAt, refreshAccount]);
+  }, [backend, downloads, householdId, signedInAt, refreshAccount]);
 
   useFocusEffect(
     useCallback(() => {

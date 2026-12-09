@@ -9,8 +9,8 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useMember } from "../../../account/Guard.tsx";
-import { api } from "../../../api";
-import { serverOrigin } from "../../../auth/origin";
+import { useBackend } from "../../../backend/BackendProvider.tsx";
+import { Requires } from "../../../backend/Requires.tsx";
 import { Button } from "../../../components/Button.tsx";
 import { Illustrated } from "../../../components/Illustrated.tsx";
 import { Page } from "../../../components/Page.tsx";
@@ -29,7 +29,8 @@ interface Waiting extends PairingCode {
   readonly before: ReadonlySet<string>;
 }
 
-export default function PairADevice() {
+function PairADevice() {
+  const backend = useBackend();
   const { t } = useLingui();
   const router = useRouter();
   const back = useBack("/settings");
@@ -48,8 +49,8 @@ export default function PairADevice() {
     setPaired(null);
     setWaiting(null);
     try {
-      const devices = await api.devices(householdId);
-      const code = await api.pairingCode(householdId);
+      const devices = await backend.devices.list(householdId);
+      const code = await backend.devices.pairingCode(householdId);
       if (turn !== latest.current) return;
       setWaiting({
         ...code,
@@ -59,7 +60,7 @@ export default function PairADevice() {
     } catch {
       if (turn === latest.current) setFailed(true);
     }
-  }, [householdId]);
+  }, [backend, householdId]);
 
   useFocusEffect(
     useCallback(() => {
@@ -72,7 +73,7 @@ export default function PairADevice() {
     useCallback(() => {
       if (!waiting) return;
       const timer = setInterval(() => {
-        void api.devices(householdId).then(
+        void backend.devices.list(householdId).then(
           (devices) => {
             const added = devices.find(
               (device) => device.kind === "paired" && !waiting.before.has(device.id),
@@ -85,7 +86,7 @@ export default function PairADevice() {
         );
       }, 3000);
       return () => clearInterval(timer);
-    }, [waiting, householdId]),
+    }, [backend, waiting, householdId]),
   );
 
   if (failed) return <Unreachable onRetry={make} />;
@@ -132,7 +133,7 @@ export default function PairADevice() {
             {digits}
           </Text>
           <Pulse>
-            <Qr text={`${serverOrigin}/pair?code=${code}`} size={208} label={t`Pairing QR code`} />
+            <Qr text={backend.devices.pairingLink(code)} size={208} label={t`Pairing QR code`} />
           </Pulse>
           <Sprite slot="pairing.waiting" size={96} />
           <Txt size="supporting" style={styles.centred}>
@@ -144,6 +145,14 @@ export default function PairADevice() {
         </View>
       )}
     </Page>
+  );
+}
+
+export default function PairADeviceScreen() {
+  return (
+    <Requires capability="linkPairing">
+      <PairADevice />
+    </Requires>
   );
 }
 

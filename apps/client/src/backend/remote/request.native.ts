@@ -1,6 +1,6 @@
-import { authClient } from "../auth/client.native";
-import { serverOrigin } from "../auth/origin.native";
-import { deviceToken } from "../device/credential.native";
+import { authClient } from "./auth/client.native";
+import { serverOrigin } from "./auth/origin.native";
+import { deviceToken } from "./credential.native";
 
 /**
  * Native: both credentials live in the keystore, so they are attached by hand.

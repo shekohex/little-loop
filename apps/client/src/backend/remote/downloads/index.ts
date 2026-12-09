@@ -1,5 +1,5 @@
 /** Web and the iPhone PWA play online only. */
-import type { DownloadState, Downloads } from "./types.ts";
+import type { DownloadState, Downloads } from "../../downloads.ts";
 
 const nothing: DownloadState = { files: new Map(), waiting: new Set(), failed: new Set() };
 

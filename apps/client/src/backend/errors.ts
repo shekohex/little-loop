@@ -1,0 +1,30 @@
+/** What a backend said, when it said no. */
+export interface Refusal {
+  readonly reason?: string;
+  readonly albums?: ReadonlyArray<{ key: string; labels: Record<string, string> }>;
+}
+
+/** A backend answered, and the answer was no. `status` follows HTTP's meanings in every mode. */
+export class ApiError extends Error {
+  readonly status: number;
+  readonly refusal: Refusal;
+
+  constructor(status: number, refusal: Refusal = {}) {
+    super(`The server answered ${status}`);
+    this.status = status;
+    this.refusal = refusal;
+  }
+}
+
+/** The active backend cannot do this yet. Screens should have hidden it by capability. */
+export class NotImplementedError extends Error {
+  readonly backend: string;
+  readonly feature: string;
+
+  constructor(backend: string, feature: string) {
+    super(`The ${backend} backend does not implement ${feature}`);
+    this.name = "NotImplementedError";
+    this.backend = backend;
+    this.feature = feature;
+  }
+}

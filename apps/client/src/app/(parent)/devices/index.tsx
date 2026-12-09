@@ -9,7 +9,8 @@ import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useAccount } from "../../../account/AccountProvider.tsx";
 import { useMember } from "../../../account/Guard.tsx";
-import { api } from "../../../api";
+import { useBackend } from "../../../backend/BackendProvider.tsx";
+import { Requires } from "../../../backend/Requires.tsx";
 import { Button } from "../../../components/Button.tsx";
 import { Dialog } from "../../../components/Dialog.tsx";
 import { Field } from "../../../components/Field.tsx";
@@ -69,6 +70,7 @@ function Details({
   onClose: () => void;
   onChanged: (removed: Device | null) => Promise<void>;
 }) {
+  const backend = useBackend();
   const { t } = useLingui();
   const { member } = useMember();
   const toast = useToast();
@@ -115,7 +117,7 @@ function Details({
         <Button
           label={<Trans>Remove access</Trans>}
           busy={busy}
-          onPress={() => run(() => api.revokeDevice(householdId, device.id), device)}
+          onPress={() => run(() => backend.devices.revoke(householdId, device.id), device)}
         />
         <Button look="quiet" label={<Trans>Cancel</Trans>} onPress={onClose} />
       </Dialog>
@@ -135,7 +137,7 @@ function Details({
         label={<Trans>Save</Trans>}
         busy={busy}
         disabled={!name.trim() || name.trim() === device.name}
-        onPress={() => run(() => api.renameDevice(householdId, device.id, name.trim()), null)}
+        onPress={() => run(() => backend.devices.rename(householdId, device.id, name.trim()), null)}
       />
       <Button
         look="outline"
@@ -148,14 +150,15 @@ function Details({
   );
 }
 
-export default function PairedDevices() {
+function PairedDevices() {
+  const backend = useBackend();
   const { t } = useLingui();
   const router = useRouter();
   const back = useBack("/settings");
   const { member } = useMember();
   const { refresh } = useAccount();
   const householdId = member.householdId ?? "";
-  const { data, error, reload } = useLoad(() => api.devices(householdId));
+  const { data, error, reload } = useLoad(() => backend.devices.list(householdId));
   const [opened, setOpened] = useState<Device | null>(null);
   const [picking, setPicking] = useState(false);
 
@@ -224,6 +227,14 @@ export default function PairedDevices() {
         />
       )}
     </Page>
+  );
+}
+
+export default function PairedDevicesScreen() {
+  return (
+    <Requires capability="linkPairing">
+      <PairedDevices />
+    </Requires>
   );
 }
 

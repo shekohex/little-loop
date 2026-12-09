@@ -12,10 +12,9 @@ import {
   useRef,
   useState,
 } from "react";
-import { api } from "../api";
-import { authClient } from "../auth/client";
+import { useBackend } from "../backend/BackendProvider.tsx";
+import type { Backend } from "../backend/types.ts";
 import { useForeground, useOnline } from "../child/device.ts";
-import { dropDeviceToken } from "../device/credential";
 import { deviceStore } from "../device/store";
 import { useLocale } from "../locale/LocaleProvider.tsx";
 import { choiceUnsaved, markChoiceSaved } from "../locale/storage";
@@ -82,45 +81,42 @@ const asPaired = async (device: DeviceSession, offline: boolean): Promise<Accoun
 });
 
 /** Asks the server who this is, and drops what is no longer theirs. */
-const ask = async (before: Remembered | null): Promise<Account> => {
+const ask = async (backend: Backend, before: Remembered | null): Promise<Account> => {
   const keep = async (next: Remembered) => {
     const was = householdOf(before);
-    if (was !== null && was !== householdOf(next)) await forgetHouseholdData();
+    if (was !== null && was !== householdOf(next)) await forgetHouseholdData(backend);
     await remember(next);
   };
 
-  const member = await api.me();
+  const member = await backend.session.me();
   if (member) {
-    const household = member.householdId ? await api.household(member.householdId) : null;
+    const household = member.householdId ? await backend.household.get(member.householdId) : null;
     await keep({ status: "member", member, household });
     return asMember(member, household, false);
   }
 
-  const device = await api.deviceSession();
+  const device = await backend.devices.session();
   if (device?.kind === "paired") {
     await keep({ status: "paired", device });
     return asPaired(device, false);
   }
 
-  const session = await authClient.getSession();
-  if (session.error) throw new Error("The server did not answer");
+  const email = await backend.session.accountEmail();
 
   if (before?.status === "paired" || before?.status === "revoked") {
-    await forgetHouseholdData();
+    await forgetHouseholdData(backend);
     await remember({ status: "revoked" });
     return { status: "revoked" };
   }
-  if (before) await forgetHouseholdData();
+  if (before) await forgetHouseholdData(backend);
   await forgetRemembered();
-  return session.data
-    ? { status: "notApproved", email: session.data.user.email }
-    : { status: "signedOut" };
+  return email ? { status: "notApproved", email } : { status: "signedOut" };
 };
 
-const load = async (): Promise<Account> => {
+const load = async (backend: Backend): Promise<Account> => {
   const before = await readRemembered();
   try {
-    return await ask(before);
+    return await ask(backend, before);
   } catch {
     if (before?.status === "member") return asMember(before.member, before.household, true);
     if (before?.status === "paired") return asPaired(before.device, true);
@@ -150,12 +146,13 @@ const AccountContext = createContext<AccountState | null>(null);
  * reached the account yet.
  */
 function useAccountLanguage(account: Account, onSaved: (member: Member) => void) {
+  const backend = useBackend();
   const { locale, adoptLocale } = useLocale();
   const member = account.status === "member" && !account.offline ? account.member : null;
   useEffect(() => {
     if (!member) return;
     if (choiceUnsaved()) {
-      api.saveLocale(locale).then(
+      backend.settings.saveLocale(locale).then(
         () => {
           markChoiceSaved(locale);
           onSaved({ ...member, locale });
@@ -166,10 +163,11 @@ function useAccountLanguage(account: Account, onSaved: (member: Member) => void)
     } else if (member.locale && member.locale !== locale) {
       adoptLocale(member.locale);
     }
-  }, [member, locale, adoptLocale, onSaved]);
+  }, [backend, member, locale, adoptLocale, onSaved]);
 }
 
 export function AccountProvider({ children }: { children: ReactNode }) {
+  const backend = useBackend();
   const [account, setAccount] = useState<Account>({ status: "loading" });
   const [unlocked, setUnlocked] = useState(false);
   const latest = useRef(0);
@@ -177,9 +175,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     latest.current += 1;
     const turn = latest.current;
-    const next = await load().catch((): Account => ({ status: "unreachable" }));
+    const next = await load(backend).catch((): Account => ({ status: "unreachable" }));
     if (turn === latest.current) setAccount(next);
-  }, []);
+  }, [backend]);
 
   useEffect(() => {
     void refresh();
@@ -240,34 +238,33 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       if (owner) await clearPin(owner);
       await cancelPinReset();
       await deviceStore.remove(modeKey);
-      await dropDeviceToken();
+      await backend.devices.dropCredential();
       await forgetRemembered();
-      await forgetHouseholdData();
+      await forgetHouseholdData(backend);
       setUnlocked(false);
       await refresh();
     },
-    [refresh],
+    [backend, refresh],
   );
 
   const userId = account.status === "member" ? account.member.userId : null;
   const signOut = useCallback(async () => {
     // First, while it can still be named: this device's own credential.
-    await api.forgetDevice().catch(() => {});
-    const result = await authClient.signOut().catch(() => ({ error: true }));
-    if (result.error) return false;
+    await backend.devices.leave().catch(() => {});
+    if (!(await backend.session.signOut())) return false;
     await clear(userId);
     return true;
-  }, [clear, userId]);
+  }, [backend, clear, userId]);
 
   const unpair = useCallback(async () => {
     try {
-      await api.forgetDevice();
+      await backend.devices.leave();
     } catch {
       return false;
     }
     await clear(deviceOwner);
     return true;
-  }, [clear]);
+  }, [backend, clear]);
 
   return (
     <AccountContext.Provider

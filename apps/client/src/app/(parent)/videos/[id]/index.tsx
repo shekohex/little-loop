@@ -6,7 +6,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useMember } from "../../../../account/Guard.tsx";
-import { api } from "../../../../api";
+import { useBackend } from "../../../../backend/BackendProvider.tsx";
 import { AlbumChecklist } from "../../../../components/AlbumChecklist.tsx";
 import { Failed, Processing, Uploading } from "../../../../components/Arriving.tsx";
 import { Button } from "../../../../components/Button.tsx";
@@ -40,6 +40,7 @@ function Details({
   albums: ReadonlyArray<AlbumSummary>;
   onSaved: (video: Video) => void;
 }) {
+  const backend = useBackend();
   const { t } = useLingui();
   const toast = useToast();
   const languageName = useLanguageName();
@@ -63,7 +64,7 @@ function Details({
     setState("saving");
     try {
       onSaved(
-        await api.updateVideo(householdId, video.id, {
+        await backend.library.updateVideo(householdId, video.id, {
           title: draft.title.trim(),
           description: draft.description.trim() || null,
           titles: { "ar-EG": draft.titleAr, en: draft.titleEn },
@@ -174,6 +175,7 @@ function Visibility({
   video: Video;
   onChanged: (video: Video) => void;
 }) {
+  const backend = useBackend();
   const router = useRouter();
   const [busy, setBusy] = useState<"hide" | "unpublish" | null>(null);
   const [failed, setFailed] = useState(false);
@@ -182,7 +184,7 @@ function Visibility({
     setBusy(action);
     setFailed(false);
     try {
-      onChanged(await api[action](householdId, video.id));
+      onChanged(await backend.library[action](householdId, video.id));
     } catch {
       setFailed(true);
     }
@@ -243,6 +245,7 @@ function Visibility({
 
 /** One video's page: its preview and everything a parent can change about it. */
 export default function VideoPage() {
+  const backend = useBackend();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { household } = useMember();
   const householdId = household?.id ?? "";
@@ -253,7 +256,8 @@ export default function VideoPage() {
   /** It was arriving while this screen watched, so being ready is news. */
   const watched = useRef(false);
   const { data, error, reload, setData } = useLoad(
-    () => Promise.all([api.video(householdId, id), api.albums(householdId)]),
+    () =>
+      Promise.all([backend.library.video(householdId, id), backend.library.albums(householdId)]),
     ([video]) => (video.status === "uploading" || video.status === "processing" ? 1500 : null),
   );
   const leave = () => router.replace("/library");

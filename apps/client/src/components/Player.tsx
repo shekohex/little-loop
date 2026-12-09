@@ -9,21 +9,26 @@ import { Image } from "expo-image";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { privateSource, thumbnailPath, videoPath } from "../api/media";
+import { useBackend } from "../backend/BackendProvider.tsx";
 import { Icon } from "./Icon.tsx";
 
 export function Player({
   video,
-  media = { video: videoPath(video.id), thumbnail: thumbnailPath(video) },
+  media: given,
 }: {
   video: Video;
   media?: { video: string; thumbnail: string };
 }) {
   const { t } = useLingui();
+  const backend = useBackend().media;
+  const media = given ?? {
+    video: backend.videoPath(video.id),
+    thumbnail: backend.thumbnailPath(video),
+  };
   const [started, setStarted] = useState(false);
   // The player exists before the tap: browsers only start sound from the tap
   // itself, on a video element that is already there.
-  const player = useVideoPlayer(privateSource(media.video));
+  const player = useVideoPlayer(backend.source(media.video));
   const portrait = (video.height ?? 0) > (video.width ?? 0);
   return (
     <View style={[styles.frame, portrait ? styles.portrait : styles.landscape]}>
@@ -45,7 +50,7 @@ export function Player({
           style={styles.cover}
         >
           <Image
-            source={privateSource(media.thumbnail)}
+            source={backend.source(media.thumbnail)}
             style={styles.fill}
             contentFit="contain"
             cachePolicy="memory"

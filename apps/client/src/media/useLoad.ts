@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError } from "../api";
+import { ApiError } from "../backend/errors.ts";
 
 /**
  * Something from the server, asked for again each time the screen is shown, and

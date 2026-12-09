@@ -6,7 +6,7 @@ import { Trans } from "@lingui/react/macro";
 import { colors, radii, spacing } from "@littleloop/ui-tokens";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { api } from "../api";
+import { useBackend } from "../backend/BackendProvider.tsx";
 import { Button } from "./Button.tsx";
 import { Dialog } from "./Dialog.tsx";
 import { Icon } from "./Icon.tsx";
@@ -24,6 +24,7 @@ export function DeleteAlbum({
   name: string;
   onDeleted: () => void;
 }) {
+  const backend = useBackend();
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -32,7 +33,7 @@ export function DeleteAlbum({
     setBusy(true);
     setFailed(false);
     try {
-      await api.deleteAlbum(householdId, albumKey);
+      await backend.library.deleteAlbum(householdId, albumKey);
       setAsking(false);
       onDeleted();
     } catch {

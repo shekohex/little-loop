@@ -7,7 +7,8 @@ import { Trans } from "@lingui/react/macro";
 import { colors, radii, spacing } from "@littleloop/ui-tokens";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { ApiError, api, type Refusal } from "../api";
+import { useBackend } from "../backend/BackendProvider.tsx";
+import { ApiError, type Refusal } from "../backend/errors.ts";
 import { useLocale } from "../locale/LocaleProvider.tsx";
 import { albumLabel } from "../media/format.ts";
 import { Button } from "./Button.tsx";
@@ -30,6 +31,7 @@ export function DeleteVideo({
   /** The video was never added, so there is no file to lose. */
   failed?: boolean;
 }) {
+  const backend = useBackend();
   const { locale } = useLocale();
   const [affected, setAffected] = useState<Albums | null>(null);
   const [busy, setBusy] = useState(false);
@@ -40,7 +42,7 @@ export function DeleteVideo({
     setBusy(true);
     setFailed(false);
     try {
-      await api.deleteVideo(householdId, videoId, false);
+      await backend.library.deleteVideo(householdId, videoId, false);
       onDeleted();
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
@@ -54,7 +56,7 @@ export function DeleteVideo({
     setBusy(true);
     setFailed(false);
     try {
-      await api.deleteVideo(householdId, videoId, true);
+      await backend.library.deleteVideo(householdId, videoId, true);
       setAffected(null);
       onDeleted();
     } catch {

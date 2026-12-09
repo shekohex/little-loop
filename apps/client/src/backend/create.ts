@@ -1,0 +1,15 @@
+import { createLocalBackend } from "./local/index.ts";
+import { createRemoteBackend } from "./remote/index.ts";
+import type { Backend, BackendMode } from "./types.ts";
+
+/** `cloud` is the same server run by us, which has no address to use yet. */
+export const createBackend = (mode: BackendMode): Backend => {
+  switch (mode) {
+    case "self-hosted":
+      return createRemoteBackend();
+    case "local":
+      return createLocalBackend();
+    case "cloud":
+      return { ...createLocalBackend(), mode: "cloud" };
+  }
+};

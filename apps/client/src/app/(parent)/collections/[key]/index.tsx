@@ -6,7 +6,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useMember } from "../../../../account/Guard.tsx";
-import { api } from "../../../../api";
+import { useBackend } from "../../../../backend/BackendProvider.tsx";
 import { Arrange } from "../../../../components/Arrange.tsx";
 import { Button } from "../../../../components/Button.tsx";
 import { DeleteAlbum } from "../../../../components/DeleteAlbum.tsx";
@@ -24,6 +24,7 @@ import { useToast } from "../../../../motion/Toast.tsx";
 
 /** Screen 27: the order a child will see, and what belongs in the album. */
 export default function ArrangeAlbum() {
+  const backend = useBackend();
   const { key } = useLocalSearchParams<{ key: string }>();
   const { household } = useMember();
   const householdId = household?.id ?? "";
@@ -32,7 +33,7 @@ export default function ArrangeAlbum() {
   const { t } = useLingui();
   const toast = useToast();
   const { locale, isRtl } = useLocale();
-  const { data, error, reload, setData } = useLoad(() => api.album(householdId, key));
+  const { data, error, reload, setData } = useLoad(() => backend.library.album(householdId, key));
   /** The order being arranged, until it is saved. */
   const [order, setOrder] = useState<Video[] | null>(null);
   const [removing, setRemoving] = useState<Video | null>(null);
@@ -53,7 +54,7 @@ export default function ArrangeAlbum() {
     setState("saving");
     try {
       settled(
-        await api.reorderAlbum(
+        await backend.library.reorderAlbum(
           householdId,
           key,
           videos.map((video) => video.id),
@@ -72,7 +73,7 @@ export default function ArrangeAlbum() {
   const remove = async (video: Video) => {
     setRemoving(null);
     try {
-      settled(await api.removeFromAlbum(householdId, key, video.id));
+      settled(await backend.library.removeFromAlbum(householdId, key, video.id));
       setState("idle");
     } catch {
       setState("failed");
