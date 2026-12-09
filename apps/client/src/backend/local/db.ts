@@ -152,12 +152,14 @@ const open = (): SQLiteDatabase => {
         const [result] = db.getAllSync<{ busy: number; log: number; checkpointed: number }>(
           `pragma wal_checkpoint(${mode})`,
         );
-        console.info(
-          `wal checkpoint ${mode}: busy=${result?.busy} log=${result?.log} done=${result?.checkpointed}`,
-        );
+        if (__DEV__) {
+          console.info(
+            `wal checkpoint ${mode}: busy=${result?.busy} log=${result?.log} done=${result?.checkpointed}`,
+          );
+        }
         if (result && result.busy === 0) break;
       } catch (error) {
-        console.warn(`wal checkpoint ${mode} failed: ${(error as Error).message}`);
+        if (__DEV__) console.warn(`wal checkpoint ${mode} failed: ${(error as Error).message}`);
       }
     }
   });

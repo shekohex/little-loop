@@ -1,6 +1,5 @@
 package me.shadykhalifa.littleloop.lan
 
-import android.util.Log
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -75,15 +74,15 @@ object LanClient {
         // Only our own pin check counts as a changed key; a dropped handshake is just "no answer".
         if (isPinMismatch(error)) pinFailed = true
         last = error
-        Log.d(TAG, "TLS to $host:${target.port} failed: ${error.javaClass.simpleName}: ${error.message}")
+        Trace.d(TAG, "TLS to $host:${target.port} failed: ${error.javaClass.simpleName}: ${error.message}")
         connection.disconnect()
       } catch (error: IOException) {
         last = error
-        Log.d(TAG, "connect to $host:${target.port} failed: ${error.javaClass.simpleName}: ${error.message}")
+        Trace.d(TAG, "connect to $host:${target.port} failed: ${error.javaClass.simpleName}: ${error.message}")
         connection.disconnect()
       }
     }
-    Log.d(TAG, "no answer from ${ordered.size} address(es): ${last?.message}")
+    Trace.d(TAG, "no answer from ${ordered.size} address(es): ${last?.message}")
     throw LanFailure(if (pinFailed) "pin-mismatch" else "unreachable", last?.message ?: "no address")
   }
 }
@@ -157,7 +156,7 @@ object LoopbackProxy {
       }
       output.flush()
     } catch (error: IOException) {
-      Log.d(TAG, "proxy relay ended: ${error.message}")
+      Trace.d(TAG, "proxy relay ended: ${error.message}")
     } finally {
       connection.disconnect()
     }

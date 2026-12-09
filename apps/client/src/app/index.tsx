@@ -15,6 +15,7 @@ import {
   keepOnDevice,
   leaveLanMode,
   manageChildDevice,
+  switchBackendMode,
 } from "../backend/mode";
 import { Button } from "../components/Button.tsx";
 import { ChildNotice } from "../components/ChildNotice.tsx";
@@ -26,12 +27,14 @@ import { Icon } from "../components/Icon.tsx";
 import { LanguageToggle } from "../components/LanguageToggle.tsx";
 import { ModeCard } from "../components/ModeCard.tsx";
 import { Screen } from "../components/Screen.tsx";
+import { ServerAddressGate } from "../components/ServerAddressGate.tsx";
 import { Loading, Problem } from "../components/Status.tsx";
 import { Txt } from "../components/Txt.tsx";
+import { isStore } from "../config/flavor.ts";
 
 /** Screen 01: an adult keeps everything on this device, or signs in to a server with Google. */
 function Welcome() {
-  const { session, capabilities, mode } = useBackend();
+  const { session, capabilities, mode, server } = useBackend();
   const { t } = useLingui();
   const router = useRouter();
   const { account, refresh, signOut } = useAccount();
@@ -70,6 +73,8 @@ function Welcome() {
   const chooseServer = async (next: () => void) => {
     setBusy(true);
     await chooseBackendMode("self-hosted");
+    // The store build has no server of its own: the app starts again on the address screen.
+    if (isStore && !server.origin) return void (await switchBackendMode("self-hosted"));
     await refresh();
     setBusy(false);
     next();
@@ -95,6 +100,11 @@ function Welcome() {
         : error
           ? t`Sign-in didn't finish. Please try again.`
           : null;
+
+  // The store build asks for the server's address before anything else is shown or sent.
+  if (isStore && mode === "self-hosted" && hasChosenMode() && !server.origin) {
+    return <ServerAddressGate />;
+  }
 
   if (asking) {
     return (

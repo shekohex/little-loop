@@ -22,6 +22,7 @@ import { Screen } from "../../components/Screen.tsx";
 import { SettingRow, SettingsCard } from "../../components/Settings.tsx";
 import { Problem } from "../../components/Status.tsx";
 import { Txt } from "../../components/Txt.tsx";
+import { UnlockCard } from "../../entitlement/UnlockCard.tsx";
 import { feedbackFacts, openFeedback } from "../../feedback/draft.ts";
 import { useLanStatus } from "../../lan/useLanStatus.ts";
 import { useLocale } from "../../locale/LocaleProvider.tsx";
@@ -29,6 +30,7 @@ import { art } from "../../media/artwork.ts";
 import { bytes } from "../../media/format.ts";
 import { useMotion } from "../../motion/MotionProvider.tsx";
 import { useToast } from "../../motion/Toast.tsx";
+import { PrivacyCard } from "../../privacy/PrivacyCard.tsx";
 
 function ViewingTimeCard() {
   const router = useRouter();
@@ -285,6 +287,8 @@ export default function Settings() {
 
         {member && capabilities.lanRemote && <LanDevicesCard />}
 
+        {member && <UnlockCard />}
+
         {member && (
           <SettingsCard
             icon="mail"
@@ -306,6 +310,8 @@ export default function Settings() {
             />
           </SettingsCard>
         )}
+
+        {member && <PrivacyCard />}
 
         {capabilities.customServer && (
           <SettingsCard

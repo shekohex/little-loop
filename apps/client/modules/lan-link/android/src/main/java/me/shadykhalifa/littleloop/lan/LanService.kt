@@ -10,7 +10,6 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
-import android.util.Log
 import java.util.concurrent.CompletableFuture
 
 /**
@@ -53,7 +52,7 @@ class LanService : Service() {
       Discovery.register(this, Peers.deviceId(), port)
       ready?.complete(port)
     } catch (error: Exception) {
-      Log.e(TAG, "could not start the server", error)
+      Trace.e(TAG, "could not start the server", error)
       ready?.completeExceptionally(error)
       stopSelf()
     }

@@ -1,7 +1,7 @@
 package me.shadykhalifa.littleloop.lan
 
-import android.util.Log
 import android.content.Context
+import com.google.zxing.integration.android.IntentIntegrator
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -20,6 +20,7 @@ import java.util.concurrent.TimeUnit
 class LanLinkModule : Module() {
   private val context: Context get() = appContext.reactContext ?: throw IllegalStateException("no context")
   private val io = Executors.newCachedThreadPool()
+  private var scanning: Promise? = null
 
   private fun serviceInfo(): Map<String, Any?>? {
     if (!LanServer.running()) return null
@@ -71,6 +72,38 @@ class LanLinkModule : Module() {
 
     Function("serviceInfo") { serviceInfo() }
 
+    /** What the network sees of a device with this id (see `Discovery.beacon`). */
+    Function("beaconOf") { deviceId: String -> Discovery.beacon(deviceId) }
+
+    /**
+     * A QR scanner with no telemetry: ZXing's own capture screen. It asks for the
+     * camera itself, only now, and answers with the text of the code, or `null`
+     * when the grown-up went back or the camera was refused.
+     */
+    AsyncFunction("scanQr") { prompt: String, promise: Promise ->
+      val activity = appContext.currentActivity
+      if (activity == null) {
+        promise.resolve(null)
+        return@AsyncFunction
+      }
+      scanning?.resolve(null)
+      scanning = promise
+      val intent = IntentIntegrator(activity)
+        .setDesiredBarcodeFormats(IntentIntegrator.QR_CODE)
+        .setBeepEnabled(false)
+        .setOrientationLocked(false)
+        .setPrompt(prompt)
+        .createScanIntent()
+      activity.startActivityForResult(intent, IntentIntegrator.REQUEST_CODE)
+    }
+
+    OnActivityResult { _, payload ->
+      if (payload.requestCode != IntentIntegrator.REQUEST_CODE) return@OnActivityResult
+      val result = IntentIntegrator.parseActivityResult(payload.requestCode, payload.resultCode, payload.data)
+      scanning?.resolve(result?.contents)
+      scanning = null
+    }
+
     Function("newPairingOffer") { deviceName: String ->
       val info = serviceInfo() ?: throw IllegalStateException("The service is not running")
       val offer = Peers.newOffer(deviceName)
@@ -85,6 +118,28 @@ class LanLinkModule : Module() {
     }
 
     Function("cancelPairingOffer") { Peers.cancelOffer() }
+
+    /** "Delete all my data": stops the service, forgets every paired phone and throws the keys away. */
+    AsyncFunction("eraseAll") { promise: Promise ->
+      io.execute {
+        try {
+          LanService.stop(context)
+          Peers.list().forEach { LanServer.dropConnectionsOf(it.fingerprint) }
+          Peers.eraseAll()
+          Identity.erase()
+          // Then everything the app keeps: its keystore-backed settings (the mode, the PIN
+          // records, the entitlement cache), its files (the library's database and videos,
+          // the parent's cache and outbox, downloads) and its caches.
+          context.getSharedPreferences("SecureStore", Context.MODE_PRIVATE).edit().clear().commit()
+          for (directory in listOfNotNull(context.filesDir, context.noBackupFilesDir, context.cacheDir)) {
+            directory.listFiles()?.forEach { it.deleteRecursively() }
+          }
+          promise.resolve(null)
+        } catch (error: Exception) {
+          promise.reject("ERR_LAN_ERASE", error.message ?: "could not erase", error)
+        }
+      }
+    }
 
     Function("peers") {
       Peers.list().map {
@@ -128,10 +183,10 @@ class LanLinkModule : Module() {
             },
           )
         } catch (error: LanFailure) {
-          Log.w("LittleLoopLan", "request failed: ${error.code}: ${error.message}")
+          Trace.w("LittleLoopLan", "request failed: ${error.code}: ${error.message}")
           promise.reject("ERR_LAN_${error.code.uppercase().replace('-', '_')}", error.message, error)
         } catch (error: Exception) {
-          Log.w("LittleLoopLan", "request failed", error)
+          Trace.w("LittleLoopLan", "request failed", error)
           promise.reject("ERR_LAN_UNREACHABLE", error.message ?: "failed", error)
         }
       }
