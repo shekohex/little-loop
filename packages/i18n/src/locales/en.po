@@ -469,6 +469,10 @@ msgstr "Android only"
 msgid "Answer this to change the server. This part is for grown-ups."
 msgstr "Answer this to change the server. This part is for grown-ups."
 
+#: ../../apps/client/src/components/LeaveServer.native.tsx
+msgid "Answer this to change where the videos live. This part is for grown-ups."
+msgstr "Answer this to change where the videos live. This part is for grown-ups."
+
 #: ../../apps/client/src/components/GrownUpQuestion.tsx
 msgid "Answer this to choose a PIN."
 msgstr "Answer this to choose a PIN."
@@ -3524,6 +3528,10 @@ msgstr "Use the usual quota"
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Use the YouTube token server"
 msgstr "Use the YouTube token server"
+
+#: ../../apps/client/src/components/LeaveServer.native.tsx
+msgid "Use this device instead"
+msgstr "Use this device instead"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Use this frame"

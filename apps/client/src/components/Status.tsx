@@ -9,6 +9,7 @@ import { SkeletonRows } from "../motion/Skeleton.tsx";
 import { Sprite } from "../sprites/Sprite.tsx";
 import { Button } from "./Button.tsx";
 import { DefaultServer } from "./DefaultServer";
+import { LeaveServer } from "./LeaveServer";
 import { Screen } from "./Screen.tsx";
 import { Txt } from "./Txt.tsx";
 
@@ -24,7 +25,7 @@ export function Loading() {
   );
 }
 
-export function Unreachable({ onRetry }: { onRetry: () => void }) {
+export function Unreachable({ onRetry, leave }: { onRetry: () => void; leave?: boolean }) {
   return (
     <Screen>
       <View style={styles.centre}>
@@ -34,6 +35,7 @@ export function Unreachable({ onRetry }: { onRetry: () => void }) {
         </Txt>
         <Button label={<Trans>Try again</Trans>} onPress={onRetry} />
         <DefaultServer />
+        {leave && <LeaveServer />}
       </View>
     </Screen>
   );
