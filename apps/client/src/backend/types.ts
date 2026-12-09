@@ -30,6 +30,7 @@ import type {
   Device,
   DeviceSession,
   Household,
+  HouseholdEntitlement,
   Import,
   ImporterSettings,
   Member,
@@ -135,6 +136,16 @@ export interface DeviceFile {
   readonly size: number;
 }
 
+/**
+ * Self-hosted only: the household's unlock, as its parents' apps said it. A yes or a
+ * no per parent, never a purchase token or any billing identifier.
+ */
+export interface HouseholdUnlockApi {
+  readonly read: (householdId: string) => Promise<HouseholdEntitlement>;
+  /** Sets or clears this parent's own word. Another parent's is never touched. */
+  readonly save: (householdId: string, unlocked: boolean) => Promise<HouseholdEntitlement>;
+}
+
 export interface HouseholdApi {
   readonly create: () => Promise<Household>;
   readonly get: (id: string) => Promise<Household>;
@@ -151,6 +162,8 @@ export interface HouseholdApi {
   ) => Promise<ChildEntry>;
   /** Their own albums' audience and time limit go with them. Videos and albums stay. */
   readonly removeChild: (householdId: string, id: string) => Promise<void>;
+  /** Only the self-hosted backend has one: Local and the LAN remote keep the unlock on the phone. */
+  readonly unlock?: HouseholdUnlockApi;
 }
 
 export interface UploadsApi {
@@ -264,7 +277,9 @@ export interface LibraryApi {
    * Which children can see which album, as `albumKey → childIds`. An album that is
    * absent (or empty) is for every child. Only with `capabilities.multiChild`.
    */
-  readonly albumAudience: (householdId: string) => Promise<Record<string, string[]>>;
+  readonly albumAudience: (
+    householdId: string,
+  ) => Promise<Readonly<Record<string, ReadonlyArray<string>>>>;
   /** An empty list makes the album visible to every child again. */
   readonly setAlbumAudience: (
     householdId: string,
