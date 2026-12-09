@@ -8,6 +8,7 @@
     "./devices": "./src/devices.ts",
     "./household": "./src/household.ts",
     "./importing": "./src/importing.ts",
+    "./lan": "./src/lan.ts",
     "./library": "./src/library.ts",
     "./locale": "./src/locale.ts",
     "./server": "./src/server.ts",

@@ -8,6 +8,7 @@ import type { Locale } from "@littleloop/shared/locale";
 import { locales } from "@littleloop/shared/locale";
 import { defaultMotion, type MotionSettings } from "@littleloop/shared/sprites";
 import { randomUUID } from "expo-crypto";
+import { deviceViewing } from "../../viewing/allowance.ts";
 import { ApiError } from "../errors.ts";
 import type { HouseholdApi, SessionApi, SettingsApi } from "../types.ts";
 import { database, setting } from "./db.ts";
@@ -154,4 +155,5 @@ export const settings: SettingsApi = {
     return motionOf(mustHaveHousehold(id));
   },
   childMotion: async () => motionOf(householdRow()),
+  ...deviceViewing,
 };

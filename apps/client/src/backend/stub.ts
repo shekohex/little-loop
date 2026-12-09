@@ -23,6 +23,10 @@ const noCapabilities: BackendCapabilities = {
   deviceLibrary: false,
   customServer: false,
   remoteSprites: false,
+  lanRemote: false,
+  lanHost: false,
+  childMode: false,
+  queuedUploads: false,
 };
 
 const never = (feature: string): never => {
@@ -69,6 +73,7 @@ export const createStubBackend = (mode: BackendMode): Backend => ({
       complete: not("library.uploads.complete"),
       cancel: not("library.uploads.cancel"),
     },
+    queue: null,
     addFromDevice: not("library.addFromDevice"),
     childFeed: not("library.childFeed"),
   },
@@ -104,6 +109,8 @@ export const createStubBackend = (mode: BackendMode): Backend => ({
     motion: not("settings.motion"),
     saveMotion: not("settings.saveMotion"),
     childMotion: not("settings.childMotion"),
+    viewing: not("settings.viewing"),
+    startViewing: not("settings.startViewing"),
   },
   sprites: { manifest: not("sprites.manifest") },
   server: {
@@ -125,6 +132,7 @@ export const createStubBackend = (mode: BackendMode): Backend => ({
     freeBytes: () => 0,
     clearCache: async () => {},
   },
+  lan: null,
   admin: {
     overview: not("admin.overview"),
     users: not("admin.users"),
