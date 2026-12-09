@@ -14,9 +14,11 @@ import {
   OrphanReport,
 } from "./admin.ts";
 import {
+  AlbumAudience,
   AlbumDetail,
   AlbumInput,
   AlbumSummary,
+  Child,
   ChildFeed,
   ChildProfile,
   ContentLanguage,
@@ -25,6 +27,7 @@ import {
   type DeviceSession,
   Health,
   Household,
+  HouseholdEntitlement,
   Import,
   Member,
   NewImport,
@@ -95,6 +98,7 @@ export class SessionGroup extends HttpApiGroup.make("session")
   .middleware(Authentication) {}
 
 const householdParams = { householdId: Schema.String };
+const childParams = { householdId: Schema.String, childId: Schema.String };
 
 /** Any household that is not the caller's own answers 404. */
 export class HouseholdGroup extends HttpApiGroup.make("household")
@@ -111,6 +115,42 @@ export class HouseholdGroup extends HttpApiGroup.make("household")
       // `null` skips the step.
       payload: Schema.Struct({ profile: Schema.NullOr(ChildProfile) }),
       success: Household,
+      error: NotFound,
+    }),
+    // The household's children. Removing one removes their profile and their place
+    // in the albums' audiences, never a video or an album.
+    HttpApiEndpoint.get("children", "/api/households/:householdId/children", {
+      params: householdParams,
+      success: Schema.Array(Child),
+      error: NotFound,
+    }),
+    HttpApiEndpoint.post("addChild", "/api/households/:householdId/children", {
+      params: householdParams,
+      payload: ChildProfile,
+      success: Child,
+      error: NotFound,
+    }),
+    HttpApiEndpoint.put("updateChild", "/api/households/:householdId/children/:childId", {
+      params: childParams,
+      payload: ChildProfile,
+      success: Child,
+      error: NotFound,
+    }),
+    HttpApiEndpoint.delete("removeChild", "/api/households/:householdId/children/:childId", {
+      params: childParams,
+      error: NotFound,
+    }),
+    // The store build's unlock, as a yes or a no the household's other parents read.
+    HttpApiEndpoint.get("entitlement", "/api/households/:householdId/entitlement", {
+      params: householdParams,
+      success: HouseholdEntitlement,
+      error: NotFound,
+    }),
+    // Marks or clears this parent's own word that the household is unlocked.
+    HttpApiEndpoint.put("saveEntitlement", "/api/households/:householdId/entitlement", {
+      params: householdParams,
+      payload: Schema.Struct({ unlocked: Schema.Boolean }),
+      success: HouseholdEntitlement,
       error: NotFound,
     }),
     HttpApiEndpoint.get("overview", "/api/households/:householdId/overview", {
@@ -283,6 +323,18 @@ export class AlbumGroup extends HttpApiGroup.make("albums")
       success: AlbumSummary,
       error: [NotFound, Conflict],
     }),
+    // Which children each limited album is for. Albums not listed are for everyone.
+    HttpApiEndpoint.get("audience", "/api/households/:householdId/audience", {
+      params: householdParams,
+      success: AlbumAudience,
+      error: NotFound,
+    }),
+    // An empty list makes the album visible to every child again.
+    HttpApiEndpoint.put("saveAudience", `${album}/audience`, {
+      params: albumParams,
+      payload: Schema.Struct({ childIds: Schema.Array(Schema.String) }),
+      error: NotFound,
+    }),
     // Removes the album and what was listed in it. Never a video or its bytes.
     HttpApiEndpoint.delete("destroy", album, { params: albumParams, error: NotFound }),
     // The album's videos in their new order: all of them, each once.
@@ -311,7 +363,13 @@ export class AlbumGroup extends HttpApiGroup.make("albums")
  */
 export class ChildGroup extends HttpApiGroup.make("child")
   .add(
-    HttpApiEndpoint.get("feed", "/api/child/feed", { success: ChildFeed }),
+    // With `child`, only what that child's albums allow.
+    HttpApiEndpoint.get("feed", "/api/child/feed", {
+      query: { child: Schema.optional(Schema.String) },
+      success: ChildFeed,
+    }),
+    // The household's children, for the device to ask who is watching.
+    HttpApiEndpoint.get("children", "/api/child/children", { success: Schema.Array(Child) }),
     HttpApiEndpoint.get("motion", "/api/child/motion", { success: MotionSettingsSchema }),
   )
   .middleware(DeviceAuthentication) {}
