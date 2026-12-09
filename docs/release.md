@@ -323,7 +323,9 @@ the app and walks it: onboarding, a fictional child (Mimi) and PIN, three 40-sec
 with ffmpeg (original media, pushed to the emulator), then takes the eight captures from
 [store/listing.md](store/listing.md) with `adb exec-out screencap`. Labels are looked up in the
 app's own catalogs, so the Arabic run follows the app's wording. Video titles are typed with
-`adb input`, which only types ASCII, so they are English in both languages. The images land in
+`adb input`, which only types ASCII, so they are English in both languages. The clips reach the app
+through the Android share route (the same screen opens as from another app's share sheet, with the
+file chosen), because the emulator's photo picker closed without handing the app the file. The images land in
 `fastlane/metadata/android/<locale>/images/phoneScreenshots/`.
 
 ### 3.6 CI
