@@ -19,7 +19,9 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useChildFeed } from "../../child/useChildFeed.ts";
+import { useChildren } from "../../children/ChildrenProvider.tsx";
 import { AlbumCard, allVideos } from "../../components/AlbumCard.tsx";
+import { Avatar } from "../../components/Avatar.tsx";
 import { Button } from "../../components/Button.tsx";
 import { ChildNotice } from "../../components/ChildNotice.tsx";
 import { Icon } from "../../components/Icon.tsx";
@@ -50,6 +52,23 @@ function Gate({ onPlum = false }: { onPlum?: boolean }) {
       <Txt size="supporting" weight="label" style={styles.gateLabel}>
         <Trans>Adult gate</Trans>
       </Txt>
+    </Pressable>
+  );
+}
+
+/** With several children: whose albums these are, and a way to hand the device to another. */
+function WhoButton() {
+  const { t } = useLingui();
+  const { several, watching, watch } = useChildren();
+  if (!several || !watching) return null;
+  return (
+    <Pressable
+      role="button"
+      aria-label={t`Change who is watching`}
+      onPress={() => watch(null)}
+      style={styles.who}
+    >
+      <Avatar name={watching.avatar} size={40} />
     </Pressable>
   );
 }
@@ -123,7 +142,10 @@ export default function AlbumPicker() {
             <Trans>What shall we watch?</Trans>
           </Txt>
         )}
-        <Gate onPlum={grid} />
+        <View style={styles.right}>
+          <WhoButton />
+          <Gate onPlum={grid} />
+        </View>
       </View>
 
       {downloadedOnly && (
@@ -199,6 +221,13 @@ export default function AlbumPicker() {
 }
 
 const styles = StyleSheet.create({
+  who: {
+    minWidth: touchTarget.minimum,
+    minHeight: touchTarget.minimum,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  right: { flexDirection: "row", alignItems: "center", gap: spacing.s },
   header: {
     flexDirection: "row",
     alignItems: "center",

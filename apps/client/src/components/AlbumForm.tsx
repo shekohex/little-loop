@@ -6,9 +6,12 @@ import { colors, radii, spacing, touchTarget } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
 import { type ReactNode, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useChildren } from "../children/ChildrenProvider.tsx";
 import { useLocale } from "../locale/LocaleProvider.tsx";
 import { albumArt, albumArtworks } from "../media/artwork.ts";
+import { Avatar } from "./Avatar.tsx";
 import { Button } from "./Button.tsx";
+import { ChildName } from "./ChildName.tsx";
 import { Field } from "./Field.tsx";
 import { Icon } from "./Icon.tsx";
 import { Page } from "./Page.tsx";
@@ -19,22 +22,30 @@ export function AlbumForm({
   title,
   action,
   initial,
+  initialAudience = [],
   onBack,
   onSave,
 }: {
   title: ReactNode;
   action: ReactNode;
   initial?: AlbumInput;
+  /** The children this album is limited to; none means every child. */
+  initialAudience?: ReadonlyArray<string>;
   onBack: () => void;
-  onSave: (input: AlbumInput) => Promise<void>;
+  onSave: (input: AlbumInput, audience: ReadonlyArray<string>) => Promise<void>;
 }) {
   const { t } = useLingui();
   const { isRtl } = useLocale();
   const [artwork, setArtwork] = useState(initial?.artwork ?? albumArtworks[0] ?? "animals");
   const [english, setEnglish] = useState(initial?.labels.en ?? "");
   const [arabic, setArabic] = useState(initial?.labels["ar-EG"] ?? "");
+  const { children, several } = useChildren();
+  const [audience, setAudience] = useState<ReadonlyArray<string>>(initialAudience);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  const toggle = (id: string) =>
+    setAudience((now) => (now.includes(id) ? now.filter((one) => one !== id) : [...now, id]));
 
   const step = (by: number) => {
     const at = albumArtworks.indexOf(artwork);
@@ -46,7 +57,11 @@ export function AlbumForm({
     setBusy(true);
     setFailed(false);
     try {
-      await onSave({ artwork, labels: { en: english.trim(), "ar-EG": arabic.trim() } });
+      await onSave(
+        { artwork, labels: { en: english.trim(), "ar-EG": arabic.trim() } },
+        // Choosing every child is the same as not limiting it.
+        audience.length === children.length ? [] : audience,
+      );
     } catch {
       setFailed(true);
       setBusy(false);
@@ -134,6 +149,43 @@ export function AlbumForm({
       <Txt size="supporting">
         <Trans>One title is enough. Add both to match whichever language the app is in.</Trans>
       </Txt>
+
+      {several && (
+        <View style={styles.group}>
+          <Txt weight="label">
+            <Trans>Who can watch this album?</Trans>
+          </Txt>
+          <View style={styles.who} role="group">
+            <Pressable
+              role="checkbox"
+              aria-checked={audience.length === 0}
+              onPress={() => setAudience([])}
+              style={[styles.pick, audience.length === 0 && styles.picked]}
+            >
+              <Txt weight="label">
+                <Trans>Every child</Trans>
+              </Txt>
+            </Pressable>
+            {children.map((child) => (
+              <Pressable
+                key={child.id}
+                role="checkbox"
+                aria-checked={audience.includes(child.id)}
+                onPress={() => toggle(child.id)}
+                style={[styles.pick, audience.includes(child.id) && styles.picked]}
+              >
+                <Avatar name={child.avatar} size={28} />
+                <Txt weight="label">
+                  <ChildName child={child} />
+                </Txt>
+              </Pressable>
+            ))}
+          </View>
+          <Txt size="supporting">
+            <Trans>Pick one or more children, or leave it for every child.</Trans>
+          </Txt>
+        </View>
+      )}
     </Page>
   );
 }
@@ -168,4 +220,16 @@ const styles = StyleSheet.create({
   },
   chosen: { borderColor: colors.brandPlum },
   small: { width: 64, height: 56 },
+  who: { flexDirection: "row", flexWrap: "wrap", gap: spacing.s },
+  pick: {
+    minHeight: touchTarget.minimum,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.s,
+    paddingHorizontal: spacing.m,
+    borderRadius: radii.card,
+    borderWidth: 2,
+    borderColor: "#22182720",
+  },
+  picked: { borderColor: colors.brandPlum, backgroundColor: "#A5F3D366" },
 });

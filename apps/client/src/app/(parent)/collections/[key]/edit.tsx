@@ -16,17 +16,22 @@ export default function EditAlbum() {
   const { t } = useLingui();
   const toast = useToast();
   const { data, error, reload } = useLoad(() => backend.library.album(householdId, key));
+  const audience = useLoad(() => backend.library.albumAudience(householdId));
 
-  if (!data) return error ? <Unreachable onRetry={reload} /> : <Loading />;
+  if (!data || !audience.data) return error ? <Unreachable onRetry={reload} /> : <Loading />;
 
   return (
     <AlbumForm
       title={<Trans>Edit album</Trans>}
       action={<Trans>Save changes</Trans>}
       initial={data.album}
+      initialAudience={audience.data[key] ?? []}
       onBack={back}
-      onSave={async (input) => {
+      onSave={async (input, who) => {
         await backend.library.updateAlbum(householdId, key, input);
+        if (backend.capabilities.multiChild) {
+          await backend.library.setAlbumAudience(householdId, key, who);
+        }
         toast(t`Album saved`);
         back();
       }}

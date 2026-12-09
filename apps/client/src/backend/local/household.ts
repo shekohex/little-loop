@@ -4,13 +4,14 @@
  * kept behind the PIN, and the household exists from the first setup step.
  */
 import type { ChildProfile, Household, Member } from "@littleloop/shared";
+import { childNameMaxLength } from "@littleloop/shared/household";
 import type { Locale } from "@littleloop/shared/locale";
 import { locales } from "@littleloop/shared/locale";
 import { defaultMotion, type MotionSettings } from "@littleloop/shared/sprites";
 import { randomUUID } from "expo-crypto";
-import { deviceViewing } from "../../viewing/allowance.ts";
+import { adoptLegacyViewing, deviceViewing, dropAllowance } from "../../viewing/allowance.ts";
 import { ApiError } from "../errors.ts";
-import type { HouseholdApi, SessionApi, SettingsApi } from "../types.ts";
+import type { ChildEntry, HouseholdApi, SessionApi, SettingsApi } from "../types.ts";
 import { database, setting } from "./db.ts";
 import { libraryOverview } from "./library.ts";
 
@@ -51,6 +52,26 @@ const mustHaveHousehold = (id: string) => {
   if (!row || row.id !== id) throw new ApiError(404);
   return row;
 };
+
+interface ChildRow {
+  readonly id: string;
+  readonly display_name: string | null;
+  readonly avatar: ChildProfile["avatar"];
+}
+
+const toEntry = (row: ChildRow): ChildEntry => ({
+  id: row.id,
+  name: row.display_name,
+  avatar: row.avatar,
+});
+
+const allChildren = (householdId: string) =>
+  database().getAllSync<ChildRow>(
+    "select id, display_name, avatar from child where household_id = ? order by created_at, id",
+    householdId,
+  );
+
+const cleanName = (name: string | null) => name?.trim().slice(0, childNameMaxLength) || null;
 
 export const household: HouseholdApi = {
   create: async () => {
@@ -103,6 +124,66 @@ export const household: HouseholdApi = {
     return toHousehold(mustHaveHousehold(id));
   },
   overview: async () => libraryOverview(),
+  children: async (id) => {
+    mustHaveHousehold(id);
+    const rows = allChildren(id);
+    if (rows[0]) await adoptLegacyViewing(rows[0].id);
+    return rows.map(toEntry);
+  },
+  addChild: async (id, profile) => {
+    mustHaveHousehold(id);
+    const db = database();
+    const now = Date.now();
+    const childId = randomUUID();
+    db.withTransactionSync(() => {
+      db.runSync(
+        `insert into child (id, household_id, display_name, avatar, created_at, updated_at)
+         values (?, ?, ?, ?, ?, ?)`,
+        childId,
+        id,
+        cleanName(profile.name),
+        profile.avatar,
+        now,
+        now,
+      );
+      db.runSync(
+        "update household set child_setup_at = coalesce(child_setup_at, ?) where id = ?",
+        now,
+        id,
+      );
+    });
+    return { id: childId, name: cleanName(profile.name), avatar: profile.avatar };
+  },
+  updateChild: async (id, childId, profile) => {
+    mustHaveHousehold(id);
+    const db = database();
+    if (!db.getFirstSync("select 1 from child where id = ? and household_id = ?", childId, id)) {
+      throw new ApiError(404);
+    }
+    db.runSync(
+      "update child set display_name = ?, avatar = ?, updated_at = ? where id = ?",
+      cleanName(profile.name),
+      profile.avatar,
+      Date.now(),
+      childId,
+    );
+    return { id: childId, name: cleanName(profile.name), avatar: profile.avatar };
+  },
+  removeChild: async (id, childId) => {
+    mustHaveHousehold(id);
+    const db = database();
+    if (!db.getFirstSync("select 1 from child where id = ? and household_id = ?", childId, id)) {
+      throw new ApiError(404);
+    }
+    // Their profile, their time limit and their place in the albums' audiences go.
+    // An album that was only for them stays limited, so it does not suddenly open to
+    // the others; the parent chooses who sees it again.
+    db.withTransactionSync(() => {
+      db.runSync("delete from album_child where child_id = ?", childId);
+      db.runSync("delete from child where id = ?", childId);
+    });
+    await dropAllowance(childId);
+  },
 };
 
 const installedAt = () => {

@@ -10,7 +10,9 @@ import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useAccount } from "../../account/AccountProvider.tsx";
 import { useBackend } from "../../backend/BackendProvider.tsx";
+import { useChildren } from "../../children/ChildrenProvider.tsx";
 import { Button } from "../../components/Button.tsx";
+import { ChildSwitcher } from "../../components/ChildSwitcher.tsx";
 import { Icon } from "../../components/Icon.tsx";
 import { Page } from "../../components/Page.tsx";
 import { Loading, Unreachable } from "../../components/Status.tsx";
@@ -81,6 +83,8 @@ export default function ViewingTime() {
   const { t } = useLingui();
   const backend = useBackend();
   const { account } = useAccount();
+  const { managed, scopeOf, loaded } = useChildren();
+  const scope = scopeOf(managed);
   // A child device has no household of its own to name: it only ever sets its own limit.
   const householdId = account.status === "member" ? (account.member.householdId ?? "") : "";
   const router = useRouter();
@@ -92,15 +96,16 @@ export default function ViewingTime() {
 
   useFocusEffect(
     useCallback(() => {
+      if (!loaded) return;
       void backend.settings
-        .viewing(householdId)
+        .viewing(householdId, scope)
         .then((current) => {
           setAllowance(current);
           setChoice(current.limitMinutes);
           setDone(null);
         })
         .catch(() => setUnreachable(true));
-    }, [backend, householdId]),
+    }, [backend, householdId, scope, loaded]),
   );
 
   if (!allowance)
@@ -108,7 +113,7 @@ export default function ViewingTime() {
   const changed = choice !== allowance.limitMinutes;
 
   const apply = async (minutes: number | null, said: "saved" | "restarted") => {
-    setAllowance(await backend.settings.startViewing(householdId, minutes));
+    setAllowance(await backend.settings.startViewing(householdId, minutes, scope));
     setChoice(minutes);
     setDone(said);
   };
@@ -148,15 +153,23 @@ export default function ViewingTime() {
       }
     >
       <Image source={art("viewing-time")} style={styles.picture} contentFit="contain" alt="" />
+      <ChildSwitcher />
       <View>
         <Txt size="screenHeading" weight="heading" role="heading">
           <Trans>Set a session limit</Trans>
         </Txt>
         <Txt>
-          <Trans>
-            Choose how long your child can watch in one session on this device. When it ends, only
-            your PIN starts another.
-          </Trans>
+          {scope ? (
+            <Trans>
+              Choose how long this child can watch in one session on this device. When it ends, only
+              your PIN starts another.
+            </Trans>
+          ) : (
+            <Trans>
+              Choose how long your child can watch in one session on this device. When it ends, only
+              your PIN starts another.
+            </Trans>
+          )}
         </Txt>
       </View>
       <View role="radiogroup" aria-label={t`Set a session limit`} style={styles.choices}>

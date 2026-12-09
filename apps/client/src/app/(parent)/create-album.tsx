@@ -19,8 +19,11 @@ export default function CreateAlbum() {
       title={<Trans>Create album</Trans>}
       action={<Trans>Create album</Trans>}
       onBack={back}
-      onSave={async (input) => {
+      onSave={async (input, audience) => {
         const album = await backend.library.createAlbum(household?.id ?? "", input);
+        if (backend.capabilities.multiChild && audience.length > 0) {
+          await backend.library.setAlbumAudience(household?.id ?? "", album.key, audience);
+        }
         toast(t`Album saved`);
         router.replace({ pathname: "/collections/[key]", params: { key: album.key } });
       }}

@@ -16,6 +16,7 @@ import {
 } from "react";
 import { StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useChildren } from "../children/ChildrenProvider.tsx";
 import { Button } from "../components/Button.tsx";
 import { ChildNotice } from "../components/ChildNotice.tsx";
 import { Icon } from "../components/Icon.tsx";
@@ -27,6 +28,12 @@ const tickMs = 1000;
 const longestTickMs = 5000;
 
 const Spend = createContext<(milliseconds: number) => void>(() => {});
+
+/** Whose record counts: a child's own with several, the device's with one. */
+const useScope = () => {
+  const { watching, scopeOf } = useChildren();
+  return scopeOf(watching);
+};
 
 /** Counts time against the session while `watching` is true. */
 export const useCountViewing = (watching: boolean) => {
@@ -51,6 +58,7 @@ export const useCountViewing = (watching: boolean) => {
 /** Screen 08. */
 function TimesUp() {
   const router = useRouter();
+  const { watching, manage } = useChildren();
   return (
     <SafeAreaView style={styles.page}>
       <ChildNotice
@@ -62,7 +70,11 @@ function TimesUp() {
           look="outline"
           label={<Trans>For grown-ups</Trans>}
           icon={(color) => <Icon name="lockKeyhole" color={color} />}
-          onPress={() => router.push({ pathname: "/unlock", params: { next: "/viewing-time" } })}
+          onPress={() => {
+            // The grown-up lands on this child's limit.
+            if (watching) manage(watching.id);
+            router.push({ pathname: "/unlock", params: { next: "/viewing-time" } });
+          }}
         />
       </ChildNotice>
     </SafeAreaView>
@@ -70,6 +82,7 @@ function TimesUp() {
 }
 
 export function ViewingTimeGate({ children }: { children: ReactNode }) {
+  const scope = useScope();
   const [allowance, setAllowance] = useState<Allowance | null>(null);
   const latest = useRef(allowance);
 
@@ -81,15 +94,18 @@ export function ViewingTimeGate({ children }: { children: ReactNode }) {
   // The parent screens may have started a new session since this was last seen.
   useFocusEffect(
     useCallback(() => {
-      void readAllowance().then(show);
-    }, [show]),
+      // Another child's record must not be shown while this one is read.
+      latest.current = null;
+      setAllowance(null);
+      void readAllowance(scope).then(show);
+    }, [show, scope]),
   );
 
   const charge = useCallback(
     (milliseconds: number) => {
-      if (latest.current) void spend(latest.current, milliseconds).then(show);
+      if (latest.current) void spend(latest.current, milliseconds, scope).then(show);
     },
-    [show],
+    [show, scope],
   );
 
   if (!allowance) return <Loading />;
