@@ -19,11 +19,14 @@ export function GrownUpQuestion({
   onBack,
   step,
   footer,
+  reason,
 }: {
   onPass: () => void;
   onBack?: () => void;
   step?: Step;
   footer?: ReactNode;
+  /** What passing is for. Defaults to choosing a PIN. */
+  reason?: ReactNode;
 }) {
   const { t } = useLingui();
   const short = useWindowDimensions().height < 760;
@@ -73,9 +76,7 @@ export function GrownUpQuestion({
           alt=""
         />
       )}
-      <Txt style={styles.centred}>
-        <Trans>Answer this to choose a PIN.</Trans>
-      </Txt>
+      <Txt style={styles.centred}>{reason ?? <Trans>Answer this to choose a PIN.</Trans>}</Txt>
       <Txt size="screenHeading" weight="heading" style={styles.centred}>
         {sum}
       </Txt>

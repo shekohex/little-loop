@@ -425,6 +425,14 @@ msgstr "أندرويد بس"
 msgid "Answer this to choose a PIN."
 msgstr "جاوب على ده عشان تختار رقم سري."
 
+#: ../../apps/client/src/app/index.tsx
+msgid "Answer this to continue. The next steps are for grown-ups."
+msgstr "جاوب عشان تكمّل. الخطوات الجاية للكبار."
+
+#: ../../apps/client/src/components/GrownUpGate.tsx
+msgid "Answer this to continue. This part is for grown-ups."
+msgstr "جاوب عشان تكمّل. الجزء ده للكبار."
+
 #: ../../apps/client/src/app/(admin)/admin/audit.tsx
 msgid "Any action"
 msgstr "أي إجراء"
@@ -536,6 +544,7 @@ msgstr "مش عارفين نفتح الفيديوهات"
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 #: ../../apps/client/src/app/(settings)/lan-devices.tsx
 #: ../../apps/client/src/app/(settings)/lan-host.tsx
+#: ../../apps/client/src/app/(settings)/mode.tsx
 #: ../../apps/client/src/app/(settings)/server.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/reset-pin.tsx
@@ -569,6 +578,10 @@ msgstr "غيّر المساحة"
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Change thumbnail"
 msgstr "غيّر الصورة المصغّرة"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Change where they live"
+msgstr "غيّر مكان الفيديوهات"
 
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Changed a storage quota"
@@ -623,6 +636,7 @@ msgid "Checking the link…"
 msgstr "بنفحص اللينك…"
 
 #: ../../apps/client/src/app/(settings)/lan-devices.tsx
+#: ../../apps/client/src/app/(settings)/mode.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Child devices"
 msgstr "أجهزة الأطفال"
@@ -636,6 +650,7 @@ msgid "Child profile"
 msgstr "ملف الطفل"
 
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/lan/host/Provider.tsx
 msgid "Child's device"
 msgstr "جهاز طفل"
@@ -706,6 +721,16 @@ msgstr "مسح بروكسي الاستيراد"
 msgid "Close"
 msgstr "اقفل"
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+#: ../../apps/client/src/app/index.tsx
+msgid "Cloud"
+msgstr "السحابة"
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+#: ../../apps/client/src/app/index.tsx
+msgid "Coming soon"
+msgstr "قريبًا"
+
 #: ../../apps/client/src/app/(settings)/motion.tsx
 msgid "Confetti and celebrations"
 msgstr "قصاقيص الورق والاحتفالات"
@@ -718,9 +743,14 @@ msgstr "رشة قصاقيص"
 msgid "Confirm it's you"
 msgstr "أكّد إنك إنت"
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
 #: ../../apps/client/src/app/index.tsx
 msgid "Connect to my own server"
 msgstr "اتصل بالسيرفر بتاعي"
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "Connect to your own server?"
+msgstr "تتصل بسيرفرك الخاص؟"
 
 #: ../../apps/client/src/importing/words.ts
 msgid "Connection problem"
@@ -970,6 +1000,10 @@ msgstr "اسحب أو استخدم الأسهم عشان تغيّر الترتي
 msgid "Each household's albums and videos, for review and moderation."
 msgstr "ألبومات وفيديوهات كل عيلة، للمراجعة والإشراف."
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "Each place keeps its own videos. Switching only changes which one this app shows, and nothing is deleted."
+msgstr "كل مكان بيحتفظ بفيديوهاته. التبديل بيغيّر بس المكان اللي التطبيق بيعرضه، ومفيش حاجة بتتمسح."
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Edit {title}"
 msgstr "عدّل {title}"
@@ -1071,6 +1105,10 @@ msgstr "تابع آخر اللينكات اللي استوردتها واتصر�
 #: ../../apps/client/src/viewing/ViewingTime.tsx
 msgid "For grown-ups"
 msgstr "للكبار بس"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "For grown-ups. You can change this later in Settings, and nothing is deleted when you do."
+msgstr "للكبار. تقدر تغيّر ده بعدين من الإعدادات، ومفيش حاجة بتتمسح لما تغيّره."
 
 #. placeholder {0}: forgetting.name
 #: ../../apps/client/src/app/(settings)/lan-devices.tsx
@@ -1272,6 +1310,10 @@ msgstr "شغالة"
 msgid "In use"
 msgstr "المستخدم حاليًا"
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "In use now"
+msgstr "شغّال دلوقتي"
+
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Instagram cookies"
 msgstr "كوكيز إنستجرام"
@@ -1287,6 +1329,10 @@ msgstr "مدعو"
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "Invited ({invited})"
 msgstr "مدعو ({invited})"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Is this your child's own device?"
+msgstr "هل ده جهاز طفلك؟"
 
 #: ../../apps/client/src/app/(admin)/admin/index.tsx
 msgid "Isolated decoder"
@@ -1346,9 +1392,14 @@ msgstr "الرقم السري والتنزيلات هيتمسحوا من الج�
 msgid "JPEG, PNG or WebP, up to 5 MB."
 msgstr "الصور المقبولة: JPEG أو PNG أو WebP، لحد 5 MB."
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
 #: ../../apps/client/src/app/index.tsx
 msgid "Keep everything on this device"
 msgstr "خلّي كل حاجة على الجهاز ده"
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "Keep everything on this device?"
+msgstr "تخلّي كل حاجة على الجهاز ده؟"
 
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "Keep the album"
@@ -1493,10 +1544,15 @@ msgstr "إدارة {0}"
 msgid "Manage {title}"
 msgstr "إدارة {title}"
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "Manage a child's device?"
+msgstr "تدير جهاز طفلك؟"
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Manage from a phone"
 msgstr "إدارة من تليفون"
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
 #: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/app/lan-pair.tsx
 msgid "Manage my child's device"
@@ -1517,6 +1573,10 @@ msgstr "أدير الجهاز ده"
 #: ../../apps/client/src/app/(settings)/lan-host.tsx
 msgid "Manage this device from a phone"
 msgstr "أدير الجهاز ده من تليفون"
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "Managing my child's device"
+msgstr "بدير جهاز طفلي"
 
 #: ../../apps/client/src/app/(settings)/lan-devices.tsx
 msgid "Managing this device"
@@ -1555,6 +1615,14 @@ msgstr "نزّل {title} لتحت"
 msgid "Move {title} up"
 msgstr "طلّع {title} لفوق"
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "My own server"
+msgstr "سيرفري الخاص"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "My server"
+msgstr "سيرفري"
+
 #: ../../apps/client/src/app/pair.tsx
 msgid "Name for this device"
 msgstr "اسم للجهاز ده"
@@ -1586,6 +1654,14 @@ msgstr "الرسمة اللي بعدها"
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "Next video"
 msgstr "الفيديو اللي بعده"
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "No account and no internet needed."
+msgstr "من غير حساب ومن غير إنترنت."
+
+#: ../../apps/client/src/app/index.tsx
+msgid "No account and no internet needed. Your videos stay here."
+msgstr "من غير حساب ومن غير إنترنت. فيديوهاتك بتفضل هنا."
 
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "No albums yet."
@@ -1727,6 +1803,10 @@ msgstr "لسه ما اتجربش حاجة."
 msgid "Nothing here yet"
 msgstr "مفيش حاجة هنا لسه"
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "Nothing is deleted. You can switch back at any time."
+msgstr "مفيش حاجة بتتمسح. تقدر ترجع في أي وقت."
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Nothing matches these filters"
 msgstr "مفيش حاجة مطابقة للاختيارات دي"
@@ -1774,6 +1854,14 @@ msgstr "على الآيفون وفي المتصفح، الفيديوهات بت�
 msgid "On the parent's phone choose \"Manage my child's device\" and scan this code. The two phones must be on the same Wi-Fi."
 msgstr "على تليفون الأهل اختار \"أدير جهاز طفلي\" وامسح الكود ده. لازم التليفونين يبقوا على نفس الواي فاي."
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "On this device"
+msgstr "على الجهاز ده"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "On this device, on your own server, or on a child's device."
+msgstr "على الجهاز ده، أو على سيرفرك الخاص، أو على جهاز طفلك."
+
 #: ../../apps/client/src/app/(settings)/lan-devices.tsx
 msgid "On this Wi-Fi now"
 msgstr "على الواي فاي ده دلوقتي"
@@ -1789,6 +1877,10 @@ msgstr "على جهاز طفلك، افتح LittleLoop واختار «ده جه�
 #: ../../apps/client/src/app/pair.tsx
 msgid "On your own device, open Settings, then Paired devices, then Pair a device. Type the code shown there."
 msgstr "من جهازك، افتح الإعدادات، وبعدين الأجهزة المربوطة، وبعدين اربط جهاز. واكتب هنا الكود اللي هيظهر."
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "Once you are signed in, Settings has \"Copy my library\" to put this device's videos on your server, if you want them there too."
+msgstr "بعد ما تسجّل دخول، هتلاقي في الإعدادات «انسخ مكتبتي» عشان تحط فيديوهات الجهاز ده على سيرفرك، لو عايزها هناك كمان."
 
 #: ../../apps/client/src/components/admin/sprite-words.ts
 msgid "One of the pictures is larger than 4096 × 4096."
@@ -1921,6 +2013,10 @@ msgstr "اربط تليفون"
 msgid "Pair again"
 msgstr "اربط من جديد"
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "Pair another device, or stop managing one."
+msgstr "اربط جهاز تاني، أو وقّف إدارة جهاز."
+
 #: ../../apps/client/src/components/LanSyncNote.tsx
 msgid "Pair it again to keep managing it."
 msgstr "اربطه من جديد عشان تكمّل إدارته."
@@ -1932,6 +2028,10 @@ msgstr "اربط الجهاز ده"
 #: ../../apps/client/src/components/NeedsNewCode.tsx
 msgid "Pair this device again"
 msgstr "اربط الجهاز ده تاني"
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "Pair this phone with your child's device over Wi-Fi."
+msgstr "اربط التليفون ده بجهاز طفلك على الواي فاي."
 
 #: ../../apps/client/src/app/index.tsx
 msgid "Pair this phone with your child's device over your home Wi-Fi to add videos and change settings from here."
@@ -1951,6 +2051,7 @@ msgid "Paired {0}"
 msgstr "اتربط {0}"
 
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
+#: ../../apps/client/src/app/(settings)/mode.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Paired devices"
 msgstr "الأجهزة المربوطة"
@@ -2125,8 +2226,8 @@ msgid "Recent failures"
 msgstr "آخر الأعطال"
 
 #: ../../apps/client/src/app/index.tsx
-msgid "Recommended. No account and no internet needed: your videos stay on this device."
-msgstr "موصى بيه. من غير حساب ومن غير إنترنت: الفيديوهات بتفضل على الجهاز ده."
+msgid "Recommended"
+msgstr "مُوصى بيه"
 
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Refused a different Google account"
@@ -2474,6 +2575,11 @@ msgstr "اعرض كود ربط"
 msgid "Sign in first, then open \"Import a link\" to continue."
 msgstr "سجّل دخول الأول، وبعدين افتح \"استيراد لينك\" عشان تكمّل."
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+#: ../../apps/client/src/app/index.tsx
+msgid "Sign in to a LittleLoop server that you or your family run."
+msgstr "سجّل دخول لسيرفر ليتل لوب اللي إنت أو عيلتك بتشغّلوه."
+
 #: ../../apps/client/src/app/setup/pin.tsx
 msgid "Sign in with Google again before setting a PIN on this device."
 msgstr "سجّل دخول بحساب Google تاني قبل ما تعمل رقم سري على الجهاز ده."
@@ -2611,6 +2717,7 @@ msgstr "موقوف ({suspended})"
 msgid "Suspended an account"
 msgstr "أوقف حساب"
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Switch"
 msgstr "غيّر"
@@ -2618,6 +2725,10 @@ msgstr "غيّر"
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Switch server?"
 msgstr "تغيّر السيرفر؟"
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "Switch to"
+msgstr "بدّل إلى"
 
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Switch to this server"
@@ -2832,6 +2943,14 @@ msgstr "ملف الفيديو شكله تالف. جرّب نسخة تانية م
 msgid "The video stays in your library and in its other albums. Nothing is deleted."
 msgstr "الفيديو هيفضل في مكتبتك وفي ألبوماته التانية. مفيش حاجة هتتمسح."
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "The videos are kept on this device. No account is needed."
+msgstr "الفيديوهات محفوظة على الجهاز ده. مش محتاج حساب."
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "The videos are kept on your server, and this device signs in to it."
+msgstr "الفيديوهات محفوظة على سيرفرك، والجهاز ده بيسجّل دخول له."
+
 #: ../../apps/client/src/components/admin/sprite-words.ts
 msgid "The zip has folders or unsafe file names. Put every file at its root."
 msgstr "الملف فيه فولدرات أو أسماء مش آمنة. حط كل الملفات في أوله من غير فولدرات."
@@ -2901,6 +3020,10 @@ msgstr "الجهاز ده محتاج يتربط تاني قبل ما الفيد�
 msgid "This device signs out, and its PIN and downloads are removed. Nothing is moved to the other server."
 msgstr "الجهاز هيعمل تسجيل خروج، والرقم السري والتنزيلات هيتمسحوا. مفيش حاجة بتتنقل للسيرفر التاني."
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "This device will show the videos kept on it. Whatever your server or your child's device holds stays exactly where it is."
+msgstr "الجهاز ده هيعرض الفيديوهات المحفوظة عليه. أي حاجة على سيرفرك أو على جهاز طفلك هتفضل زي ما هي."
+
 #: ../../apps/client/src/components/words.ts
 msgid "This file has no picture in it. Choose a video."
 msgstr "الملف ده مفيهوش صورة. اختار فيديو."
@@ -2950,6 +3073,10 @@ msgstr "ده مش الجهاز اللي عرض الكود. ماتربطش حاج
 msgid "This kind of file isn't supported. Choose an MP4, MOV or WebM video."
 msgstr "نوع الملف ده مش مدعوم. اختار فيديو MP4 أو MOV أو WebM."
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "This phone adds videos and sets limits on a child's device over Wi-Fi."
+msgstr "التليفون ده بيضيف فيديوهات وبيظبط الحدود على جهاز الطفل عن طريق الواي فاي."
+
 #: ../../apps/client/src/app/reset-pin.tsx
 msgid "This phone has no screen lock, so only a question for grown-ups protects the PIN. Set a screen lock in the phone's settings to protect it better."
 msgstr "التليفون ده مفيهوش قفل شاشة، فالرقم السري محمي بسؤال الكبار بس. فعّل قفل الشاشة من إعدادات التليفون عشان يتحمي أحسن."
@@ -2962,6 +3089,10 @@ msgstr "التليفون ده هيبطّل يديره، والتعديلات و�
 #: ../../apps/client/src/components/LanSyncNote.tsx
 msgid "This phone was removed from {0}"
 msgstr "التليفون ده اتشال من {0}"
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "This phone will manage a child's device over your home Wi-Fi. The videos kept on this phone stay on it, untouched."
+msgstr "التليفون ده هيدير جهاز طفلك على واي فاي البيت. الفيديوهات المحفوظة على التليفون ده هتفضل عليه زي ما هي."
 
 #: ../../apps/client/src/importing/words.ts
 msgid "this site"
@@ -3195,6 +3326,10 @@ msgstr "استخدم سيرفر توكن يوتيوب"
 msgid "Use this frame"
 msgstr "استخدم اللقطة دي"
 
+#: ../../apps/client/src/app/index.tsx
+msgid "Use this phone to add videos and set limits on your child's tablet or phone, over your home Wi-Fi."
+msgstr "استخدم التليفون ده عشان تضيف فيديوهات وتظبط الحدود على تابلت أو تليفون طفلك، على واي فاي البيت."
+
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Used"
 msgstr "مستخدم"
@@ -3383,6 +3518,11 @@ msgstr "ما قدرناش نحفظ التغييرات. جرّب تاني."
 msgid "We couldn't turn it on. Check the Wi-Fi and try again."
 msgstr "معرفناش نشغّله. اتأكد من الواي فاي وجرّب تاني."
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+#: ../../apps/client/src/app/index.tsx
+msgid "We would keep it for you. Not available yet."
+msgstr "هنحتفظ بيها لك. لسه مش متاحة."
+
 #: ../../apps/client/src/app/(child)/albums.tsx
 msgid "What shall we watch?"
 msgstr "نتفرّج على إيه؟"
@@ -3390,6 +3530,15 @@ msgstr "نتفرّج على إيه؟"
 #: ../../apps/client/src/app/(admin)/admin/sprites.tsx
 msgid "What the app shows now"
 msgstr "اللي التطبيق بيعرضه دلوقتي"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Where should your videos live?"
+msgstr "فيديوهاتك تعيش فين؟"
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Where your videos live"
+msgstr "مكان الفيديوهات"
 
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Which device?"
@@ -3450,6 +3599,10 @@ msgstr "مش ممكن تعمل ده على حسابك."
 #: ../../apps/client/src/components/Status.tsx
 msgid "You can't open this page"
 msgstr "مش مسموح تفتح الصفحة دي"
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "You will sign in to your server and set up a PIN there. The videos kept on this device stay on it, untouched, and come back when you switch back."
+msgstr "هتسجّل دخول لسيرفرك وتعمل PIN هناك. الفيديوهات المحفوظة على الجهاز ده هتفضل عليه زي ما هي، وهترجع لما ترجع تاني."
 
 #: ../../apps/client/src/app/(parent)/import-link.tsx
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
