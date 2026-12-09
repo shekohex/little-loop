@@ -10,7 +10,7 @@ These rules apply to the coordinator, every worker, and every sub-agent. They ov
   - Run the real stack (Docker Compose / workerd, Expo web, the Android emulator or APK).
   - Use the app the way a parent, child, or admin would: click through the screens and do the flows.
   - Hit the real HTTP endpoints with `curl` when checking server behavior (status codes, range requests, auth rejections).
-  - **Take screenshots** of what you verified (Expo web via a browser, the emulator via `adb exec-out screencap -p`), and save them under `docs/screenshots/<milestone>/`.
+  - **Take screenshots** of what you verified (Expo web via a browser, the emulator via `adb exec-out screencap -p`), and save them under `docs/screenshots/<milestone>/`. That folder is git-ignored: screenshots stay on the local machine and are never committed. Report their paths, don't `git add -f` them.
   - **Read the logs** (server/workerd/container logs, browser console, `adb logcat`) to debug. Diagnose from real behavior, not from mocks.
 - Report verification as evidence: what you ran, what you saw, screenshot paths, relevant log lines.
 

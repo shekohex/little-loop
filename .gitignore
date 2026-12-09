@@ -69,3 +69,7 @@ littleloop-keys/
 backups/
 *.bak
 *.tar.gz.enc
+
+# Verification screenshots stay on the machine that took them; they made the
+# history huge. Keep them locally, never commit them.
+docs/screenshots/
