@@ -851,8 +851,8 @@ device" still pairs with a server. The choice is stored with the mode
 - **Storage.** `src/backend/local/`, native only. The web gets the stub.
   - `littleloop.db`, expo-sqlite in the app's private `SQLite/` directory.
     `pragma user_version` is the schema version and `db.ts` lists the migrations.
-  - Files under `Paths.document/library/` (private to the app; Android backup is
-    off): `videos/<id>.<ext>` and `thumbnails/<id>.<version>.jpg`, with
+  - Files under `Paths.document/library/` (private to the app, and not backed
+    up): `videos/<id>.<ext>` and `thumbnails/<id>.<version>.jpg`, with
     `thumbnails/<id>.auto.jpg` as the frame taken from the video, kept so a reset
     needs no decoding. A new picture is a new file, so the loader's cache and the
     `thumbnailVersion` in the address change together.
