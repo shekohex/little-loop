@@ -61,6 +61,11 @@ msgstr "{0, plural, zero {مفيش فيديوهات للنسخ} one {فيديو 
 msgid "{0, plural, one {# video} other {# videos}}"
 msgstr "{0, plural, zero {مفيش فيديوهات} one {فيديو واحد} two {فيديوهين} few {# فيديوهات} many {# فيديو} other {# فيديو}}"
 
+#. placeholder {0}: freeLimits.videos
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "{0, plural, one {Free: # video at a time} other {Free: # videos at a time}}"
+msgstr "{0, plural, zero {} one {مجاناً: فيديو واحد في المرة} two {مجاناً: فيديوهين في المرة} few {مجاناً: # فيديوهات في المرة} many {مجاناً: # فيديو في المرة} other {مجاناً: # فيديو في المرة}}"
+
 #. placeholder {0}: imports.periodDays
 #: ../../apps/client/src/app/(admin)/admin/index.tsx
 msgid "{0, plural, one {Last # day} other {Last # days}}"
@@ -103,7 +108,7 @@ msgstr "{0} من {1} خلصوا"
 msgid "{0} running, {1} waiting"
 msgstr "{0} شغال، {1} مستني"
 
-#: ../../apps/client/src/app/(parent)/parent.tsx
+#: ../../apps/client/src/importing/ImportEntry.tsx
 msgid "{arriving, plural, one {# link is being imported} other {# links are being imported}}"
 msgstr "{arriving, plural, zero {مفيش لينكات بتتحمّل} one {فيه لينك بيتحمّل} two {فيه لينكين بيتحمّلوا} few {فيه # لينكات بتتحمّل} many {فيه # لينك بيتحمّل} other {فيه # لينك بيتحمّل}}"
 
@@ -238,6 +243,7 @@ msgid "A little party when something goes well."
 msgstr "احتفال صغير لما حاجة تتم بنجاح."
 
 #: ../../apps/client/src/app/(settings)/server.tsx
+#: ../../apps/client/src/components/ServerAddressGate.tsx
 msgid "A LittleLoop server answered."
 msgstr "سيرفر LittleLoop رد."
 
@@ -249,7 +255,7 @@ msgstr "جلسة جديدة بتبدأ دلوقتي."
 msgid "A parent can add videos and change settings from their own phone, over your home Wi-Fi. Nothing leaves your network."
 msgstr "الأب أو الأم يقدروا يضيفوا فيديوهات ويغيّروا الإعدادات من تليفونهم، على الواي فاي بتاع البيت. مفيش حاجة بتطلع برّه شبكتكم."
 
-#: ../../apps/client/src/app/share.tsx
+#: ../../apps/client/src/importing/ShareLink.tsx
 msgid "A parent needs to sign in"
 msgstr "لازم واحد من الأهل يسجّل دخول"
 
@@ -268,6 +274,10 @@ msgstr "مقاس صورة مش متوافق مع الخلايا والأعمدة
 #: ../../apps/client/src/components/GrownUpQuestion.tsx
 msgid "A question for grown-ups"
 msgstr "سؤال للكبار"
+
+#: ../../apps/client/src/entitlement/UnlockCard.tsx
+msgid "A single payment lifts the free limits for your whole household."
+msgstr "دفعة واحدة بتشيل حدود النسخة المجانية عن بيتك كله."
 
 #: ../../apps/client/src/app/(settings)/motion.tsx
 msgid "A small tap on phones and tablets."
@@ -521,6 +531,10 @@ msgstr "رتّب الألبوم"
 msgid "Artwork {number}"
 msgstr "رسمة {number}"
 
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "As many videos, albums and children as you like"
+msgstr "فيديوهات وألبومات وأطفال زي ما تحب"
+
 #: ../../apps/client/src/app/(child)/albums.tsx
 msgid "Ask a grown-up to add some."
 msgstr "اطلب من حد كبير يضيف فيديوهات."
@@ -542,6 +556,7 @@ msgstr "سجل الإجراءات"
 #: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/app/lan-pair.tsx
 #: ../../apps/client/src/components/Page.tsx
+#: ../../apps/client/src/components/ServerAddressGate.tsx
 msgid "Back"
 msgstr "رجوع"
 
@@ -580,10 +595,6 @@ msgstr "الوضع الهادي"
 msgid "Calm mode and animations"
 msgstr "الوضع الهادي والحركات"
 
-#: ../../apps/client/src/app/lan-pair.tsx
-msgid "Camera access is off, so paste the code instead."
-msgstr "الكاميرا مقفولة، فالصق الكود بدل المسح."
-
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
 msgid "Can't open the videos"
@@ -607,6 +618,7 @@ msgstr "مش عارفين نفتح الفيديوهات"
 #: ../../apps/client/src/components/admin/parts.tsx
 #: ../../apps/client/src/components/ChildForm.tsx
 #: ../../apps/client/src/components/DownloadsManager.tsx
+#: ../../apps/client/src/importing/ShareLink.tsx
 msgid "Cancel"
 msgstr "إلغاء"
 
@@ -667,6 +679,7 @@ msgid "Changes will sync when you're on the same Wi-Fi."
 msgstr "التعديلات هتتزامن لما تكونوا على نفس الواي فاي."
 
 #: ../../apps/client/src/app/(settings)/server.tsx
+#: ../../apps/client/src/components/ServerAddressGate.tsx
 msgid "Check connection"
 msgstr "جرّب الاتصال"
 
@@ -844,9 +857,9 @@ msgstr "لغة المحتوى"
 
 #: ../../apps/client/src/app/reset-pin.tsx
 #: ../../apps/client/src/app/setup/child.tsx
-#: ../../apps/client/src/app/share.tsx
 #: ../../apps/client/src/components/ChoosePin.tsx
 #: ../../apps/client/src/components/GrownUpQuestion.tsx
+#: ../../apps/client/src/importing/ShareLink.tsx
 msgid "Continue"
 msgstr "كمّل"
 
@@ -944,6 +957,18 @@ msgstr "امسح ألبوم {0}"
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "Delete album…"
 msgstr "امسح الألبوم…"
+
+#: ../../apps/client/src/privacy/PrivacyCard.tsx
+msgid "Delete all my data on this device"
+msgstr "امسح كل بياناتي من الجهاز ده"
+
+#: ../../apps/client/src/privacy/PrivacyCard.tsx
+msgid "Delete all my data on this device?"
+msgstr "تمسح كل بياناتك من الجهاز ده؟"
+
+#: ../../apps/client/src/privacy/PrivacyCard.tsx
+msgid "Delete everything"
+msgstr "امسح كل حاجة"
 
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/components/DeleteVideo.tsx
@@ -1054,6 +1079,7 @@ msgid "Dismiss"
 msgstr "إخفاء"
 
 #: ../../apps/client/src/app/(parent)/devices/pair.tsx
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
 msgid "Done"
 msgstr "تمام"
 
@@ -1178,6 +1204,10 @@ msgstr "اكتب الرقم السري بتاع الأهل"
 msgid "Every child"
 msgstr "كل الأطفال"
 
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "Every child device you pair, on shared and paired devices alike"
+msgstr "كل جهاز طفل بتربطه، سواء جهازك أو جهاز مربوط"
+
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "Every device where {email} is signed in has to sign in again."
 msgstr "كل جهاز {email} مسجّل دخول عليه هيحتاج يسجّل تاني."
@@ -1189,6 +1219,10 @@ msgstr "استيرادات كل العائلات، والقرص، وإعدادا
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "Every published video also appears in All Videos."
 msgstr "كل فيديو منشور بيظهر كمان في كل الفيديوهات."
+
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "Everything is unlocked"
+msgstr "كل حاجة اتفتحت"
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Facebook cookies"
@@ -1266,6 +1300,10 @@ msgstr "تعلب"
 msgid "Frame at {at}"
 msgstr "لقطة عند {at}"
 
+#: ../../apps/client/src/entitlement/UnlockCard.tsx
+msgid "Free"
+msgstr "مجاني"
+
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Freed {freed}."
 msgstr "اتفضّى {freed}."
@@ -1310,6 +1348,10 @@ msgstr "ارجع"
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "Google account email"
 msgstr "إيميل حساب جوجل"
+
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "Google Play isn't available right now. Check your connection, or try on a device with Google Play."
+msgstr "جوجل بلاي مش متاح دلوقتي. اتأكد من الاتصال، أو جرّب على جهاز عليه جوجل بلاي."
 
 #: ../../apps/client/src/components/admin/sprite-words.ts
 msgid "Grown-up's job done"
@@ -1366,8 +1408,13 @@ msgid "How long one session on this device lasts."
 msgstr "الجلسة الواحدة على الجهاز ده مدتها قد إيه."
 
 #: ../../apps/client/src/app/(settings)/server.tsx
+#: ../../apps/client/src/components/ServerAddressGate.tsx
 msgid "HTTPS address"
 msgstr "عنوان HTTPS"
+
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "I already paid"
+msgstr "أنا دفعت قبل كده"
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Import"
@@ -1376,8 +1423,8 @@ msgstr "استيراد"
 #: ../../apps/client/src/app/(parent)/import-link.tsx
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 #: ../../apps/client/src/app/(parent)/imports/index.tsx
-#: ../../apps/client/src/app/(parent)/parent.tsx
-#: ../../apps/client/src/app/share.tsx
+#: ../../apps/client/src/importing/ImportEntry.tsx
+#: ../../apps/client/src/importing/ShareLink.tsx
 msgid "Import a link"
 msgstr "استيراد لينك"
 
@@ -1392,8 +1439,7 @@ msgstr "بواقي استيراد"
 #: ../../apps/client/src/app/(parent)/import-link.tsx
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 #: ../../apps/client/src/app/(parent)/imports/index.tsx
-#: ../../apps/client/src/app/(parent)/library.tsx
-#: ../../apps/client/src/app/(parent)/parent.tsx
+#: ../../apps/client/src/importing/ImportEntry.tsx
 msgid "Import status"
 msgstr "حالة الاستيراد"
 
@@ -1544,6 +1590,10 @@ msgstr "خلّي كل حاجة على الجهاز ده"
 msgid "Keep everything on this device?"
 msgstr "تخلّي كل حاجة على الجهاز ده؟"
 
+#: ../../apps/client/src/privacy/PrivacyCard.tsx
+msgid "Keep my data"
+msgstr "سيب بياناتي"
+
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "Keep the album"
 msgstr "خلّي الألبوم"
@@ -1628,9 +1678,17 @@ msgstr "اللينك ده مش مدعوم"
 msgid "Lion"
 msgstr "أسد"
 
+#: ../../apps/client/src/components/ServerAddressGate.tsx
+msgid "LittleLoop has no server of its own to use. Nothing is sent until you do this."
+msgstr "لِتل لوب معندوش سيرفر بتاعه تستخدمه. مفيش حاجة بتتبعت قبل ما تعمل ده."
+
 #: ../../apps/client/src/importing/words.ts
 msgid "LittleLoop imports one video at a time from YouTube, Instagram or Facebook Reels. Check that the link opens a single video."
 msgstr "تطبيق LittleLoop بيستورد فيديو واحد في المرة من يوتيوب أو إنستجرام أو ريلز فيسبوك. اتأكد إن اللينك بيفتح فيديو واحد."
+
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "LittleLoop is free for one child, one album and a few videos, with no ads and no expiry. Pay once to remove those limits."
+msgstr "لِتل لوب مجاني لطفل واحد وألبوم واحد وكام فيديو، من غير إعلانات ومن غير انتهاء. ادفع مرة واحدة وشيل الحدود دي."
 
 #: ../../apps/client/src/lan/host/Provider.tsx
 msgid "LittleLoop is open to a parent's phone"
@@ -1810,6 +1868,10 @@ msgstr "من غير حساب ومن غير إنترنت."
 msgid "No account and no internet needed. Your videos stay here."
 msgstr "من غير حساب ومن غير إنترنت. فيديوهاتك بتفضل هنا."
 
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "No ads, no subscription, no account. If you change phones, restore it here."
+msgstr "من غير إعلانات، ومن غير اشتراك، ومن غير حساب. لو غيّرت التليفون، استرجعه من هنا."
+
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "No albums yet."
 msgstr "لسه مفيش ألبومات."
@@ -1874,7 +1936,7 @@ msgstr "من غير لغة"
 msgid "No limit"
 msgstr "من غير حد"
 
-#: ../../apps/client/src/app/share.tsx
+#: ../../apps/client/src/importing/ShareLink.tsx
 msgid "No link to import"
 msgstr "مفيش لينك نستورده"
 
@@ -1910,6 +1972,10 @@ msgstr "لسه مفيش فيديوهات"
 msgid "No videos yet."
 msgstr "لسه مفيش فيديوهات."
 
+#: ../../apps/client/src/privacy/PrivacyCard.tsx
+msgid "No web browser found on this device"
+msgstr "مفيش متصفح على الجهاز ده"
+
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "Nobody here."
 msgstr "مفيش حد هنا."
@@ -1934,6 +2000,10 @@ msgstr "ما اتستوردش"
 msgid "Not in an album"
 msgstr "مش في ألبوم"
 
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "Not now"
+msgstr "مش دلوقتي"
+
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Not part of this deployment. Set YT_SESSION_ENABLED=1 and redeploy to add it."
 msgstr "مش جزء من النسخة المنشورة. اضبط YT_SESSION_ENABLED=1 وانشر تاني عشان تضيفه."
@@ -1947,6 +2017,7 @@ msgid "Not set up."
 msgstr "لسه ما اتعملش."
 
 #: ../../apps/client/src/app/(settings)/server.tsx
+#: ../../apps/client/src/components/ServerAddressGate.tsx
 msgid "Nothing answered at that address."
 msgstr "مفيش حاجة ردت على العنوان ده."
 
@@ -1973,6 +2044,10 @@ msgstr "مفيش نتايج."
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Nothing unused. Storage is tidy."
 msgstr "مفيش ملفات زيادة. التخزين نضيف."
+
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "Nothing was bought."
+msgstr "ماحصلش شراء."
 
 #: ../../apps/client/src/app/(settings)/lan-host.tsx
 msgid "Notifications are off, so you won't see the small notice. It works the same."
@@ -2044,6 +2119,10 @@ msgstr "واحدة من الصور أكبر من 4096 × 4096."
 #: ../../apps/client/src/components/admin/sprite-words.ts
 msgid "One of the pictures isn't a readable WebP or PNG."
 msgstr "واحدة من الصور مش WebP أو PNG سليمة."
+
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "One payment, for the whole family"
+msgstr "دفعة واحدة، للعيلة كلها"
 
 #: ../../apps/client/src/components/AlbumForm.tsx
 msgid "One title is enough. Add both to match whichever language the app is in."
@@ -2118,7 +2197,7 @@ msgstr "اختياري. الكوكيز بتخلي الاستيراد يطلب م
 msgid "Or choose the exact moment"
 msgstr "أو اختار اللحظة بالظبط"
 
-#: ../../apps/client/src/app/(parent)/add-video.tsx
+#: ../../apps/client/src/importing/ImportEntry.tsx
 msgid "Or import from a link"
 msgstr "أو استورد من لينك"
 
@@ -2243,10 +2322,6 @@ msgstr "كود QR للربط"
 msgid "Pairing text"
 msgstr "نص الربط"
 
-#: ../../apps/client/src/app/lan-pair.tsx
-msgid "Pairing…"
-msgstr "بنربط…"
-
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Parent PIN"
 msgstr "الرقم السري للأهل"
@@ -2317,6 +2392,14 @@ msgstr "الرسمة اللي قبلها"
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "Previous video"
 msgstr "الفيديو اللي قبله"
+
+#: ../../apps/client/src/privacy/PrivacyCard.tsx
+msgid "Privacy"
+msgstr "الخصوصية"
+
+#: ../../apps/client/src/privacy/PrivacyCard.tsx
+msgid "Privacy policy"
+msgstr "سياسة الخصوصية"
 
 #: ../../apps/client/src/app/index.tsx
 msgid "Private, parent-curated educational short videos for your child."
@@ -2746,7 +2829,7 @@ msgstr "الإعدادات"
 msgid "Several videos are already importing. Wait for one to finish."
 msgstr "فيه كذا فيديو بيتستوردوا دلوقتي. استنى لما واحد يخلص."
 
-#: ../../apps/client/src/app/share.tsx
+#: ../../apps/client/src/importing/ShareLink.tsx
 msgid "Share a video's link from YouTube, Instagram or Facebook."
 msgstr "شارك لينك فيديو من يوتيوب أو إنستجرام أو فيسبوك."
 
@@ -2754,7 +2837,7 @@ msgstr "شارك لينك فيديو من يوتيوب أو إنستجرام أ�
 msgid "Show a pairing code"
 msgstr "اعرض كود ربط"
 
-#: ../../apps/client/src/app/share.tsx
+#: ../../apps/client/src/importing/ShareLink.tsx
 msgid "Sign in first, then open \"Import a link\" to continue."
 msgstr "سجّل دخول الأول، وبعدين افتح \"استيراد لينك\" عشان تكمّل."
 
@@ -2816,6 +2899,10 @@ msgstr "حصلت مشكلة"
 #: ../../apps/client/src/components/words.ts
 msgid "Something went wrong while preparing this video. Try uploading it again."
 msgstr "حصلت مشكلة وإحنا بنجهّز الفيديو. جرّب ترفعه تاني."
+
+#: ../../apps/client/src/privacy/PrivacyCard.tsx
+msgid "Something went wrong, and nothing was deleted. Please try again."
+msgstr "حصلت مشكلة ومفيش حاجة اتمسحت. جرّب تاني."
 
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Sort"
@@ -2934,7 +3021,12 @@ msgstr "اتاخدت من الفيديو تلقائي"
 msgid "Temporary files cleared. Downloads are still here."
 msgstr "الملفات المؤقتة اتمسحت. التنزيلات لسه موجودة."
 
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "Thank you. There are no limits on videos, albums, children or devices now, for your whole household."
+msgstr "شكراً ليك. مفيش حدود دلوقتي على الفيديوهات ولا الألبومات ولا الأطفال ولا الأجهزة، لبيتك كله."
+
 #: ../../apps/client/src/app/(settings)/server.tsx
+#: ../../apps/client/src/components/ServerAddressGate.tsx
 msgid "That address is not a LittleLoop server."
 msgstr "العنوان ده مش سيرفر LittleLoop."
 
@@ -2975,6 +3067,7 @@ msgid "That post has no video to import."
 msgstr "البوست ده مفيهوش فيديو نستورده."
 
 #: ../../apps/client/src/app/(settings)/server.tsx
+#: ../../apps/client/src/components/ServerAddressGate.tsx
 msgid "That server needs a different version of this app."
 msgstr "السيرفر ده محتاج نسخة تانية من التطبيق."
 
@@ -3050,6 +3143,38 @@ msgstr "الملف هيتمسح من السيرفر بتاعك، ومش هتقد
 msgid "The files inside are far too large once unpacked."
 msgstr "الملفات جوه كبيرة جدًا بعد الفك."
 
+#: ../../apps/client/src/components/words.ts
+msgid "The free version has one album of your own. Unlock everything to add more."
+msgstr "النسخة المجانية فيها ألبوم واحد من عندك. افتح كل حاجة عشان تزوّد."
+
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "The free version has one album of your own. Unlock everything to make as many as you like."
+msgstr "النسخة المجانية فيها ألبوم واحد من عندك. افتح كل حاجة واعمل ألبومات زي ما تحب."
+
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "The free version has one child profile. Unlock everything to add more children."
+msgstr "النسخة المجانية فيها ملف طفل واحد. افتح كل حاجة عشان تضيف أطفال أكتر."
+
+#: ../../apps/client/src/components/words.ts
+msgid "The free version has one child profile. Unlock everything to add more."
+msgstr "النسخة المجانية فيها ملف طفل واحد. افتح كل حاجة عشان تزوّد."
+
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "The free version holds {videos} videos at a time. Delete one to free its place, or unlock everything."
+msgstr "النسخة المجانية بتشيل {videos} فيديوهات في المرة. امسح واحد يفضّي مكانه، أو افتح كل حاجة."
+
+#: ../../apps/client/src/components/words.ts
+msgid "The free version holds 10 videos at a time. Delete one, or unlock everything."
+msgstr "النسخة المجانية بتشيل ١٠ فيديوهات في المرة. امسح واحد، أو افتح كل حاجة."
+
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "The free version plays on one child device. Remove it to pair another, or unlock everything."
+msgstr "النسخة المجانية بتشتغل على جهاز طفل واحد. شيله عشان تربط جهاز تاني، أو افتح كل حاجة."
+
+#: ../../apps/client/src/components/words.ts
+msgid "The free version plays on one child device. Unlock everything to pair more."
+msgstr "النسخة المجانية بتشتغل على جهاز طفل واحد. افتح كل حاجة عشان تربط أكتر."
+
 #: ../../apps/client/src/importing/words.ts
 msgid "The import didn't finish. Try again."
 msgstr "الاستيراد ما كملش. جرّب تاني."
@@ -3090,6 +3215,10 @@ msgstr "الرقمين مش زي بعض. ابدأ من الأول."
 msgid "The processor has not reported the disk yet."
 msgstr "المعالج لسه ما بلّغش بحالة القرص."
 
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "The purchase didn't go through, and you weren't charged. Please try again."
+msgstr "الشراء ماتمّش ومافيش فلوس اتخصمت منك. جرّب تاني."
+
 #: ../../apps/client/src/importing/words.ts
 msgid "The server administrator stopped this import."
 msgstr "مدير السيرفر وقّف الاستيراد ده."
@@ -3125,6 +3254,10 @@ msgstr "السيرفر لسه بيجهّز فيديوهاتك. جرّب تاني
 #: ../../apps/client/src/components/words.ts
 msgid "The server isn't ready for new videos yet. Try again in a minute."
 msgstr "السيرفر لسه مش جاهز لفيديوهات جديدة. جرّب تاني بعد دقيقة."
+
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "The unlock isn't available from Google Play yet. Please try again later."
+msgstr "الفتح لسه مش متاح من جوجل بلاي. جرّب بعدين."
 
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "The usual quota"
@@ -3252,7 +3385,7 @@ msgstr "الاستيراد ده مبقاش موجود"
 msgid "This is a child's device"
 msgstr "ده جهاز طفل"
 
-#: ../../apps/client/src/app/share.tsx
+#: ../../apps/client/src/importing/ShareLink.tsx
 msgid "This is a child's device. Import links from a parent's phone."
 msgstr "ده جهاز طفل. استورد اللينكات من موبايل واحد من الأهل."
 
@@ -3300,6 +3433,10 @@ msgstr "التليفون ده اتشال من {0}"
 #: ../../apps/client/src/app/(settings)/mode.tsx
 msgid "This phone will manage a child's device over your home Wi-Fi. The videos kept on this phone stay on it, untouched."
 msgstr "التليفون ده هيدير جهاز طفلك على واي فاي البيت. الفيديوهات المحفوظة على التليفون ده هتفضل عليه زي ما هي."
+
+#: ../../apps/client/src/privacy/PrivacyCard.tsx
+msgid "This removes your videos, albums, children, PIN and settings from this device, and any phones paired with it. It cannot be undone. Nothing is held anywhere else for us to delete."
+msgstr "ده بيمسح الفيديوهات والألبومات والأطفال والرقم السري والإعدادات من الجهاز ده ومن أي تليفونات مربوطة بيه. مش هينفع تتراجع. ومفيش حاجة محفوظة عندنا في مكان تاني عشان نمسحها."
 
 #: ../../apps/client/src/importing/words.ts
 msgid "this site"
@@ -3438,8 +3575,27 @@ msgid "Turned on. Devices pick it up within a minute."
 msgstr "اشتغلت. الأجهزة هتاخدها خلال دقيقة."
 
 #: ../../apps/client/src/app/(settings)/server.tsx
+#: ../../apps/client/src/components/ServerAddressGate.tsx
 msgid "Type an address that starts with https://"
 msgstr "اكتب عنوان بيبدأ بـ https://"
+
+#: ../../apps/client/src/components/ServerAddressGate.tsx
+msgid "Type the address of a LittleLoop server that you or your family run. Your videos, albums and sign-in details are sent to it, and whoever runs it can read them."
+msgstr "اكتب عنوان سيرفر لِتل لوب انت أو عيلتك مشغّلينه. الفيديوهات والألبومات وبيانات الدخول بتتبعتله، واللي مشغّله يقدر يقراها."
+
+#: ../../apps/client/src/entitlement/UnlockCard.tsx
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "Unlock everything"
+msgstr "افتح كل حاجة"
+
+#. placeholder {0}: price.price
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "Unlock everything for {0}"
+msgstr "افتح كل حاجة بـ {0}"
+
+#: ../../apps/client/src/entitlement/UnlockCard.tsx
+msgid "Unlocked"
+msgstr "مفتوح"
 
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "Unpublish"
@@ -3540,6 +3696,10 @@ msgstr "استخدم اللقطة دي"
 #: ../../apps/client/src/app/index.tsx
 msgid "Use this phone to add videos and set limits on your child's tablet or phone, over your home Wi-Fi."
 msgstr "استخدم التليفون ده عشان تضيف فيديوهات وتظبط الحدود على تابلت أو تليفون طفلك، على واي فاي البيت."
+
+#: ../../apps/client/src/components/ServerAddressGate.tsx
+msgid "Use this server"
+msgstr "استخدم السيرفر ده"
 
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Used"
@@ -3679,6 +3839,10 @@ msgstr "معرفناش نضيف الفيديو. اتأكد من المساحة �
 msgid "We couldn't delete it. Try again."
 msgstr "معرفناش نمسحه. جرّب تاني."
 
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "We couldn't find a purchase on this Google account."
+msgstr "ملقيناش عملية شراء على حساب جوجل ده."
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "We couldn't publish the video. Try again."
 msgstr "ما قدرناش ننشر الفيديو. جرّب تاني."
@@ -3743,6 +3907,10 @@ msgstr "معرفناش نشغّله. اتأكد من الواي فاي وجرّ�
 #: ../../apps/client/src/app/index.tsx
 msgid "We would keep it for you. Not available yet."
 msgstr "هنحتفظ بيها لك. لسه مش متاحة."
+
+#: ../../apps/client/src/privacy/PrivacyCard.tsx
+msgid "What LittleLoop keeps, and how to remove it."
+msgstr "إيه اللي لِتل لوب بيحتفظ بيه، وإزاي تمسحه."
 
 #: ../../apps/client/src/app/(child)/albums.tsx
 msgid "What shall we watch?"
@@ -3862,6 +4030,10 @@ msgstr "طفلك مش هيشوفه غير لما تراجعه وتنشره في 
 msgid "Your curated learning space"
 msgstr "مساحة التعلّم اللي إنت مختارها"
 
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "Your earlier purchase was taken back. Nothing you added was removed, but the free limits apply to new things."
+msgstr "الشراء بتاعك اتسحب. مفيش حاجة من اللي ضفتها اتمسحت، بس حدود النسخة المجانية بتسري على الإضافات الجديدة."
+
 #: ../../apps/client/src/app/setup/household.tsx
 msgid "Your family library"
 msgstr "مكتبة عيلتك"
@@ -3879,9 +4051,17 @@ msgstr "المكتبة لسه فاضية"
 msgid "Your library is full. Delete some videos, or ask the server admin for more space."
 msgstr "المكتبة اتملت. امسح شوية فيديوهات، أو اطلب من مسؤول السيرفر مساحة أكبر."
 
+#: ../../apps/client/src/components/ServerAddressGate.tsx
+msgid "Your own server"
+msgstr "السيرفر بتاعك"
+
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Your paired devices"
 msgstr "أجهزتك المربوطة"
+
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "Your purchase is waiting for payment. It unlocks as soon as Google Play confirms it."
+msgstr "الشراء مستني الدفع. هيتفتح أول ما جوجل بلاي يأكده."
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Your videos and settings stay on this device."
