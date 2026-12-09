@@ -24,10 +24,7 @@
         {
           "action": "VIEW",
           "autoVerify": true,
-          "category": [
-            "BROWSABLE",
-            "DEFAULT"
-          ],
+          "category": ["BROWSABLE", "DEFAULT"],
           "data": [
             {
               "scheme": "https",
@@ -49,6 +46,7 @@
       "favicon": "./public/icon-192.png"
     },
     "plugins": [
+      "./plugins/with-lan-link.js",
       "expo-router",
       "expo-font",
       [
@@ -64,6 +62,14 @@
           "photosPermission": false,
           "cameraPermission": false,
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": false,
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ],
       "./plugins/with-share-intent.js",
