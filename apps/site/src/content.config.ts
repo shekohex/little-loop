@@ -200,7 +200,7 @@ function yamlList(file: string) {
         for (const [i, item] of items.entries()) {
           const raw = item as Record<string, unknown>;
           const id = String(raw.id ?? raw.store ?? i + 1);
-          const data = await parseData({ id, data: raw });
+          const data = await parseData({ id, data: { ...raw, order: i } });
           store.set({ id, data, digest: generateDigest(data) });
         }
       };
@@ -218,6 +218,8 @@ const roadmap = defineCollection({
   loader: yamlList("content/roadmap/roadmap.yaml"),
   schema: z.object({
     id: z.string().optional(),
+    /** Position in the file, so the page keeps the order the owner wrote. */
+    order: z.number(),
     status: z.enum(["now", "next", "later", "done"]),
     date: z.coerce.date().optional(),
     title: localized,

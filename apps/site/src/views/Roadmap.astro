@@ -12,7 +12,9 @@ interface Props {
 }
 const { locale } = Astro.props;
 const t = extra[locale].roadmap;
-const entries = (await getCollection("roadmap")).map((e) => e.data);
+const entries = (await getCollection("roadmap"))
+  .map((e) => e.data)
+  .sort((a, b) => a.order - b.order);
 const order = ["now", "next", "later", "done"] as const;
 const groups = order
   .map((status) => ({ status, items: entries.filter((e) => e.status === status) }))
