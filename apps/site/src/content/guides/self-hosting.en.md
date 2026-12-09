@@ -52,6 +52,9 @@ Three containers run: the server, the media processor, and a decoder that opens 
 2. Enter your HTTPS address, choose **Check connection**, then **Use this server**. The app only accepts a server that answers as a LittleLoop server.
 3. Sign in with a Google account that the server's administrator approved.
 
+![The app's "Where your videos live" screen, with Connect to my own server under Switch to](../../assets/guides/where-live.en.webp)
+![The "Your own server" screen with an HTTPS address typed in and the Check connection button](../../assets/guides/connect-server.en.webp)
+
 Two limits to know about. The app's links and QR pairing codes are tied to the domain the app was built for, so with your own domain you type the child's pairing code by hand. Android's browser sign-in fallback can't return to the app on a domain it wasn't built for. So on Android, signing in uses Google's own account sheet, which also needs an Android OAuth client in your Google project that matches the app's package name and signing-certificate SHA-1. The guide lists them.
 
 Switching modes never deletes anything: each mode keeps its own library, and switching back finds everything. To put a copy of an on-device library on the server, sign in and use **Copy my library** in Settings.

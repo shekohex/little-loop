@@ -14,6 +14,9 @@ In this mode the **child's phone or tablet holds the library** and plays it, wit
 2. Open **Settings**, then **Parent's phone**. Enter your PIN if asked, turn on **Allow the parent's phone to manage this device**, and allow notifications if Android asks.
 3. Tap **Show a pairing code** and leave the QR code on the screen.
 
+![The Parent's phone screen with the switch on and the Show a pairing code button](../../assets/guides/parent-phone-on.en.webp)
+![The same screen showing the pairing QR code](../../assets/guides/pairing-qr.en.webp)
+
 The switch is off until a grown-up turns it on. While it's on, LittleLoop shows a quiet, ongoing notification (no sound) so you can see it is active.
 
 ## On the parent's phone
@@ -43,3 +46,5 @@ If the child's device is off or on another network, edits you make on your phone
 ## Remove a paired phone
 
 On the child's device, open **Settings**, then **Parent's phone**, and tap **Remove** next to that phone. It’s unpaired straight away and has to pair again. Turn the switch off to stop remote management for every paired phone.
+
+![The Paired phones list on the child's device, with a Remove button next to the paired phone](../../assets/guides/paired-phones.en.webp)
