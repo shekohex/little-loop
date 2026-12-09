@@ -150,6 +150,10 @@ const announce = async (row: Row): Promise<LanUpload> => {
 
 const transmit = async (row: Row) => {
   const file = new File(row.file_uri);
+  // A copy that has only just been made can take a moment to show up.
+  for (let attempt = 0; attempt < 10 && !(file.exists && file.size === row.size); attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  }
   if (!file.exists || file.size !== row.size) {
     update(row.id, { state: "refused", reason: "damaged" });
     return;
@@ -278,6 +282,9 @@ export const transferQueue: TransferQueue = {
     } catch {
       throw new ApiError(422, { reason: "storage" });
     }
+    // The picker's size is the file's size; the copy above may still be settling, so the check
+    // that the stored copy is whole happens when it is sent, with a short wait for it.
+    if (!(file.size > 0)) throw new ApiError(422, { reason: "damaged" });
     lanDb().runSync(
       `insert into transfer (id, device_id, file_uri, file_name, size, details, state, created_at)
        values (?, ?, ?, ?, ?, ?, 'pending', ?)`,
@@ -285,7 +292,7 @@ export const transferQueue: TransferQueue = {
       deviceId,
       target.uri,
       file.name.slice(0, 255),
-      target.size,
+      file.size,
       JSON.stringify(details),
       Date.now(),
     );

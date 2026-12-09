@@ -1,5 +1,6 @@
 package me.shadykhalifa.littleloop.lan
 
+import android.util.Log
 import android.content.Context
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
@@ -127,8 +128,10 @@ class LanLinkModule : Module() {
             },
           )
         } catch (error: LanFailure) {
+          Log.w("LittleLoopLan", "request failed: ${error.code}: ${error.message}")
           promise.reject("ERR_LAN_${error.code.uppercase().replace('-', '_')}", error.message, error)
         } catch (error: Exception) {
+          Log.w("LittleLoopLan", "request failed", error)
           promise.reject("ERR_LAN_UNREACHABLE", error.message ?: "failed", error)
         }
       }
