@@ -26,6 +26,18 @@ class Target(val hosts: List<String>, val port: Int, val fingerprint: String)
  * hostname is not checked because the key is: an address on a home network
  * means nothing and can change.
  */
+/** True only when the pinned trust manager refused the device's certificate. */
+internal fun isPinMismatch(error: Throwable?): Boolean {
+  var cause = error
+  var depth = 0
+  while (cause != null && depth < 8) {
+    if (cause is java.security.cert.CertificateException && cause.message?.contains("key does not match") == true) return true
+    cause = cause.cause
+    depth += 1
+  }
+  return false
+}
+
 object LanClient {
   private const val TAG = "LittleLoopLan"
   private val verifier = HostnameVerifier { _, _ -> true }
@@ -60,7 +72,8 @@ object LanClient {
         lastGood[key] = host
         return connection
       } catch (error: javax.net.ssl.SSLException) {
-        pinFailed = true
+        // Only our own pin check counts as a changed key; a dropped handshake is just "no answer".
+        if (isPinMismatch(error)) pinFailed = true
         last = error
         Log.d(TAG, "TLS to $host:${target.port} failed: ${error.javaClass.simpleName}: ${error.message}")
         connection.disconnect()
@@ -207,7 +220,7 @@ object LanRequests {
     } catch (error: LanFailure) {
       throw error
     } catch (error: javax.net.ssl.SSLException) {
-      throw LanFailure("pin-mismatch", error.message ?: "tls")
+      throw LanFailure(if (isPinMismatch(error)) "pin-mismatch" else "unreachable", error.message ?: "tls")
     } catch (error: IOException) {
       throw LanFailure("unreachable", error.message ?: "io")
     } finally {
