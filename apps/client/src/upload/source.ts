@@ -5,6 +5,8 @@ import * as DocumentPicker from "expo-document-picker";
 export interface PickedFile {
   readonly name: string;
   readonly size: number;
+  /** Where the app's own copy of it is, for a backend that keeps the file. Absent on the web. */
+  readonly uri: string | null;
   /** The browser's own handle. Absent in the native app. */
   readonly blob: Blob | null;
   readonly read: (start: number, end: number) => Promise<Blob | Uint8Array<ArrayBuffer>>;
@@ -18,10 +20,16 @@ const pick = async (type: string[]): Promise<PickedFile | null> => {
   return {
     name: file.name,
     size: file.size,
+    uri: null,
     blob: file,
     read: async (start, end) => file.slice(start, end),
   };
 };
+
+/** The browser has its own file chooser; there is no separate photo picker. */
+export const pickVideoFromPhotos = async (): Promise<PickedFile | null> => null;
+
+export const photoPickerAvailable = false;
 
 export const pickVideo = () => pick(["video/*", ".mkv"]);
 export const pickPicture = () => pick([...thumbnailTypes]);

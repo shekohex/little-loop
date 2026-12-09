@@ -8,7 +8,7 @@ import {
 } from "@littleloop/shared/library";
 import { colors, radii, spacing, touchTarget } from "@littleloop/ui-tokens";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useMember } from "../../account/Guard.tsx";
 import { useBackend } from "../../backend/BackendProvider.tsx";
@@ -26,7 +26,13 @@ import { useLocale } from "../../locale/LocaleProvider.tsx";
 import { bytes, duration } from "../../media/format.ts";
 import { useBack, useLoad } from "../../media/useLoad.ts";
 import { type Inspection, inspect } from "../../upload/inspect";
-import { type PickedFile, pickVideo } from "../../upload/source";
+import { takeSharedFile } from "../../upload/sharedFile";
+import {
+  type PickedFile,
+  photoPickerAvailable,
+  pickVideo,
+  pickVideoFromPhotos,
+} from "../../upload/source";
 import { startUpload } from "../../upload/uploader.ts";
 
 interface Chosen {
@@ -41,6 +47,21 @@ const refusal = ({ file, inspection }: Chosen) => {
   if (file.size === 0) return "damaged";
   return inspection && !inspection.ok ? inspection.failure : null;
 };
+
+function ChosenDetails({
+  chosen,
+  about,
+}: {
+  chosen: Chosen;
+  about: Extract<Inspection, { ok: true }> | null;
+}) {
+  return (
+    <Txt size="supporting">
+      {bytes(chosen.file.size)}
+      {about ? ` · ${duration(about.durationMs)} · ${about.width}×${about.height}` : ""}
+    </Txt>
+  );
+}
 
 /** Screen 19. The video arrives as a private draft. */
 export default function AddVideo() {
@@ -62,15 +83,24 @@ export default function AddVideo() {
   const [busy, setBusy] = useState<"looking" | "starting" | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
-  const choose = async () => {
-    setProblem(null);
-    const file = await pickVideo();
-    if (!file) return;
+  const use = useCallback(async (file: PickedFile) => {
     setBusy("looking");
     setChosen({ file, inspection: await inspect(file).catch(() => null) });
     setTitle(file.name.replace(/\.[^.]*$/, "").slice(0, titleMaxLength));
     setBusy(null);
+  }, []);
+
+  const choose = async (pick: () => Promise<PickedFile | null>) => {
+    setProblem(null);
+    const file = await pick();
+    if (file) await use(file);
   };
+
+  // A video shared from another app waits here until the PIN has been entered.
+  useEffect(() => {
+    const shared = takeSharedFile();
+    if (shared) void use(shared);
+  }, [use]);
 
   const refused = chosen ? refusal(chosen) : null;
   const about = chosen?.inspection?.ok ? chosen.inspection : null;
@@ -91,7 +121,9 @@ export default function AddVideo() {
       setProblem(
         error instanceof ApiError && error.refusal.reason
           ? (roomText(error.refusal.reason) ?? failureText(error.refusal.reason))
-          : t`We couldn't reach the server. Check your connection and try again.`,
+          : backend.capabilities.deviceLibrary
+            ? t`We couldn't add the video. Check the free space on this device and try again.`
+            : t`We couldn't reach the server. Check your connection and try again.`,
       );
     }
   };
@@ -117,26 +149,54 @@ export default function AddVideo() {
         <Txt weight="label">
           <Trans>Choose a video</Trans>
         </Txt>
+        {photoPickerAvailable && (
+          <Pressable
+            role="button"
+            aria-label={t`From photos`}
+            onPress={() => choose(pickVideoFromPhotos)}
+            style={styles.pick}
+          >
+            <Icon name="image" />
+            <View style={styles.grow}>
+              <Txt weight="label" numberOfLines={1}>
+                <Trans>From photos</Trans>
+              </Txt>
+            </View>
+            <Icon name="chevronRight" />
+          </Pressable>
+        )}
         <Pressable
           role="button"
-          aria-label={t`Choose a video`}
-          onPress={choose}
+          aria-label={photoPickerAvailable ? t`From files` : t`Choose a video`}
+          onPress={() => choose(pickVideo)}
           style={styles.pick}
         >
           <Icon name="film" />
           <View style={styles.grow}>
             <Txt weight="label" numberOfLines={1}>
-              {chosen ? chosen.file.name : <Trans>From this device</Trans>}
+              {photoPickerAvailable ? (
+                <Trans>From files</Trans>
+              ) : chosen ? (
+                chosen.file.name
+              ) : (
+                <Trans>From this device</Trans>
+              )}
             </Txt>
-            {chosen && (
-              <Txt size="supporting">
-                {bytes(chosen.file.size)}
-                {about ? ` · ${duration(about.durationMs)} · ${about.width}×${about.height}` : ""}
-              </Txt>
-            )}
+            {!photoPickerAvailable && chosen && <ChosenDetails chosen={chosen} about={about} />}
           </View>
           <Icon name="chevronRight" />
         </Pressable>
+        {photoPickerAvailable && chosen && (
+          <View style={styles.chosen}>
+            <Icon name="check" />
+            <View style={styles.grow}>
+              <Txt weight="label" numberOfLines={1}>
+                {chosen.file.name}
+              </Txt>
+              <ChosenDetails chosen={chosen} about={about} />
+            </View>
+          </View>
+        )}
         {busy === "looking" && (
           <Txt size="supporting">
             <Trans>Checking the file…</Trans>
@@ -180,6 +240,12 @@ export default function AddVideo() {
 
 const styles = StyleSheet.create({
   group: { gap: spacing.s },
+  chosen: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.m,
+    paddingHorizontal: spacing.m,
+  },
   grow: { flex: 1 },
   pick: {
     minHeight: touchTarget.child,

@@ -9,6 +9,9 @@ export interface Still {
   readonly uri: string;
   /** What gets sent if the parent picks it. */
   readonly picture: Blob | Uint8Array<ArrayBuffer>;
+  /** Of the picture, which has the video's shape. Only Android says. */
+  readonly width?: number;
+  readonly height?: number;
 }
 
 export interface Frames {

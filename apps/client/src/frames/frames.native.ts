@@ -53,7 +53,12 @@ export const openFrames = async (source: MediaSource): Promise<Frames | null> =>
       const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.9 });
       const file = new File(saved.uri);
       made.push(file);
-      return { uri: saved.uri, picture: await file.bytes() };
+      return {
+        uri: saved.uri,
+        picture: await file.bytes(),
+        width: saved.width,
+        height: saved.height,
+      };
     },
     close: () => {
       closed = true;
