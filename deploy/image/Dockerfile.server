@@ -1,0 +1,69 @@
+# syntax=docker/dockerfile:1.7
+#
+# The LittleLoop server: workerd running the bundled Worker, with Durable Objects (SQLite)
+# and media on disk under /data. Build from the repository root:
+#
+#   docker buildx build -f deploy/image/Dockerfile.server -t littleloop-server .
+#
+# The Worker is bundled by Alchemy itself (apps/server/alchemy.bundle.ts), so it is the
+# very bundle `pnpm stack:up` deploys; only the swarm, the store and the launcher around
+# it are left out. See docs/self-hosting.md.
+
+ARG NODE_IMAGE=node:24-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143
+ARG DEBIAN_IMAGE=debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+# The release Alchemy's workerd provider runs, which the compatibility date needs.
+ARG WORKERD_VERSION=1.20261202.1
+
+FROM docker.io/cloudflare/workerd:${WORKERD_VERSION} AS workerd
+
+# The build runs on the builder's own architecture: JavaScript is the same everywhere,
+# so one build serves both architectures of the image.
+FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS build
+ENV CI=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 EXPO_NO_TELEMETRY=1 DO_NOT_TRACK=1
+WORKDIR /repo
+RUN corepack enable
+COPY . .
+RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
+    pnpm install --frozen-lockfile \
+      --filter @littleloop/server... --filter @littleloop/client...
+# The web app: parents' installable app and the server dashboard, on the server's origin.
+RUN pnpm --filter @littleloop/client run build
+# "selfhost" is a production build. "dev" adds a fake sign-in that needs no Google account:
+# only for trying an image on your own machine, never to be published.
+ARG BUNDLE_STAGE=selfhost
+RUN cd apps/server \
+    && NODE_OPTIONS=--conditions=bundle ALCHEMY_DIR=/tmp/alchemy \
+       pnpm exec alchemy deploy --yes --no-input --stage "$BUNDLE_STAGE" \
+         --env-file ../../deploy/image/bundle.env --config alchemy.bundle.ts \
+    && node /repo/deploy/image/finish-context.mjs /tmp/alchemy "$BUNDLE_STAGE" /out
+
+FROM ${DEBIAN_IMAGE}
+ARG BUNDLE_STAGE=selfhost
+ARG VERSION=dev
+ARG REVISION=unknown
+LABEL org.opencontainers.image.title="LittleLoop server" \
+      org.opencontainers.image.description="Self-hosted LittleLoop server: API, parent dashboard and private media for a family's own videos." \
+      org.opencontainers.image.source="https://github.com/shekohex/little-loop" \
+      org.opencontainers.image.url="https://github.com/shekohex/little-loop" \
+      org.opencontainers.image.documentation="https://github.com/shekohex/little-loop/blob/main/docs/self-hosting.md" \
+      org.opencontainers.image.licenses="AGPL-3.0-or-later" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.revision="${REVISION}"
+COPY --from=workerd /usr/local/bin/workerd /usr/local/bin/workerd
+# The certificate authorities workerd trusts (Google's keys are fetched over HTTPS).
+COPY --from=workerd /etc/ssl/certs/ /etc/ssl/certs/
+COPY --from=build /out /app
+COPY deploy/image/server-entrypoint.sh /usr/local/bin/littleloop-server
+RUN useradd --uid 10001 --user-group --no-create-home littleloop \
+    && install -d -o littleloop -g littleloop -m 0750 /secrets /vol /backups \
+       /data /data/do /data/r2 /data/workers/little-loop/cache /data/workers/alchemy-admin/cache
+ENV LITTLELOOP_STAGE=${BUNDLE_STAGE}
+USER 10001:10001
+WORKDIR /app
+EXPOSE 8787
+VOLUME ["/data", "/secrets"]
+STOPSIGNAL SIGTERM
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD ["/usr/local/bin/littleloop-server", "healthcheck"]
+ENTRYPOINT ["/usr/local/bin/littleloop-server"]
+CMD ["serve"]

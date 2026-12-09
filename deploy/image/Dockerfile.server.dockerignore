@@ -1,0 +1,22 @@
+# What the server image build may see. Everything is refused, then what it needs is let in.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.base.json
+!patches
+!deploy/image
+!apps/*/package.json
+!packages/*/package.json
+!apps/server
+!apps/client
+!packages/shared
+!packages/ui-tokens
+!packages/i18n
+**/node_modules
+**/dist
+**/dist-android
+**/.alchemy
+**/.expo
+apps/client/android
+apps/client/ios
