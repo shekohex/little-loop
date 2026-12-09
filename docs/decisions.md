@@ -40,6 +40,63 @@ Alchemy documents these clusters as experimental. Known costs:
   lapsed, exits and is restarted. Seen on 2026-12-07 with `prod` on the Mac; it
   was serving again within seconds.
 
+## Self-hosting with Compose
+
+Self-hosting for a family is `deploy/compose` and three images on GHCR
+(`littleloop-server`, `-media-processor`, `-media-decoder`), built by
+`.github/workflows/images.yml` on `v*` tags. The Alchemy and swarm stack stays for
+development and the project's own production. Guide: [self-hosting.md](self-hosting.md).
+
+- **One node, files on disk, no store.** The generated workerd configuration already
+  keeps Durable Objects and the R2 shim's blobs on disk services (`/data/do`,
+  `/data/r2`). Alchemy adds a cluster (`--cluster-addr`, a Versity S3 gateway, a Node
+  launcher) around it; run without those flags, workerd serves the same configuration
+  from local disk. Tried: `/health`, uploads in parts, ranges, restart, restore. Not
+  tried: more than one node (there is no such image), and `workerd#8275` from the swarm
+  section is not known to apply or not.
+- **The bundle is Alchemy's own.** `apps/server/alchemy.bundle.ts` is a second stack file
+  whose pool (`src/pool-bundle.ts`, chosen by the `bundle` condition of the `#pool`
+  import, set only through `NODE_OPTIONS` while the image builds) has no Docker, no
+  store and no network. Deploying it writes the node's build context to
+  `.alchemy/workerd/`, as the swarm deploy does, and `deploy/image/finish-context.mjs`
+  turns that into the image (keeping the bundle and `config.capnp`). It imports
+  `PoolHost.js` by a path into `node_modules`, because the package hides `internal/`:
+  recheck on every Alchemy upgrade, as for the swarm patch.
+- **Settings are bindings, taken from the environment.** The configuration names each
+  setting by an environment variable of the node, and a setting gets a binding only if it
+  was set while bundling. `deploy/image/bundle.env` therefore lists every setting the
+  server reads, with placeholders (none reach the image). **A new `Config` in
+  `apps/server/src` needs a line there and in `server-entrypoint.sh`.** A setting that is
+  left empty is not passed, so its default applies.
+- **Generated secrets are `Redacted` markers.** Alchemy's `Random` values (sign-in secret,
+  importer key, processor token) are read by the Worker as
+  `{"_tag":"Redacted","value":...}`, not as plain text; a plain string made every
+  processor request a 500 ("Unable to get redacted value"). `init` makes them as hex in
+  the `secrets` volume and the entrypoint wraps them. Settings read through `Config`
+  (`ADMIN_EMAILS`, the Google values) are plain.
+- **The media bucket name is fixed** to `littleloop-media`. Alchemy names it with a random
+  suffix kept in its state, which every image build would change, and a new image would not
+  find the files of the old one.
+- **The admin Worker has no socket.** It exists for Alchemy's database migrations, which each
+  Durable Object does itself; its port would only be one more open port on the network.
+- **Client address.** The server reads the visitor's address only from `CF-Connecting-IP`
+  (sign-in rate limits, pairing-code source). The Caddy profile sets it, replacing the
+  visitor's, and answers 404 for `/api/internal/*`; a Cloudflare Tunnel already does both.
+  Other proxies must (the guide says so).
+- **The decoder keeps its limits** as a plain Compose service: no network, user
+  10002:10003, read-only, no capabilities, 2 CPUs, 2 GiB (no swap), 256 processes,
+  `init`, `SWEEP_STRAYS=1`, a 256 MiB `/tmp`. It shares only the handoff volume, read-only.
+- **The development flavor** (`--build-arg BUNDLE_STAGE=dev`) is for trying an image locally
+  without Google. It is the `dev` stage's build, with the fake sign-in. CI never builds it.
+- **Sizes** (host architecture, uncompressed): server about 380 MB, media processor and
+  decoder about 760 MB each (the same code and node modules, so they share layers in a registry).
+- **Sign-in on the phone is the hard part of self-hosting.** The store app signs in with
+  Android's account sheet, which needs an Android OAuth client in the self-hoster's own
+  Google project for the app's package name and signing SHA-1; the browser route cannot return
+  to the app on another domain (App Links belong to the publisher's). Whether Google
+  accepts the same package name and SHA-1 as a second project's client was not tried.
+  A sign-in that is not Google's for self-hosters would remove this.
+
 ## Auth: Better Auth on a SQLite Durable Object
 
 Better Auth is wired through `@alchemy.run/better-auth`, which generates and

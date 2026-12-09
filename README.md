@@ -10,13 +10,21 @@ specified in `design-handoff/LittleLoop/PRD.md`.
 | `apps/server`          | Effect v4 server on self-hosted workerd, and `alchemy.run.ts`, which defines all infrastructure |
 | `apps/client`          | One Expo app: Android, iPhone Home Screen (PWA) and the admin web dashboard                     |
 | `apps/media-processor` | Link importer and video processor: a coordinator and a decoder with no network                  |
+| `deploy/`              | Container images and the Compose stack for self-hosting                                         |
 | `packages/shared`      | Domain types and the HTTP API contract                                                          |
 | `packages/ui-tokens`   | Colours, type, spacing                                                                          |
 | `packages/i18n`        | Lingui catalogs, `ar-EG` (default) and `en`                                                     |
 
 Why things are built this way: [docs/decisions.md](docs/decisions.md).
 
-## Requirements
+## Run your own server
+
+Prebuilt images and one `docker compose up -d`, with no Node, pnpm or checkout:
+[docs/self-hosting.md](docs/self-hosting.md). The files are in
+[`deploy/compose`](deploy/compose). Everything below is for developing LittleLoop, or for
+deploying it with Alchemy on Docker Swarm, as the project's own production does.
+
+## Requirements (development, and the Alchemy stack)
 
 - Node 24.20+ and pnpm 11.27
 - Docker in swarm mode: run `docker swarm init` once
