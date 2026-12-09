@@ -20,7 +20,14 @@ import { todo } from "../unimplemented.ts";
 import { household, session, settings } from "./household.ts";
 import { library } from "./library.ts";
 import { resumePreparing } from "./prepare.ts";
-import { ensureDirectories, resolve, sweepOrphans, thumbnailPath, videoPath } from "./storage.ts";
+import {
+  ensureDirectories,
+  markMissingVideos,
+  resolve,
+  sweepOrphans,
+  thumbnailPath,
+  videoPath,
+} from "./storage.ts";
 
 const name = "local";
 const not = <F extends (...args: never[]) => unknown>(feature: string) => todo<F>(name, feature);
@@ -59,6 +66,7 @@ const media: MediaApi = {
 export const createLocalBackend = (): Backend => {
   ensureDirectories();
   sweepOrphans();
+  markMissingVideos();
   // A video that was being read when the app closed carries on.
   resumePreparing();
   return {

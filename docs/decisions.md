@@ -118,8 +118,11 @@ over the app, and App Links and Google sign-in must be set up again.
 
 - Certificate SHA-256, public:
   `32:41:CF:BB:6C:75:88:14:00:A7:E3:37:C6:B7:B4:83:93:09:6C:05:7B:D7:79:9E:BE:3D:0F:40:E5:EF:55:CE`
-- Android backup is off, so a restored phone starts clean. Permissions the app
-  does not use are removed in `app.json`.
+- Android Auto Backup is on for one file only, the Local library's SQLite
+  database (see Local mode, "Backup"). Everything else, the keystore and
+  `SecureStore` included, stays out, so a restored phone starts without a PIN,
+  a credential or a mode. Permissions the app does not use are removed in
+  `app.json`.
 - Gradle's release lint needs more memory than the build machine gives it, so
   builds skip the `lintVital` tasks.
 
@@ -886,11 +889,23 @@ device" still pairs with a server. The choice is stored with the mode
   address>&name=...`. `/share` copies the clip into the cache at once (the grant
   lasts only while the app runs), waits for the PIN, and `/add-video` picks it up
   like a file from the picker. Link sharing stays behind `importer`.
+- **Backup.** Android Auto Backup (`plugins/with-backup-rules.js`) includes
+  `SQLite/littleloop.db` and nothing else, for cloud backup and for device
+  transfer. **Videos and thumbnails are not backed up**: they are too large. A
+  reinstall or new phone therefore brings back the albums, titles and settings,
+  and every video whose file is missing is shown as "couldn't be added" (the
+  start-up check `markMissingVideos`), for the parent to delete and add again.
+  The WAL files are excluded and the app checkpoints the database whenever it
+  leaves the screen, so the one file is whole. The PIN, the mode, the viewing
+  limit, the device credential and every key live in the keystore or
+  `SecureStore`, which a new phone cannot decrypt, so they are excluded by name
+  as well and a restored install asks for a new PIN. LAN identity files are in
+  the app's `no_backup` directory, which Android never backs up.
 - **Not in Local yet.** LAN pairing of a parent's phone (step 4); switching mode
   from settings, and the data move that implies (step 5); the free-tier limits
   and the unlock (step 6); viewing stats; iOS; several children in the UI; moving
-  or exporting the library to another device (Android backup is off, so
-  uninstalling the app loses everything); a share of several clips at once;
+  or exporting the library to another device (uninstalling keeps only the
+  database through Auto Backup, never the videos); a share of several clips at once;
   recovering a forgotten PIN with proof of identity.
 
 ## Security

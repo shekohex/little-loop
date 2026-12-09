@@ -72,6 +72,29 @@ export const sweepOrphans = () => {
   }
 };
 
+/**
+ * A restored backup brings the rows but not the video files (they are too large
+ * to back up). A row that was ready but has no file is shown as one that could
+ * not be added, so the parent can delete it and add the clip again; albums and
+ * titles survive. Run once at start.
+ */
+export const markMissingVideos = () => {
+  ensureDirectories();
+  const db = database();
+  const rows = db.getAllSync<{ id: string; file_ext: string }>(
+    "select id, file_ext from video where status in ('draft', 'published', 'hidden')",
+  );
+  for (const row of rows) {
+    if (videoFile(row.id, row.file_ext).exists) continue;
+    db.runSync(
+      `update video set status = 'failed', failure = 'damaged', stored_bytes = 0,
+         custom_thumbnail_bytes = 0, updated_at = ? where id = ?`,
+      Date.now(),
+      row.id,
+    );
+  }
+};
+
 export const videoPath = (id: string) => `/local/videos/${encodeURIComponent(id)}`;
 export const thumbnailPath = (video: { id: string; thumbnailVersion: number }) =>
   `/local/thumbnails/${encodeURIComponent(video.id)}/${video.thumbnailVersion}`;
