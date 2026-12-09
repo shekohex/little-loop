@@ -1,4 +1,4 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet } from "react-native";
@@ -9,10 +9,12 @@ import { Button } from "../components/Button.tsx";
 import { ChoosePin } from "../components/ChoosePin.tsx";
 import { GoogleMark } from "../components/GoogleMark.tsx";
 import { GrownUpsBadge } from "../components/GrownUpsBadge.tsx";
+import { Icon } from "../components/Icon.tsx";
 import { NeedsNewCode } from "../components/NeedsNewCode.tsx";
 import { Page } from "../components/Page.tsx";
 import { Loading, Problem } from "../components/Status.tsx";
 import { Txt } from "../components/Txt.tsx";
+import { deviceLockSet, proveDeviceOwner } from "../pin/deviceCredential";
 import { deviceOwner, pairingGraceSeconds } from "../pin/owner.ts";
 import {
   cancelPinReset,
@@ -30,19 +32,83 @@ const useResetReady = (owner: string, signedInAt: number) => {
   return [ready, setReady] as const;
 };
 
+/**
+ * With no account, the proof is the phone's own screen lock. A phone with no
+ * lock can only ask the grown-up question, and says so.
+ */
+function DeviceLockGate({ onPassed, onCancel }: { onPassed: () => void; onCancel: () => void }) {
+  const { t } = useLingui();
+  const [lock, setLock] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [refused, setRefused] = useState(false);
+  useEffect(() => {
+    void deviceLockSet().then(setLock);
+  }, []);
+
+  const prove = async () => {
+    setBusy(true);
+    setRefused(false);
+    if (await proveDeviceOwner(t`Set a new LittleLoop PIN`)) {
+      onPassed();
+      return;
+    }
+    setBusy(false);
+    setRefused(true);
+  };
+
+  if (lock === null) return <Loading />;
+  return (
+    <Page
+      title={<Trans>Reset parent PIN</Trans>}
+      onBack={onCancel}
+      footer={
+        <>
+          <Button
+            label={lock ? <Trans>Use the phone's screen lock</Trans> : <Trans>Continue</Trans>}
+            icon={(color) => <Icon name="lockKeyhole" color={color} />}
+            busy={busy}
+            onPress={lock ? prove : onPassed}
+          />
+          <Button look="quiet" label={<Trans>Cancel</Trans>} onPress={onCancel} />
+        </>
+      }
+    >
+      <GrownUpsBadge />
+      {lock ? (
+        <Txt style={styles.centred}>
+          <Trans>To set a new PIN, unlock this phone with its screen lock first.</Trans>
+        </Txt>
+      ) : (
+        <Txt style={styles.centred}>
+          <Trans>
+            This phone has no screen lock, so only a question for grown-ups protects the PIN. Set a
+            screen lock in the phone's settings to protect it better.
+          </Trans>
+        </Txt>
+      )}
+      {refused && (
+        <Problem>
+          <Trans>The phone didn't unlock. Please try again.</Trans>
+        </Problem>
+      )}
+    </Page>
+  );
+}
+
 /** Changing or forgetting the PIN both go through Google first. */
 function ResetAdultPin() {
   const backend = useBackend();
   const router = useRouter();
   const { member } = useMember();
   const { unlocked, unlock, refresh } = useAccount();
-  // With no accounts there is no one to prove it to: the grown-up question is the gate.
+  // With no accounts the proof is the phone's own screen lock (`DeviceLockGate`).
   const proofNeeded = backend.capabilities.accounts;
   // Better Auth returns here with `?error=` when sign-in is refused.
   const { error } = useLocalSearchParams<{ error?: string }>();
   const [busy, setBusy] = useState(false);
   const [unreachable, setUnreachable] = useState(false);
   const [ready, setReady] = useResetReady(member.userId, member.signedInAt);
+  const [deviceProved, setDeviceProved] = useState(false);
 
   const reauthenticate = async () => {
     setBusy(true);
@@ -65,6 +131,9 @@ function ResetAdultPin() {
   };
 
   if (proofNeeded && ready === null) return <Loading />;
+  if (!proofNeeded && !deviceProved) {
+    return <DeviceLockGate onPassed={() => setDeviceProved(true)} onCancel={cancel} />;
+  }
   if (!proofNeeded || ready) {
     return (
       <ChoosePin

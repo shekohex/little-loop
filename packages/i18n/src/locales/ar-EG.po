@@ -669,6 +669,7 @@ msgstr "مشكلة في الاتصال"
 msgid "Content language"
 msgstr "لغة المحتوى"
 
+#: ../../apps/client/src/app/reset-pin.tsx
 #: ../../apps/client/src/app/setup/child.tsx
 #: ../../apps/client/src/app/share.tsx
 #: ../../apps/client/src/components/ChoosePin.tsx
@@ -2164,6 +2165,10 @@ msgstr "حد الجلسة"
 msgid "Set"
 msgstr "متسجلة"
 
+#: ../../apps/client/src/app/reset-pin.tsx
+msgid "Set a new LittleLoop PIN"
+msgstr "اعمل رقم سري جديد لـ LittleLoop"
+
 #: ../../apps/client/src/components/ChoosePin.tsx
 msgid "Set a parent PIN"
 msgstr "اعمل رقم سري للأهل"
@@ -2483,6 +2488,10 @@ msgstr "ما قدرناش نرفع الحزمة. حاول تاني."
 msgid "The parents removed this from their list."
 msgstr "أولياء الأمور شالوه من قايمتهم."
 
+#: ../../apps/client/src/app/reset-pin.tsx
+msgid "The phone didn't unlock. Please try again."
+msgstr "التليفون ما اتفتحش. جرّب تاني."
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "The picture is too large. The limit is 5 MB."
 msgstr "الصورة كبيرة قوي. الحد الأقصى 5 MB."
@@ -2649,6 +2658,10 @@ msgstr "ده مش عنوان آمن ومتاح للكل، عشان كده Little
 msgid "This kind of file isn't supported. Choose an MP4, MOV or WebM video."
 msgstr "نوع الملف ده مش مدعوم. اختار فيديو MP4 أو MOV أو WebM."
 
+#: ../../apps/client/src/app/reset-pin.tsx
+msgid "This phone has no screen lock, so only a question for grown-ups protects the PIN. Set a screen lock in the phone's settings to protect it better."
+msgstr "التليفون ده مفيهوش قفل شاشة، فالرقم السري محمي بسؤال الكبار بس. فعّل قفل الشاشة من إعدادات التليفون عشان يتحمي أحسن."
+
 #: ../../apps/client/src/importing/words.ts
 msgid "this site"
 msgstr "الموقع ده"
@@ -2729,6 +2742,10 @@ msgstr "الاسم (بالإنجليزي)"
 #: ../../apps/client/src/app/reset-pin.tsx
 msgid "To set a new PIN, sign in with Google again as the owner of this account."
 msgstr "عشان تعمل رقم سري جديد، سجّل دخول بحساب Google ده تاني."
+
+#: ../../apps/client/src/app/reset-pin.tsx
+msgid "To set a new PIN, unlock this phone with its screen lock first."
+msgstr "عشان تعمل رقم سري جديد، افتح التليفون بقفل الشاشة الأول."
 
 #: ../../apps/client/src/components/NeedsNewCode.tsx
 msgid "To set a PIN here, make a new pairing code on your own device, under Settings, then Paired devices."
@@ -2860,6 +2877,10 @@ msgstr "استخدم الصورة التلقائية"
 #: ../../apps/client/src/components/DefaultServer.native.tsx
 msgid "Use the default server"
 msgstr "استخدم السيرفر الأساسي"
+
+#: ../../apps/client/src/app/reset-pin.tsx
+msgid "Use the phone's screen lock"
+msgstr "استخدم قفل شاشة التليفون"
 
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "Use the usual quota"

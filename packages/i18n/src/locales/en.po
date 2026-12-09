@@ -669,6 +669,7 @@ msgstr "Connection problem"
 msgid "Content language"
 msgstr "Content language"
 
+#: ../../apps/client/src/app/reset-pin.tsx
 #: ../../apps/client/src/app/setup/child.tsx
 #: ../../apps/client/src/app/share.tsx
 #: ../../apps/client/src/components/ChoosePin.tsx
@@ -2164,6 +2165,10 @@ msgstr "Session limit"
 msgid "Set"
 msgstr "Set"
 
+#: ../../apps/client/src/app/reset-pin.tsx
+msgid "Set a new LittleLoop PIN"
+msgstr "Set a new LittleLoop PIN"
+
 #: ../../apps/client/src/components/ChoosePin.tsx
 msgid "Set a parent PIN"
 msgstr "Set a parent PIN"
@@ -2483,6 +2488,10 @@ msgstr "The pack couldn't be uploaded. Try again."
 msgid "The parents removed this from their list."
 msgstr "The parents removed this from their list."
 
+#: ../../apps/client/src/app/reset-pin.tsx
+msgid "The phone didn't unlock. Please try again."
+msgstr "The phone didn't unlock. Please try again."
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "The picture is too large. The limit is 5 MB."
 msgstr "The picture is too large. The limit is 5 MB."
@@ -2649,6 +2658,10 @@ msgstr "This isn't a safe public web address, so LittleLoop didn't open it."
 msgid "This kind of file isn't supported. Choose an MP4, MOV or WebM video."
 msgstr "This kind of file isn't supported. Choose an MP4, MOV or WebM video."
 
+#: ../../apps/client/src/app/reset-pin.tsx
+msgid "This phone has no screen lock, so only a question for grown-ups protects the PIN. Set a screen lock in the phone's settings to protect it better."
+msgstr "This phone has no screen lock, so only a question for grown-ups protects the PIN. Set a screen lock in the phone's settings to protect it better."
+
 #: ../../apps/client/src/importing/words.ts
 msgid "this site"
 msgstr "this site"
@@ -2729,6 +2742,10 @@ msgstr "Title (English)"
 #: ../../apps/client/src/app/reset-pin.tsx
 msgid "To set a new PIN, sign in with Google again as the owner of this account."
 msgstr "To set a new PIN, sign in with Google again as the owner of this account."
+
+#: ../../apps/client/src/app/reset-pin.tsx
+msgid "To set a new PIN, unlock this phone with its screen lock first."
+msgstr "To set a new PIN, unlock this phone with its screen lock first."
 
 #: ../../apps/client/src/components/NeedsNewCode.tsx
 msgid "To set a PIN here, make a new pairing code on your own device, under Settings, then Paired devices."
@@ -2860,6 +2877,10 @@ msgstr "Use the automatic picture"
 #: ../../apps/client/src/components/DefaultServer.native.tsx
 msgid "Use the default server"
 msgstr "Use the default server"
+
+#: ../../apps/client/src/app/reset-pin.tsx
+msgid "Use the phone's screen lock"
+msgstr "Use the phone's screen lock"
 
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "Use the usual quota"
