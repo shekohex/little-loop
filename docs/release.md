@@ -456,8 +456,17 @@ gh release create v0.1.1 --target "$(git rev-parse HEAD)" --title v0.1.1 --notes
 gh run watch "$(gh run list --workflow android-release.yml --event release --limit 1 --json databaseId -q '.[0].databaseId')"
 ```
 
-6. In Play Console open **Test and release → Testing → Closed testing** (or **Internal testing**)
-   **→ Releases**, edit the draft, check it and roll it out.
+6. Roll out the draft, from the API (it shows the release and its notes first; nothing is sent
+   without `--apply`):
+
+   ```sh
+   pnpm --filter @littleloop/play-release run release -- rollout alpha            # check
+   pnpm --filter @littleloop/play-release run release -- rollout alpha --apply    # release it
+   ```
+
+   Use `internal` for a pre-release. Or do it in Play Console: **Test and release → Testing →
+   Closed testing → Releases**, edit the draft, roll it out. Play reviews the update before
+   testers get it.
 
 From a pre-release, once its draft is rolled out and tried on a phone, `bundle exec fastlane beta`
 moves the same build to Closed testing. Do not publish a second GitHub release for the same

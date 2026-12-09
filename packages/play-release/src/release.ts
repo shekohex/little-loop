@@ -7,6 +7,9 @@
  *                                                       copy <from>'s newest release to <to>, with notes
  *   node src/release.ts upload <track> <file.aab> [--apply]
  *                                                       upload a build as a draft release, never live
+ *   node src/release.ts rollout <track> [--percent N] [--apply]
+ *                                                       release that track's draft to its testers or
+ *                                                       users; --percent stages it (production)
  *
  * Tracks: internal, alpha (closed testing), beta (open testing), production.
  * Notes come from fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt, else
@@ -145,8 +148,36 @@ const main = async () => {
         requestBody: { track: to, releases: [...released, draft] },
       });
       changed = true;
+    } else if (command === "rollout") {
+      const name = track(a);
+      const current = await api.edits.tracks.get({ packageName, editId, track: name });
+      const draft = (current.data.releases ?? []).find((r) => r.status === "draft");
+      if (!draft?.versionCodes?.length) throw new Error(`${name} has no draft to roll out`);
+      if (!draft.releaseNotes?.length) throw new Error(`the ${name} draft has no release notes`);
+      const at = process.argv.indexOf("--percent");
+      const percent = at >= 0 ? Number(process.argv[at + 1]) : 100;
+      if (!(percent > 0 && percent <= 100)) throw new Error("--percent is 1 to 100");
+      // The rolled-out release replaces what was live on the track; its notes stay as drafted.
+      const release =
+        percent === 100
+          ? { ...draft, status: "completed" }
+          : { ...draft, status: "inProgress", userFraction: percent / 100 };
+      console.log(
+        `${name}: ${draft.name} [${draft.versionCodes.join(",")}] -> ${release.status} ${percent}%`,
+      );
+      for (const n of draft.releaseNotes) console.log(`  ${n.language}: ${n.text}`);
+      if (!flags.apply) return console.log("DRY RUN: add --apply to send.");
+      await api.edits.tracks.update({
+        packageName,
+        editId,
+        track: name,
+        requestBody: { track: name, releases: [release] },
+      });
+      changed = true;
     } else {
-      throw new Error(`unknown command "${command}" (notes, promote, upload, or nothing to list)`);
+      throw new Error(
+        `unknown command "${command}" (notes, promote, upload, rollout, or nothing to list)`,
+      );
     }
 
     if (changed) {
