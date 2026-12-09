@@ -218,7 +218,9 @@ export const session: SessionApi = {
   }),
   accountEmail: async () => null,
   signInWithGoogle: async () => unavailable(),
-  finishSignIn: async () => unavailable(),
+  // A sign-in link that arrives here (an old one, replayed when the app restarts after
+  // a mode change) is not for this mode, so it changes nothing.
+  finishSignIn: async () => ({ returnTo: "/", problem: null }),
   signOut: async () => false,
 };
 

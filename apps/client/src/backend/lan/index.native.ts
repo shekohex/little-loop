@@ -119,9 +119,8 @@ const session: Backend["session"] = {
   signInWithGoogle: async () => {
     throw new ApiError(501);
   },
-  finishSignIn: async () => {
-    throw new ApiError(501);
-  },
+  // An old sign-in link replayed after a mode change is not for this mode.
+  finishSignIn: async () => ({ returnTo: "/", problem: null }),
   signOut: async () => false,
 };
 
