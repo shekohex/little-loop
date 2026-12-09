@@ -1,6 +1,6 @@
 # LittleLoop product vision (draft, 2026-12-09)
 
-Status: ideas captured with the owner, not yet a plan. Nothing here is built.
+Status: being built since 2026-12-09. The market screening is done, in [market-screening.md](market-screening.md).
 The MVP milestones (M0–M8, POLISH, SEC) come first. Only M8 is left.
 
 ## Positioning
@@ -8,7 +8,7 @@ The MVP milestones (M0–M8, POLISH, SEC) come first. Only M8 is left.
 - A private video app for young children that shows only the videos a parent chose. It has no algorithm, no ads, and works offline. Arabic is the default, with English too.
 - The main competitor is YouTube Kids, which is free. We win on parent control, privacy, offline use, and being Arabic-first.
 - Business model:
-  - one-time purchase, about 200 EGP (around $4), with regional pricing;
+  - one-time purchase per household, launching at EGP 199.99 in Egypt and priced by region. This is a hypothesis to test in a pilot with Egyptian parents; try EGP 149.99 if price is why they stop;
   - no subscriptions, except for an optional cloud tier later;
   - never ads.
 - Open source:
@@ -29,18 +29,25 @@ The MVP milestones (M0–M8, POLISH, SEC) come first. Only M8 is left.
   - **store:** no link importer;
   - **full/open-source:** with the importer.
 - The web/PWA build stays as it is.
-- On Play, register the listing as a **mixed audience** app in the Families program. The role choice acts as the neutral gate.
+- On Play, register the listing as a **mixed audience** app in the Families program. The role choice is setup, not an age screen. Before submitting, review the age declaration, neutral age screening, SDK behaviour and child-safe defaults with Play, and keep pairing, purchases and mode changes behind adult action (see the market screening).
 - Owner decision (2026-12-09): **one app only**. No separate kids listing; two apps are too much to maintain.
 
 ### What the unlock pays for
 
-- Every household needs **one unlocked parent**. Child devices are free, but they can't do anything until they're paired to an unlocked parent.
+- Every household has **one parent account that holds the purchase**. Child devices are free.
+  - A free household can still import, play and pair, within the free-tier limits.
+  - One parent purchase lifts the limits for the whole household, on shared and paired devices alike.
+  - A parent who replaces their phone can restore the purchase.
 - On a single shared phone or tablet, switching to the grown-up side to add videos or build albums **is** the paid part. Child mode alone only plays what an unlocked parent set up.
 - Adding videos from the child device's own storage is a parent action. It happens behind the PIN and needs the household's unlock.
 - **Free tier (agreed with the owner, 2026-12-09).** It exists on purpose, so families can try the app and families who can't pay still get something useful.
-  - Starting point: one child, one album and up to about 10 videos.
+  - Limits (set from the market screening):
+    - 1 child profile;
+    - 1 active child playback device: either the parent's own device in child mode, or one paired device, which can be replaced. The parent's controlling device doesn't count;
+    - 1 album;
+    - 10 stored videos at a time, drafts included. Deleting a video frees its slot.
+  - No expiry and no ads. PIN, time limits, adding videos and offline playback are all included.
   - The one-time unlock removes the limits.
-  - The exact limits are set after the market screening, based on what similar apps do.
   - It's enforced on the parent side, since that's where content is added. Child devices just play what they have.
 - Open source means anyone can build an unlocked copy themselves. That's accepted: the people who would do that were never going to pay.
 
@@ -110,7 +117,7 @@ The app talks to whichever one the mode selects. Features that need a server are
 
 ## Suggested order, after M8
 
-1. Market screening: similar apps, their prices, and reviews (what parents praise and complain about).
+1. ~~Market screening~~ done (2026-12-09). The main risk to check next: do parents have videos worth adding, and can they get them into an album without help? Single-device setup and adding videos come first.
 2. A "backend adapter" seam in the client: today's API client becomes one implementation of an interface.
 3. Local mode on a single device (child and parent on the same tablet, behind the PIN): an on-device SQLite library, the photo picker, and thumbnails on the device.
 4. A parent device as a remote over home Wi-Fi: discovery, QR pairing, an encrypted channel, an outbox, and sending videos.
