@@ -54,3 +54,16 @@ export const leaveLanMode = async () => {
   await SecureStore.deleteItemAsync(key);
   await reloadAppAsync("Back to the first question");
 };
+
+/** Android: a grown-up can change the mode from Settings, behind the PIN. */
+export const canSwitchMode = true;
+
+/**
+ * Stores the mode and starts the app again on it. Nothing is deleted: each mode
+ * keeps its own library, account and paired devices, and switching back finds
+ * them as they were.
+ */
+export const switchBackendMode = async (mode: BackendMode) => {
+  await chooseBackendMode(mode);
+  await reloadAppAsync(`Switching to ${mode}`);
+};

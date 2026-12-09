@@ -11,6 +11,7 @@ import { useCallback, useState, useSyncExternalStore } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useAccount } from "../../account/AccountProvider.tsx";
 import { useBackend } from "../../backend/BackendProvider.tsx";
+import { canSwitchMode } from "../../backend/mode";
 import { Button } from "../../components/Button.tsx";
 import { Dialog } from "../../components/Dialog.tsx";
 import { Icon } from "../../components/Icon.tsx";
@@ -149,7 +150,7 @@ export default function Settings() {
   const router = useRouter();
   const { locale } = useLocale();
   const { account, signOut, unpair } = useAccount();
-  const { capabilities, server } = useBackend();
+  const { capabilities, server, mode } = useBackend();
   const [leaving, setLeaving] = useState(false);
   const { calm } = useMotion().settings;
   const member = account.status === "member" ? account.member : null;
@@ -190,6 +191,28 @@ export default function Settings() {
               label={<Trans>Calm mode and animations</Trans>}
               value={calm ? <Trans>Calm</Trans> : undefined}
               onPress={() => router.push("/motion")}
+            />
+          </SettingsCard>
+        )}
+
+        {member && canSwitchMode && (
+          <SettingsCard
+            icon="database"
+            title={<Trans>Where your videos live</Trans>}
+            detail={<Trans>On this device, on your own server, or on a child's device.</Trans>}
+          >
+            <SettingRow
+              label={<Trans>Change where they live</Trans>}
+              value={
+                mode === "local" ? (
+                  <Trans>This device</Trans>
+                ) : mode === "lan" ? (
+                  <Trans>Child's device</Trans>
+                ) : (
+                  <Trans>My server</Trans>
+                )
+              }
+              onPress={() => router.push("/mode")}
             />
           </SettingsCard>
         )}

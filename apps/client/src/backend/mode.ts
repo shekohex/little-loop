@@ -19,3 +19,8 @@ export const keepOnDevice = async () => {};
 export const manageChildDevice = async () => {};
 
 export const leaveLanMode = async () => {};
+
+/** The web page is its server's: the mode cannot be changed from Settings. */
+export const canSwitchMode = false;
+
+export const switchBackendMode = async (_mode: BackendMode) => {};

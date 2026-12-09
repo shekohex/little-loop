@@ -3,6 +3,7 @@
  * open with no connection, and tell a revoked device from a brand new one.
  */
 import type { DeviceSession, Household, Member } from "@littleloop/shared";
+import { readBackendMode } from "../backend/mode";
 import { deviceStore } from "../device/store";
 
 export type Remembered =
@@ -10,7 +11,15 @@ export type Remembered =
   | { readonly status: "paired"; readonly device: DeviceSession }
   | { readonly status: "revoked" };
 
-const key = "littleloop.account";
+/**
+ * Each mode remembers its own account, so switching mode never makes the other
+ * look like a different household (which would clear its caches and downloads).
+ * Self-hosted keeps the key installs already have.
+ */
+const key = (() => {
+  const mode = readBackendMode();
+  return mode === "self-hosted" ? "littleloop.account" : `littleloop.account.${mode}`;
+})();
 
 export const readRemembered = async () => {
   try {

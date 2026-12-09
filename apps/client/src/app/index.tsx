@@ -11,6 +11,7 @@ import { useBackend } from "../backend/BackendProvider.tsx";
 import {
   canKeepOnDevice,
   chooseBackendMode,
+  hasChosenMode,
   keepOnDevice,
   leaveLanMode,
   manageChildDevice,
@@ -19,8 +20,11 @@ import { Button } from "../components/Button.tsx";
 import { ChildNotice } from "../components/ChildNotice.tsx";
 import { DefaultServer } from "../components/DefaultServer";
 import { GoogleMark } from "../components/GoogleMark.tsx";
+import { passedGrownUpGate, passGrownUpGate } from "../components/GrownUpGate.tsx";
+import { GrownUpQuestion } from "../components/GrownUpQuestion.tsx";
 import { Icon } from "../components/Icon.tsx";
 import { LanguageToggle } from "../components/LanguageToggle.tsx";
+import { ModeCard } from "../components/ModeCard.tsx";
 import { Screen } from "../components/Screen.tsx";
 import { Loading, Problem } from "../components/Status.tsx";
 import { Txt } from "../components/Txt.tsx";
@@ -38,11 +42,18 @@ function Welcome() {
   const [busy, setBusy] = useState(false);
   const [unreachable, setUnreachable] = useState(false);
   const email = account.status === "notApproved" ? account.email : null;
-  // Where Google already said something, or a server was chosen, there is no choice to make.
+  // Where Google already said something, or a server was chosen (here before, or from
+  // Settings), there is no choice left to make: only the way back to this screen.
   const [chosen, setChosen] = useState<"device" | "server" | null>(
-    email || error ? "server" : null,
+    email || error || (mode === "self-hosted" && hasChosenMode()) ? "server" : null,
   );
   const choosing = canKeepOnDevice && chosen !== "server" && mode !== "lan";
+  // Every grown-up path starts with the grown-up question, once per ten minutes.
+  const [asking, setAsking] = useState<(() => void) | null>(null);
+  const gated = (action: () => void) => () => {
+    if (passedGrownUpGate()) action();
+    else setAsking(() => action);
+  };
 
   const manage = async () => {
     setBusy(true);
@@ -85,34 +96,53 @@ function Welcome() {
           ? t`Sign-in didn't finish. Please try again.`
           : null;
 
+  if (asking) {
+    return (
+      <GrownUpQuestion
+        onBack={() => setAsking(null)}
+        reason={<Trans>Answer this to continue. The next steps are for grown-ups.</Trans>}
+        onPass={() => {
+          const next = asking;
+          passGrownUpGate();
+          setAsking(null);
+          next();
+        }}
+      />
+    );
+  }
+
   return (
     <Screen>
       <ScrollView contentContainerStyle={[styles.content, short && styles.contentShort]}>
         <View style={styles.brand}>
           <Image
             source={require("../../assets/images/logo.png")}
-            style={[styles.logo, short && styles.logoShort]}
+            style={[styles.logo, (short || choosing) && styles.logoShort]}
             alt=""
           />
           <Text role="heading" style={styles.wordmark}>
             LittleLoop
           </Text>
-          <Txt size="childLabel" style={styles.centred}>
-            <Trans>Private, parent-curated educational short videos for your child.</Trans>
-          </Txt>
+          {!choosing && (
+            <Txt size="childLabel" style={styles.centred}>
+              <Trans>Private, parent-curated educational short videos for your child.</Trans>
+            </Txt>
+          )}
         </View>
 
-        <View style={styles.scene}>
-          <Svg width={280} height={40} style={styles.ground}>
-            <Ellipse cx={140} cy={20} rx={140} ry={20} fill={colors.brandButter} opacity={0.35} />
-          </Svg>
-          <Image
-            source={require("../../assets/images/awake-elephant.png")}
-            style={short ? styles.elephantShort : styles.elephant}
-            contentFit="contain"
-            alt=""
-          />
-        </View>
+        {!choosing && (
+          <View style={styles.scene}>
+            <Svg width={280} height={40} style={styles.ground}>
+              <Ellipse cx={140} cy={20} rx={140} ry={20} fill={colors.brandButter} opacity={0.35} />
+            </Svg>
+            <Image
+              source={require("../../assets/images/awake-elephant.png")}
+              style={short ? styles.elephantShort : styles.elephant}
+              contentFit="contain"
+              alt=""
+            />
+          </View>
+        )}
 
         <View style={styles.actions}>
           {problem && !choosing && mode !== "lan" && <Problem>{problem}</Problem>}
@@ -141,30 +171,50 @@ function Welcome() {
             </>
           ) : choosing ? (
             <>
-              <Button
-                label={<Trans>Keep everything on this device</Trans>}
-                icon={(color) => <Icon name="smartphone" color={color} />}
+              <View style={styles.askHead}>
+                <Txt size="screenHeading" weight="heading" role="heading" style={styles.centred}>
+                  <Trans>Where should your videos live?</Trans>
+                </Txt>
+                <Txt size="supporting" style={styles.centred}>
+                  <Trans>
+                    For grown-ups. You can change this later in Settings, and nothing is deleted
+                    when you do.
+                  </Trans>
+                </Txt>
+              </View>
+              <ModeCard
+                picture="empty-child-mode"
+                tag={<Trans>Recommended</Trans>}
+                title={<Trans>Keep everything on this device</Trans>}
+                detail={<Trans>No account and no internet needed. Your videos stay here.</Trans>}
                 busy={busy}
-                onPress={keep}
+                onPress={gated(keep)}
               />
-              <Txt size="supporting" style={styles.centred}>
-                <Trans>
-                  Recommended. No account and no internet needed: your videos stay on this device.
-                </Trans>
-              </Txt>
-              <Button
-                look="outline"
-                label={<Trans>Manage my child's device</Trans>}
-                icon={(color) => <Icon name="tablet" color={color} />}
-                disabled={busy}
-                onPress={manage}
+              <ModeCard
+                picture="paired-devices"
+                title={<Trans>Manage my child's device</Trans>}
+                detail={
+                  <Trans>
+                    Use this phone to add videos and set limits on your child's tablet or phone,
+                    over your home Wi-Fi.
+                  </Trans>
+                }
+                busy={busy}
+                onPress={gated(manage)}
               />
-              <Button
-                look="outline"
-                label={<Trans>Connect to my own server</Trans>}
-                icon={(color) => <Icon name="database" color={color} />}
-                disabled={busy}
-                onPress={() => void chooseServer(() => setChosen("server"))}
+              <ModeCard
+                picture="settings"
+                title={<Trans>Connect to my own server</Trans>}
+                detail={<Trans>Sign in to a LittleLoop server that you or your family run.</Trans>}
+                busy={busy}
+                onPress={gated(() => void chooseServer(() => setChosen("server")))}
+              />
+              <ModeCard
+                picture="offline"
+                tag={<Trans>Coming soon</Trans>}
+                title={<Trans>Cloud</Trans>}
+                detail={<Trans>We would keep it for you. Not available yet.</Trans>}
+                disabled
               />
             </>
           ) : email ? (
@@ -195,12 +245,20 @@ function Welcome() {
             />
           )}
           {!email && mode !== "lan" && capabilities.linkPairing && (
-            <Button
-              look="quiet"
-              label={<Trans>This is a child's device</Trans>}
-              disabled={busy}
-              onPress={() => void chooseServer(() => router.push("/pair"))}
-            />
+            <View style={choosing ? styles.childPath : undefined}>
+              {choosing && (
+                <Txt size="supporting" style={styles.centred}>
+                  <Trans>Is this your child's own device?</Trans>
+                </Txt>
+              )}
+              <Button
+                look={choosing ? "outline" : "quiet"}
+                label={<Trans>This is a child's device</Trans>}
+                icon={choosing ? (color) => <Icon name="tablet" color={color} /> : undefined}
+                disabled={busy}
+                onPress={gated(() => void chooseServer(() => router.push("/pair")))}
+              />
+            </View>
           )}
           <DefaultServer />
           <LanguageToggle />
@@ -254,6 +312,8 @@ const styles = StyleSheet.create({
     color: colors.brandPlum,
   },
   centred: { alignSelf: "center", textAlign: "center", maxWidth: 300 },
+  askHead: { gap: spacing.xs, alignItems: "center" },
+  childPath: { gap: spacing.xs, marginTop: spacing.s },
   scene: { alignItems: "center", justifyContent: "flex-end" },
   ground: { position: "absolute", bottom: 0 },
   elephant: { width: 230, height: 205 },

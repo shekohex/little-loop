@@ -425,6 +425,14 @@ msgstr "Android only"
 msgid "Answer this to choose a PIN."
 msgstr "Answer this to choose a PIN."
 
+#: ../../apps/client/src/app/index.tsx
+msgid "Answer this to continue. The next steps are for grown-ups."
+msgstr "Answer this to continue. The next steps are for grown-ups."
+
+#: ../../apps/client/src/components/GrownUpGate.tsx
+msgid "Answer this to continue. This part is for grown-ups."
+msgstr "Answer this to continue. This part is for grown-ups."
+
 #: ../../apps/client/src/app/(admin)/admin/audit.tsx
 msgid "Any action"
 msgstr "Any action"
@@ -536,6 +544,7 @@ msgstr "Can't open the videos"
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 #: ../../apps/client/src/app/(settings)/lan-devices.tsx
 #: ../../apps/client/src/app/(settings)/lan-host.tsx
+#: ../../apps/client/src/app/(settings)/mode.tsx
 #: ../../apps/client/src/app/(settings)/server.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/reset-pin.tsx
@@ -569,6 +578,10 @@ msgstr "Change quota"
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Change thumbnail"
 msgstr "Change thumbnail"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Change where they live"
+msgstr "Change where they live"
 
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Changed a storage quota"
@@ -623,6 +636,7 @@ msgid "Checking the link…"
 msgstr "Checking the link…"
 
 #: ../../apps/client/src/app/(settings)/lan-devices.tsx
+#: ../../apps/client/src/app/(settings)/mode.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Child devices"
 msgstr "Child devices"
@@ -636,6 +650,7 @@ msgid "Child profile"
 msgstr "Child profile"
 
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/lan/host/Provider.tsx
 msgid "Child's device"
 msgstr "Child's device"
@@ -706,6 +721,16 @@ msgstr "Cleared the importer proxy"
 msgid "Close"
 msgstr "Close"
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+#: ../../apps/client/src/app/index.tsx
+msgid "Cloud"
+msgstr "Cloud"
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+#: ../../apps/client/src/app/index.tsx
+msgid "Coming soon"
+msgstr "Coming soon"
+
 #: ../../apps/client/src/app/(settings)/motion.tsx
 msgid "Confetti and celebrations"
 msgstr "Confetti and celebrations"
@@ -718,9 +743,14 @@ msgstr "Confetti burst"
 msgid "Confirm it's you"
 msgstr "Confirm it's you"
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
 #: ../../apps/client/src/app/index.tsx
 msgid "Connect to my own server"
 msgstr "Connect to my own server"
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "Connect to your own server?"
+msgstr "Connect to your own server?"
 
 #: ../../apps/client/src/importing/words.ts
 msgid "Connection problem"
@@ -970,6 +1000,10 @@ msgstr "Drag, or use the arrows, to change the order."
 msgid "Each household's albums and videos, for review and moderation."
 msgstr "Each household's albums and videos, for review and moderation."
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "Each place keeps its own videos. Switching only changes which one this app shows, and nothing is deleted."
+msgstr "Each place keeps its own videos. Switching only changes which one this app shows, and nothing is deleted."
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Edit {title}"
 msgstr "Edit {title}"
@@ -1071,6 +1105,10 @@ msgstr "Follow your recent link imports and act where needed."
 #: ../../apps/client/src/viewing/ViewingTime.tsx
 msgid "For grown-ups"
 msgstr "For grown-ups"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "For grown-ups. You can change this later in Settings, and nothing is deleted when you do."
+msgstr "For grown-ups. You can change this later in Settings, and nothing is deleted when you do."
 
 #. placeholder {0}: forgetting.name
 #: ../../apps/client/src/app/(settings)/lan-devices.tsx
@@ -1272,6 +1310,10 @@ msgstr "In progress"
 msgid "In use"
 msgstr "In use"
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "In use now"
+msgstr "In use now"
+
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Instagram cookies"
 msgstr "Instagram cookies"
@@ -1287,6 +1329,10 @@ msgstr "Invited"
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "Invited ({invited})"
 msgstr "Invited ({invited})"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Is this your child's own device?"
+msgstr "Is this your child's own device?"
 
 #: ../../apps/client/src/app/(admin)/admin/index.tsx
 msgid "Isolated decoder"
@@ -1346,9 +1392,14 @@ msgstr "Its PIN and any downloads are removed. Your library stays."
 msgid "JPEG, PNG or WebP, up to 5 MB."
 msgstr "JPEG, PNG or WebP, up to 5 MB."
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
 #: ../../apps/client/src/app/index.tsx
 msgid "Keep everything on this device"
 msgstr "Keep everything on this device"
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "Keep everything on this device?"
+msgstr "Keep everything on this device?"
 
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "Keep the album"
@@ -1493,10 +1544,15 @@ msgstr "Manage {0}"
 msgid "Manage {title}"
 msgstr "Manage {title}"
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "Manage a child's device?"
+msgstr "Manage a child's device?"
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Manage from a phone"
 msgstr "Manage from a phone"
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
 #: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/app/lan-pair.tsx
 msgid "Manage my child's device"
@@ -1517,6 +1573,10 @@ msgstr "Manage this device"
 #: ../../apps/client/src/app/(settings)/lan-host.tsx
 msgid "Manage this device from a phone"
 msgstr "Manage this device from a phone"
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "Managing my child's device"
+msgstr "Managing my child's device"
 
 #: ../../apps/client/src/app/(settings)/lan-devices.tsx
 msgid "Managing this device"
@@ -1555,6 +1615,14 @@ msgstr "Move {title} down"
 msgid "Move {title} up"
 msgstr "Move {title} up"
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "My own server"
+msgstr "My own server"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "My server"
+msgstr "My server"
+
 #: ../../apps/client/src/app/pair.tsx
 msgid "Name for this device"
 msgstr "Name for this device"
@@ -1586,6 +1654,14 @@ msgstr "Next artwork"
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "Next video"
 msgstr "Next video"
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "No account and no internet needed."
+msgstr "No account and no internet needed."
+
+#: ../../apps/client/src/app/index.tsx
+msgid "No account and no internet needed. Your videos stay here."
+msgstr "No account and no internet needed. Your videos stay here."
 
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "No albums yet."
@@ -1727,6 +1803,10 @@ msgstr "Nothing has been tried yet."
 msgid "Nothing here yet"
 msgstr "Nothing here yet"
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "Nothing is deleted. You can switch back at any time."
+msgstr "Nothing is deleted. You can switch back at any time."
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Nothing matches these filters"
 msgstr "Nothing matches these filters"
@@ -1774,6 +1854,14 @@ msgstr "On iPhone and in the browser, videos play while there is an internet con
 msgid "On the parent's phone choose \"Manage my child's device\" and scan this code. The two phones must be on the same Wi-Fi."
 msgstr "On the parent's phone choose \"Manage my child's device\" and scan this code. The two phones must be on the same Wi-Fi."
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "On this device"
+msgstr "On this device"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "On this device, on your own server, or on a child's device."
+msgstr "On this device, on your own server, or on a child's device."
+
 #: ../../apps/client/src/app/(settings)/lan-devices.tsx
 msgid "On this Wi-Fi now"
 msgstr "On this Wi-Fi now"
@@ -1789,6 +1877,10 @@ msgstr "On your child's device, open LittleLoop and choose “This is a child's 
 #: ../../apps/client/src/app/pair.tsx
 msgid "On your own device, open Settings, then Paired devices, then Pair a device. Type the code shown there."
 msgstr "On your own device, open Settings, then Paired devices, then Pair a device. Type the code shown there."
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "Once you are signed in, Settings has \"Copy my library\" to put this device's videos on your server, if you want them there too."
+msgstr "Once you are signed in, Settings has \"Copy my library\" to put this device's videos on your server, if you want them there too."
 
 #: ../../apps/client/src/components/admin/sprite-words.ts
 msgid "One of the pictures is larger than 4096 × 4096."
@@ -1921,6 +2013,10 @@ msgstr "Pair a phone"
 msgid "Pair again"
 msgstr "Pair again"
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "Pair another device, or stop managing one."
+msgstr "Pair another device, or stop managing one."
+
 #: ../../apps/client/src/components/LanSyncNote.tsx
 msgid "Pair it again to keep managing it."
 msgstr "Pair it again to keep managing it."
@@ -1932,6 +2028,10 @@ msgstr "Pair this device"
 #: ../../apps/client/src/components/NeedsNewCode.tsx
 msgid "Pair this device again"
 msgstr "Pair this device again"
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "Pair this phone with your child's device over Wi-Fi."
+msgstr "Pair this phone with your child's device over Wi-Fi."
 
 #: ../../apps/client/src/app/index.tsx
 msgid "Pair this phone with your child's device over your home Wi-Fi to add videos and change settings from here."
@@ -1951,6 +2051,7 @@ msgid "Paired {0}"
 msgstr "Paired {0}"
 
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
+#: ../../apps/client/src/app/(settings)/mode.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Paired devices"
 msgstr "Paired devices"
@@ -2125,8 +2226,8 @@ msgid "Recent failures"
 msgstr "Recent failures"
 
 #: ../../apps/client/src/app/index.tsx
-msgid "Recommended. No account and no internet needed: your videos stay on this device."
-msgstr "Recommended. No account and no internet needed: your videos stay on this device."
+msgid "Recommended"
+msgstr "Recommended"
 
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Refused a different Google account"
@@ -2474,6 +2575,11 @@ msgstr "Show a pairing code"
 msgid "Sign in first, then open \"Import a link\" to continue."
 msgstr "Sign in first, then open \"Import a link\" to continue."
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+#: ../../apps/client/src/app/index.tsx
+msgid "Sign in to a LittleLoop server that you or your family run."
+msgstr "Sign in to a LittleLoop server that you or your family run."
+
 #: ../../apps/client/src/app/setup/pin.tsx
 msgid "Sign in with Google again before setting a PIN on this device."
 msgstr "Sign in with Google again before setting a PIN on this device."
@@ -2611,6 +2717,7 @@ msgstr "Suspended ({suspended})"
 msgid "Suspended an account"
 msgstr "Suspended an account"
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Switch"
 msgstr "Switch"
@@ -2618,6 +2725,10 @@ msgstr "Switch"
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Switch server?"
 msgstr "Switch server?"
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "Switch to"
+msgstr "Switch to"
 
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Switch to this server"
@@ -2832,6 +2943,14 @@ msgstr "The video file seems to be damaged. Try another copy of it."
 msgid "The video stays in your library and in its other albums. Nothing is deleted."
 msgstr "The video stays in your library and in its other albums. Nothing is deleted."
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "The videos are kept on this device. No account is needed."
+msgstr "The videos are kept on this device. No account is needed."
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "The videos are kept on your server, and this device signs in to it."
+msgstr "The videos are kept on your server, and this device signs in to it."
+
 #: ../../apps/client/src/components/admin/sprite-words.ts
 msgid "The zip has folders or unsafe file names. Put every file at its root."
 msgstr "The zip has folders or unsafe file names. Put every file at its root."
@@ -2901,6 +3020,10 @@ msgstr "This device needs to be paired again before videos can play."
 msgid "This device signs out, and its PIN and downloads are removed. Nothing is moved to the other server."
 msgstr "This device signs out, and its PIN and downloads are removed. Nothing is moved to the other server."
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "This device will show the videos kept on it. Whatever your server or your child's device holds stays exactly where it is."
+msgstr "This device will show the videos kept on it. Whatever your server or your child's device holds stays exactly where it is."
+
 #: ../../apps/client/src/components/words.ts
 msgid "This file has no picture in it. Choose a video."
 msgstr "This file has no picture in it. Choose a video."
@@ -2950,6 +3073,10 @@ msgstr "This isn't the device that showed the code. Nothing was paired."
 msgid "This kind of file isn't supported. Choose an MP4, MOV or WebM video."
 msgstr "This kind of file isn't supported. Choose an MP4, MOV or WebM video."
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "This phone adds videos and sets limits on a child's device over Wi-Fi."
+msgstr "This phone adds videos and sets limits on a child's device over Wi-Fi."
+
 #: ../../apps/client/src/app/reset-pin.tsx
 msgid "This phone has no screen lock, so only a question for grown-ups protects the PIN. Set a screen lock in the phone's settings to protect it better."
 msgstr "This phone has no screen lock, so only a question for grown-ups protects the PIN. Set a screen lock in the phone's settings to protect it better."
@@ -2962,6 +3089,10 @@ msgstr "This phone stops managing it, and edits and videos still waiting for it 
 #: ../../apps/client/src/components/LanSyncNote.tsx
 msgid "This phone was removed from {0}"
 msgstr "This phone was removed from {0}"
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "This phone will manage a child's device over your home Wi-Fi. The videos kept on this phone stay on it, untouched."
+msgstr "This phone will manage a child's device over your home Wi-Fi. The videos kept on this phone stay on it, untouched."
 
 #: ../../apps/client/src/importing/words.ts
 msgid "this site"
@@ -3195,6 +3326,10 @@ msgstr "Use the YouTube token server"
 msgid "Use this frame"
 msgstr "Use this frame"
 
+#: ../../apps/client/src/app/index.tsx
+msgid "Use this phone to add videos and set limits on your child's tablet or phone, over your home Wi-Fi."
+msgstr "Use this phone to add videos and set limits on your child's tablet or phone, over your home Wi-Fi."
+
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Used"
 msgstr "Used"
@@ -3383,6 +3518,11 @@ msgstr "We couldn't save the changes. Try again."
 msgid "We couldn't turn it on. Check the Wi-Fi and try again."
 msgstr "We couldn't turn it on. Check the Wi-Fi and try again."
 
+#: ../../apps/client/src/app/(settings)/mode.tsx
+#: ../../apps/client/src/app/index.tsx
+msgid "We would keep it for you. Not available yet."
+msgstr "We would keep it for you. Not available yet."
+
 #: ../../apps/client/src/app/(child)/albums.tsx
 msgid "What shall we watch?"
 msgstr "What shall we watch?"
@@ -3390,6 +3530,15 @@ msgstr "What shall we watch?"
 #: ../../apps/client/src/app/(admin)/admin/sprites.tsx
 msgid "What the app shows now"
 msgstr "What the app shows now"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Where should your videos live?"
+msgstr "Where should your videos live?"
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Where your videos live"
+msgstr "Where your videos live"
 
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Which device?"
@@ -3450,6 +3599,10 @@ msgstr "You can't do this to your own account."
 #: ../../apps/client/src/components/Status.tsx
 msgid "You can't open this page"
 msgstr "You can't open this page"
+
+#: ../../apps/client/src/app/(settings)/mode.tsx
+msgid "You will sign in to your server and set up a PIN there. The videos kept on this device stay on it, untouched, and come back when you switch back."
+msgstr "You will sign in to your server and set up a PIN there. The videos kept on this device stay on it, untouched, and come back when you switch back."
 
 #: ../../apps/client/src/app/(parent)/import-link.tsx
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
