@@ -204,6 +204,10 @@ platform :android do
     end
     upload_to_play_store(
       metadata_path: root,
+      # supply looks up a release to attach notes to even when it skips them;
+      # point it at the newest internal build.
+      track: "internal",
+      version_code: app_version[:code],
       skip_upload_apk: true,
       skip_upload_aab: true,
       skip_upload_changelogs: true,
