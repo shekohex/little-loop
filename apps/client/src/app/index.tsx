@@ -2,7 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { colors, fontSize, fonts, spacing } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Svg, { Ellipse } from "react-native-svg";
 import { useAccount } from "../account/AccountProvider.tsx";
@@ -18,6 +18,7 @@ import {
   switchBackendMode,
 } from "../backend/mode";
 import type { SignInRefusal } from "../backend/types.ts";
+import { setupPath } from "../child/setupPath.ts";
 import { Button } from "../components/Button.tsx";
 import { ChildNotice } from "../components/ChildNotice.tsx";
 import { DefaultServer } from "../components/DefaultServer";
@@ -61,20 +62,43 @@ function Welcome() {
     else setAsking(() => action);
   };
 
+  // A child's device whose grown-up just gave the family server's address: on to the code.
+  const addressed = mode === "self-hosted" && server.origin !== "";
+  useEffect(() => {
+    if (!addressed) return;
+    void setupPath.get().then(async (path) => {
+      if (path !== "server") return;
+      await setupPath.clear();
+      router.push("/pair");
+    });
+  }, [addressed, router]);
+
   const manage = async () => {
     setBusy(true);
+    await setupPath.clear();
     await manageChildDevice();
   };
 
   const keep = async () => {
     setChosen("device");
     setBusy(true);
+    await setupPath.clear();
     await keepOnDevice();
+  };
+
+  /**
+   * With no server of its own to pair with, the grown-up first says how the
+   * child's device will be managed. Otherwise it is paired with the server.
+   */
+  const childDevice = () => {
+    if (canKeepOnDevice && !server.origin) router.push("/child-device");
+    else void chooseServer(() => router.push("/pair"));
   };
 
   /** Only now does this install start talking to a server. */
   const chooseServer = async (next: () => void) => {
     setBusy(true);
+    await setupPath.clear();
     await chooseBackendMode("self-hosted");
     // The store build has no server of its own: the app starts again on the address screen.
     if (isStore && !server.origin) return void (await switchBackendMode("self-hosted"));
@@ -281,7 +305,7 @@ function Welcome() {
                 label={<Trans>This is a child's device</Trans>}
                 icon={choosing ? (color) => <Icon name="tablet" color={color} /> : undefined}
                 disabled={busy}
-                onPress={gated(() => void chooseServer(() => router.push("/pair")))}
+                onPress={gated(childDevice)}
               />
             </View>
           )}

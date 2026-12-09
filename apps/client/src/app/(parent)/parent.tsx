@@ -2,11 +2,12 @@ import { Plural, Trans } from "@lingui/react/macro";
 import type { Overview } from "@littleloop/shared";
 import { colors, fontSize, fonts, radii, spacing, touchTarget } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
-import type { ReactNode } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { type ReactNode, useCallback } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useMember } from "../../account/Guard.tsx";
 import { useBackend } from "../../backend/BackendProvider.tsx";
+import { setupPath } from "../../child/setupPath.ts";
 import { useChildren } from "../../children/ChildrenProvider.tsx";
 import { Avatar, useAvatarName } from "../../components/Avatar.tsx";
 import { Button } from "../../components/Button.tsx";
@@ -61,6 +62,15 @@ export default function ParentHome() {
   const { data, error, reload } = useLoad(
     () => backend.household.overview(household?.id ?? ""),
     (overview) => (overview.processing > 0 ? 3000 : null),
+  );
+  // Setup that began as "a child's device, managed from a parent's phone" ends on the
+  // screen with the code. That screen forgets the choice, so this happens once.
+  useFocusEffect(
+    useCallback(() => {
+      void setupPath.get().then((path) => {
+        if (path === "wifi" && backend.capabilities.lanHost) router.push("/lan-host");
+      });
+    }, [backend, router]),
   );
 
   if (!data) return error ? <Unreachable onRetry={reload} /> : <Loading />;

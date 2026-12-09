@@ -1290,6 +1290,10 @@ msgstr "خلّص الإعداد الأول"
 msgid "Follow your recent link imports and act where needed."
 msgstr "تابع آخر اللينكات اللي استوردتها واتصرّف لو فيه حاجة."
 
+#: ../../apps/client/src/app/child-device.tsx
+msgid "For a LittleLoop server that you or your family run. You'll need its address and a pairing code."
+msgstr "لسيرفر LittleLoop أنت أو عيلتك مشغّلينه. هتحتاج عنوانه وكود ربط."
+
 #: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/components/GrownUpsBadge.tsx
 #: ../../apps/client/src/viewing/ViewingTime.tsx
@@ -1341,6 +1345,10 @@ msgstr "بيفضّي مساحة من غير ما يمسح التنزيلات."
 msgid "From a Docker secret. A value saved here replaces it."
 msgstr "جاية من Docker secret. القيمة اللي تتحفظ هنا بتحل محلها."
 
+#: ../../apps/client/src/app/child-device.tsx
+msgid "From a parent's phone on our home Wi-Fi"
+msgstr "من تليفون الأهل على واي فاي البيت"
+
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "From files"
 msgstr "من الملفات"
@@ -1348,6 +1356,10 @@ msgstr "من الملفات"
 #: ../../apps/client/src/app/(settings)/copy-library.tsx
 msgid "From my server to this device"
 msgstr "من سيرفري للجهاز ده"
+
+#: ../../apps/client/src/app/child-device.tsx
+msgid "From our family server"
+msgstr "من سيرفر العيلة"
 
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "From photos"
@@ -1431,6 +1443,10 @@ msgstr "قد إيه التطبيق مليان حركة، ليك ولطفلك."
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "How long one session on this device lasts."
 msgstr "الجلسة الواحدة على الجهاز ده مدتها قد إيه."
+
+#: ../../apps/client/src/app/child-device.tsx
+msgid "How will you manage this device?"
+msgstr "هتدير الجهاز ده إزاي؟"
 
 #: ../../apps/client/src/app/(settings)/server.tsx
 #: ../../apps/client/src/components/ServerAddressGate.tsx
@@ -1900,6 +1916,10 @@ msgstr "من غير حساب ومن غير إنترنت."
 #: ../../apps/client/src/app/index.tsx
 msgid "No account and no internet needed. Your videos stay here."
 msgstr "من غير حساب ومن غير إنترنت. فيديوهاتك بتفضل هنا."
+
+#: ../../apps/client/src/app/child-device.tsx
+msgid "No account needed. Set a PIN here, then scan this device's code with the parent's phone."
+msgstr "من غير حساب. اعمل PIN هنا، وبعدين امسح كود الجهاز ده بتليفون الأهل."
 
 #: ../../apps/client/src/entitlement/UnlockEverything.tsx
 msgid "No ads, no subscription, no account. If you change phones, restore it here."
@@ -2525,6 +2545,7 @@ msgstr "آخر النشاط"
 msgid "Recent failures"
 msgstr "آخر الأعطال"
 
+#: ../../apps/client/src/app/child-device.tsx
 #: ../../apps/client/src/app/index.tsx
 msgid "Recommended"
 msgstr "مُوصى بيه"
@@ -3463,6 +3484,10 @@ msgstr "ده جهاز طفل. استورد اللينكات من موبايل و
 #: ../../apps/client/src/app/pair.tsx
 msgid "This is already a child's device"
 msgstr "ده جهاز طفل بالفعل"
+
+#: ../../apps/client/src/app/child-device.tsx
+msgid "This is where your child will watch. Choose where you'll add videos from."
+msgstr "ده الجهاز اللي طفلك هيتفرّج عليه. اختار هتضيف الفيديوهات منين."
 
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "This is your own account."

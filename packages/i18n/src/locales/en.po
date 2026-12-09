@@ -1290,6 +1290,10 @@ msgstr "Finish setting up first"
 msgid "Follow your recent link imports and act where needed."
 msgstr "Follow your recent link imports and act where needed."
 
+#: ../../apps/client/src/app/child-device.tsx
+msgid "For a LittleLoop server that you or your family run. You'll need its address and a pairing code."
+msgstr "For a LittleLoop server that you or your family run. You'll need its address and a pairing code."
+
 #: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/components/GrownUpsBadge.tsx
 #: ../../apps/client/src/viewing/ViewingTime.tsx
@@ -1341,6 +1345,10 @@ msgstr "Frees space without removing downloads."
 msgid "From a Docker secret. A value saved here replaces it."
 msgstr "From a Docker secret. A value saved here replaces it."
 
+#: ../../apps/client/src/app/child-device.tsx
+msgid "From a parent's phone on our home Wi-Fi"
+msgstr "From a parent's phone on our home Wi-Fi"
+
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "From files"
 msgstr "From files"
@@ -1348,6 +1356,10 @@ msgstr "From files"
 #: ../../apps/client/src/app/(settings)/copy-library.tsx
 msgid "From my server to this device"
 msgstr "From my server to this device"
+
+#: ../../apps/client/src/app/child-device.tsx
+msgid "From our family server"
+msgstr "From our family server"
 
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "From photos"
@@ -1431,6 +1443,10 @@ msgstr "How lively the app is, for you and your child."
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "How long one session on this device lasts."
 msgstr "How long one session on this device lasts."
+
+#: ../../apps/client/src/app/child-device.tsx
+msgid "How will you manage this device?"
+msgstr "How will you manage this device?"
 
 #: ../../apps/client/src/app/(settings)/server.tsx
 #: ../../apps/client/src/components/ServerAddressGate.tsx
@@ -1900,6 +1916,10 @@ msgstr "No account and no internet needed."
 #: ../../apps/client/src/app/index.tsx
 msgid "No account and no internet needed. Your videos stay here."
 msgstr "No account and no internet needed. Your videos stay here."
+
+#: ../../apps/client/src/app/child-device.tsx
+msgid "No account needed. Set a PIN here, then scan this device's code with the parent's phone."
+msgstr "No account needed. Set a PIN here, then scan this device's code with the parent's phone."
 
 #: ../../apps/client/src/entitlement/UnlockEverything.tsx
 msgid "No ads, no subscription, no account. If you change phones, restore it here."
@@ -2525,6 +2545,7 @@ msgstr "Recent activity"
 msgid "Recent failures"
 msgstr "Recent failures"
 
+#: ../../apps/client/src/app/child-device.tsx
 #: ../../apps/client/src/app/index.tsx
 msgid "Recommended"
 msgstr "Recommended"
@@ -3463,6 +3484,10 @@ msgstr "This is a child's device. Import links from a parent's phone."
 #: ../../apps/client/src/app/pair.tsx
 msgid "This is already a child's device"
 msgstr "This is already a child's device"
+
+#: ../../apps/client/src/app/child-device.tsx
+msgid "This is where your child will watch. Choose where you'll add videos from."
+msgstr "This is where your child will watch. Choose where you'll add videos from."
 
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "This is your own account."

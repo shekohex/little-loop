@@ -8,9 +8,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { groupFingerprint } from "@littleloop/shared/lan";
 import { colors, radii, spacing } from "@littleloop/ui-tokens";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Pressable, StyleSheet, Switch, View } from "react-native";
 import { Requires } from "../../backend/Requires.tsx";
+import { setupPath } from "../../child/setupPath.ts";
 import { Button } from "../../components/Button.tsx";
 import { Dialog } from "../../components/Dialog.tsx";
 import { Icon } from "../../components/Icon.tsx";
@@ -97,27 +98,39 @@ function Content() {
     // Leaving the screen withdraws the offer: a code nobody is looking at must not stay valid.
     return () => link?.host.cancelOffer();
   }, [link?.host]);
-  if (!link) return null;
-  const { host, snapshot } = link;
-
+  /** True when the service is on afterwards. */
   const toggle = async (on: boolean) => {
+    if (!link) return false;
+    let running = false;
     setBusy(true);
     setProblem(null);
     try {
       if (on) {
-        setNotified(await host.askNotifications());
-        await host.enable(text);
-        setEnabled(true);
+        setNotified(await link.host.askNotifications());
+        await link.host.enable(text);
+        running = true;
       } else {
-        await host.disable();
-        setEnabled(false);
+        await link.host.disable();
         setOffer(null);
       }
+      setEnabled(on);
     } catch {
       setProblem("start");
     }
     setBusy(false);
+    return running;
   };
+
+  // Arriving from setup, the grown-up has already asked for this: on, with a code showing.
+  const arrive = useEffectEvent(async () => {
+    if ((await setupPath.get()) !== "wifi") return;
+    await setupPath.clear();
+    if (link && (await toggle(true))) setOffer(link.host.newOffer(text.deviceName));
+  });
+  useEffect(() => void arrive(), []);
+
+  if (!link) return null;
+  const { host, snapshot } = link;
 
   return (
     <>
@@ -136,7 +149,7 @@ function Content() {
         <Switch
           value={enabled === true}
           disabled={busy || enabled === null}
-          onValueChange={toggle}
+          onValueChange={(on) => void toggle(on)}
           aria-label={t`Allow the parent's phone to manage this device`}
           trackColor={{ true: colors.brandPlum }}
         />

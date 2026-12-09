@@ -14,6 +14,7 @@ import { StyleSheet, View } from "react-native";
 import { useBackend } from "../backend/BackendProvider.tsx";
 import { leaveLanMode } from "../backend/mode";
 import type { ServerCheck } from "../backend/types.ts";
+import { setupPath } from "../child/setupPath.ts";
 import { Button } from "./Button.tsx";
 import { Field } from "./Field.tsx";
 import { GrownUpGate } from "./GrownUpGate.tsx";
@@ -21,6 +22,9 @@ import { Icon } from "./Icon.tsx";
 import { Page } from "./Page.tsx";
 import { Problem } from "./Status.tsx";
 import { Txt } from "./Txt.tsx";
+
+/** Back to the first question, forgetting what the server was wanted for. */
+const back = () => void setupPath.clear().then(leaveLanMode);
 
 function Form() {
   const { t } = useLingui();
@@ -75,12 +79,7 @@ function Form() {
               setChecking(false);
             }}
           />
-          <Button
-            look="quiet"
-            label={<Trans>Back</Trans>}
-            disabled={saving}
-            onPress={() => void leaveLanMode()}
-          />
+          <Button look="quiet" label={<Trans>Back</Trans>} disabled={saving} onPress={back} />
         </>
       }
     >
@@ -115,7 +114,7 @@ function Form() {
 /** The grown-up question first, then the address. */
 export function ServerAddressGate() {
   return (
-    <GrownUpGate onBack={() => void leaveLanMode()}>
+    <GrownUpGate onBack={back}>
       <Form />
     </GrownUpGate>
   );
