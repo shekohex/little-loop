@@ -199,10 +199,17 @@ const jsonLd = [
         <p>{t.betaText}</p>
         <p class="hint">{t.betaAccount}</p>
       </div>
-      <div class="beta-action">
-        <a class="button" href={config.betaGroupUrl} rel="noopener">{t.betaButton}</a>
-        <a class="text-link" href={betaMail}>{t.betaEmailLink}</a>
-      </div>
+      <ol class="beta-steps">
+        <li>
+          <p>{t.betaStep1}</p>
+          <a class="button" href={config.betaGroupUrl} rel="noopener">{t.betaButton}</a>
+        </li>
+        <li>
+          <p>{t.betaStep2}</p>
+          <a class="button button-secondary" href={config.betaTestUrl} rel="noopener">{t.betaTestButton}</a>
+        </li>
+        <li class="beta-alt"><a class="text-link" href={betaMail}>{t.betaEmailLink}</a></li>
+      </ol>
     </div>
   </section>
 

@@ -276,6 +276,14 @@ html[dir="rtl"] .hero h1 span {
 .button:hover {
   background: #603258;
 }
+.button-secondary {
+  color: var(--plum);
+  background: var(--cream);
+  box-shadow: inset 0 0 0 2px var(--plum);
+}
+.button-secondary:hover {
+  background: var(--lavender);
+}
 .hero-scene {
   position: relative;
   isolation: isolate;
@@ -640,6 +648,23 @@ details p {
 }
 .beta p {
   margin-block-start: 0.5rem;
+}
+.beta-steps {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding-inline-start: 1.4rem;
+  max-inline-size: 28rem;
+}
+.beta-steps li::marker {
+  font-weight: var(--strong);
+  color: var(--plum);
+}
+.beta-steps p {
+  margin-block: 0 0.5rem;
+}
+.beta-steps .beta-alt {
+  list-style: none;
 }
 
 .doc {

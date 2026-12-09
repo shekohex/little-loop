@@ -58,6 +58,11 @@ export const config: SiteConfig = {
   betaEmail: env("SITE_BETA_EMAIL", "beta@littleloop.page"),
   feedbackEmail: env("SITE_FEEDBACK_EMAIL", "feedback@littleloop.page"),
   betaGroupUrl: env("SITE_BETA_GROUP_URL", "https://groups.google.com/g/littleloop-beta"),
+  // Play's tester opt-in page. Works only for members of the beta group.
+  betaTestUrl: env(
+    "SITE_BETA_TEST_URL",
+    "https://play.google.com/apps/testing/me.shadykhalifa.littleloop",
+  ),
   repoUrl: env("SITE_REPO_URL", "https://github.com/shekohex/little-loop"),
   // Launch price in Egypt, from docs/market-screening.md. Confirm in Play Console.
   price: { ar: env("SITE_PRICE_AR", "199.99 جنيه"), en: env("SITE_PRICE_EN", "EGP 199.99") },

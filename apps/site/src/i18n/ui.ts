@@ -66,6 +66,9 @@ export interface Ui {
     betaText: string;
     betaButton: string;
     betaAccount: string;
+    betaStep1: string;
+    betaStep2: string;
+    betaTestButton: string;
     betaEmailLink: string;
     betaSubject: string;
     betaBody: string;
@@ -218,6 +221,10 @@ export const ui: Record<Locale, Ui> = {
       betaText: "انضم لمجموعة الاختبار المغلق، وبعدها نزّل LittleLoop من جوجل بلاي.",
       betaButton: "انضم للنسخة التجريبية",
       betaAccount: "انضم بحساب Google اللي بتستخدمه على تليفونك الأندرويد.",
+      betaStep1: "انضم لمجموعة الاختبار بتاعتنا على Google Groups",
+      betaStep2:
+        "بعد ما تنضم، افتح صفحة الاختبار على جوجل بلاي، دوس «أصبح مختبِرًا»، وبعدين نزّل التطبيق.",
+      betaTestButton: "افتح صفحة الاختبار",
       betaEmailLink: "أو ابعتلنا إيميل",
       betaSubject: "طلب تجربة LittleLoop",
       betaBody: "إيميل حساب Google على تليفون الأندرويد:\n\nموديل التليفون:\n",
@@ -385,6 +392,10 @@ export const ui: Record<Locale, Ui> = {
       betaText: "Join the closed beta group, then get LittleLoop from Google Play.",
       betaButton: "Join the beta",
       betaAccount: "Join with the Google account you use on your Android phone.",
+      betaStep1: "Join the test group on Google Groups.",
+      betaStep2:
+        "Once you’re in, open the testing page on Google Play, tap “Become a tester”, then install the app.",
+      betaTestButton: "Open the testing page",
       betaEmailLink: "Or email us",
       betaSubject: "LittleLoop beta request",
       betaBody: "Google account email used on the Android phone:\n\nPhone model:\n",

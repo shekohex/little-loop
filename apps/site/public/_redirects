@@ -1,5 +1,7 @@
 /self-host.sh https://raw.githubusercontent.com/shekohex/little-loop/main/deploy/install.sh 302
-/play https://play.google.com/store/apps/details?id=me.shadykhalifa.littleloop 302
+# Closed beta: /play goes to the two join steps. After launch: https://play.google.com/store/apps/details?id=me.shadykhalifa.littleloop
+/play /#beta 302
+/en/play /en/#beta 302
 /en /en/ 308
 /privacy /privacy/ 308
 /self-hosting /self-hosting/ 308
