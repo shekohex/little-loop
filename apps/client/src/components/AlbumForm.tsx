@@ -7,6 +7,7 @@ import { Image } from "expo-image";
 import { type ReactNode, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useChildren } from "../children/ChildrenProvider.tsx";
+import { limitOf, limitReason } from "../entitlement/limits.ts";
 import { useLocale } from "../locale/LocaleProvider.tsx";
 import { albumArt, albumArtworks } from "../media/artwork.ts";
 import { Avatar } from "./Avatar.tsx";
@@ -17,6 +18,7 @@ import { Icon } from "./Icon.tsx";
 import { Page } from "./Page.tsx";
 import { Problem } from "./Status.tsx";
 import { Txt } from "./Txt.tsx";
+import { useRoomText } from "./words.ts";
 
 export function AlbumForm({
   title,
@@ -43,6 +45,8 @@ export function AlbumForm({
   const [audience, setAudience] = useState<ReadonlyArray<string>>(initialAudience);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [limit, setLimit] = useState<string | null>(null);
+  const roomText = useRoomText();
 
   const toggle = (id: string) =>
     setAudience((now) => (now.includes(id) ? now.filter((one) => one !== id) : [...now, id]));
@@ -56,14 +60,18 @@ export function AlbumForm({
   const save = async () => {
     setBusy(true);
     setFailed(false);
+    setLimit(null);
     try {
       await onSave(
         { artwork, labels: { en: english.trim(), "ar-EG": arabic.trim() } },
         // Choosing every child is the same as not limiting it.
         audience.length === children.length ? [] : audience,
       );
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      // At a free-tier limit the unlock screen opens; this says why, calmly, when the grown-up comes back.
+      const kind = limitOf(error);
+      if (kind) setLimit(roomText(limitReason(kind)));
+      else setFailed(true);
       setBusy(false);
     }
   };
@@ -74,6 +82,7 @@ export function AlbumForm({
       onBack={onBack}
       footer={
         <>
+          {limit && <Problem>{limit}</Problem>}
           {failed && (
             <Problem>
               <Trans>We couldn't save the changes. Try again.</Trans>
