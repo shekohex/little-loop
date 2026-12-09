@@ -70,7 +70,7 @@ Without `SITE_DOMAIN` the site is served on the Worker's `workers.dev` address. 
 
 Alchemy keeps its state in `apps/site/.alchemy/` (git-ignored, secrets sealed with `ALCHEMY_STATE_PASSPHRASE`). Keep a copy with your backups: a deploy from a machine without it tries to create the Worker again.
 
-`public/_headers` sends HSTS, a Content-Security-Policy with `script-src 'self'` (no inline scripts, no third parties) and immutable caching for `/_astro/*`, `/fonts/*` and `/sprites/*`. HTML is not marked `no-transform`, so Cloudflare compresses it. `public/_redirects` holds `/play` (302 to the store listing) and the 308 redirects from `/en` to `/en/` and the like.
+`public/_headers` sends HSTS, a Content-Security-Policy with `script-src 'self'` (no inline scripts, no third parties) and immutable caching for `/_astro/*`, `/fonts/*` and `/sprites/*`. HTML is marked `no-transform`: the zone injects Cloudflare's Web Analytics script into any HTML it may transform (the `rum` zone setting is already off, so the source is elsewhere), and the CSP blocks that script with a console error. The cost is that the HTML is served uncompressed (about 34 KB instead of about 9 KB). Assets carry no `no-transform`, so CSS, JS and the rest are still compressed. Removing the injection (Cloudflare dashboard, Web Analytics) would let the HTML header go. `public/_redirects` holds `/play` (302 to the store listing) and the 308 redirects from `/en` to `/en/` and the like.
 
 The `SITE_*` values the build uses become plain-text bindings on the Worker. They are public anyway, and nothing here is secret.
 
