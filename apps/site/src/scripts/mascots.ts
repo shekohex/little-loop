@@ -30,16 +30,30 @@ const atlases: Record<string, Atlas> = {
 const base = "/sprites/classic-v1/";
 
 const loaded = new Map<string, Promise<boolean>>();
-/** Fetches and decodes an atlas once. Resolves false when it cannot load. */
+let queue: Promise<unknown> = Promise.resolve();
+/**
+ * Fetches and decodes an atlas once. Atlases go through a queue, one at a time with a short
+ * pause between them, so decoding a 2048 px sheet never lands in the same moment as another.
+ * Resolves false when it cannot load.
+ */
 function fetchAtlas(name: string): Promise<boolean> {
   let pending = loaded.get(name);
   if (!pending) {
     pending = new Promise<boolean>((resolve) => {
-      const image = new Image();
-      image.decoding = "async";
-      image.onload = () => resolve(true);
-      image.onerror = () => resolve(false);
-      image.src = `${base}${name}.webp`;
+      queue = queue
+        .then(async () => {
+          const image = new Image();
+          image.decoding = "async";
+          image.src = `${base}${name}.webp`;
+          try {
+            await image.decode();
+            resolve(true);
+          } catch {
+            resolve(false);
+          }
+          await new Promise((done) => setTimeout(done, 120));
+        })
+        .catch(() => resolve(false));
     });
     loaded.set(name, pending);
   }

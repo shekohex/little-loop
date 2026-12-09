@@ -1,4 +1,6 @@
-/* Self-hosted and subset. Latin pages load Nunito; Arabic pages load Rubik and Baloo Bhaijaan 2,
+/* Self-hosted and subset. The Arabic faces use `optional`: they are preloaded, so they are almost
+   always ready for the first paint, and when they are not the page keeps the system Arabic font
+   instead of reflowing when the file lands (a layout shift Arabic text is prone to). Latin pages load Nunito; Arabic pages load Rubik and Baloo Bhaijaan 2,
    each with a unicode-range, so a face is fetched only when its script is on the page. */
 @font-face {
   font-family: Nunito;
@@ -18,21 +20,21 @@
   font-family: Rubik;
   src: url("/fonts/Rubik-Regular.woff2") format("woff2");
   font-weight: 400;
-  font-display: swap;
+  font-display: optional;
   unicode-range: U+0000-00FF, U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-2011, U+2013-2014, U+2018-201D, U+2022, U+2026, U+25CC, U+FB50-FDFF, U+FE70-FEFF;
 }
 @font-face {
   font-family: Rubik;
   src: url("/fonts/Rubik-Medium.woff2") format("woff2");
   font-weight: 500;
-  font-display: swap;
+  font-display: optional;
   unicode-range: U+0000-00FF, U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-2011, U+2013-2014, U+2018-201D, U+2022, U+2026, U+25CC, U+FB50-FDFF, U+FE70-FEFF;
 }
 @font-face {
   font-family: "Baloo Bhaijaan 2";
   src: url("/fonts/BalooBhaijaan2-Bold.woff2") format("woff2");
   font-weight: 700;
-  font-display: swap;
+  font-display: optional;
   unicode-range: U+0000-00FF, U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-2011, U+2013-2014, U+2018-201D, U+2022, U+2026, U+25CC, U+FB50-FDFF, U+FE70-FEFF;
 }
 
