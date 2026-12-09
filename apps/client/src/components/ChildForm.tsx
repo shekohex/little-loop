@@ -9,12 +9,14 @@ import {
 import { colors, fontFamily, fontSize, radii, spacing } from "@littleloop/ui-tokens";
 import { useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import { limitOf, limitReason } from "../entitlement/limits.ts";
 import { useLocale } from "../locale/LocaleProvider.tsx";
 import { Avatar, useAvatarName } from "./Avatar.tsx";
 import { Button } from "./Button.tsx";
 import { Icon } from "./Icon.tsx";
 import { Problem } from "./Status.tsx";
 import { Txt } from "./Txt.tsx";
+import { useRoomText } from "./words.ts";
 
 export function ChildForm({
   initial,
@@ -34,14 +36,19 @@ export function ChildForm({
   const [avatar, setAvatar] = useState<AvatarName>(initial?.avatar ?? avatars[0]);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [limit, setLimit] = useState<string | null>(null);
+  const roomText = useRoomText();
 
   const save = async () => {
     setBusy(true);
     setFailed(false);
+    setLimit(null);
     try {
       await onSave({ name: name.trim() || null, avatar });
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      const kind = limitOf(error);
+      if (kind) setLimit(roomText(limitReason(kind)));
+      else setFailed(true);
       setBusy(false);
     }
   };
@@ -92,6 +99,7 @@ export function ChildForm({
           ))}
         </View>
       </View>
+      {limit && <Problem>{limit}</Problem>}
       {failed && (
         <Problem>
           <Trans>We couldn't save that. Try again.</Trans>
