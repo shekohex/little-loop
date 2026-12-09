@@ -969,7 +969,9 @@ do_install() {
   fi
   deploy_stack "$existing"
   wait_healthy
+  # Explicit: the if above ends with status 1 in a dry run on some shells (macOS sh).
   if [ "$DRY_RUN" = 0 ]; then public_check; summary; fi
+  return 0
 }
 
 do_status() {
