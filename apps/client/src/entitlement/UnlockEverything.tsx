@@ -17,7 +17,7 @@ import { Problem } from "../components/Status.tsx";
 import { Txt } from "../components/Txt.tsx";
 import { useBack } from "../media/useLoad.ts";
 import { billing, type PriceResult } from "./billing.ts";
-import { useEntitlement } from "./entitlement.ts";
+import { isUnlocked, useEntitlement } from "./entitlement.ts";
 import { freeLimits, type LimitKind, limitKinds } from "./limits.ts";
 
 function Why({ kind }: { kind: LimitKind }) {
@@ -63,8 +63,9 @@ export default function UnlockEverything() {
   const back = useBack("/settings");
   const { why } = useLocalSearchParams<{ why?: string }>();
   const kind = limitKinds.find((entry) => entry === why) ?? null;
-  const { purchased, pending, told, revoked } = useEntitlement();
-  const unlocked = purchased || told;
+  const state = useEntitlement();
+  const { purchased, pending, revoked } = state;
+  const unlocked = isUnlocked(state);
   const [price, setPrice] = useState<PriceResult | "looking">("looking");
   const [busy, setBusy] = useState<"buying" | "restoring" | null>(null);
   const [note, setNote] = useState<
@@ -105,10 +106,18 @@ export default function UnlockEverything() {
           picture="mascot-elephant-happy"
           title={<Trans>Everything is unlocked</Trans>}
           detail={
-            <Trans>
-              Thank you. There are no limits on videos, albums, children or devices now, for your
-              whole household.
-            </Trans>
+            // Bought on this phone, or on another grown-up's: the household has it either way.
+            purchased ? (
+              <Trans>
+                Thank you. There are no limits on videos, albums, children or devices now, for your
+                whole household.
+              </Trans>
+            ) : (
+              <Trans>
+                Another grown-up in your household unlocked everything, so there are no limits on
+                videos, albums, children or devices here either.
+              </Trans>
+            )
           }
         />
         <Button label={<Trans>Done</Trans>} onPress={back} />

@@ -16,9 +16,15 @@
  */
 import type { Backend, LibraryApi } from "../backend/types.ts";
 import { entitlement } from "./entitlement.ts";
+import { unlockedByHousehold } from "./household.ts";
 import { freeLimits, type LimitKind, overLimit, starterAlbumKeys } from "./limits.ts";
 
-const guard = async (kind: LimitKind, count: () => Promise<number>) => {
+const guard = async (
+  kind: LimitKind,
+  count: () => Promise<number>,
+  /** Self-hosted: has another parent unlocked the household since this phone last looked? */
+  recheck?: () => Promise<boolean>,
+) => {
   if (entitlement.unlocked()) return;
   let held: number;
   try {
@@ -26,13 +32,18 @@ const guard = async (kind: LimitKind, count: () => Promise<number>) => {
   } catch {
     return;
   }
-  if (held >= freeLimits[kind]) throw overLimit(kind);
+  if (held < freeLimits[kind]) return;
+  if (recheck && (await recheck())) return;
+  throw overLimit(kind);
 };
 
 export const withFreeTier = (backend: Backend): Backend => {
   if (backend.mode !== "self-hosted" && backend.mode !== "lan") return backend;
   const { library, household, devices, lan } = backend;
   const queue = library.queue;
+  // Only Self-hosted keeps the household's unlock on the server.
+  const again = (householdId: string) =>
+    household.unlock ? () => unlockedByHousehold(backend, householdId) : undefined;
 
   const videos = async (householdId: string) => {
     const held = (await library.videos(householdId)).filter((video) => video.status !== "failed");
@@ -54,20 +65,21 @@ export const withFreeTier = (backend: Backend): Backend => {
           (await library.albums(householdId)).filter(
             (album) => !starterAlbumKeys.includes(album.key),
           ).length,
+        again(householdId),
       );
       return library.createAlbum(householdId, input, key);
     },
     uploads: {
       ...library.uploads,
       start: async (householdId, input) => {
-        await guard("videos", () => videos(householdId));
+        await guard("videos", () => videos(householdId), again(householdId));
         return library.uploads.start(householdId, input);
       },
     },
     queue: queue && {
       ...queue,
       add: async (householdId, file, details) => {
-        await guard("videos", () => videos(householdId));
+        await guard("videos", () => videos(householdId), again(householdId));
         return queue.add(householdId, file, details);
       },
     },
@@ -79,7 +91,11 @@ export const withFreeTier = (backend: Backend): Backend => {
     household: {
       ...household,
       addChild: async (householdId, profile) => {
-        await guard("children", async () => (await household.children(householdId)).length);
+        await guard(
+          "children",
+          async () => (await household.children(householdId)).length,
+          again(householdId),
+        );
         return household.addChild(householdId, profile);
       },
     },
@@ -91,6 +107,7 @@ export const withFreeTier = (backend: Backend): Backend => {
           "devices",
           async () =>
             (await devices.list(householdId)).filter((device) => device.kind !== "own").length,
+          again(householdId),
         );
         return devices.pairingCode(householdId);
       },

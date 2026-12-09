@@ -2,11 +2,11 @@
 import { Trans } from "@lingui/react/macro";
 import { useRouter } from "expo-router";
 import { SettingRow, SettingsCard } from "../components/Settings.tsx";
-import { useEntitlement } from "./entitlement.ts";
+import { isUnlocked, useEntitlement } from "./entitlement.ts";
 
 export function UnlockCard() {
   const router = useRouter();
-  const { purchased, told } = useEntitlement();
+  const unlocked = isUnlocked(useEntitlement());
   return (
     <SettingsCard
       icon="sparkles"
@@ -15,7 +15,7 @@ export function UnlockCard() {
     >
       <SettingRow
         label={<Trans>Unlock everything</Trans>}
-        value={purchased || told ? <Trans>Unlocked</Trans> : <Trans>Free</Trans>}
+        value={unlocked ? <Trans>Unlocked</Trans> : <Trans>Free</Trans>}
         onPress={() => router.push("/unlock-everything")}
       />
     </SettingsCard>
