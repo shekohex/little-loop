@@ -73,7 +73,7 @@ The `release: published` event starts two workflows:
   is higher than any on Play, and that the notes are present. It then builds the signed store
   AAB (about 30 minutes cold, faster with the cache) and uploads it to the track **as a draft**
   with the notes. The job summary shows the draft.
-- **Images:** server, media-processor and media-decoder images (`0.1.2`, `0.1`, `sha-*`, and
+- **Images:** server, media-processor, media-decoder and caddy images (`0.1.2`, `0.1`, `sha-*`, and
   `latest` for full releases only, never for a pre-release).
 
 Watch them with `gh run list --limit 4`, then
@@ -173,6 +173,8 @@ by hand.
 **LAN-direct HTTPS** (devices at home skip the tunnel): see the "Faster at home" section of
 `docs/self-hosting.md`. It covers Caddy with a Cloudflare DNS-01 certificate next to the
 tunnel, and a local DNS rewrite such as AdGuard Home's `||<domain>^$dnsrewrite=<lan-ip>`.
+Turn it on with the installer's `--lan-https` (profiles `tunnel,lan`). A release older than
+the feature has no `caddy-lan` service, so use `--version edge` until the next one.
 
 ## 5. Website (littleloop.page)
 

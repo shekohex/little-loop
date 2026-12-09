@@ -55,6 +55,46 @@ Prefer no script at all? Do it by hand:
 
 Three containers run: the server, the media processor, and a decoder that opens uploaded video files with no network at all. Your data is kept in Docker volumes.
 
+## Faster at home: connect directly on your Wi-Fi
+
+With a tunnel, a phone on the same Wi-Fi as the server still goes out to Cloudflare and back. You can let devices at home connect straight to it instead: videos load faster, the tunnel's bandwidth is spared, and **the address is the same** at home and away. Nothing changes in the app. (With `COMPOSE_PROFILES=caddy` you already have this, and only need step 3.)
+
+The server gets a real certificate by writing a DNS record in Cloudflare, so no port has to be open to the internet. You need your domain in Cloudflare and a DNS server at home that you can edit. The examples use `loop.example.com` and `192.168.1.140`.
+
+1. **Make a Cloudflare token.** In Cloudflare, **My Profile → API Tokens → Create Token**, template **Edit zone DNS**. Permissions: **Zone / DNS / Edit**, and add **Zone / Zone / Read**. Zone Resources: only your domain's zone. Never use the Global API Key.
+2. **Turn it on.** Run the installer, and paste the token when asked (it stays hidden). If it says your release doesn't have this yet, add `--version edge`.
+
+   ```sh
+   curl -fsSL https://littleloop.page/self-host.sh | sh -s -- --lan-https
+   ```
+
+   By hand, set `COMPOSE_PROFILES=tunnel,lan` (or just `lan`) and `CLOUDFLARE_DNS_API_TOKEN` in `.env`, with the current `compose.yaml`, then `docker compose up -d`.
+
+3. **Point your domain at the server on your home DNS**, and give the server a fixed address in the router.
+   - **AdGuard Home**, **Filters → Custom filtering rules**:
+
+     ```text
+     ||loop.example.com^$dnsrewrite=192.168.1.140
+     ```
+
+     AdGuard then answers the IPv6 (`AAAA`) question with nothing, so phones don't take the route through Cloudflare. On old versions add this too (needs v0.107.3 or newer): `||loop.example.com^$dnstype=AAAA,dnsrewrite=NOERROR;;`. Or, without rules: **Filters → DNS rewrites**, add the domain with the server's address.
+
+   - **Pi-hole**, **Settings → Local DNS Records**: add the domain with the server's address. Then, in **Settings → All settings → Miscellaneous → `misc.dnsmasq_lines`**, add `local=/loop.example.com/`. Without that line Pi-hole still hands out Cloudflare's IPv6 records.
+   - **A router** with static DNS entries works too. For a single computer, put `192.168.1.140 loop.example.com` in `/etc/hosts`.
+
+4. **Check that you're direct**, from a computer at home:
+
+   ```sh
+   curl -sI https://loop.example.com/health
+   dig +short loop.example.com @192.168.1.2   # your DNS server's address
+   ```
+
+   A direct answer has `via: 1.1 Caddy` and no `cf-ray` line. `dig` should give the server's home address.
+
+**Android's Private DNS**, set to a provider such as `dns.google`, skips your home DNS, so that phone keeps using the tunnel. It still works, only not faster.
+
+**If the name stops resolving at home**, your router may have DNS rebinding protection, which blocks public names that point to private addresses. Add your domain to its exceptions.
+
 ## Connect the app
 
 1. On the Welcome screen, choose **Connect to my own server**. If you've already set the app up, open **Settings**, then **Where your videos live**, and choose the same option.

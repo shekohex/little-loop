@@ -17,6 +17,7 @@ in the app points them at the server you run here.
 - [The installer](#the-installer)
 - [Google sign-in](#google-sign-in)
 - [HTTPS](#https)
+- [Faster at home: connect directly on your Wi-Fi](#faster-at-home-connect-directly-on-your-wi-fi)
 - [Connect the app](#connect-the-app)
 - [Settings](#settings)
 - [Update](#update)
@@ -36,7 +37,9 @@ Four containers, from three images, and one that runs once:
 | `media-decoder`   | `ghcr.io/shekohex/littleloop-media-decoder`   | Opens the video files people upload. It has **no network at all** (see below)       |
 | `init`            | the server image                              | Makes the secrets the first time, then stops                                        |
 
-Optionally a fifth, for HTTPS: `caddy` or `cloudflared` ([HTTPS](#https)).
+Optionally a fifth, for HTTPS: `caddy` or `cloudflared` ([HTTPS](#https)). And a
+`caddy-lan`, for devices at home to connect directly
+([Faster at home](#faster-at-home-connect-directly-on-your-wi-fi)).
 
 Everything is kept in Docker volumes: `data` (the database), `media` (the videos and
 pictures) and `secrets`. A video is converted by the decoder, which runs with no network,
@@ -78,6 +81,8 @@ On Linux or macOS. It checks Docker (and on Linux offers to install it), then as
 - the **public domain**;
 - how to get **HTTPS**: Caddy with a free certificate, a Cloudflare Tunnel (and its token),
   or none, behind your own reverse proxy;
+- except with Caddy, whether to also serve your
+  [home network directly](#faster-at-home-connect-directly-on-your-wi-fi);
 - the **admin email(s)**;
 - your **Google client ID and secret**, with the exact redirect URI to register computed
   from your domain ([Google sign-in](#google-sign-in) shows how to make them; you can press
@@ -196,6 +201,8 @@ with `--reconfigure`.
 | `--domain`, `--admin-emails`                   | See the variables below.                                                                                                 |
 | `--https MODE`                                 | `caddy`, `tunnel` or `none`.                                                                                             |
 | `--tunnel-token`                               | The Cloudflare Tunnel token.                                                                                             |
+| `--lan-https`, `--no-lan-https`                | Also serve the home network directly ([Faster at home](#faster-at-home-connect-directly-on-your-wi-fi)), or stop.        |
+| `--cf-dns-token`                               | The Cloudflare API token for `--lan-https`.                                                                              |
 | `--google-client-id`, `--google-client-secret` | Your Google sign-in. Flags show in the process list; prefer the variables.                                               |
 | `--reconfigure`                                | Ask about everything again, with the current values as the defaults.                                                     |
 | `--backup`, `--no-backup`                      | Back up before an upgrade, or not. Default: ask in a terminal, no when unattended.                                       |
@@ -211,11 +218,14 @@ with `--reconfigure`.
 | `LITTLELOOP_ADMIN_EMAILS`                  | `--admin-emails` | Comma separated. Required.                                                         |
 | `LITTLELOOP_HTTPS`                         | `--https`        | `caddy`, `tunnel` or `none`. Required for a new install.                           |
 | `LITTLELOOP_TUNNEL_TOKEN`                  | `--tunnel-token` | Required for `tunnel`.                                                             |
+| `LITTLELOOP_LAN_HTTPS`                     | `--lan-https`    | `1` or `0`. Not needed with `caddy`.                                               |
+| `LITTLELOOP_CF_DNS_TOKEN`                  | `--cf-dns-token` | Required for LAN HTTPS.                                                            |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | the two flags    | Required. See [Google sign-in](#google-sign-in).                                   |
 | `LITTLELOOP_VERSION`                       | `--version`      | Default `latest`.                                                                  |
 | `LITTLELOOP_DIR`                           | `--dir`          |                                                                                    |
 | `LITTLELOOP_SOURCE`                        | `--source`       |                                                                                    |
 | `LITTLELOOP_BIND`, `LITTLELOOP_PORT`       | none             | Where the server listens on this machine (`127.0.0.1`, `8787`). Written to `.env`. |
+| `LITTLELOOP_LAN_BIND`                      | none             | The address LAN HTTPS listens on (all of them). Written to `.env`.                 |
 
 An unattended run on a machine that already has an install takes anything it is not given
 from the existing `.env`, so `LITTLELOOP_HTTPS` and the rest are only needed the first time.
@@ -371,6 +381,155 @@ to reach it from another computer, set `LITTLELOOP_BIND=0.0.0.0` in `.env`. Your
 The `configs` block at the bottom of `deploy/compose/compose.yaml` (the Caddy
 configuration) is a working example of all three.
 
+## Faster at home: connect directly on your Wi-Fi
+
+Through a tunnel, a phone on the same Wi-Fi as the server still goes out to Cloudflare and
+back: videos are limited by your internet upload speed, and use the tunnel's bandwidth. With
+this, devices at home connect straight to the server. **The address stays the same**: at
+home it leads to the server directly, everywhere else through the tunnel (or your other
+public route). Nothing changes in the app.
+
+Two things make it work:
+
+- the server runs a second web server (`caddy-lan`) with a real certificate for your domain.
+  It proves the domain by writing a DNS record in Cloudflare (ACME DNS-01), so **no port has
+  to be open to the internet**;
+- a DNS server at home answers your domain with the server's address on your network.
+
+You need the domain's DNS in Cloudflare, a DNS server at home that you can edit (AdGuard
+Home, Pi-hole, many routers), a fixed LAN address for the server, and ports 80 and 443 free
+on it. It works next to a tunnel, next to your own reverse proxy, or alone, for a server
+that is only used at home.
+
+**With the `caddy` profile you already have this**: Caddy answers on your network with its
+certificate. Skip to [step 3](#3-point-the-domain-at-the-server-at-home).
+
+The examples use `loop.example.com` and `192.168.1.140`.
+
+### 1. A Cloudflare API token
+
+1. In Cloudflare, **My Profile → API Tokens → Create Token**, template **Edit zone DNS**.
+2. **Permissions:** `Zone` / `DNS` / `Edit`, and add `Zone` / `Zone` / `Read` (Caddy has to
+   look up the zone).
+3. **Zone Resources:** `Include` / `Specific zone` / your domain's zone, `example.com`. No
+   other zone.
+4. Create it and copy it: Cloudflare shows it once.
+
+It can change every DNS record of that one zone, and nothing else in your account. It is
+kept in `.env`. Never use the Global API Key.
+
+### 2. Turn it on
+
+With the installer, on a new install answer **yes** to "Also serve your home network
+directly?". On an existing one:
+
+```sh
+curl -fsSL https://littleloop.page/self-host.sh | sh -s -- --lan-https
+```
+
+It asks for the token (hidden as you type), starts `caddy-lan`, waits for the certificate
+and prints the address your home DNS should use. If it says your release has no LAN HTTPS
+yet, add `--version edge`. Without questions:
+
+```sh
+curl -fsSL https://littleloop.page/self-host.sh |
+  LITTLELOOP_LAN_HTTPS=1 LITTLELOOP_CF_DNS_TOKEN=... sh -s -- --upgrade
+```
+
+By hand: take the current `compose.yaml`, and in `.env`:
+
+```sh
+COMPOSE_PROFILES=tunnel,lan          # or just: lan
+CLOUDFLARE_DNS_API_TOKEN=...
+```
+
+then `docker compose up -d`, and watch `docker compose logs -f caddy-lan` until it says
+`certificate obtained successfully` (a minute or two).
+
+`caddy-lan` listens on every address of the computer. If it also has a public address (a
+rented server), that means the internet too: set `LITTLELOOP_LAN_BIND=192.168.1.140`.
+`HTTP_PORT` and `HTTPS_PORT` move its ports, but devices only find it on 443.
+
+### 3. Point the domain at the server at home
+
+Your devices must use this DNS server: set it in the router's DHCP settings, as the only
+one (devices may ask a second one and go around). Give the server a fixed address there too.
+
+**AdGuard Home**, **Filters → Custom filtering rules**:
+
+```text
+||loop.example.com^$dnsrewrite=192.168.1.140
+```
+
+AdGuard then answers the `AAAA` (IPv6) question with nothing, so phones don't take the IPv6
+route through Cloudflare. Old versions still pass it on; add this too (needs v0.107.3 or
+newer):
+
+```text
+||loop.example.com^$dnstype=AAAA,dnsrewrite=NOERROR;;
+```
+
+Instead of a rule, **Filters → DNS rewrites → Add DNS rewrite** works too: domain
+`loop.example.com`, answer `192.168.1.140`.
+
+**Pi-hole**, **Settings → Local DNS Records**: add `loop.example.com` with `192.168.1.140`.
+That alone is **not enough**: Pi-hole still passes on Cloudflare's IPv6 and `HTTPS`
+records, and devices go through Cloudflare. In **Settings → All settings → Miscellaneous →
+`misc.dnsmasq_lines`**, add:
+
+```text
+local=/loop.example.com/
+```
+
+(Pi-hole 5: put that line in a file in `/etc/dnsmasq.d/`, then `pihole restartdns`.)
+
+**A router, or plain dnsmasq:** add a static DNS entry (sometimes "host override" or "DNS
+host mapping"). For dnsmasq: `address=/loop.example.com/192.168.1.140` and
+`local=/loop.example.com/`.
+
+**One computer only:** the line `192.168.1.140 loop.example.com` in `/etc/hosts` (on
+Windows, `C:\Windows\System32\drivers\etc\hosts`).
+
+**DNS rebinding protection.** Some routers and resolvers throw away answers that give a
+public name a private address, and the name then stops resolving at home. Allow your domain:
+FRITZ!Box under **Home Network → Network → Network Settings → DNS rebind protection**,
+OpenWrt under **DHCP and DNS → Rebind protection → Domain whitelist**, pfSense and OPNsense
+as a `private-domain` in Unbound.
+
+**Android's Private DNS.** Set to a provider's name (for example `dns.google`), the phone
+skips your home DNS and keeps using the tunnel. That is fine, it still works, only not
+faster; **Automatic** uses your network's DNS. The same goes for a browser's "secure DNS"
+with a chosen provider, a VPN, and iCloud Private Relay.
+
+### 4. Check that you are direct
+
+On a computer at home:
+
+```sh
+dig +short loop.example.com                  # 192.168.1.140
+dig +short loop.example.com @192.168.1.2     # the same, asking your DNS server itself
+dig +short AAAA loop.example.com             # nothing
+curl -sI https://loop.example.com/health
+```
+
+Direct answers carry `via: 1.1 Caddy` and no `cf-ray`. Through Cloudflare you would see
+`server: cloudflare` and a `cf-ray` line. A device may remember the old answer for a few
+minutes; turning its Wi-Fi off and on clears it.
+
+### If there is no certificate
+
+`docker compose logs caddy-lan` says why:
+
+| The log says                                           | What to do                                                                                                                                                             |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Invalid access token`, `Authentication error`         | The token is wrong or revoked. Run the installer with `--reconfigure`, or edit `.env` and run `docker compose up -d`.                                                  |
+| `expected 1 zone, got 0`                               | The token lacks `Zone` / `Read`, or covers another zone.                                                                                                               |
+| `API token '...' appears invalid`                      | Not an API token. That line **contains what you pasted**: leave it out of anything you share.                                                                          |
+| `timed out waiting for record to fully propagate`      | The server can't ask `1.1.1.1` directly (some routers send all DNS to the home server). Exempt it, or set `LITTLELOOP_ACME_DNS_RESOLVERS` to DNS servers it can reach. |
+| `address already in use`, or the container won't start | Something else uses port 80 or 443.                                                                                                                                    |
+
+The certificate lives in the `caddy_lan_data` volume and renews itself.
+
 ## Connect the app
 
 Install LittleLoop from the store, then:
@@ -402,7 +561,8 @@ each line). The four at the top are required; everything else has a default.
 | Setting                                                                     | Default             | What it is                                                                        |
 | --------------------------------------------------------------------------- | ------------------- | --------------------------------------------------------------------------------- |
 | `PUBLIC_ORIGIN`, `ADMIN_EMAILS`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | none, required      | See above                                                                         |
-| `COMPOSE_PROFILES`                                                          | empty               | `caddy` or `tunnel`                                                               |
+| `COMPOSE_PROFILES`                                                          | empty               | `caddy`, `tunnel`, `lan`, or `tunnel,lan`                                         |
+| `CLOUDFLARE_DNS_API_TOKEN`, `LITTLELOOP_LAN_BIND`                           | none, all addresses | [Faster at home](#faster-at-home-connect-directly-on-your-wi-fi)                  |
 | `GOOGLE_APP_AUDIENCES`                                                      | the Play app        | [Sign-in from the app](#3-the-android-app); `none` turns it off                   |
 | `LITTLELOOP_VERSION`                                                        | `latest`            | Which release to run; pin a number such as `0.1.0` to update only when you choose |
 | `LITTLELOOP_BIND`, `LITTLELOOP_PORT`                                        | `127.0.0.1`, `8787` | Where the server listens on this computer                                         |
@@ -538,6 +698,7 @@ not tried.
 docker buildx build -f deploy/image/Dockerfile.server -t littleloop-server .
 docker buildx build --target coordinator -t littleloop-media-processor apps/media-processor
 docker buildx build --target decoder -t littleloop-media-decoder apps/media-processor
+docker buildx build -t littleloop-caddy deploy/caddy     # only for the lan profile
 ```
 
 Then in `.env`: `LITTLELOOP_IMAGE_PREFIX=littleloop` and `LITTLELOOP_VERSION=latest`.
@@ -558,8 +719,8 @@ It is how the server is developed; for running a family's server, use this page.
 ### Publishing a release (maintainers)
 
 1. Publish a GitHub release: `gh release create v0.1.0`. The **Images** workflow builds the
-   three images for `linux/amd64` and `linux/arm64` and pushes `0.1.0`, `0.1` and the
-   commit's tag to `ghcr.io/shekohex/littleloop-{server,media-processor,media-decoder}`,
+   four images for `linux/amd64` and `linux/arm64` and pushes `0.1.0`, `0.1` and the
+   commit's tag to `ghcr.io/shekohex/littleloop-{server,media-processor,media-decoder,caddy}`,
    plus `latest` for a full release (never for a `--prerelease`).
 2. The first time, GitHub creates each package as **private**. Open each under the
    repository's **Packages**, **Package settings → Change visibility → Public**, so that

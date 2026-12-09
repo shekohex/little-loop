@@ -57,6 +57,46 @@ curl -fsSL https://littleloop.page/self-host.sh | sh
 
 بيشتغل تلات حاويات: السيرفر، ومعالج الفيديو، ومفكّك بيفتح ملفات الفيديو المرفوعة من غير أي شبكة خالص. بياناتك محفوظة في وحدات تخزين Docker.
 
+## أسرع في البيت: اتصل على طول من الـ Wi-Fi
+
+مع النفق، تليفون على نفس شبكة الـ Wi-Fi بتاعة السيرفر بيطلع برضه لحد Cloudflare ويرجع. تقدر تخلّي أجهزة البيت تتصل بالسيرفر على طول: الفيديوهات بتفتح أسرع، ومبتستهلكش من النفق، **والعنوان هو هو** في البيت وبرّه. ومفيش حاجة بتتغيّر في التطبيق. (لو شغّال بـ `COMPOSE_PROFILES=caddy` فالميزة دي عندك أصلًا، ومحتاج الخطوة 3 بس.)
+
+السيرفر بياخد شهادة حقيقية عن طريق إنه يكتب سجل DNS في Cloudflare، فمش محتاج تفتح أي منفذ على الإنترنت. محتاج يكون نطاقك على Cloudflare، وعندك سيرفر DNS في البيت تقدر تعدّل فيه. الأمثلة هنا بتستخدم `loop.example.com` و`192.168.1.140`.
+
+1. **اعمل token من Cloudflare.** في Cloudflare: **My Profile → API Tokens → Create Token**، قالب **Edit zone DNS**. الصلاحيات: **Zone / DNS / Edit**، وضيف **Zone / Zone / Read**. وفي Zone Resources اختار zone نطاقك بس. متستخدمش الـ Global API Key أبدًا.
+2. **شغّل الميزة.** شغّل المُثبِّت، والصق الـ token لما يسألك (مش هيظهر وإنت بتكتبه). لو قال إن الإصدار بتاعك لسه مفيهوش الميزة دي، ضيف `--version edge`.
+
+   ```sh
+   curl -fsSL https://littleloop.page/self-host.sh | sh -s -- --lan-https
+   ```
+
+   بإيدك: حط `COMPOSE_PROFILES=tunnel,lan` (أو `lan` لوحدها) و`CLOUDFLARE_DNS_API_TOKEN` في `.env`، مع أحدث `compose.yaml`، وبعدين `docker compose up -d`.
+
+3. **وجّه النطاق للسيرفر من DNS البيت**، وثبّت عنوان السيرفر في الراوتر.
+   - **AdGuard Home**، من **Filters → Custom filtering rules**:
+
+     ```text
+     ||loop.example.com^$dnsrewrite=192.168.1.140
+     ```
+
+     كده AdGuard بيرد على سؤال IPv6 (يعني `AAAA`) برد فاضي، فالتليفونات متروحش من طريق Cloudflare. في الإصدارات القديمة ضيف السطر ده كمان (محتاج v0.107.3 أو أحدث): `||loop.example.com^$dnstype=AAAA,dnsrewrite=NOERROR;;`. أو من غير قواعد: من **Filters → DNS rewrites** ضيف النطاق وعنوان السيرفر.
+
+   - **Pi-hole**، من **Settings → Local DNS Records** ضيف النطاق وعنوان السيرفر. وبعدين في **Settings → All settings → Miscellaneous → `misc.dnsmasq_lines`** ضيف `local=/loop.example.com/`. من غير السطر ده Pi-hole هيفضل يدّي عناوين IPv6 بتاعة Cloudflare.
+   - **الراوتر** لو فيه خانة static DNS ينفع. ولكمبيوتر واحد بس، حط `192.168.1.140 loop.example.com` في `/etc/hosts`.
+
+4. **اتأكد إنك متصل على طول**، من كمبيوتر في البيت:
+
+   ```sh
+   curl -sI https://loop.example.com/health
+   dig +short loop.example.com @192.168.1.2
+   ```
+
+   الرد المباشر فيه `via: 1.1 Caddy` ومفيهوش سطر `cf-ray`. و`dig` المفروض يرجّع عنوان السيرفر في البيت (`192.168.1.2` هنا هو عنوان سيرفر الـ DNS بتاعك).
+
+**الـ Private DNS في أندرويد** لو متظبّط على مزوّد زي `dns.google` بيتخطّى DNS البيت، فالتليفون ده هيفضل يستخدم النفق. هيشتغل عادي، بس مش أسرع.
+
+**لو النطاق بطّل يفتح في البيت**، ممكن الراوتر يكون مشغّل حماية DNS rebinding، ودي بتمنع أي نطاق عام يشاور على عنوان داخلي. ضيف نطاقك في الاستثناءات.
+
 ## وصّل التطبيق
 
 1. من شاشة البداية اختار **اتصل بالسيرفر بتاعي**. لو جهّزت التطبيق قبل كده، افتح **الإعدادات**، وبعدها **مكان الفيديوهات**، واختار نفس الخيار.
