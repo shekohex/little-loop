@@ -6,6 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AccountProvider } from "../account/AccountProvider.tsx";
 import { BackendProvider } from "../backend/BackendProvider.tsx";
+import { LanHostProvider } from "../lan/host/Provider.tsx";
 import { LocaleProvider } from "../locale/LocaleProvider.tsx";
 import { MotionProvider } from "../motion/MotionProvider.tsx";
 import { useScreenOptions } from "../motion/screenOptions.ts";
@@ -35,14 +36,16 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <BackendProvider>
         <LocaleProvider>
-          <AccountProvider>
-            <MotionProvider>
-              <ToastProvider>
-                <StatusBar style="dark" />
-                <Screens />
-              </ToastProvider>
-            </MotionProvider>
-          </AccountProvider>
+          <LanHostProvider>
+            <AccountProvider>
+              <MotionProvider>
+                <ToastProvider>
+                  <StatusBar style="dark" />
+                  <Screens />
+                </ToastProvider>
+              </MotionProvider>
+            </AccountProvider>
+          </LanHostProvider>
         </LocaleProvider>
       </BackendProvider>
     </SafeAreaProvider>

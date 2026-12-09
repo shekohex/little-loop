@@ -8,21 +8,17 @@ import { Image } from "expo-image";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+import { useAccount } from "../../account/AccountProvider.tsx";
+import { useBackend } from "../../backend/BackendProvider.tsx";
 import { Button } from "../../components/Button.tsx";
 import { Icon } from "../../components/Icon.tsx";
 import { Page } from "../../components/Page.tsx";
-import { Loading } from "../../components/Status.tsx";
+import { Loading, Unreachable } from "../../components/Status.tsx";
 import { Txt } from "../../components/Txt.tsx";
 import { art } from "../../media/artwork.ts";
 import { useBack } from "../../media/useLoad.ts";
 import { Tick } from "../../motion/Tick.tsx";
-import {
-  type Allowance,
-  isUp,
-  limitChoices,
-  readAllowance,
-  startSession,
-} from "../../viewing/allowance.ts";
+import { type Allowance, isUp, limitChoices } from "../../viewing/allowance.ts";
 
 function Choice({
   minutes,
@@ -83,27 +79,36 @@ function Session({ allowance, onRestart }: { allowance: Allowance; onRestart: ()
 
 export default function ViewingTime() {
   const { t } = useLingui();
+  const backend = useBackend();
+  const { account } = useAccount();
+  // A child device has no household of its own to name: it only ever sets its own limit.
+  const householdId = account.status === "member" ? (account.member.householdId ?? "") : "";
   const router = useRouter();
   const back = useBack("/settings");
   const [allowance, setAllowance] = useState<Allowance | null>(null);
   const [choice, setChoice] = useState<number | null>(null);
   const [done, setDone] = useState<"saved" | "restarted" | null>(null);
+  const [unreachable, setUnreachable] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
-      void readAllowance().then((current) => {
-        setAllowance(current);
-        setChoice(current.limitMinutes);
-        setDone(null);
-      });
-    }, []),
+      void backend.settings
+        .viewing(householdId)
+        .then((current) => {
+          setAllowance(current);
+          setChoice(current.limitMinutes);
+          setDone(null);
+        })
+        .catch(() => setUnreachable(true));
+    }, [backend, householdId]),
   );
 
-  if (!allowance) return <Loading />;
+  if (!allowance)
+    return unreachable ? <Unreachable onRetry={() => setUnreachable(false)} /> : <Loading />;
   const changed = choice !== allowance.limitMinutes;
 
   const apply = async (minutes: number | null, said: "saved" | "restarted") => {
-    setAllowance(await startSession(minutes));
+    setAllowance(await backend.settings.startViewing(householdId, minutes));
     setChoice(minutes);
     setDone(said);
   };
@@ -131,12 +136,14 @@ export default function ViewingTime() {
             disabled={!changed}
             onPress={() => apply(choice, "saved")}
           />
-          <Button
-            look="mint"
-            label={<Trans>Enter child mode</Trans>}
-            icon={(color) => <Icon name="play" color={color} />}
-            onPress={() => router.replace("/albums")}
-          />
+          {backend.capabilities.childMode && (
+            <Button
+              look="mint"
+              label={<Trans>Enter child mode</Trans>}
+              icon={(color) => <Icon name="play" color={color} />}
+              onPress={() => router.replace("/albums")}
+            />
+          )}
         </>
       }
     >

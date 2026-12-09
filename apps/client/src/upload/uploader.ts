@@ -5,6 +5,7 @@
  */
 import type { NewUpload } from "@littleloop/shared";
 import { useSyncExternalStore } from "react";
+import { useBackend } from "../backend/BackendProvider.tsx";
 import { ApiError } from "../backend/errors.ts";
 import type { Backend } from "../backend/types.ts";
 import type { PickedFile } from "./source";
@@ -15,8 +16,11 @@ export interface Transfer {
   readonly name: string;
   readonly size: number;
   readonly sent: number;
-  /** `stopped` can be continued; `refused` is gone from the server. */
-  readonly state: "sending" | "stopped" | "refused" | "done";
+  /**
+   * `stopped` can be continued; `refused` is gone from the server; `waiting` is
+   * held by the backend, which sends it by itself when the device is in reach.
+   */
+  readonly state: "sending" | "stopped" | "waiting" | "refused" | "done";
   /** Why the server refused it. */
   readonly reason: string | null;
 }
@@ -120,6 +124,14 @@ export const startUpload = async (
   file: PickedFile,
   details: Omit<NewUpload, "fileName" | "size">,
 ) => {
+  // A backend with its own queue keeps the file and the progress itself.
+  if (backend.library.queue && file.uri) {
+    return backend.library.queue.add(
+      householdId,
+      { uri: file.uri, name: file.name, size: file.size },
+      details,
+    );
+  }
   if (backend.capabilities.deviceLibrary && file.uri) {
     const video = await backend.library.addFromDevice(
       householdId,
@@ -155,6 +167,10 @@ export const resumeUpload = (videoId: string) => void run(videoId);
 
 /** Stops sending and has the server throw away what arrived. */
 export const cancelUpload = async (backend: Backend, householdId: string, videoId: string) => {
+  if (backend.library.queue?.snapshot().has(videoId)) {
+    await backend.library.queue.cancel(videoId);
+    return;
+  }
   aborts.get(videoId)?.abort();
   try {
     await backend.library.uploads.cancel(householdId, videoId);
@@ -173,9 +189,19 @@ const subscribe = (listener: () => void) => {
   return () => void listeners.delete(listener);
 };
 
-export const useTransfer = (videoId: string | null | undefined) =>
-  useSyncExternalStore(
+const noop = () => () => {};
+
+export const useTransfer = (videoId: string | null | undefined) => {
+  const queue = useBackend().library.queue;
+  const own = useSyncExternalStore(
     subscribe,
     () => (videoId ? (transfers.get(videoId) ?? null) : null),
     () => null,
   );
+  const queued = useSyncExternalStore(
+    queue?.subscribe ?? noop,
+    () => (videoId ? (queue?.snapshot().get(videoId) ?? null) : null),
+    () => null,
+  );
+  return own ?? queued;
+};

@@ -19,19 +19,25 @@ import { Screen } from "../../components/Screen.tsx";
 import { SettingRow, SettingsCard } from "../../components/Settings.tsx";
 import { Problem } from "../../components/Status.tsx";
 import { Txt } from "../../components/Txt.tsx";
+import { useLanStatus } from "../../lan/useLanStatus.ts";
 import { useLocale } from "../../locale/LocaleProvider.tsx";
 import { art } from "../../media/artwork.ts";
 import { bytes } from "../../media/format.ts";
 import { useMotion } from "../../motion/MotionProvider.tsx";
-import { readAllowance } from "../../viewing/allowance.ts";
 
 function ViewingTimeCard() {
   const router = useRouter();
+  const { settings } = useBackend();
+  const { account } = useAccount();
+  const householdId = account.status === "member" ? (account.member.householdId ?? "") : "";
   const [limit, setLimit] = useState<number | null | undefined>(undefined);
   useFocusEffect(
     useCallback(() => {
-      void readAllowance().then((allowance) => setLimit(allowance.limitMinutes));
-    }, []),
+      void settings
+        .viewing(householdId)
+        .then((allowance) => setLimit(allowance.limitMinutes))
+        .catch(() => setLimit(undefined));
+    }, [settings, householdId]),
   );
   return (
     <SettingsCard
@@ -51,6 +57,28 @@ function ViewingTimeCard() {
           )
         }
         onPress={() => router.push("/viewing-time")}
+      />
+    </SettingsCard>
+  );
+}
+
+/** The child devices this phone manages: which one is active, and a way to the list. */
+function LanDevicesCard() {
+  const router = useRouter();
+  const { lan } = useBackend();
+  const status = useLanStatus();
+  const active = status?.devices.find((device) => device.id === status.activeId);
+  if (!lan) return null;
+  return (
+    <SettingsCard
+      icon="tablet"
+      title={<Trans>Child devices</Trans>}
+      detail={<Trans>The devices you manage over your home Wi-Fi.</Trans>}
+    >
+      <SettingRow
+        label={<Trans>Paired devices</Trans>}
+        value={active?.name}
+        onPress={() => router.push("/lan-devices")}
       />
     </SettingsCard>
   );
@@ -179,6 +207,21 @@ export default function Settings() {
           </SettingsCard>
         )}
 
+        {member && capabilities.lanHost && (
+          <SettingsCard
+            icon="smartphone"
+            title={<Trans>Parent's phone</Trans>}
+            detail={<Trans>Let a parent's phone on your home Wi-Fi manage this device.</Trans>}
+          >
+            <SettingRow
+              label={<Trans>Manage from a phone</Trans>}
+              onPress={() => router.push("/lan-host")}
+            />
+          </SettingsCard>
+        )}
+
+        {member && capabilities.lanRemote && <LanDevicesCard />}
+
         {capabilities.customServer && (
           <SettingsCard
             icon="database"
@@ -241,13 +284,15 @@ export default function Settings() {
           </SettingsCard>
         )}
 
-        <Button
-          look="mint"
-          label={<Trans>Enter child mode</Trans>}
-          icon={(color) => <Icon name="play" color={color} />}
-          // Child mode locks these controls as it opens.
-          onPress={() => router.replace("/albums")}
-        />
+        {capabilities.childMode && (
+          <Button
+            look="mint"
+            label={<Trans>Enter child mode</Trans>}
+            icon={(color) => <Icon name="play" color={color} />}
+            // Child mode locks these controls as it opens.
+            onPress={() => router.replace("/albums")}
+          />
+        )}
       </ScrollView>
       {member && <ParentTabs current="settings" />}
 

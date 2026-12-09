@@ -42,3 +42,15 @@ export const keepOnDevice = async () => {
   await chooseBackendMode("local");
   await reloadAppAsync("Keeping everything on this device");
 };
+
+/** The grown-up's phone will manage a child's device over the home network. */
+export const manageChildDevice = async () => {
+  await chooseBackendMode("lan");
+  await reloadAppAsync("Managing a child's device");
+};
+
+/** Back to the first question, before any device was paired. */
+export const leaveLanMode = async () => {
+  await SecureStore.deleteItemAsync(key);
+  await reloadAppAsync("Back to the first question");
+};

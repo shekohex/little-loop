@@ -15,3 +15,7 @@ export const hasChosenMode = (): boolean => true;
 export const chooseBackendMode = async (_mode: BackendMode) => {};
 
 export const keepOnDevice = async () => {};
+
+export const manageChildDevice = async () => {};
+
+export const leaveLanMode = async () => {};

@@ -7,6 +7,18 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: ar-EG\n"
 
+#. placeholder {0}: device.pending
+#: ../../apps/client/src/app/(settings)/lan-devices.tsx
+#: ../../apps/client/src/components/LanSyncNote.tsx
+msgid "{0, plural, one {# change is waiting} other {# changes are waiting}}"
+msgstr "{0, plural, zero {مفيش تعديلات مستنية} one {تعديل واحد مستني} two {تعديلين مستنيين} few {# تعديلات مستنية} many {# تعديل مستني} other {# تعديل مستني}}"
+
+#. placeholder {0}: device.skipped
+#: ../../apps/client/src/app/(settings)/lan-devices.tsx
+#: ../../apps/client/src/components/LanSyncNote.tsx
+msgid "{0, plural, one {# change was skipped because what it changed is gone.} other {# changes were skipped because what they changed is gone.}}"
+msgstr "{0, plural, zero {} one {اتخطّى تعديل واحد لأن اللي اتعدّل اتمسح.} two {اتخطّى تعديلين لأن اللي اتعدّل اتمسح.} few {اتخطّت # تعديلات لأن اللي اتعدّل اتمسح.} many {اتخطّى # تعديل لأن اللي اتعدّل اتمسح.} other {اتخطّى # تعديل لأن اللي اتعدّل اتمسح.}}"
+
 #. placeholder {0}: household.devices
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "{0, plural, one {# paired device} other {# paired devices}}"
@@ -16,6 +28,12 @@ msgstr "{0, plural, zero {مفيش أجهزة مربوطة} one {جهاز واح
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "{0, plural, one {# published} other {# published}}"
 msgstr "{0, plural, zero {مفيش حاجة منشورة} one {فيديو واحد منشور} two {فيديوهين منشورين} few {# فيديوهات منشورة} many {# فيديو منشور} other {# فيديو منشور}}"
+
+#. placeholder {0}: device.sending
+#: ../../apps/client/src/app/(settings)/lan-devices.tsx
+#: ../../apps/client/src/components/LanSyncNote.tsx
+msgid "{0, plural, one {# video is waiting to be sent} other {# videos are waiting to be sent}}"
+msgstr "{0, plural, zero {مفيش فيديوهات مستنية} one {فيديو واحد مستني يتبعت} two {فيديوهين مستنيين يتبعتوا} few {# فيديوهات مستنية تتبعت} many {# فيديو مستني يتبعت} other {# فيديو مستني يتبعت}}"
 
 #. placeholder {0}: album.videoCount
 #. placeholder {0}: household.videos
@@ -37,6 +55,16 @@ msgstr "{0, plural, zero {ما اتمسحش أي ملف.} one {اتمسح ملف
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "{0} can now sign in."
 msgstr "{0} يقدر يسجّل دخول دلوقتي."
+
+#. placeholder {0}: device.name
+#: ../../apps/client/src/components/LanSyncNote.tsx
+msgid "{0} has a different key now"
+msgstr "{0} مفتاحه اتغيّر"
+
+#. placeholder {0}: device.name
+#: ../../apps/client/src/components/LanSyncNote.tsx
+msgid "{0} is out of reach"
+msgstr "{0} مش في المتناول"
 
 #. placeholder {0}: imports.running
 #. placeholder {1}: imports.queued
@@ -182,6 +210,10 @@ msgstr "سيرفر LittleLoop رد."
 msgid "A new session starts now."
 msgstr "جلسة جديدة بتبدأ دلوقتي."
 
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "A parent can add videos and change settings from their own phone, over your home Wi-Fi. Nothing leaves your network."
+msgstr "الأب أو الأم يقدروا يضيفوا فيديوهات ويغيّروا الإعدادات من تليفونهم، على الواي فاي بتاع البيت. مفيش حاجة بتطلع برّه شبكتكم."
+
 #: ../../apps/client/src/app/share.tsx
 msgid "A parent needs to sign in"
 msgstr "لازم واحد من الأهل يسجّل دخول"
@@ -189,6 +221,10 @@ msgstr "لازم واحد من الأهل يسجّل دخول"
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "A parent's own device"
 msgstr "جهاز حد من الأهل"
+
+#: ../../apps/client/src/lan/host/Provider.tsx
+msgid "A phone on this Wi-Fi can manage the videos on this device."
+msgstr "أي تليفون على الواي فاي ده يقدر يدير الفيديوهات اللي على الجهاز ده."
 
 #: ../../apps/client/src/components/admin/sprite-words.ts
 msgid "A picture's size doesn't match its cells, columns and frames."
@@ -250,6 +286,10 @@ msgstr "ضيف ولي أمر (قائمة الإيميلات المسموحة)"
 msgid "Add a video"
 msgstr "ضيف فيديو"
 
+#: ../../apps/client/src/app/(settings)/lan-devices.tsx
+msgid "Add another device"
+msgstr "ضيف جهاز تاني"
+
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "Add library"
 msgstr "ضيف مكتبة"
@@ -281,6 +321,10 @@ msgstr "اتضاف {added} · {size} على السيرفر"
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Added {added} · {size} on this device"
 msgstr "اتضاف {added} · {size} على الجهاز ده"
+
+#: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
+msgid "Added {added} · {size} on your child's device"
+msgstr "اتضاف {added} · {size} على جهاز طفلك"
 
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "Added {added} · last active {seen}"
@@ -369,6 +413,10 @@ msgstr "كل العائلات"
 msgid "All Videos"
 msgstr "كل الفيديوهات"
 
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "Allow the parent's phone to manage this device"
+msgstr "اسمح لتليفون الأهل يدير الجهاز ده"
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Android only"
 msgstr "أندرويد بس"
@@ -432,6 +480,7 @@ msgid "Audit log"
 msgstr "سجل الإجراءات"
 
 #: ../../apps/client/src/app/index.tsx
+#: ../../apps/client/src/app/lan-pair.tsx
 #: ../../apps/client/src/components/Page.tsx
 msgid "Back"
 msgstr "رجوع"
@@ -471,6 +520,10 @@ msgstr "الوضع الهادي"
 msgid "Calm mode and animations"
 msgstr "الوضع الهادي والحركات"
 
+#: ../../apps/client/src/app/lan-pair.tsx
+msgid "Camera access is off, so paste the code instead."
+msgstr "الكاميرا مقفولة، فالصق الكود بدل المسح."
+
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
 msgid "Can't open the videos"
@@ -481,6 +534,8 @@ msgstr "مش عارفين نفتح الفيديوهات"
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
+#: ../../apps/client/src/app/(settings)/lan-devices.tsx
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
 #: ../../apps/client/src/app/(settings)/server.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/reset-pin.tsx
@@ -531,6 +586,10 @@ msgstr "غيّر إعداد سيرفر توكن يوتيوب"
 msgid "Changes saved"
 msgstr "تم حفظ التغييرات"
 
+#: ../../apps/client/src/components/LanSyncNote.tsx
+msgid "Changes will sync when you're on the same Wi-Fi."
+msgstr "التعديلات هتتزامن لما تكونوا على نفس الواي فاي."
+
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Check connection"
 msgstr "جرّب الاتصال"
@@ -563,6 +622,7 @@ msgstr "فحص اللينك"
 msgid "Checking the link…"
 msgstr "بنفحص اللينك…"
 
+#: ../../apps/client/src/app/(settings)/lan-devices.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Child devices"
 msgstr "أجهزة الأطفال"
@@ -576,6 +636,7 @@ msgid "Child profile"
 msgstr "ملف الطفل"
 
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
+#: ../../apps/client/src/lan/host/Provider.tsx
 msgid "Child's device"
 msgstr "جهاز طفل"
 
@@ -764,6 +825,14 @@ msgstr "المسح من الجهاز ده"
 msgid "Delete from this device…"
 msgstr "امسح من الجهاز ده…"
 
+#: ../../apps/client/src/components/DeleteVideo.tsx
+msgid "Delete from your child's device"
+msgstr "امسح من جهاز طفلك"
+
+#: ../../apps/client/src/components/DeleteVideo.tsx
+msgid "Delete from your child's device…"
+msgstr "امسح من جهاز طفلك…"
+
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "Delete permanently"
@@ -842,6 +911,10 @@ msgstr "ما نزلش. اتأكد من النت والمساحة."
 #: ../../apps/client/src/app/(admin)/admin/index.tsx
 msgid "Disk used"
 msgstr "المستخدم من القرص"
+
+#: ../../apps/client/src/app/(settings)/lan-devices.tsx
+msgid "Dismiss"
+msgstr "إخفاء"
 
 #: ../../apps/client/src/app/(parent)/devices/pair.tsx
 msgid "Done"
@@ -999,6 +1072,19 @@ msgstr "تابع آخر اللينكات اللي استوردتها واتصر�
 msgid "For grown-ups"
 msgstr "للكبار بس"
 
+#. placeholder {0}: forgetting.name
+#: ../../apps/client/src/app/(settings)/lan-devices.tsx
+msgid "Forget {0}?"
+msgstr "تنسى {0}؟"
+
+#: ../../apps/client/src/app/(settings)/lan-devices.tsx
+msgid "Forget device"
+msgstr "انسَ الجهاز"
+
+#: ../../apps/client/src/app/(settings)/lan-devices.tsx
+msgid "Forget this device"
+msgstr "انسَ الجهاز ده"
+
 #: ../../apps/client/src/app/unlock.tsx
 msgid "Forgot PIN?"
 msgstr "نسيت الرقم السري؟"
@@ -1067,6 +1153,10 @@ msgstr "اخفيه عن الطفل"
 #: ../../apps/client/src/app/(admin)/admin/sprites.tsx
 msgid "Hide preview"
 msgstr "إخفاء المعاينة"
+
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "Hide the code"
+msgstr "اخفي الكود"
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "History"
@@ -1227,6 +1317,10 @@ msgstr "أخد وقت طويل قوي"
 msgid "It was started somewhere else or before the page was reloaded. Cancel it and add the video again."
 msgstr "الرفع ده بدأ من مكان تاني أو قبل ما الصفحة تتحمّل من جديد. الغيه وضيف الفيديو تاني."
 
+#: ../../apps/client/src/components/Arriving.tsx
+msgid "It will be sent by itself when this phone and the device are on the same Wi-Fi."
+msgstr "هيتبعت لوحده لما التليفون ده والجهاز يبقوا على نفس الواي فاي."
+
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "It will disappear from:"
@@ -1239,6 +1333,10 @@ msgstr "مش هيشغّل فيديوهاتك تاني، والتنزيلات ا�
 #: ../../apps/client/src/components/admin/words.ts
 msgid "It's no longer there. Reload the page."
 msgstr "ما بقاش موجود. حدّث الصفحة."
+
+#: ../../apps/client/src/app/(settings)/lan-devices.tsx
+msgid "Its key changed: pair it again"
+msgstr "مفتاحه اتغيّر: اربطه من جديد"
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Its PIN and any downloads are removed. Your library stays."
@@ -1268,6 +1366,10 @@ msgstr "سيب الصفحة مفتوحة لحد ما يخلص."
 msgid "Kept out of your child's videos until you publish it again."
 msgstr "مش هيظهر لطفلك لحد ما تنشره تاني."
 
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "Key fingerprint"
+msgstr "بصمة المفتاح"
+
 #: ../../apps/client/src/app/(settings)/language.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/components/LanguageToggle.tsx
@@ -1285,6 +1387,10 @@ msgstr "آخر نشاط"
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Last used {seen}"
 msgstr "آخر استخدام {seen}"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Let a parent's phone on your home Wi-Fi manage this device."
+msgstr "خلّي تليفون الأهل على واي فاي البيت يدير الجهاز ده."
 
 #: ../../apps/client/src/app/index.tsx
 msgid "Let's ask a grown-up"
@@ -1332,6 +1438,10 @@ msgstr "أسد"
 msgid "LittleLoop imports one video at a time from YouTube, Instagram or Facebook Reels. Check that the link opens a single video."
 msgstr "تطبيق LittleLoop بيستورد فيديو واحد في المرة من يوتيوب أو إنستجرام أو ريلز فيسبوك. اتأكد إن اللينك بيفتح فيديو واحد."
 
+#: ../../apps/client/src/lan/host/Provider.tsx
+msgid "LittleLoop is open to a parent's phone"
+msgstr "LittleLoop مفتوح لتليفون الأهل"
+
 #: ../../apps/client/src/app/(admin)/admin/audit.tsx
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Load older"
@@ -1349,6 +1459,10 @@ msgstr "بيحمّل"
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Longest"
 msgstr "الأطول"
+
+#: ../../apps/client/src/app/(settings)/lan-devices.tsx
+msgid "Looking for it…"
+msgstr "بندوّر عليه…"
 
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Made a server admin"
@@ -1379,6 +1493,15 @@ msgstr "إدارة {0}"
 msgid "Manage {title}"
 msgstr "إدارة {title}"
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Manage from a phone"
+msgstr "إدارة من تليفون"
+
+#: ../../apps/client/src/app/index.tsx
+#: ../../apps/client/src/app/lan-pair.tsx
+msgid "Manage my child's device"
+msgstr "أدير جهاز طفلي"
+
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "Manage parents"
 msgstr "إدارة أولياء الأمور"
@@ -1386,6 +1509,18 @@ msgstr "إدارة أولياء الأمور"
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Manage the devices your family uses with LittleLoop."
 msgstr "تحكّم في الأجهزة اللي عيلتك بتستخدم عليها LittleLoop."
+
+#: ../../apps/client/src/app/(settings)/lan-devices.tsx
+msgid "Manage this device"
+msgstr "أدير الجهاز ده"
+
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "Manage this device from a phone"
+msgstr "أدير الجهاز ده من تليفون"
+
+#: ../../apps/client/src/app/(settings)/lan-devices.tsx
+msgid "Managing this device"
+msgstr "بتدير الجهاز ده"
 
 #: ../../apps/client/src/app/(settings)/motion.tsx
 msgid "Mascot animations"
@@ -1456,6 +1591,10 @@ msgstr "الفيديو اللي بعده"
 msgid "No albums yet."
 msgstr "لسه مفيش ألبومات."
 
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "No camera? Copy this text and paste it on the parent's phone."
+msgstr "مفيش كاميرا؟ انسخ النص ده والصقه على تليفون الأهل."
+
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
 #: ../../apps/client/src/components/admin/sprite-words.ts
@@ -1474,6 +1613,10 @@ msgstr "مفيش اتصال. الفيديوهات دي موجودة على ال�
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "No devices yet."
 msgstr "لسه مفيش أجهزة."
+
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "No home Wi-Fi address found. Connect this device to your Wi-Fi."
+msgstr "مفيش عنوان واي فاي للبيت. وصّل الجهاز ده بالواي فاي."
 
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "No household yet"
@@ -1515,6 +1658,10 @@ msgstr "من غير اسم"
 #: ../../apps/client/src/app/(admin)/admin/sprites.tsx
 msgid "No packs yet. The app shows the art it came with."
 msgstr "مفيش حزم لسه. التطبيق بيعرض الرسوم اللي جاية معاه."
+
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "No phone is paired yet."
+msgstr "مفيش تليفون مربوط لسه."
 
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "No video is deleted. They stay in your library, in their other albums and, if published, in All Videos."
@@ -1592,6 +1739,10 @@ msgstr "مفيش نتايج."
 msgid "Nothing unused. Storage is tidy."
 msgstr "مفيش ملفات زيادة. التخزين نضيف."
 
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "Notifications are off, so you won't see the small notice. It works the same."
+msgstr "الإشعارات مقفولة فمش هتشوف الإشعار الصغير. بس الخدمة شغالة عادي."
+
 #: ../../apps/client/src/app/(admin)/admin/sprites.tsx
 msgid "Off"
 msgstr "مقفولة"
@@ -1618,6 +1769,18 @@ msgstr "على {0}"
 #: ../../apps/client/src/app/(settings)/downloads.tsx
 msgid "On iPhone and in the browser, videos play while there is an internet connection."
 msgstr "على الآيفون وفي المتصفح، الفيديوهات بتشتغل وانت متصل بالنت."
+
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "On the parent's phone choose \"Manage my child's device\" and scan this code. The two phones must be on the same Wi-Fi."
+msgstr "على تليفون الأهل اختار \"أدير جهاز طفلي\" وامسح الكود ده. لازم التليفونين يبقوا على نفس الواي فاي."
+
+#: ../../apps/client/src/app/(settings)/lan-devices.tsx
+msgid "On this Wi-Fi now"
+msgstr "على الواي فاي ده دلوقتي"
+
+#: ../../apps/client/src/app/lan-pair.tsx
+msgid "On your child's device open Settings, \"Parent's phone\", turn it on and show a pairing code. Both phones need to be on the same Wi-Fi."
+msgstr "على جهاز طفلك افتح الإعدادات، \"تليفون الأهل\"، شغّله واعرض كود الربط. لازم التليفونين يبقوا على نفس الواي فاي."
 
 #: ../../apps/client/src/app/(parent)/devices/pair.tsx
 msgid "On your child's device, open LittleLoop and choose “This is a child's device”, then type this code."
@@ -1715,6 +1878,10 @@ msgstr "الترتيب اتحفظ"
 msgid "Other file"
 msgstr "ملف تاني"
 
+#: ../../apps/client/src/app/(settings)/lan-devices.tsx
+msgid "Out of reach. Changes will sync when you're on the same Wi-Fi."
+msgstr "مش في المتناول. التعديلات هتتزامن لما تكونوا على نفس الواي فاي."
+
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Outbound proxy"
 msgstr "بروكسي الاتصال الخارجي"
@@ -1732,6 +1899,7 @@ msgstr "تم رفع الحزمة"
 msgid "pack.json doesn't follow the pack format."
 msgstr "ملف pack.json مش ماشي على صيغة الحزمة."
 
+#: ../../apps/client/src/app/lan-pair.tsx
 #: ../../apps/client/src/app/pair.tsx
 msgid "Pair"
 msgstr "اربط"
@@ -1745,6 +1913,18 @@ msgstr "اربط جهاز"
 msgid "Pair a device for your child, or take its access away."
 msgstr "اربط جهاز لطفلك، أو الغي وصوله."
 
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "Pair a phone"
+msgstr "اربط تليفون"
+
+#: ../../apps/client/src/app/(settings)/lan-devices.tsx
+msgid "Pair again"
+msgstr "اربط من جديد"
+
+#: ../../apps/client/src/components/LanSyncNote.tsx
+msgid "Pair it again to keep managing it."
+msgstr "اربطه من جديد عشان تكمّل إدارته."
+
 #: ../../apps/client/src/app/pair.tsx
 msgid "Pair this device"
 msgstr "اربط الجهاز ده"
@@ -1753,19 +1933,54 @@ msgstr "اربط الجهاز ده"
 msgid "Pair this device again"
 msgstr "اربط الجهاز ده تاني"
 
+#: ../../apps/client/src/app/index.tsx
+msgid "Pair this phone with your child's device over your home Wi-Fi to add videos and change settings from here."
+msgstr "اربط التليفون ده بجهاز طفلك على واي فاي البيت عشان تضيف فيديوهات وتغيّر الإعدادات من هنا."
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Pair with my child's device"
+msgstr "اربط بجهاز طفلي"
+
+#: ../../apps/client/src/app/lan-pair.tsx
+msgid "Pair with your child's device"
+msgstr "اربط بجهاز طفلك"
+
+#. placeholder {0}: date(peer.pairedAt, locale)
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "Paired {0}"
+msgstr "اتربط {0}"
+
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Paired devices"
 msgstr "الأجهزة المربوطة"
 
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "Paired phones"
+msgstr "التليفونات المربوطة"
+
 #: ../../apps/client/src/app/(parent)/devices/pair.tsx
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+#: ../../apps/client/src/app/lan-pair.tsx
 #: ../../apps/client/src/app/pair.tsx
 msgid "Pairing code"
 msgstr "كود الربط"
 
+#: ../../apps/client/src/app/lan-pair.tsx
+msgid "Pairing didn't finish. Please try again."
+msgstr "الربط ما خلصش. جرّب تاني."
+
 #: ../../apps/client/src/app/(parent)/devices/pair.tsx
 msgid "Pairing QR code"
 msgstr "كود QR للربط"
+
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "Pairing text"
+msgstr "نص الربط"
+
+#: ../../apps/client/src/app/lan-pair.tsx
+msgid "Pairing…"
+msgstr "بنربط…"
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Parent PIN"
@@ -1775,6 +1990,12 @@ msgstr "الرقم السري للأهل"
 msgid "Parent unlock"
 msgstr "دخول الأهل"
 
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
+#: ../../apps/client/src/app/lan-pair.tsx
+msgid "Parent's phone"
+msgstr "تليفون الأهل"
+
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "Parents"
 msgstr "أولياء الأمور"
@@ -1783,6 +2004,10 @@ msgstr "أولياء الأمور"
 msgid "Paste a link to a video from YouTube, Instagram or Facebook Reels."
 msgstr "الزق لينك فيديو من يوتيوب أو إنستجرام أو ريلز فيسبوك."
 
+#: ../../apps/client/src/app/lan-pair.tsx
+msgid "Paste the code instead"
+msgstr "الصق الكود بدل كده"
+
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "Play"
 msgstr "شغّل"
@@ -1790,6 +2015,10 @@ msgstr "شغّل"
 #: ../../apps/client/src/components/Player.tsx
 msgid "Play preview"
 msgstr "شغّل المعاينة"
+
+#: ../../apps/client/src/app/lan-pair.tsx
+msgid "Point the camera at the code on your child's device."
+msgstr "وجّه الكاميرا ناحية الكود على جهاز طفلك."
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Position in the video"
@@ -1903,6 +2132,20 @@ msgstr "موصى بيه. من غير حساب ومن غير إنترنت: الف
 msgid "Refused a different Google account"
 msgstr "رفض حساب جوجل مختلف"
 
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "Remove"
+msgstr "إزالة"
+
+#. placeholder {0}: peer.name
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "Remove {0}"
+msgstr "إزالة {0}"
+
+#. placeholder {0}: removing.name
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "Remove {0}?"
+msgstr "تشيل {0}؟"
+
 #: ../../apps/client/src/components/Arrange.tsx
 msgid "Remove {title} from this album"
 msgstr "شيل {title} من الألبوم ده"
@@ -1961,6 +2204,10 @@ msgstr "تشيله من القائمة؟"
 msgid "Remove from this album?"
 msgstr "تشيله من الألبوم ده؟"
 
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "Remove phone"
+msgstr "شيل التليفون"
+
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Remove selected ({size})"
 msgstr "امسح المحدد ({size})"
@@ -1988,6 +2235,10 @@ msgstr "شال فيديو من ألبوم"
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Removed an email"
 msgstr "مسح إيميل"
+
+#: ../../apps/client/src/app/(settings)/lan-devices.tsx
+msgid "Removed from this phone's access"
+msgstr "اتشال من صلاحيات التليفون ده"
 
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Removed server admin"
@@ -2108,6 +2359,10 @@ msgstr "اتحفظ. جلسة جديدة بتبدأ دلوقتي."
 msgid "Saved. Your child's devices will follow."
 msgstr "تم الحفظ. أجهزة طفلك هتمشي عليه."
 
+#: ../../apps/client/src/app/lan-pair.tsx
+msgid "Scan the QR code"
+msgstr "امسح كود QR"
+
 #: ../../apps/client/src/app/(settings)/motion.tsx
 msgid "Screen transitions"
 msgstr "الانتقال بين الشاشات"
@@ -2210,6 +2465,10 @@ msgstr "فيه كذا فيديو بيتستوردوا دلوقتي. استنى �
 #: ../../apps/client/src/app/share.tsx
 msgid "Share a video's link from YouTube, Instagram or Facebook."
 msgstr "شارك لينك فيديو من يوتيوب أو إنستجرام أو فيسبوك."
+
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "Show a pairing code"
+msgstr "اعرض كود ربط"
 
 #: ../../apps/client/src/app/share.tsx
 msgid "Sign in first, then open \"Import a link\" to continue."
@@ -2368,6 +2627,11 @@ msgstr "انقل على السيرفر ده"
 msgid "Switching the server means signing in or pairing again."
 msgstr "تغيير السيرفر معناه تسجيل دخول أو ربط من جديد."
 
+#. placeholder {0}: device.name
+#: ../../apps/client/src/components/LanSyncNote.tsx
+msgid "Syncing with {0}…"
+msgstr "بنزامن مع {0}…"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Taken from the video automatically"
 msgstr "اتاخدت من الفيديو تلقائي"
@@ -2392,6 +2656,10 @@ msgstr "الإيميل ده موجود في القائمة بالفعل."
 msgid "That file isn't a readable zip."
 msgstr "الملف ده مش zip سليم."
 
+#: ../../apps/client/src/app/lan-pair.tsx
+msgid "That isn't a LittleLoop pairing code. Scan the code on your child's device."
+msgstr "ده مش كود ربط بتاع LittleLoop. امسح الكود اللي على جهاز طفلك."
+
 #: ../../apps/client/src/components/admin/words.ts
 msgid "That isn't an email address."
 msgstr "ده مش عنوان إيميل."
@@ -2399,6 +2667,10 @@ msgstr "ده مش عنوان إيميل."
 #: ../../apps/client/src/components/admin/words.ts
 msgid "That isn't possible in its current state."
 msgstr "مش ممكن وهو في الحالة دي."
+
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "That phone will no longer be able to manage this device. You can pair it again later."
+msgstr "التليفون ده مش هيقدر يدير الجهاز ده تاني. تقدر تربطه من جديد بعدين."
 
 #: ../../apps/client/src/app/unlock.tsx
 msgid "That PIN isn't right."
@@ -2436,9 +2708,17 @@ msgstr "العنوان اللي الاستيراد بيمرّر اتصاله م�
 msgid "The app's own art"
 msgstr "رسم التطبيق الأساسي"
 
+#: ../../apps/client/src/app/lan-pair.tsx
+msgid "The code was used or has expired. Show a new one on your child's device."
+msgstr "الكود اتستخدم أو انتهت صلاحيته. اعرض كود جديد على جهاز طفلك."
+
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "The cookie header from a signed-in browser, such as name=value; other=value."
 msgstr "هيدر الكوكيز من متصفح مسجّل دخول، زي name=value; other=value."
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "The devices you manage over your home Wi-Fi."
+msgstr "الأجهزة اللي بتديرها على واي فاي البيت."
 
 #: ../../apps/client/src/app/(settings)/motion.tsx
 msgid "The elephant and the chick move."
@@ -2455,6 +2735,10 @@ msgstr "الملف هيتمسح من السيرفر ومش هينفع يرجع."
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "The file is erased from this device. This can't be undone."
 msgstr "الملف هيتمسح من الجهاز ده. ومش هينفع ترجعه."
+
+#: ../../apps/client/src/components/DeleteVideo.tsx
+msgid "The file is erased from your child's device. This can't be undone."
+msgstr "الملف هيتمسح من جهاز طفلك. مش هينفع ترجّعه."
 
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "The file is erased from your server. This can't be undone."
@@ -2592,6 +2876,10 @@ msgstr "ده بيغيّر قوايم التطبيق وأزراره، مش لغة
 msgid "This code has expired. Make a new one."
 msgstr "الكود ده انتهى. اعمل كود جديد."
 
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "This code has expired. Show a new one."
+msgstr "الكود ده انتهت صلاحيته. اعرض كود جديد."
+
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "This device"
@@ -2654,6 +2942,10 @@ msgstr "ده مش جهاز طفل"
 msgid "This isn't a safe public web address, so LittleLoop didn't open it."
 msgstr "ده مش عنوان آمن ومتاح للكل، عشان كده LittleLoop ما فتحوش."
 
+#: ../../apps/client/src/app/lan-pair.tsx
+msgid "This isn't the device that showed the code. Nothing was paired."
+msgstr "ده مش الجهاز اللي عرض الكود. ماتربطش حاجة."
+
 #: ../../apps/client/src/components/words.ts
 msgid "This kind of file isn't supported. Choose an MP4, MOV or WebM video."
 msgstr "نوع الملف ده مش مدعوم. اختار فيديو MP4 أو MOV أو WebM."
@@ -2661,6 +2953,15 @@ msgstr "نوع الملف ده مش مدعوم. اختار فيديو MP4 أو M
 #: ../../apps/client/src/app/reset-pin.tsx
 msgid "This phone has no screen lock, so only a question for grown-ups protects the PIN. Set a screen lock in the phone's settings to protect it better."
 msgstr "التليفون ده مفيهوش قفل شاشة، فالرقم السري محمي بسؤال الكبار بس. فعّل قفل الشاشة من إعدادات التليفون عشان يتحمي أحسن."
+
+#: ../../apps/client/src/app/(settings)/lan-devices.tsx
+msgid "This phone stops managing it, and edits and videos still waiting for it are dropped. The device keeps this phone in its own list until you remove it there."
+msgstr "التليفون ده هيبطّل يديره، والتعديلات والفيديوهات المستنياه هتتشال. الجهاز هيفضل شايف التليفون ده في قايمته لحد ما تشيله من هناك."
+
+#. placeholder {0}: device.name
+#: ../../apps/client/src/components/LanSyncNote.tsx
+msgid "This phone was removed from {0}"
+msgstr "التليفون ده اتشال من {0}"
 
 #: ../../apps/client/src/importing/words.ts
 msgid "this site"
@@ -2996,6 +3297,10 @@ msgstr "وقت المشاهدة"
 msgid "Visibility"
 msgstr "الظهور"
 
+#: ../../apps/client/src/components/Arriving.tsx
+msgid "Waiting for your child's device"
+msgstr "مستنيين جهاز طفلك"
+
 #: ../../apps/client/src/components/ImportSteps.tsx
 msgid "Waiting its turn"
 msgstr "مستني دوره"
@@ -3049,6 +3354,14 @@ msgstr "ما قدرناش ننشر الفيديو. جرّب تاني."
 msgid "We couldn't reach the server. Check your connection and try again."
 msgstr "معرفناش نوصل للسيرفر. اتأكد من الإنترنت وجرّب تاني."
 
+#: ../../apps/client/src/components/DeleteVideo.tsx
+msgid "We couldn't reach your child's device. Check that you're on the same Wi-Fi and try again."
+msgstr "معرفناش نوصل لجهاز طفلك. اتأكد إنكم على نفس الواي فاي وجرّب تاني."
+
+#: ../../apps/client/src/app/lan-pair.tsx
+msgid "We couldn't reach your child's device. Make sure both phones are on the same Wi-Fi and that the setting is on."
+msgstr "معرفناش نوصل لجهاز طفلك. اتأكد إن التليفونين على نفس الواي فاي وإن الإعداد شغّال."
+
 #: ../../apps/client/src/app/share.tsx
 msgid "We couldn't read that video"
 msgstr "معرفناش نقرا الفيديو ده"
@@ -3066,6 +3379,10 @@ msgstr "معرفناش نحفظ ده. جرّب تاني."
 msgid "We couldn't save the changes. Try again."
 msgstr "ما قدرناش نحفظ التغييرات. جرّب تاني."
 
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "We couldn't turn it on. Check the Wi-Fi and try again."
+msgstr "معرفناش نشغّله. اتأكد من الواي فاي وجرّب تاني."
+
 #: ../../apps/client/src/app/(child)/albums.tsx
 msgid "What shall we watch?"
 msgstr "نتفرّج على إيه؟"
@@ -3077,6 +3394,10 @@ msgstr "اللي التطبيق بيعرضه دلوقتي"
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Which device?"
 msgstr "أنهي جهاز؟"
+
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "While this is on, a small notification shows and a phone you pair can add videos and change settings from the same Wi-Fi."
+msgstr "طول ما ده شغّال بيظهر إشعار صغير، والتليفون اللي بتربطه يقدر يضيف فيديوهات ويغيّر الإعدادات من نفس الواي فاي."
 
 #: ../../apps/client/src/app/(admin)/admin/audit.tsx
 msgid "Who did what, to what, and when. Entries can't be changed or removed."
@@ -3101,6 +3422,10 @@ msgstr "شغال"
 #: ../../apps/client/src/app/(parent)/devices/pair.tsx
 msgid "Works once, for {time}"
 msgstr "بيشتغل مرة واحدة، لمدة {time}"
+
+#: ../../apps/client/src/app/(settings)/lan-host.tsx
+msgid "Works once. Expires in {minutes}:{seconds}"
+msgstr "بيشتغل مرة واحدة. بينتهي بعد {minutes}:{seconds}"
 
 #: ../../apps/client/src/components/admin/sprite-words.ts
 msgid "Wrong PIN"

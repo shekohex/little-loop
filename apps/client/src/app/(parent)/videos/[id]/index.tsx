@@ -14,6 +14,7 @@ import { DeleteVideo } from "../../../../components/DeleteVideo.tsx";
 import { Field } from "../../../../components/Field.tsx";
 import { Icon } from "../../../../components/Icon.tsx";
 import { Illustrated } from "../../../../components/Illustrated.tsx";
+import { LanSyncNote } from "../../../../components/LanSyncNote.tsx";
 import { Page } from "../../../../components/Page.tsx";
 import { Player } from "../../../../components/Player.tsx";
 import { Select } from "../../../../components/Select.tsx";
@@ -263,7 +264,16 @@ export default function VideoPage() {
   const leave = () => router.replace("/library");
 
   if (transfer?.state === "refused") {
-    return <Refused reason={transfer.reason} onBack={leave} />;
+    return (
+      <Refused
+        reason={transfer.reason}
+        onBack={async () => {
+          // Seen: the stand-in for it can go.
+          await backend.library.queue?.cancel(id).catch(() => {});
+          leave();
+        }}
+      />
+    );
   }
   if (error === "missing") {
     return (
@@ -284,6 +294,7 @@ export default function VideoPage() {
 
   return (
     <Page title={videoTitle(video, locale)} onBack={back}>
+      <LanSyncNote />
       {video.status === "uploading" ? (
         <Uploading householdId={householdId} video={video} onGone={leave} />
       ) : video.status === "processing" ? (
@@ -305,6 +316,10 @@ export default function VideoPage() {
             {backend.capabilities.deviceLibrary ? (
               <Trans>
                 Added {added} · {size} on this device
+              </Trans>
+            ) : backend.capabilities.lanRemote ? (
+              <Trans>
+                Added {added} · {size} on your child's device
               </Trans>
             ) : (
               <Trans>

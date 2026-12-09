@@ -10,6 +10,7 @@ import { useBackend } from "../../backend/BackendProvider.tsx";
 import { Button } from "../../components/Button.tsx";
 import { Icon } from "../../components/Icon.tsx";
 import { Illustrated } from "../../components/Illustrated.tsx";
+import { LanSyncNote } from "../../components/LanSyncNote.tsx";
 import { ParentTabs } from "../../components/ParentTabs.tsx";
 import { Screen } from "../../components/Screen.tsx";
 import { Select } from "../../components/Select.tsx";
@@ -108,6 +109,7 @@ export default function Library() {
         <Txt size="screenHeading" weight="heading" role="heading">
           <Trans>Library</Trans>
         </Txt>
+        <LanSyncNote />
         <View style={styles.filters}>
           <Select
             compact
