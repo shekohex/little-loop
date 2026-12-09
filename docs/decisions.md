@@ -793,10 +793,31 @@ restarted by Swarm. Tried on `dev` with both a short and a long outage.
   (see Language).
 - The PIN keypad and the video scrubber stay left to right in both languages.
 - Android does not check a file before uploading it yet; the server does.
-- The native auth client (`src/auth/client.native.ts`) uses the Better Auth Expo
+- The native auth client (`src/backend/remote/auth/client.native.ts`) uses the Better Auth Expo
   plugin only to keep the session cookie in the keystore.
 - Files named `.native.ts` replace the web ones on Android, so shared code imports
   them without an extension.
+
+## Backend seam
+
+Screens and hooks never import an HTTP client. They call `useBackend()`
+(`src/backend/BackendProvider.tsx`) and get one `Backend` (`src/backend/types.ts`),
+grouped by domain: `session`, `household`, `library` (with `uploads`), `media`,
+`importing`, `devices`, `settings`, `sprites`, `server`, `downloads` and `admin`.
+
+- **RemoteBackend** (`src/backend/remote/`) is the self-hosted Effect server over
+  HTTP: requests, auth client, device credential, downloads and the own-device
+  flow all live there. **LocalBackend** (`src/backend/local/`) is a stub: every
+  method rejects with `NotImplementedError`, every capability is off.
+- The mode (`self-hosted`, `local`, `cloud`; the last two are reserved) is read once
+  at start (`src/backend/mode*.ts`). Nothing in the UI changes it yet; a change
+  would restart the app, like switching server.
+- `backend.capabilities` says what a backend can provide: `importer`, `admin`,
+  `multiParent`, `linkPairing`, `serverUploadResume`, `offlineCopies`,
+  `customServer`, `remoteSprites`. The UI hides a feature by reading it (or wraps a
+  screen in `<Requires capability="...">`), never by asking which mode is active.
+- Code outside React (the uploader, sprite cache, frame reader, ahead-of-time
+  fetch) is handed the backend, or just its `media`, as a parameter.
 
 ## Security
 
