@@ -25,6 +25,7 @@ export interface SiteConfig {
   feedbackEmail: string;
   /** Google Group testers join to get the closed beta. */
   betaGroupUrl: string;
+  betaTestUrl: string;
   /** Public source repository. Empty while it is private: nothing links to it. */
   repoUrl: string;
   /** The household unlock price, as shown to people. Take it from Play Console. */
