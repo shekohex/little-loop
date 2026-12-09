@@ -1,0 +1,141 @@
+---
+import { Image } from "astro:assets";
+import emptyChild from "../assets/illustrations/empty-child-mode.png";
+import chick from "../assets/illustrations/mascot-chick-curious.png";
+import elephant from "../assets/illustrations/mascot-elephant-happy.png";
+import sleepy from "../assets/illustrations/mascot-elephant-sleepy.png";
+import cloud from "../assets/illustrations/offline.png";
+import paired from "../assets/illustrations/paired-devices.png";
+import settings from "../assets/illustrations/settings.png";
+import { betaEmail, betaIsPlaceholder, config } from "../config.ts";
+import { type Locale, ui } from "../i18n/ui.ts";
+import { pagePath, privacyHref } from "../i18n/utils.ts";
+import Base from "../layouts/Base.astro";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = ui[locale].home;
+const art = [emptyChild, paired, settings];
+const links = [undefined, pagePath(locale, "lan-remote"), pagePath(locale, "self-hosting")];
+const betaHref = `mailto:${betaEmail()}?subject=${encodeURIComponent(t.betaSubject)}`;
+---
+<Base locale={locale} page="home" title={t.title} description={t.description}>
+  <section class="wrap hero" aria-labelledby="hero-heading">
+    <div class="hero-copy">
+      <h1 id="hero-heading">{t.heading[0]}<br /><span>{t.heading[1]}</span></h1>
+      <p class="hero-intro">{t.intro}</p>
+      <p class="hero-summary">{t.summary}</p>
+      <div class="actions">
+        <a class="button" href="#beta">{t.cta}</a>
+        <a class="text-link" href="#how">{t.how}</a>
+      </div>
+    </div>
+    <div class="hero-scene" role="img" aria-label={t.sceneAlt}>
+      <div class="scene-orbit" aria-hidden="true"></div>
+      <div class="scene-floor" aria-hidden="true"></div>
+      <div class="scene-spark" aria-hidden="true"></div>
+      <Image class="scene-elephant" src={elephant} alt="" widths={[360, 540]} sizes="(min-width: 52rem) 34vw, 70vw" loading="eager" format="webp" />
+      <Image class="scene-chick" src={chick} alt="" widths={[200, 300]} sizes="(min-width: 52rem) 16vw, 30vw" loading="eager" format="webp" />
+    </div>
+  </section>
+
+  <div class="wrap">
+    <ul class="feature-strip">
+      {t.features.map((f) => <li>{f}</li>)}
+    </ul>
+  </div>
+
+  <section class="wrap section" id="how" aria-labelledby="ways-heading">
+    <h2 id="ways-heading">{t.waysTitle}</h2>
+    <div class="mode-grid">
+      {t.ways.map((way, i) => (
+        <article class="mode-card">
+          <div class="mode-art">
+            <Image src={art[i]!} alt={way.alt} widths={[240, 360]} sizes="(min-width: 42rem) 22vw, 12rem" format="webp" />
+          </div>
+          <div class="mode-copy">
+            <h3>{way.title}</h3>
+            <p>{way.text}</p>
+            {links[i] && way.link ? <a class="text-link" href={links[i]}>{way.link}</a> : null}
+          </div>
+        </article>
+      ))}
+    </div>
+    <div class="cloud">
+      <span><Image src={cloud} alt={t.cloudAlt} width={96} height={96} format="webp" />{t.cloud}</span>
+      <span class="status">{t.soon}</span>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="privacy-heading">
+    <div class="privacy-banner">
+      <div>
+        <h2 id="privacy-heading">{t.privacyTitle}</h2>
+        <p>{t.privacyIntro}</p>
+        <ul class="promises">
+          {t.promises.map((p) => <li>{p}</li>)}
+        </ul>
+        <a class="text-link" href={privacyHref(locale)}>{t.policyLink}</a>
+      </div>
+      <Image src={sleepy} alt={t.privacyAlt} widths={[260, 400]} sizes="(min-width: 42rem) 16rem, 12rem" format="webp" />
+    </div>
+  </section>
+
+  <section class="wrap section" id="plans" aria-labelledby="plans-heading">
+    <h2 id="plans-heading">{t.plansTitle}</h2>
+    <div class="plan-grid">
+      <article class="plan">
+        <h3>{t.freeTitle}</h3>
+        <ul>{t.freeItems.map((i) => <li>{i}</li>)}</ul>
+        <p>{t.freeNote}</p>
+      </article>
+      <article class="plan plan-paid">
+        <h3>{t.paidTitle}</h3>
+        <p><strong>{t.paidLabel(config.price[locale])}</strong></p>
+        <p>{t.paidText}</p>
+        <p class="pending">{t.priceNote}</p>
+        <p>
+          {config.playUrl
+            ? <a class="text-link" href={config.playUrl} rel="noopener">{t.playLink}</a>
+            : <span class="pending">{t.playPending}</span>}
+        </p>
+      </article>
+    </div>
+    <div class="open-source">
+      <div>
+        <h3>{t.openTitle}</h3>
+        <p>{t.openText}</p>
+      </div>
+      {config.repoUrl
+        ? <a class="text-link" href={config.repoUrl} rel="noopener">{t.repoLink}</a>
+        : <span class="pending">{t.repoPending}</span>}
+    </div>
+  </section>
+
+  <section class="wrap section faq" aria-labelledby="faq-heading">
+    <h2 id="faq-heading">{t.faqTitle}</h2>
+    <div class="questions">
+      {t.faq.map((item) => (
+        <details>
+          <summary>{item.q}</summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap section" id="beta" aria-labelledby="beta-heading">
+    <div class="beta">
+      <div>
+        <h2 id="beta-heading">{t.betaTitle}</h2>
+        <p>{t.betaText}</p>
+      </div>
+      <div class="beta-action">
+        <a class="button" href={betaHref} aria-describedby={betaIsPlaceholder() ? "beta-pending" : undefined}>{t.betaButton}</a>
+        {betaIsPlaceholder() ? <p class="pending" id="beta-pending">{t.betaPending}</p> : null}
+      </div>
+    </div>
+  </section>
+</Base>

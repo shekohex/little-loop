@@ -1,0 +1,36 @@
+---
+import { Image } from "astro:assets";
+import icon from "../assets/app-icon.png";
+import { type Locale, ui } from "../i18n/ui.ts";
+import { otherLocale, type Page, pagePath } from "../i18n/utils.ts";
+
+interface Props {
+  locale: Locale;
+  page: Page;
+}
+const { locale, page } = Astro.props;
+const t = ui[locale];
+const other = otherLocale(locale);
+const current = (target: Page) => (target === page ? "page" : undefined);
+---
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href={pagePath(locale, "home")} aria-label={`${t.name}: ${t.nav.home}`}>
+      <Image src={icon} alt="" width={40} height={40} loading="eager" />
+      <span dir="ltr">LittleLoop</span>
+    </a>
+    <nav class="nav" aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main"}>
+      <a class="nav-section" href={pagePath(locale, "lan-remote")} aria-current={current("lan-remote")}>{t.nav.remote}</a>
+      <a class="nav-section" href={pagePath(locale, "self-hosting")} aria-current={current("self-hosting")}>{t.nav.selfHosting}</a>
+      <a class="nav-section" href={pagePath(locale, "privacy")} aria-current={current("privacy")}>{t.nav.privacy}</a>
+      <a class="nav-beta" href={`${pagePath(locale, "home")}#beta`}>{t.nav.beta}</a>
+      <a
+        class="language"
+        href={pagePath(other, page)}
+        lang={ui[other].htmlLang}
+        hreflang={ui[other].htmlLang}
+        aria-label={t.switchLabel}
+      >{t.switchShort}</a>
+    </nav>
+  </div>
+</header>
