@@ -52,6 +52,18 @@ interface Item {
 const jobOf = (direction: CopyDirection, context: CopyContext) =>
   `${direction}|${context.origin}|${context.householdId}`;
 
+/**
+ * Videos the other direction made: a video sent to the server is on the server because
+ * of this device, and one fetched from the server is here because of the server. Copying
+ * back must not make a second one of it.
+ */
+const madeByOther = (direction: CopyDirection, context: CopyContext) =>
+  new Set(
+    items(jobOf(direction === "to-server" ? "to-device" : "to-server", context), "video")
+      .filter((item) => item.stage === "done" && item.target_id)
+      .map((item) => item.target_id as string),
+  );
+
 const items = (job: string, kind: "video" | "album") =>
   database().getAllSync<Item>(
     "select source_id, target_id, stage, note from copy_item where job_id = ? and kind = ?",
@@ -151,7 +163,10 @@ const toServer = async (context: CopyContext, signal: AbortSignal) => {
     return;
   }
   const job = jobOf("to-server", context);
-  const videos = (await mine.library.videos(localId)).filter(ready);
+  const fromServer = madeByOther("to-server", context);
+  const videos = (await mine.library.videos(localId))
+    .filter(ready)
+    .filter((video) => !fromServer.has(video.id));
   const have = new Map(items(job, "video").map((item) => [item.source_id, item]));
 
   // Albums first, so a video can be put in the right ones when it is sent.
@@ -420,9 +435,10 @@ const toDevice = async (context: CopyContext, signal: AbortSignal) => {
   const mine = device();
   const localId = (await localHousehold()) ?? (await mine.household.create()).id;
   const job = jobOf("to-device", context);
-  const videos = (await remote.library.videos(householdId)).filter(
-    (video) => video.status === "published",
-  );
+  const sentFromHere = madeByOther("to-device", context);
+  const videos = (await remote.library.videos(householdId))
+    .filter((video) => video.status === "published")
+    .filter((video) => !sentFromHere.has(video.id));
   const have = new Map(items(job, "video").map((item) => [item.source_id, item]));
 
   // The albums those videos are in. The same key means the same album, so asking twice makes one.
@@ -588,11 +604,17 @@ export const copyLibrary = {
     let eligible: ReadonlyArray<Video>;
     if (direction === "to-server") {
       const localId = await localHousehold();
-      eligible = localId ? (await device().library.videos(localId)).filter(ready) : [];
+      const fromServer = madeByOther("to-server", context);
+      eligible = localId
+        ? (await device().library.videos(localId))
+            .filter(ready)
+            .filter((v) => !fromServer.has(v.id))
+        : [];
     } else {
-      eligible = (await context.remote.library.videos(context.householdId)).filter(
-        (video) => video.status === "published",
-      );
+      const sentFromHere = madeByOther("to-device", context);
+      eligible = (await context.remote.library.videos(context.householdId))
+        .filter((video) => video.status === "published")
+        .filter((video) => !sentFromHere.has(video.id));
     }
     const doneIds = new Set(copied.map((item) => item.source_id));
     const pending = eligible.filter((video) => !doneIds.has(video.id)).length;
