@@ -1,5 +1,6 @@
-import { createLocalBackend } from "./local/index.ts";
+import { createLocalBackend } from "./local/index";
 import { createRemoteBackend } from "./remote/index.ts";
+import { createStubBackend } from "./stub.ts";
 import type { Backend, BackendMode } from "./types.ts";
 
 /** `cloud` is the same server run by us, which has no address to use yet. */
@@ -10,6 +11,6 @@ export const createBackend = (mode: BackendMode): Backend => {
     case "local":
       return createLocalBackend();
     case "cloud":
-      return { ...createLocalBackend(), mode: "cloud" };
+      return createStubBackend("cloud");
   }
 };

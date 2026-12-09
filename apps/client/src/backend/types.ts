@@ -3,7 +3,7 @@
  * ever talk to a `Backend`; which one is active is decided once, by the mode.
  *
  * - `self-hosted`: the Effect server, over HTTP (`remote/`).
- * - `local`: an on-device library (`local/`, not built yet).
+ * - `local`: an on-device library (`local/`): SQLite and app-private files, no account.
  * - `cloud`: the same server, run by us (reserved).
  *
  * Every domain is always present. What a backend cannot provide is listed in
@@ -58,10 +58,14 @@ export const backendModes: ReadonlyArray<BackendMode> = ["self-hosted", "local",
 export type Bytes = Blob | Uint8Array<ArrayBuffer>;
 
 export interface BackendCapabilities {
+  /** Data and media come over a network, so "no connection" is a state the screens must show. */
+  readonly needsNetwork: boolean;
   /** Videos can be imported from a link (YouTube, Instagram, Facebook). Needs a server. */
   readonly importer: boolean;
   /** The server administration dashboard, `/admin`. */
   readonly admin: boolean;
+  /** Grown-ups sign in with an account (Google). Without it the device's owner is the grown-up. */
+  readonly accounts: boolean;
   /** Other grown-ups can have their own sign-in and share one household. */
   readonly multiParent: boolean;
   /** Child devices are paired with a short code or link, listed, renamed and revoked. */
@@ -70,6 +74,8 @@ export interface BackendCapabilities {
   readonly serverUploadResume: boolean;
   /** Media comes over a network, so a device can keep offline copies of it. */
   readonly offlineCopies: boolean;
+  /** The library lives on this device: a picked file is copied in, not uploaded (`addFromDevice`). */
+  readonly deviceLibrary: boolean;
   /** The address of the server can be changed (Android; the web app stays with its server). */
   readonly customServer: boolean;
   /** Animation packs are managed on, and fetched from, the backend. Otherwise only the bundled pack is used. */
@@ -95,6 +101,13 @@ export interface SessionApi {
   ) => Promise<{ returnTo: string; problem: string | null }>;
   /** False if the backend could not be told, in which case nothing changed. */
   readonly signOut: () => Promise<boolean>;
+}
+
+/** A file on this device, as a picker handed it over. */
+export interface DeviceFile {
+  readonly uri: string;
+  readonly name: string;
+  readonly size: number;
 }
 
 export interface HouseholdApi {
@@ -157,6 +170,16 @@ export interface LibraryApi {
   ) => Promise<AlbumDetail>;
 
   readonly uploads: UploadsApi;
+
+  /**
+   * Takes a file from this device into the library, as a draft that is being
+   * prepared. Only with `capabilities.deviceLibrary`; the rest upload instead.
+   */
+  readonly addFromDevice: (
+    householdId: string,
+    file: DeviceFile,
+    details: Omit<NewUpload, "fileName" | "size">,
+  ) => Promise<Video>;
 
   /** What this device may watch, for child mode. */
   readonly childFeed: () => Promise<ChildFeed>;

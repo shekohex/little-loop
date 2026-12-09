@@ -14,6 +14,7 @@ import type {
   SettingsApi,
   SpritesApi,
 } from "../types.ts";
+import { todo } from "../unimplemented.ts";
 import { adminApi } from "./admin.ts";
 import { api } from "./api.ts";
 import { authClient } from "./auth/client";
@@ -72,6 +73,7 @@ const library: LibraryApi = {
     complete: api.completeUpload,
     cancel: api.cancelUpload,
   },
+  addFromDevice: todo<LibraryApi["addFromDevice"]>("self-hosted", "library.addFromDevice"),
   childFeed: api.childFeed,
 };
 
@@ -123,12 +125,15 @@ const admin: AdminApi = adminApi;
 export const createRemoteBackend = (): Backend => ({
   mode: "self-hosted",
   capabilities: {
+    needsNetwork: true,
     importer: true,
     admin: true,
+    accounts: true,
     multiParent: true,
     linkPairing: true,
     serverUploadResume: true,
     offlineCopies: true,
+    deviceLibrary: false,
     customServer: canChangeServer,
     remoteSprites: true,
   },
