@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useMember } from "../../account/Guard.tsx";
 import { useBackend } from "../../backend/BackendProvider.tsx";
+import { useChildren } from "../../children/ChildrenProvider.tsx";
 import { Avatar, useAvatarName } from "../../components/Avatar.tsx";
 import { Button } from "../../components/Button.tsx";
 import { ChildSwitcher } from "../../components/ChildSwitcher.tsx";
@@ -55,7 +56,9 @@ export default function ParentHome() {
   const router = useRouter();
   const { household } = useMember();
   const avatarName = useAvatarName();
-  const child = household?.child;
+  const { several } = useChildren();
+  // With several children the switcher above already names them.
+  const child = several ? null : household?.child;
   const { data, error, reload } = useLoad(
     () => backend.household.overview(household?.id ?? ""),
     (overview) => (overview.processing > 0 ? 3000 : null),

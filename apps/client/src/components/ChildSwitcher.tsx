@@ -13,7 +13,7 @@ export function ChildSwitcher() {
   const { children, several, managed, manage } = useChildren();
   if (!several) return null;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scroll}>
       <View role="radiogroup" style={styles.row}>
         {children.map((child) => {
           const chosen = child.id === managed?.id;
@@ -38,6 +38,8 @@ export function ChildSwitcher() {
 }
 
 const styles = StyleSheet.create({
+  // Without this the row grows to fill a tall parent and the chips stretch.
+  scroll: { flexGrow: 0 },
   row: { flexDirection: "row", gap: spacing.s, paddingVertical: spacing.xs },
   chip: {
     minHeight: touchTarget.minimum,
