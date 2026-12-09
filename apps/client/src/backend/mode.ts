@@ -9,6 +9,9 @@ export const canKeepOnDevice = false;
 
 export const readBackendMode = (): BackendMode => "self-hosted";
 
+/** The web page is its server's: there is nothing to choose. */
+export const hasChosenMode = (): boolean => true;
+
 export const chooseBackendMode = async (_mode: BackendMode) => {};
 
 export const keepOnDevice = async () => {};

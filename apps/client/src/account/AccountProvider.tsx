@@ -13,6 +13,7 @@ import {
   useState,
 } from "react";
 import { useBackend } from "../backend/BackendProvider.tsx";
+import { hasChosenMode } from "../backend/mode";
 import type { Backend } from "../backend/types.ts";
 import { useForeground, useOnline } from "../child/device.ts";
 import { deviceStore } from "../device/store";
@@ -115,6 +116,8 @@ const ask = async (backend: Backend, before: Remembered | null): Promise<Account
 
 const load = async (backend: Backend): Promise<Account> => {
   const before = await readRemembered();
+  // A fresh install has not said what it is yet, so there is no server to ask.
+  if (!before && !hasChosenMode()) return { status: "signedOut" };
   try {
     return await ask(backend, before);
   } catch {

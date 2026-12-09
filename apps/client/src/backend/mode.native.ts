@@ -18,10 +18,23 @@ export const readBackendMode = (): BackendMode => {
   }
 };
 
-/** Takes effect when the app starts again. */
+/**
+ * Whether this install has been told what it is. Until then nothing may reach
+ * a server: the first screen asks, and only the answer decides who is called.
+ * Installs from before the question have no stored mode; the account check
+ * treats a remembered account as an answer.
+ */
+export const hasChosenMode = (): boolean => {
+  try {
+    return SecureStore.getItem(key) !== null;
+  } catch {
+    return false;
+  }
+};
+
+/** Takes effect when the app starts again. `self-hosted` is stored too, as an answer. */
 export const chooseBackendMode = async (mode: BackendMode) => {
-  if (mode === "self-hosted") await SecureStore.deleteItemAsync(key);
-  else await SecureStore.setItemAsync(key, mode);
+  await SecureStore.setItemAsync(key, mode);
 };
 
 /** Stores the choice and starts the app again, so nothing runs on the old one. */
