@@ -120,10 +120,19 @@ const open = (): SQLiteDatabase => {
   // fold the write-ahead log into it whenever the app leaves the screen.
   AppState.addEventListener("change", (state) => {
     if (state === "active") return;
-    try {
-      db.execSync("pragma wal_checkpoint(truncate)");
-    } catch {
-      // Busy: the next time the app goes away is soon enough.
+    // TRUNCATE needs the file to itself; if something is reading, PASSIVE still copies what it can.
+    for (const mode of ["truncate", "passive"]) {
+      try {
+        const [result] = db.getAllSync<{ busy: number; log: number; checkpointed: number }>(
+          `pragma wal_checkpoint(${mode})`,
+        );
+        console.info(
+          `wal checkpoint ${mode}: busy=${result?.busy} log=${result?.log} done=${result?.checkpointed}`,
+        );
+        if (result && result.busy === 0) break;
+      } catch (error) {
+        console.warn(`wal checkpoint ${mode} failed: ${(error as Error).message}`);
+      }
     }
   });
   return db;
