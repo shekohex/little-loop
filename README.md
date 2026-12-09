@@ -34,11 +34,16 @@ video**.
 ## Get the app
 
 <p>
-  <a href="https://littleloop.page/play"><img src=".github/assets/button-google-play.svg" alt="Get LittleLoop on Google Play" height="56"></a>
+  <a href="https://littleloop.page/play"><img src=".github/assets/google-play-badge-en.png" alt="Get it on Google Play" height="64"></a>
   &nbsp;
   <img src=".github/assets/button-app-store-soon.svg" alt="LittleLoop for iPhone: coming soon" height="56">
   &nbsp;
   <a href="https://littleloop.page"><img src=".github/assets/button-website.svg" alt="Visit littleloop.page" height="56"></a>
+</p>
+
+<p>
+  <a href="https://littleloop.page/play"><img src=".github/assets/play-qr.svg" alt="QR code that opens littleloop.page/play, the LittleLoop install link" width="160"></a><br>
+  <sub>Scan with your phone's camera to open <a href="https://littleloop.page/play">littleloop.page/play</a>.</sub>
 </p>
 
 LittleLoop comes from the stores: **Google Play today, the App Store later**. That is also how
