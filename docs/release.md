@@ -152,11 +152,11 @@ and [beta.md](beta.md) steps 2, 4 and 5. **License testers** (**Settings → Lic
   guidance assumes: the Publishing API's draft releases are for _later deployment in the Console_,
   and community tools for the API (for example the upload actions fastlane is compared with)
   tell you to make the first release in the Console. [APKs and Tracks](https://developers.google.com/android-publisher/tracks).
-  It is likely that `bundle exec fastlane internal status:draft first_release:true` works too (a brand new app only accepts draft releases through the API), but that has **not** been tried here.
+  **Done for LittleLoop on 2026-12-09 through the API:** the first store AAB (0.1.0, code 3) was uploaded to Internal testing as a **draft** with `bundle exec fastlane internal status:draft`. A brand new app accepts draft releases through the API, so the by-hand upload was not needed. Roll the draft out in the Console once the App content forms are complete.
 - **In-app products need an upload first.** Play only lets you create `household_unlock` after a
   build with the Billing permission has been uploaded (the store build has it). So: first
   upload, then `fastlane iap apply:true` (section 3.3).
-- **Production access (personal accounts created after 13 November 2023):** a closed test with
+- **Production access (personal accounts created after 13 November 2023 only).** LittleLoop's account was registered in May 2022, so this rule does not apply to it. For newer accounts: a closed test with
   **at least 12 testers opted in for 14 days in a row**, then apply for production access on the
   dashboard. Console only. [App testing requirements for new personal developer accounts](https://support.google.com/googleplay/android-developer/answer/14151465),
   [beta.md](beta.md) section 6.
@@ -356,7 +356,7 @@ bundle exec fastlane internal             # or: git tag v0.1.1 && git push --tag
 # 3. install it from Play on a phone, check the unlock, then:
 bundle exec fastlane beta                 # Internal -> Closed testing
 
-# 4. when the 12 testers x 14 days are done, and production access is granted:
+# 4. when you are ready for production (LittleLoop's 2022 account needs no 12-tester wait):
 bundle exec fastlane production rollout:10     # 10 % of users
 bundle exec fastlane rollout rollout:50        # later: 50 %
 bundle exec fastlane rollout rollout:100       # everyone

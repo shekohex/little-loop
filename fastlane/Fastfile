@@ -20,6 +20,7 @@ default_platform(:android)
 REPO = File.expand_path("..", __dir__)
 CLIENT = File.join(REPO, "apps/client")
 APP_JSON = File.join(CLIENT, "app.json")
+METADATA = File.join(REPO, "fastlane/metadata/android")
 PLAY_PKG = "@littleloop/play-release"
 ALL_METADATA_LOCALES = %w[ar en-US].freeze
 
@@ -123,8 +124,8 @@ platform :android do
       track: "internal",
       aab: aab,
       release_status: options[:status] || "completed",
-      release_name: "#{v[:name]} (#{v[:code]})",
-      metadata_path: File.join(__dir__, "metadata/android"),
+      version_name: "#{v[:name]} (#{v[:code]})",
+      metadata_path: METADATA,
       skip_upload_metadata: true,
       skip_upload_images: true,
       skip_upload_screenshots: true,
@@ -196,7 +197,7 @@ platform :android do
   lane :metadata do |options|
     require_service_account!
     play_release("listing -- --check") # fails if listing.md and the generated files disagree
-    root = File.join(__dir__, "metadata/android")
+    root = METADATA
     ALL_METADATA_LOCALES.each do |locale|
       shots = Dir[File.join(root, locale, "images/phoneScreenshots/*.png")]
       UI.important("#{locale}: no phone screenshots yet; run the screenshots lane first.") if shots.empty?
