@@ -1,0 +1,29 @@
+{
+  "name": "site",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "DO_NOT_TRACK=1 astro dev",
+    "build": "DO_NOT_TRACK=1 astro build",
+    "preview": "DO_NOT_TRACK=1 astro preview",
+    "typecheck": "DO_NOT_TRACK=1 astro check && tsc --noEmit",
+    "stack:plan": "DO_NOT_TRACK=1 alchemy plan --stage prod --env-file ../../.env && rm -rf .alchemy/log",
+    "stack:up": "DO_NOT_TRACK=1 alchemy deploy --stage prod --env-file ../../.env && rm -rf .alchemy/log",
+    "deploy": "pnpm run stack:up"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.7",
+    "astro": "7.4.14",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@alchemy.run/cloudflare": "https://pkg.alchemy.run/@alchemy.run/cloudflare/-/374cb88fc0d8daec15eee07e578f5891e14ddf54cbe7774bc0ec59774c0c94cc.tgz",
+    "@astrojs/check": "0.9.12",
+    "@littleloop/ui-tokens": "workspace:*",
+    "@types/node": "24.19.4",
+    "alchemy": "https://pkg.alchemy.run/alchemy/-/89aa1890d07653497252de88385dbca0435baa2562feec267b7ee26e866a547f.tgz",
+    "effect": "4.2.1",
+    "typescript": "6.0.3"
+  }
+}
