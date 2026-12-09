@@ -72,6 +72,8 @@ Use LittleLoop in Egyptian Arabic or English.
 - Set viewing limits and protect parent settings with a PIN.
 - Switch between Egyptian Arabic and English.
 
+**Free tier and unlock (store build), for the full description.** LittleLoop is free with no ads: one child, one album of your own and ten videos at a time, on one child device, with the PIN, time limits and offline playback always free. One payment unlocks the whole household. Say this in the listing in plain words, with the Egypt price taken from Play Console (EGP 199.99 at launch), and do not mention a link importer: the Play build has none.
+
 ## Eight phone screenshots to capture
 
 | #   | Capture                                                                                                                                                                   | English caption                 | كابشن بالمصري                          |
