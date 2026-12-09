@@ -1,73 +1,92 @@
 ---
 
 title: Run your own LittleLoop server
-description: Keep the family library on a server you manage, and point the Android app at it over HTTPS.
+description: Keep the family library on a server you manage, with one docker compose command, and point the app at it over HTTPS.
 lang: en
 page: self-hosting
 ---
 
-Self-hosting is one of LittleLoop's three modes. Instead of keeping the library on a child's device, you run the LittleLoop server yourself. The videos, albums and accounts live on a host you or your family manage, and one or more parents can sign in. The steps below follow the repository's README and `docs/decisions.md`. If something here and the repository disagree, the repository wins.
+Self-hosting is one of LittleLoop's three modes. Instead of keeping the library on a child's device, you run the LittleLoop server yourself. The videos, albums and accounts live on a computer you or your family manage, and one or more parents can sign in. You buy the app from the store as usual, and run the server from prebuilt images with Docker. There is nothing to compile and no source code to download.
+
+The full, step-by-step guide is [docs/self-hosting.md](https://github.com/shekohex/little-loop/blob/main/docs/self-hosting.md) in the repository. If something here and the repository disagree, the repository wins.
 
 ## Before you start
 
-- **An always-on host** with persistent disk space and Docker in Swarm mode. The documented production host is an x86-64 Linux machine. If the host sleeps or goes offline, so does your library.
-- **Node 24.20 or later and pnpm 11.27**, and a clone of the LittleLoop repository. Work from its root.
-- **A Cloudflare account and a domain in a zone you manage.** Alchemy, the infrastructure tool the repository uses, creates a Cloudflare Tunnel, its DNS record and a connector, so the server is reached over HTTPS and publishes no port on the host.
-- **A Google OAuth web client.** Parents sign in with Google. Register your HTTPS origin with `/api/auth/callback/google` added to the end as the redirect URI.
+- **A computer that stays on**, with Docker and Docker Compose: a Linux box, a NAS that runs containers, or a Mac or Windows PC. It needs about 2 GB of free memory, 2 CPU cores, and disk space for your videos. If it sleeps or goes offline, so does your library.
+- **A domain name** for the server, such as `loop.example.com`. The app only talks to a server over HTTPS.
+- **A Google account** to create your own sign-in. Parents sign in with Google, and the server keeps a list of who may come in.
 
-## Set up and deploy
+## Set up and start
 
-1. Run `docker swarm init` once on a host that isn't in a swarm yet.
-2. Copy `.env.example` to `.env` in the repository root and fill it in:
-   - `PUBLIC_ORIGIN`: your HTTPS origin, with no trailing slash
-   - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: from your Google OAuth web client
-   - `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`: your Cloudflare credentials
-   - `ADMIN_EMAILS`: comma-separated Google addresses of the server's administrators
-   - `ALCHEMY_STATE_PASSPHRASE`: make one with `openssl rand -base64 33` and keep a copy
-
-3. In `apps/server/alchemy.run.ts`, change the `zoneName` constant to the Cloudflare zone your hostname lives in. It is set to the project owner's zone, so a deploy to yours fails until you change it.
-4. Run these from the repository root. `stack:plan` shows what would change, and `stack:up` asks for approval before it deploys the `prod` stage.
+1. Make a folder and download the three files:
 
    ```sh
-   pnpm install
-   pnpm stack:plan
-   pnpm stack:up
+   mkdir littleloop && cd littleloop
+   base=https://raw.githubusercontent.com/shekohex/little-loop/main/deploy/compose
+   curl -fsSLO "$base/compose.yaml"
+   curl -fsSLO "$base/Caddyfile"
+   curl -fsSL  "$base/.env.example" -o .env
    ```
 
-5. Open your HTTPS origin in a browser and sign in with an approved Google account. Administrators can open `/admin` to approve other adults. To look at the services, use `docker service ls`, then `docker service logs -f <name>`.
+2. Create a Google sign-in. In Google Cloud, make a project, then an OAuth client of type **Web application**. Add your address as an authorized JavaScript origin, and your address plus `/api/auth/callback/google` as the redirect URI. The guide has every click.
+3. Fill in the four lines at the top of `.env`:
+   - `PUBLIC_ORIGIN`: your HTTPS address, with no trailing slash
+   - `ADMIN_EMAILS`: comma-separated Google addresses of the server's administrators
+   - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: from the OAuth client
 
-The workerd app, its store and the media processor run as services on your host. Cloudflare Tunnel is the only way in.
+4. Choose how it gets HTTPS, in `.env`. `COMPOSE_PROFILES=caddy` gets a free certificate for your domain and needs ports 80 and 443 open to the internet. `COMPOSE_PROFILES=tunnel` uses a Cloudflare Tunnel with `TUNNEL_TOKEN` and opens no port.
+5. Start it, and check that everything says `healthy`:
 
-## Connect the Android app
+   ```sh
+   docker compose up -d
+   docker compose ps
+   ```
+
+6. Open your HTTPS address in a browser and sign in with an administrator's Google account. Administrators can open `/admin` to approve other parents.
+
+Three containers run: the server, the media processor, and a decoder that opens uploaded video files with no network at all. Your data is kept in Docker volumes.
+
+## Connect the app
 
 1. On the Welcome screen, choose **Connect to my own server**. If you've already set the app up, open **Settings**, then **Where your videos live**, and choose the same option.
 2. Enter your HTTPS address, choose **Check connection**, then **Use this server**. The app only accepts a server that answers as a LittleLoop server.
 3. Sign in with a Google account that the server's administrator approved.
 
-Two limits to know about. The app's links and QR pairing codes are tied to the domain it was built for, so with your own domain you type the child's pairing code by hand. Android's browser sign-in fallback can't return to the app on a domain it wasn't built for. Native Google sign-in on Android also needs an Android OAuth client in your Google project that matches the installed app's package name and signing-certificate SHA-1. The repository's `docs/decisions.md` explains both under "Signing in on Android".
+Two limits to know about. The app's links and QR pairing codes are tied to the domain the app was built for, so with your own domain you type the child's pairing code by hand. Android's browser sign-in fallback can't return to the app on a domain it wasn't built for. So on Android, signing in uses Google's own account sheet, which also needs an Android OAuth client in your Google project that matches the app's package name and signing-certificate SHA-1. The guide lists them.
 
 Switching modes never deletes anything: each mode keeps its own library, and switching back finds everything. To put a copy of an on-device library on the server, sign in and use **Copy my library** in Settings.
 
 ## Update
 
-Take a backup first. On the same host and in the same checkout, update to the revision you want, then run `pnpm install`, `pnpm stack:plan` and `pnpm stack:up` again with your existing `.env` and Alchemy state.
+Take a backup first, then:
+
+```sh
+docker compose pull && docker compose up -d
+```
 
 ## Back up
 
-Three things hold state, and a backup needs all of them:
-
-- **The store's Docker volume**, the one with `statedata` in its name (`docker volume ls`). It holds every account, library and media file.
-- **`apps/server/.alchemy/`**, Alchemy's state, with the resource names and the encrypted secrets. Leave out `apps/server/.alchemy/log/`: its logs can hold secrets in plain text.
-- **`ALCHEMY_STATE_PASSPHRASE`** from your `.env`. Without it the saved secrets can't be read and a deploy stops.
-
-Copy the volume with GNU `tar`, which keeps the extended attributes the store uses for object metadata. BusyBox `tar` (Alpine) drops them. Replace `<volume>` with the name Docker shows.
+Everything is in three Docker volumes (`data`, `media` and `secrets`), and a backup needs all of them. Stop the stack, make the backup, and start it again:
 
 ```sh
-docker run --rm -v <volume>:/v:ro -v "$PWD":/out debian:stable-slim \
-  tar --xattrs --xattrs-include='*' -C /v -cf /out/statedata.tar .
+docker compose stop
+docker compose run --rm tools backup
+docker compose start
 ```
 
-> **`alchemy destroy` deletes the data volume.** Keep your backups before you change or remove a deployment.
+That writes a `backups/littleloop-<date>.tar.gz` file next to `compose.yaml`. Copy it somewhere other than this computer. To restore it on this or a new computer, put it in `backups/`, then:
+
+```sh
+docker compose stop
+docker compose run --rm tools restore littleloop-<date>.tar.gz
+docker compose up -d
+```
+
+> **`docker compose down -v` deletes the volumes, and with them your library.** Don't add `-v` unless you mean it.
+
+## Advanced: Alchemy on Docker Swarm
+
+The project's own production, and development, use Alchemy to run the server on Docker Swarm with a Cloudflare Tunnel. That path needs Node, pnpm and a clone of the repository, and is described in the repository's README and `docs/decisions.md`. It isn't the way to run a family's server.
 
 ## The link importer (full build only)
 
