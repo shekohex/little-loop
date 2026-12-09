@@ -2,6 +2,11 @@
 
 9 December 2026 · Android release candidate worksheet · See [SDK audit](sdk-audit.md) for differences between the current APK and the intended Play build.
 
+**As code:** the candidate answers below are also kept machine-readable in
+`packages/play-release/data/data-safety/answers.json`, and `fastlane data_safety` (a dry run
+unless you add `apply:true`) fills Google's CSV template from it and uploads it through the
+Android Publisher API. Keep the two in step, and see [../release.md](../release.md) section 3.4.
+
 ## Status after step 6 (the store build)
 
 The Play package is now the **store** flavor, built by `apps/client/scripts/build-android.sh store aab`. What changed since the audited APK, and what that does to the answers below:

@@ -1,0 +1,157 @@
+# Builds the store AAB and runs one fastlane lane against Google Play.
+# The runbook, and every secret named below, is in docs/release.md.
+#
+#   - Manual: Actions -> "Android release" -> Run workflow, pick a lane.
+#   - A version tag (v0.2.0) runs the `internal` lane. The tag must match the version
+#     name in apps/client/app.json, so a tag never ships a different build than it names.
+name: Android release
+
+on:
+  workflow_dispatch:
+    inputs:
+      lane:
+        description: "What to do"
+        type: choice
+        required: true
+        default: internal
+        options:
+          - internal # build, upload the store AAB to Internal testing
+          - beta # promote the current version, Internal -> Closed testing
+          - production # promote Closed testing -> Production (needs a rollout percentage)
+          - rollout # raise the staged rollout already running on Production
+          - metadata # push listing text, images and screenshots
+          - build # only build and upload nothing (checks the signing secrets)
+      rollout:
+        description: "Production / rollout: percentage of users, 1 to 100"
+        type: string
+        default: "10"
+      first_release:
+        description: "internal: first upload of a new app (Play only accepts a draft release then)"
+        type: boolean
+        default: false
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# Two releases never run at once: Play edits are not meant to overlap.
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+env:
+  FASTLANE_SKIP_UPDATE_CHECK: "1"
+  FASTLANE_OPT_OUT_USAGE: "YES"
+  EXPO_NO_TELEMETRY: "1"
+  CI: "true"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: Choose the lane
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          LANE_INPUT: ${{ inputs.lane }}
+        run: |
+          lane="$LANE_INPUT"
+          if [ "$EVENT" = "push" ]; then lane=internal; fi
+          case "$lane" in
+            internal | build) echo "build=true" >> "$GITHUB_OUTPUT" ;;
+            beta | production | rollout | metadata) echo "build=false" >> "$GITHUB_OUTPUT" ;;
+            *) echo "Unknown lane: $lane" >&2; exit 1 ;;
+          esac
+          echo "lane=$lane" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+
+      - name: A tag names the version it ships
+        if: github.ref_type == 'tag'
+        run: |
+          name="$(node -p "require('./apps/client/app.json').expo.version")"
+          if [ "$GITHUB_REF_NAME" != "v$name" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match version $name in apps/client/app.json." >&2
+            exit 1
+          fi
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: ruby/setup-ruby@v1 # reads .ruby-version, installs the Gemfile.lock gems
+        with:
+          bundler-cache: true
+
+      - name: JDK 17 and Android SDK
+        if: steps.plan.outputs.build == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - if: steps.plan.outputs.build == 'true'
+        uses: android-actions/setup-android@v3
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Upload key and signing properties
+        if: steps.plan.outputs.build == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for v in KEYSTORE_B64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!v}" ]; then
+              echo "Secret for $v is empty. See docs/release.md, section 2." >&2
+              exit 1
+            fi
+            echo "::add-mask::${!v}"
+          done
+          dir="$RUNNER_TEMP/keys"
+          mkdir -p "$dir"
+          umask 077
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$dir/littleloop-release.keystore"
+          {
+            echo "storeFile=littleloop-release.keystore"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > "$dir/signing.properties"
+          echo "LITTLELOOP_SIGNING=$dir/signing.properties" >> "$GITHUB_ENV"
+
+      - name: Play service account
+        if: steps.plan.outputs.lane != 'build'
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_JSON" ]; then
+            echo "No Google Play service account: set the PLAY_SERVICE_ACCOUNT_JSON secret. See docs/release.md, section 1." >&2
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$PLAY_JSON" > "$RUNNER_TEMP/play-service-account.json"
+          echo "SUPPLY_JSON_KEY=$RUNNER_TEMP/play-service-account.json" >> "$GITHUB_ENV"
+
+      - name: Run the lane
+        env:
+          LANE: ${{ steps.plan.outputs.lane }}
+          ROLLOUT: ${{ inputs.rollout }}
+          FIRST_RELEASE: ${{ inputs.first_release }}
+        run: |
+          args=()
+          case "$LANE" in
+            build) args+=(only:store) ;;
+            internal) [ "$FIRST_RELEASE" = "true" ] && args+=(status:draft) ;;
+            production | rollout) args+=("rollout:$ROLLOUT") ;;
+          esac
+          bundle exec fastlane android "$LANE" "${args[@]}"
+
+      - name: Remove the keys
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys" "$RUNNER_TEMP/play-service-account.json"

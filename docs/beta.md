@@ -3,6 +3,10 @@
 From a built AAB to twelve testers who have been in the closed test for 14 days.
 Do the steps in order. Each says what you should see, so you know it worked.
 
+**Most of what follows is now a command:** see [release.md](release.md) for the fastlane
+lanes, the listing as code, the in-app product script and the GitHub workflow. This guide
+keeps the Play Console clicks that have no API (testers, license testing, the 12-tester rule).
+
 The Play build is the **store** flavor. The open-source **full** flavor never goes
 to Play. Both are built from the same code; see [Building](#building-the-aab-and-the-apk).
 
