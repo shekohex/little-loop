@@ -246,6 +246,7 @@ msgstr "ضيف ولي أمر (قائمة الإيميلات المسموحة)"
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 #: ../../apps/client/src/app/(parent)/library.tsx
 #: ../../apps/client/src/app/(parent)/parent.tsx
+#: ../../apps/client/src/app/share.tsx
 msgid "Add a video"
 msgstr "ضيف فيديو"
 
@@ -256,6 +257,10 @@ msgstr "ضيف مكتبة"
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Add private, educational short videos for your child to explore."
 msgstr "ضيف فيديوهات تعليمية قصيرة وخاصة يتفرّج عليها طفلك."
+
+#: ../../apps/client/src/app/share.tsx
+msgid "Add videos from a parent's phone."
+msgstr "ضيف الفيديوهات من موبايل واحد من الأهل."
 
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Add videos to it from their page or when you publish them."
@@ -272,6 +277,10 @@ msgstr "اتضاف"
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Added {added} · {size} on the server"
 msgstr "اتضاف {added} · {size} على السيرفر"
+
+#: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
+msgid "Added {added} · {size} on this device"
+msgstr "اتضاف {added} · {size} على الجهاز ده"
 
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "Added {added} · last active {seen}"
@@ -422,6 +431,7 @@ msgstr "نظرة سريعة على العائلات والمحتوى والاس�
 msgid "Audit log"
 msgstr "سجل الإجراءات"
 
+#: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/components/Page.tsx
 msgid "Back"
 msgstr "رجوع"
@@ -647,6 +657,10 @@ msgstr "رشة قصاقيص"
 msgid "Confirm it's you"
 msgstr "أكّد إنك إنت"
 
+#: ../../apps/client/src/app/index.tsx
+msgid "Connect to my own server"
+msgstr "اتصل بالسيرفر بتاعي"
+
 #: ../../apps/client/src/importing/words.ts
 msgid "Connection problem"
 msgstr "مشكلة في الاتصال"
@@ -683,6 +697,10 @@ msgstr "معرفناش نجيب الفيديو ده"
 #: ../../apps/client/src/components/ChoosePin.tsx
 msgid "Couldn't save the PIN on this device. Try again."
 msgstr "معرفناش نحفظ الرقم السري على الجهاز ده. جرّب تاني."
+
+#: ../../apps/client/src/app/setup/household.tsx
+msgid "Create a private video library for your family on this device."
+msgstr "اعمل مكتبة فيديوهات خاصة لعيلتك على الجهاز ده."
 
 #: ../../apps/client/src/app/setup/household.tsx
 msgid "Create a private video library for your family. You'll be one of its parents."
@@ -736,6 +754,14 @@ msgstr "امسح من السيرفر…"
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "Delete from the server"
 msgstr "المسح من السيرفر"
+
+#: ../../apps/client/src/components/DeleteVideo.tsx
+msgid "Delete from this device"
+msgstr "المسح من الجهاز ده"
+
+#: ../../apps/client/src/components/DeleteVideo.tsx
+msgid "Delete from this device…"
+msgstr "امسح من الجهاز ده…"
 
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/components/DeleteVideo.tsx
@@ -958,6 +984,10 @@ msgstr "صفّي بالحالة"
 msgid "Filter by status"
 msgstr "صفّي بحالة الحساب"
 
+#: ../../apps/client/src/app/share.tsx
+msgid "Finish setting up first"
+msgstr "خلّص الإعداد الأول"
+
 #: ../../apps/client/src/app/(parent)/imports/index.tsx
 msgid "Follow your recent link imports and act where needed."
 msgstr "تابع آخر اللينكات اللي استوردتها واتصرّف لو فيه حاجة."
@@ -991,6 +1021,14 @@ msgstr "بيفضّي مساحة من غير ما يمسح التنزيلات."
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "From a Docker secret. A value saved here replaces it."
 msgstr "جاية من Docker secret. القيمة اللي تتحفظ هنا بتحل محلها."
+
+#: ../../apps/client/src/app/(parent)/add-video.tsx
+msgid "From files"
+msgstr "من الملفات"
+
+#: ../../apps/client/src/app/(parent)/add-video.tsx
+msgid "From photos"
+msgstr "من الصور"
 
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "From this device"
@@ -1208,6 +1246,10 @@ msgstr "الرقم السري والتنزيلات هيتمسحوا من الج�
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "JPEG, PNG or WebP, up to 5 MB."
 msgstr "الصور المقبولة: JPEG أو PNG أو WebP، لحد 5 MB."
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Keep everything on this device"
+msgstr "خلّي كل حاجة على الجهاز ده"
 
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "Keep the album"
@@ -1724,6 +1766,10 @@ msgstr "كود الربط"
 msgid "Pairing QR code"
 msgstr "كود QR للربط"
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Parent PIN"
+msgstr "الرقم السري للأهل"
+
 #: ../../apps/client/src/app/unlock.tsx
 msgid "Parent unlock"
 msgstr "دخول الأهل"
@@ -1847,6 +1893,10 @@ msgstr "آخر النشاط"
 #: ../../apps/client/src/app/(admin)/admin/index.tsx
 msgid "Recent failures"
 msgstr "آخر الأعطال"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Recommended. No account and no internet needed: your videos stay on this device."
+msgstr "موصى بيه. من غير حساب ومن غير إنترنت: الفيديوهات بتفضل على الجهاز ده."
 
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Refused a different Google account"
@@ -2139,6 +2189,10 @@ msgstr "سجّل بروكسي الاستيراد"
 msgid "Set up your household"
 msgstr "جهّز مكتبة العيلة"
 
+#: ../../apps/client/src/app/share.tsx
+msgid "Set up your household and PIN, then share the video again."
+msgstr "جهّز مكتبة العيلة والرقم السري، وبعدين شارك الفيديو تاني."
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/components/ParentTabs.tsx
 msgid "Settings"
@@ -2394,6 +2448,10 @@ msgid "The file is erased from the server. This can't be undone."
 msgstr "الملف هيتمسح من السيرفر ومش هينفع يرجع."
 
 #: ../../apps/client/src/components/DeleteVideo.tsx
+msgid "The file is erased from this device. This can't be undone."
+msgstr "الملف هيتمسح من الجهاز ده. ومش هينفع ترجعه."
+
+#: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "The file is erased from your server. This can't be undone."
 msgstr "الملف هيتمسح من السيرفر بتاعك، ومش هتقدر ترجّعه."
 
@@ -2567,6 +2625,7 @@ msgid "This import is gone"
 msgstr "الاستيراد ده مبقاش موجود"
 
 #: ../../apps/client/src/app/index.tsx
+#: ../../apps/client/src/app/share.tsx
 msgid "This is a child's device"
 msgstr "ده جهاز طفل"
 
@@ -2693,6 +2752,10 @@ msgstr "أكواد غلط كتير. استنى عشر دقايق وجرّب تا
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "Try again"
 msgstr "جرّب تاني"
+
+#: ../../apps/client/src/app/share.tsx
+msgid "Try sharing it again, or choose it from \"Add a video\"."
+msgstr "جرّب تشاركه تاني، أو اختاره من \"ضيف فيديو\"."
 
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Turn it off everywhere first."
@@ -2932,6 +2995,14 @@ msgstr "اتفرّج تاني"
 msgid "Watched a video"
 msgstr "شاف فيديو"
 
+#: ../../apps/client/src/app/(parent)/add-video.tsx
+msgid "We couldn't add the video. Check the free space on this device and try again."
+msgstr "معرفناش نضيف الفيديو. اتأكد من المساحة الفاضية على الجهاز وجرّب تاني."
+
+#: ../../apps/client/src/components/DeleteVideo.tsx
+msgid "We couldn't delete it. Try again."
+msgstr "معرفناش نمسحه. جرّب تاني."
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "We couldn't publish the video. Try again."
 msgstr "ما قدرناش ننشر الفيديو. جرّب تاني."
@@ -2956,6 +3027,15 @@ msgstr "ما قدرناش ننشر الفيديو. جرّب تاني."
 #: ../../apps/client/src/components/Status.tsx
 msgid "We couldn't reach the server. Check your connection and try again."
 msgstr "معرفناش نوصل للسيرفر. اتأكد من الإنترنت وجرّب تاني."
+
+#: ../../apps/client/src/app/share.tsx
+msgid "We couldn't read that video"
+msgstr "معرفناش نقرا الفيديو ده"
+
+#: ../../apps/client/src/app/setup/child.tsx
+#: ../../apps/client/src/app/setup/household.tsx
+msgid "We couldn't save that. Try again."
+msgstr "معرفناش نحفظ ده. جرّب تاني."
 
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
@@ -3074,6 +3154,10 @@ msgstr "المكتبة اتملت. امسح شوية فيديوهات، أو ا�
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Your paired devices"
 msgstr "أجهزتك المربوطة"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Your videos and settings stay on this device."
+msgstr "الفيديوهات والإعدادات بتفضل على الجهاز ده."
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "YouTube cookies"

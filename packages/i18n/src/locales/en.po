@@ -246,6 +246,7 @@ msgstr "Add a parent (email allowlist)"
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 #: ../../apps/client/src/app/(parent)/library.tsx
 #: ../../apps/client/src/app/(parent)/parent.tsx
+#: ../../apps/client/src/app/share.tsx
 msgid "Add a video"
 msgstr "Add a video"
 
@@ -256,6 +257,10 @@ msgstr "Add library"
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Add private, educational short videos for your child to explore."
 msgstr "Add private, educational short videos for your child to explore."
+
+#: ../../apps/client/src/app/share.tsx
+msgid "Add videos from a parent's phone."
+msgstr "Add videos from a parent's phone."
 
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Add videos to it from their page or when you publish them."
@@ -272,6 +277,10 @@ msgstr "Added"
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Added {added} · {size} on the server"
 msgstr "Added {added} · {size} on the server"
+
+#: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
+msgid "Added {added} · {size} on this device"
+msgstr "Added {added} · {size} on this device"
 
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "Added {added} · last active {seen}"
@@ -422,6 +431,7 @@ msgstr "At a glance: households, content and imports."
 msgid "Audit log"
 msgstr "Audit log"
 
+#: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/components/Page.tsx
 msgid "Back"
 msgstr "Back"
@@ -647,6 +657,10 @@ msgstr "Confetti burst"
 msgid "Confirm it's you"
 msgstr "Confirm it's you"
 
+#: ../../apps/client/src/app/index.tsx
+msgid "Connect to my own server"
+msgstr "Connect to my own server"
+
 #: ../../apps/client/src/importing/words.ts
 msgid "Connection problem"
 msgstr "Connection problem"
@@ -683,6 +697,10 @@ msgstr "Couldn't fetch this one"
 #: ../../apps/client/src/components/ChoosePin.tsx
 msgid "Couldn't save the PIN on this device. Try again."
 msgstr "Couldn't save the PIN on this device. Try again."
+
+#: ../../apps/client/src/app/setup/household.tsx
+msgid "Create a private video library for your family on this device."
+msgstr "Create a private video library for your family on this device."
 
 #: ../../apps/client/src/app/setup/household.tsx
 msgid "Create a private video library for your family. You'll be one of its parents."
@@ -736,6 +754,14 @@ msgstr "Delete from server…"
 #: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "Delete from the server"
 msgstr "Delete from the server"
+
+#: ../../apps/client/src/components/DeleteVideo.tsx
+msgid "Delete from this device"
+msgstr "Delete from this device"
+
+#: ../../apps/client/src/components/DeleteVideo.tsx
+msgid "Delete from this device…"
+msgstr "Delete from this device…"
 
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/components/DeleteVideo.tsx
@@ -958,6 +984,10 @@ msgstr "Filter by state"
 msgid "Filter by status"
 msgstr "Filter by status"
 
+#: ../../apps/client/src/app/share.tsx
+msgid "Finish setting up first"
+msgstr "Finish setting up first"
+
 #: ../../apps/client/src/app/(parent)/imports/index.tsx
 msgid "Follow your recent link imports and act where needed."
 msgstr "Follow your recent link imports and act where needed."
@@ -991,6 +1021,14 @@ msgstr "Frees space without removing downloads."
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "From a Docker secret. A value saved here replaces it."
 msgstr "From a Docker secret. A value saved here replaces it."
+
+#: ../../apps/client/src/app/(parent)/add-video.tsx
+msgid "From files"
+msgstr "From files"
+
+#: ../../apps/client/src/app/(parent)/add-video.tsx
+msgid "From photos"
+msgstr "From photos"
 
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "From this device"
@@ -1208,6 +1246,10 @@ msgstr "Its PIN and any downloads are removed. Your library stays."
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "JPEG, PNG or WebP, up to 5 MB."
 msgstr "JPEG, PNG or WebP, up to 5 MB."
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Keep everything on this device"
+msgstr "Keep everything on this device"
 
 #: ../../apps/client/src/components/DeleteAlbum.tsx
 msgid "Keep the album"
@@ -1724,6 +1766,10 @@ msgstr "Pairing code"
 msgid "Pairing QR code"
 msgstr "Pairing QR code"
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Parent PIN"
+msgstr "Parent PIN"
+
 #: ../../apps/client/src/app/unlock.tsx
 msgid "Parent unlock"
 msgstr "Parent unlock"
@@ -1847,6 +1893,10 @@ msgstr "Recent activity"
 #: ../../apps/client/src/app/(admin)/admin/index.tsx
 msgid "Recent failures"
 msgstr "Recent failures"
+
+#: ../../apps/client/src/app/index.tsx
+msgid "Recommended. No account and no internet needed: your videos stay on this device."
+msgstr "Recommended. No account and no internet needed: your videos stay on this device."
 
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Refused a different Google account"
@@ -2139,6 +2189,10 @@ msgstr "Set the importer proxy"
 msgid "Set up your household"
 msgstr "Set up your household"
 
+#: ../../apps/client/src/app/share.tsx
+msgid "Set up your household and PIN, then share the video again."
+msgstr "Set up your household and PIN, then share the video again."
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/components/ParentTabs.tsx
 msgid "Settings"
@@ -2394,6 +2448,10 @@ msgid "The file is erased from the server. This can't be undone."
 msgstr "The file is erased from the server. This can't be undone."
 
 #: ../../apps/client/src/components/DeleteVideo.tsx
+msgid "The file is erased from this device. This can't be undone."
+msgstr "The file is erased from this device. This can't be undone."
+
+#: ../../apps/client/src/components/DeleteVideo.tsx
 msgid "The file is erased from your server. This can't be undone."
 msgstr "The file is erased from your server. This can't be undone."
 
@@ -2567,6 +2625,7 @@ msgid "This import is gone"
 msgstr "This import is gone"
 
 #: ../../apps/client/src/app/index.tsx
+#: ../../apps/client/src/app/share.tsx
 msgid "This is a child's device"
 msgstr "This is a child's device"
 
@@ -2693,6 +2752,10 @@ msgstr "Too many wrong codes. Wait ten minutes, then try again."
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "Try again"
 msgstr "Try again"
+
+#: ../../apps/client/src/app/share.tsx
+msgid "Try sharing it again, or choose it from \"Add a video\"."
+msgstr "Try sharing it again, or choose it from \"Add a video\"."
 
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Turn it off everywhere first."
@@ -2932,6 +2995,14 @@ msgstr "Watch again"
 msgid "Watched a video"
 msgstr "Watched a video"
 
+#: ../../apps/client/src/app/(parent)/add-video.tsx
+msgid "We couldn't add the video. Check the free space on this device and try again."
+msgstr "We couldn't add the video. Check the free space on this device and try again."
+
+#: ../../apps/client/src/components/DeleteVideo.tsx
+msgid "We couldn't delete it. Try again."
+msgstr "We couldn't delete it. Try again."
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "We couldn't publish the video. Try again."
 msgstr "We couldn't publish the video. Try again."
@@ -2956,6 +3027,15 @@ msgstr "We couldn't publish the video. Try again."
 #: ../../apps/client/src/components/Status.tsx
 msgid "We couldn't reach the server. Check your connection and try again."
 msgstr "We couldn't reach the server. Check your connection and try again."
+
+#: ../../apps/client/src/app/share.tsx
+msgid "We couldn't read that video"
+msgstr "We couldn't read that video"
+
+#: ../../apps/client/src/app/setup/child.tsx
+#: ../../apps/client/src/app/setup/household.tsx
+msgid "We couldn't save that. Try again."
+msgstr "We couldn't save that. Try again."
 
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
@@ -3074,6 +3154,10 @@ msgstr "Your library is full. Delete some videos, or ask the server admin for mo
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Your paired devices"
 msgstr "Your paired devices"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Your videos and settings stay on this device."
+msgstr "Your videos and settings stay on this device."
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "YouTube cookies"
