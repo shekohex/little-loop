@@ -12,7 +12,8 @@
  *
  * Because the rules list only what is included, everything else is left out; the
  * excludes name the sensitive files too, so adding another include can never
- * pull them in by accident. The same rules apply to cloud backup and to
+ * pull them in by accident (lint calls them redundant, so the check is
+ * silenced on these two files). The same rules apply to cloud backup and to
  * device-to-device transfer.
  */
 const { withAndroidManifest, withDangerousMod } = require("expo/config-plugins");
@@ -28,13 +29,13 @@ const rules = `  <include domain="file" path="SQLite/littleloop.db" />
   <exclude domain="root" path="no_backup" />`;
 
 const backupRules = `<?xml version="1.0" encoding="utf-8"?>
-<full-backup-content>
+<full-backup-content xmlns:tools="http://schemas.android.com/tools" tools:ignore="FullBackupContent">
 ${rules}
 </full-backup-content>
 `;
 
 const extractionRules = `<?xml version="1.0" encoding="utf-8"?>
-<data-extraction-rules>
+<data-extraction-rules xmlns:tools="http://schemas.android.com/tools" tools:ignore="FullBackupContent">
   <cloud-backup>
 ${rules.replace(/^ {2}/gm, "    ")}
   </cloud-backup>
