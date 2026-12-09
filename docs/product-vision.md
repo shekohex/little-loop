@@ -58,6 +58,7 @@ The MVP milestones (M0–M8, POLISH, SEC) come first. Only M8 is left.
 3. **Cloud (later, monthly fee, only if there is demand).** Our hosted version of the self-hosted server.
 
 **Architecture rule:** one API contract (`packages/shared`), with three ways to run it:
+
 - **Local:** a small server embedded in the child's device.
 - **Self-hosted:** the current Effect/workerd server.
 - **Cloud:** the same server, run by us.
