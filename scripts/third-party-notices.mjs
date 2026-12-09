@@ -180,4 +180,9 @@ Regenerate with \`pnpm install && node scripts/third-party-notices.mjs\`.
 `;
 
 writeFileSync(join(root, "THIRD_PARTY_NOTICES.md"), out);
+// Biome formats Markdown, and `pnpm lint` checks it.
+execFileSync("pnpm", ["exec", "biome", "format", "--write", "THIRD_PARTY_NOTICES.md"], {
+  cwd: root,
+  stdio: "ignore",
+});
 console.log(`wrote THIRD_PARTY_NOTICES.md: ${direct.size} direct, ${total} total`);
