@@ -1140,6 +1140,7 @@ the choice again. The web build still has no choice: it is its server's.
 the PIN like every setting. It shows the mode in use and the others, and before
 switching a dialog says what happens: **nothing is deleted, and switching back
 finds everything**. The mechanics keep that true:
+
 - each mode keeps its own library (the Local SQLite and files, the server's
   library, the paired devices in `lan.db`);
 - the remembered account is **per mode** (`littleloop.account`,
@@ -1149,14 +1150,15 @@ finds everything**. The mechanics keep that true:
   therefore asks for its own household set-up and PIN the first time;
 - the server's session cookie stays in the keystore, so switching back to
   Self-hosted is still signed in.
-"Pair or unpair as a LAN remote" is the **Manage my child's device** card (the
-mode `lan`, which opens on the pairing screen, or on the device if one is paired)
-and, in that mode, Paired devices (the existing list, with Forget). Pairings stay
-in `lan.db` when the phone switches away.
+  "Pair or unpair as a LAN remote" is the **Manage my child's device** card (the
+  mode `lan`, which opens on the pairing screen, or on the device if one is paired)
+  and, in that mode, Paired devices (the existing list, with Forget). Pairings stay
+  in `lan.db` when the phone switches away.
 
 **Copy my library** (Settings, in Self-hosted, Android; `library-copy/`). It
 needs the server's session, so it lives where signing in does; the other side is
 the on-device library, opened directly. Both directions are copies, never moves.
+
 - **Device to server.** Albums first (built-ins match by key, others are created),
   then each ready video goes through the add-video screen's own resumable upload
   (`sendUpload` in `upload/uploader.ts`, extracted from it), with its title and
@@ -1186,6 +1188,7 @@ would need new schemas, endpoints, a migration and child devices bound to a
 child, which is a larger change than this step, so **Self-hosted keeps one
 child** (`capabilities.multiChild` is off, and the screens show nothing new).
 Local and the LAN remote, whose contract this repository owns, do it:
+
 - **Profiles.** `household.children / addChild / updateChild / removeChild`;
   Settings, Children (add, edit, remove). Removing a child removes their profile,
   time limit and place in album audiences, never videos or albums.
@@ -1229,20 +1232,20 @@ question, which only stops small hands (see families-checklist section 2: it is
 not an age screen). What was tried is listed under "Step 5: what was proven"
 below; the table is the design, and that list says which rows were exercised.
 
-| Reached through | Where | Gate |
-| --- | --- | --- |
-| Pair a child device (`/pair`, App Link `https://<server>/pair?code=`) | Welcome, PairAgain, link | grown-up question; a device that is already a child's shows "already a child's device" and cannot be re-paired by a link |
-| Pair a phone with a child device (`/lan-pair`) | Welcome in `lan` mode, Settings | first pairing: grown-up question; later: PIN (`unlocked`) |
-| Mode change (`/mode`) | Settings | PIN (`(settings)` guard); Welcome choice: grown-up question |
-| Connect to a server, Continue with Google | Welcome | grown-up question before the button works |
-| Server address (`/server`) | Settings | PIN |
-| Use the default server | Welcome, pairing, unreachable | grown-up question (it wipes the PIN, so it cannot ask for it) |
-| Copy my library, Children, Feedback, Parent's phone, Viewing time | Settings | PIN |
-| External links | the Google browser fallback (after the question) and the feedback mail draft (PIN) | as above; there is no other link out of the app |
-| Forgot PIN / Change PIN (`/reset-pin`) | unlock, Settings | proof of the owner: Google sign-in, or the phone's screen lock; only a phone with no lock falls back to the question (said on screen) |
-| Share into the app (`littleloop://share`) | share sheet | PIN (`/unlock?next=` with a short list of destinations) |
-| Parent, settings and admin routes (`littleloop://parent`, `/settings`, `/mode`, `/copy-library`, ...) | any deep link | route guards: locked unless unlocked, which child mode clears |
-| Google return (`/app/auth`) | App Link | worthless without the verifier this install made; nothing changes otherwise |
+| Reached through                                                                                       | Where                                                                              | Gate                                                                                                                                  |
+| ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Pair a child device (`/pair`, App Link `https://<server>/pair?code=`)                                 | Welcome, PairAgain, link                                                           | grown-up question; a device that is already a child's shows "already a child's device" and cannot be re-paired by a link              |
+| Pair a phone with a child device (`/lan-pair`)                                                        | Welcome in `lan` mode, Settings                                                    | first pairing: grown-up question; later: PIN (`unlocked`)                                                                             |
+| Mode change (`/mode`)                                                                                 | Settings                                                                           | PIN (`(settings)` guard); Welcome choice: grown-up question                                                                           |
+| Connect to a server, Continue with Google                                                             | Welcome                                                                            | grown-up question before the button works                                                                                             |
+| Server address (`/server`)                                                                            | Settings                                                                           | PIN                                                                                                                                   |
+| Use the default server                                                                                | Welcome, pairing, unreachable                                                      | grown-up question (it wipes the PIN, so it cannot ask for it)                                                                         |
+| Copy my library, Children, Feedback, Parent's phone, Viewing time                                     | Settings                                                                           | PIN                                                                                                                                   |
+| External links                                                                                        | the Google browser fallback (after the question) and the feedback mail draft (PIN) | as above; there is no other link out of the app                                                                                       |
+| Forgot PIN / Change PIN (`/reset-pin`)                                                                | unlock, Settings                                                                   | proof of the owner: Google sign-in, or the phone's screen lock; only a phone with no lock falls back to the question (said on screen) |
+| Share into the app (`littleloop://share`)                                                             | share sheet                                                                        | PIN (`/unlock?next=` with a short list of destinations)                                                                               |
+| Parent, settings and admin routes (`littleloop://parent`, `/settings`, `/mode`, `/copy-library`, ...) | any deep link                                                                      | route guards: locked unless unlocked, which child mode clears                                                                         |
+| Google return (`/app/auth`)                                                                           | App Link                                                                           | worthless without the verifier this install made; nothing changes otherwise                                                           |
 
 ## Step 5: what was proven, and what was not
 
@@ -1250,6 +1253,7 @@ Evidence is in `docs/screenshots/step5/`. Emulator is the Pixel API 36 AVD with
 `-no-audio`; the server was the `dev` stage from `pnpm dev`.
 
 **Proven on Android.**
+
 - First-run choice (`first-run-choice.png`, and in Arabic RTL,
   `first-run-choice-ar-rtl.png`): the four cards, Cloud dashed and inert, the
   grown-up question before any grown-up path (`grown-up-question-first-run.png`).
@@ -1285,6 +1289,7 @@ Evidence is in `docs/screenshots/step5/`. Emulator is the Pixel API 36 AVD with
   `/children`, `/copy-library`, `/library`, `/server` all ending on `/unlock`.
 
 **Not proven.**
+
 - The body of the feedback draft was not read: the emulator's mail app has no
   account, so it stopped at its own welcome. The text is built in
   `feedback/draft.ts` and holds only version, mode, Android version and language.
