@@ -37,7 +37,7 @@ LittleLoop مكتبة فيديوهات خاصة لطفلك. اختار الفي�
 ### ملاحظات الإصدار
 
 ```text
-أول نسخة تجريبية: اختار فيديوهات لطفلك ورتّبها في ألبومات وشغّلها من غير نت ومن غير إعلانات. فيه رقم سري للكبار وتحديد وقت الفرجة. التطبيق بالمصري أو بالإنجليزي. قولنا رأيك من الإعدادات.
+جديد: خلّي طفلك جوّه LittleLoop. لما تدّيه التليفون، وضع الطفل بيثبّت التطبيق فزرار الرئيسية والرجوع مبيخرجوش منه، والرقم السري بتاعك بيفكّه. الفيديوهات بقت بتشتغل على الشاشة كلها. وتسجيل الدخول بـ Google لسيرفر عيلتك بقى شغال على أندرويد. قولنا رأيك من الإعدادات.
 ```
 
 ### أفكار لنقط المزايا
@@ -79,7 +79,7 @@ Use LittleLoop in Egyptian Arabic or English.
 ### Release notes
 
 ```text
-First test release: choose videos for your child, put them in albums and play them offline with no ads. There is a parent PIN and a viewing time limit. Egyptian Arabic or English. Tell us what you think from Settings.
+New: keep your child inside LittleLoop. When you hand over the phone, child mode pins the app so Home and Back stay inside it, and your parent PIN unlocks it. Videos now play full screen. Signing in to your own family server with Google works on Android. Tell us what you think from Settings.
 ```
 
 ### Feature bullet ideas

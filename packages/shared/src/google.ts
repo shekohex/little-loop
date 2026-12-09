@@ -10,7 +10,8 @@
  * PUBLISHER: paste the ID here (docs/release.md, "The app's Google identity").
  * Empty turns the whole thing off: the app asks for the server's own client.
  */
-export const officialGoogleAppClientId = "";
+export const officialGoogleAppClientId =
+  "549378581088-fai15qqnf3j7a482ti8ov283gale609o.apps.googleusercontent.com";
 
 /** Marks a nonce tied to one server. A server's own challenge never looks like this. */
 export const boundNoncePrefix = "ll1.";

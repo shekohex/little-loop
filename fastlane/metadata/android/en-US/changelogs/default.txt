@@ -1,1 +1,1 @@
-First test release: choose videos for your child, put them in albums and play them offline with no ads. There is a parent PIN and a viewing time limit. Egyptian Arabic or English. Tell us what you think from Settings.
+New: keep your child inside LittleLoop. When you hand over the phone, child mode pins the app so Home and Back stay inside it, and your parent PIN unlocks it. Videos now play full screen. Signing in to your own family server with Google works on Android. Tell us what you think from Settings.
