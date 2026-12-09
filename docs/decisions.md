@@ -2081,3 +2081,7 @@ Emulators and desktop WebKit cannot show how it feels. On real devices:
 4. On the iPhone, turn on **Reduce Motion**: nothing should slide or jump.
 5. Under <https://little-loop.0iq.xyz/admin/sprites>, check the classic pack is
    in use on every slot.
+
+### Installer and single-file Compose (2026-12-09)
+
+`compose.yaml` embeds the Caddy config through `configs: content:`, so self-hosters copy one file; `deploy/compose/Caddyfile` is gone and the installer moves an old one to `config-backups/`. `deploy/install.sh` is the one-line installer, served as `https://littleloop.page/self-host.sh` by a 302 to `raw.githubusercontent.com/.../main/deploy/install.sh`. It is POSIX `sh` (shellcheck in CI), re-runnable and doubles as the upgrade path. Without `--version` it fetches files from the newest release, or `main` while there is none.

@@ -20,13 +20,22 @@ page: self-hosting
 
 ## جهّز السيرفر وشغّله
 
-1. اعمل مجلد ونزّل التلات ملفات:
+أسرع طريقة هي المُثبِّت. بيتأكد من Docker (وبيسطّبه على لينكس لو مش موجود)، وبيسألك عن الدومين وطريقة HTTPS وتسجيل الدخول بـ Google، وبيكتب الإعدادات، ويشغّل LittleLoop ويستنى لحد ما يبقى جاهز:
+
+```sh
+curl -fsSL https://littleloop.page/self-host.sh | sh
+```
+
+عايز تقراه الأول؟ نزّله، وشغّل `sh self-host.sh --dry-run` عشان تشوف كل خطوة من غير ما يعمل حاجة، وبعدين `sh self-host.sh`. تشغيله تاني آمن وبيعمل ترقية. لسه محتاج تسجيل الدخول بـ Google من الخطوة 2 تحت.
+
+عايز من غير سكربت خالص؟ اعملها بإيدك:
+
+1. اعمل مجلد ونزّل ملفين. إعدادات Caddy جوّه `compose.yaml`:
 
    ```sh
    mkdir littleloop && cd littleloop
    base=https://raw.githubusercontent.com/shekohex/little-loop/main/deploy/compose
    curl -fsSLO "$base/compose.yaml"
-   curl -fsSLO "$base/Caddyfile"
    curl -fsSL  "$base/.env.example" -o .env
    ```
 

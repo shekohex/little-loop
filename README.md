@@ -74,32 +74,20 @@ carry the LittleLoop name or art ([Trademarks](#trademarks)).
 
 ## Self-hosting quick start
 
-Prebuilt images and one `docker compose up -d`. You do not need Node, pnpm or a copy of this
-repository. You need Docker with Compose v2, a computer that stays on, a domain name and a
-Google account for sign-in.
-
 ```sh
-mkdir littleloop && cd littleloop
-base=https://raw.githubusercontent.com/shekohex/little-loop/main/deploy/compose
-curl -fsSLO "$base/compose.yaml"
-curl -fsSLO "$base/Caddyfile"
-curl -fsSL  "$base/.env.example" -o .env
+curl -fsSL https://littleloop.page/self-host.sh | sh
 ```
 
-Open `.env`, fill in `PUBLIC_ORIGIN`, `ADMIN_EMAILS`, `GOOGLE_CLIENT_ID` and
-`GOOGLE_CLIENT_SECRET`, and choose how it gets HTTPS (`COMPOSE_PROFILES=caddy` or `tunnel`).
-Then:
-
-```sh
-docker compose up -d
-docker compose ps
-```
+Linux or macOS with Docker (the installer sets Docker up on Linux). You need a computer that
+stays on, a domain name and a Google account for sign-in. The installer asks for your domain,
+HTTPS mode (Caddy or a Cloudflare Tunnel) and Google sign-in, starts everything and waits until
+it is healthy. Run it again to upgrade. Prefer to read it first, or to copy a single
+`compose.yaml` by hand? See [docs/self-hosting.md](docs/self-hosting.md#install).
 
 Open your address and sign in with the Google account in `ADMIN_EMAILS`. Everything else (Google
 sign-in, HTTPS, backups, updates, troubleshooting) is in **[docs/self-hosting.md](docs/self-hosting.md)**.
 The images are `ghcr.io/shekohex/littleloop-server`, `-media-processor` and `-media-decoder`, for
-`linux/amd64` and `linux/arm64`. The `raw.githubusercontent.com` commands work once this
-repository is public.
+`linux/amd64` and `linux/arm64`.
 
 ## Build from source
 

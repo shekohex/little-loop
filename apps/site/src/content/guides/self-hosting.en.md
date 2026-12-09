@@ -18,13 +18,22 @@ The full, step-by-step guide is [docs/self-hosting.md](https://github.com/shekoh
 
 ## Set up and start
 
-1. Make a folder and download the three files:
+The fastest way is the installer. It checks Docker (and installs it on Linux), asks for your domain, HTTPS choice and Google sign-in, writes the settings, starts LittleLoop and waits until it is healthy:
+
+```sh
+curl -fsSL https://littleloop.page/self-host.sh | sh
+```
+
+Want to read it first? Download it, run `sh self-host.sh --dry-run` to see every step without doing anything, then `sh self-host.sh`. Running it again is safe and upgrades you. You still need the Google sign-in from step 2 below.
+
+Prefer no script at all? Do it by hand:
+
+1. Make a folder and download two files. The Caddy settings are inside `compose.yaml`:
 
    ```sh
    mkdir littleloop && cd littleloop
    base=https://raw.githubusercontent.com/shekohex/little-loop/main/deploy/compose
    curl -fsSLO "$base/compose.yaml"
-   curl -fsSLO "$base/Caddyfile"
    curl -fsSL  "$base/.env.example" -o .env
    ```
 
@@ -61,7 +70,13 @@ Switching modes never deletes anything: each mode keeps its own library, and swi
 
 ## Update
 
-Take a backup first, then:
+If you used the installer, run it again. `--backup` takes a backup first:
+
+```sh
+curl -fsSL https://littleloop.page/self-host.sh | sh -s -- --upgrade --backup
+```
+
+By hand, take a backup first, then:
 
 ```sh
 docker compose pull && docker compose up -d
