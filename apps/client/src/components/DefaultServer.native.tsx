@@ -9,7 +9,7 @@ import { Modal, StyleSheet, View } from "react-native";
 import { useBackend } from "../backend/BackendProvider.tsx";
 import { switchServer } from "../server/switch.native";
 import { Button } from "./Button.tsx";
-import { passedGrownUpGate } from "./GrownUpGate.tsx";
+import { passedGrownUpGate, passGrownUpGate } from "./GrownUpGate.tsx";
 import { GrownUpQuestion } from "./GrownUpQuestion.tsx";
 import { Txt } from "./Txt.tsx";
 
@@ -29,6 +29,7 @@ export function DefaultServer() {
           onBack={() => setAsking(false)}
           reason={<Trans>Answer this to change the server. This part is for grown-ups.</Trans>}
           onPass={() => {
+            passGrownUpGate();
             setAsking(false);
             setBusy(true);
             void switchServer(backend, defaultOrigin);

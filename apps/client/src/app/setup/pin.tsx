@@ -8,6 +8,7 @@ import type { SignInRefusal } from "../../backend/types.ts";
 import { Button } from "../../components/Button.tsx";
 import { ChoosePin } from "../../components/ChoosePin.tsx";
 import { GoogleMark } from "../../components/GoogleMark.tsx";
+import { passedGrownUpGate, resetGrownUpGate } from "../../components/GrownUpGate.tsx";
 import { GrownUpsBadge } from "../../components/GrownUpsBadge.tsx";
 import { NeedsNewCode } from "../../components/NeedsNewCode.tsx";
 import { Page } from "../../components/Page.tsx";
@@ -15,6 +16,15 @@ import { SignInRefused } from "../../components/SignInRefused.tsx";
 import { Txt } from "../../components/Txt.tsx";
 import { deviceOwner, pairingGraceSeconds } from "../../pin/owner.ts";
 import { freshSignInSeconds } from "../../pin/reset.ts";
+
+/** From here on the PIN is what is asked, so the grown-up pass is dropped. */
+const usePinChosen = () => {
+  const { unlock } = useAccount();
+  return async () => {
+    resetGrownUpGate();
+    await unlock();
+  };
+};
 
 /**
  * A session that has been sitting on a device is not proof that a grown-up is
@@ -65,19 +75,20 @@ function ConfirmItIsYou() {
 function AdultPin() {
   const backend = useBackend();
   const { member } = useMember();
-  const { unlock } = useAccount();
   const [stale, setStale] = useState(member.signInAgeSeconds > freshSignInSeconds);
+  const chosen = usePinChosen();
   if (stale) return <ConfirmItIsYou />;
   return (
     <ChoosePin
       owner={member.userId}
+      questionAnswered={passedGrownUpGate()}
       step={3}
       stillAllowed={async () => {
         const current = await backend.session.me();
         return current !== null && current.signInAgeSeconds <= freshSignInSeconds;
       }}
       onRefused={() => setStale(true)}
-      onChosen={unlock}
+      onChosen={chosen}
     />
   );
 }
@@ -85,18 +96,19 @@ function AdultPin() {
 /** The PIN of a child device, chosen on it right after pairing. */
 function DevicePin({ allowed }: { allowed: boolean }) {
   const backend = useBackend();
-  const { unlock } = useAccount();
+  const chosen = usePinChosen();
   const [refused, setRefused] = useState(!allowed);
   if (refused) return <NeedsNewCode />;
   return (
     <ChoosePin
       owner={deviceOwner}
+      questionAnswered={passedGrownUpGate()}
       stillAllowed={async () => {
         const device = await backend.devices.session();
         return device !== null && device.pairedSecondsAgo < pairingGraceSeconds;
       }}
       onRefused={() => setRefused(true)}
-      onChosen={unlock}
+      onChosen={chosen}
     />
   );
 }

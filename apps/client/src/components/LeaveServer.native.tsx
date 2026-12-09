@@ -9,7 +9,7 @@ import { useState } from "react";
 import { Modal } from "react-native";
 import { readBackendMode, switchBackendMode } from "../backend/mode";
 import { Button } from "./Button.tsx";
-import { passedGrownUpGate } from "./GrownUpGate.tsx";
+import { passedGrownUpGate, passGrownUpGate } from "./GrownUpGate.tsx";
 import { GrownUpQuestion } from "./GrownUpQuestion.tsx";
 
 export function LeaveServer() {
@@ -31,6 +31,7 @@ export function LeaveServer() {
             <Trans>Answer this to change where the videos live. This part is for grown-ups.</Trans>
           }
           onPass={() => {
+            passGrownUpGate();
             setAsking(false);
             leave();
           }}
