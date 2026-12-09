@@ -74,16 +74,16 @@ Use LittleLoop in Egyptian Arabic or English.
 
 ## Eight phone screenshots to capture
 
-| # | Capture | English caption | كابشن بالمصري |
-| --- | --- | --- | --- |
-| 1 | Child album picker with two demo albums and All Videos. [Existing screen](../screenshots/local-single-device/38-child-albums.png) | A library of videos you picked | مكتبة فيها الفيديوهات اللي إنت اخترتها |
-| 2 | Portrait child player on a licensed or original animal clip. [Existing screen](../screenshots/local-single-device/39-feed-1.png) | One video at a time | فيديو واحد في كل مرة |
-| 3 | Local playback with airplane-mode indicator visible. Capture the actual player and status bar. [Existing screen](../screenshots/local-single-device/60-airplane-play.png) | Saved videos play offline | الفيديوهات المحفوظة بتشتغل من غير نت |
-| 4 | Parent's Add video screen with the photo and file choices. [Existing screen](../screenshots/local-single-device/08-add-video.png) | Add a clip from your device | ضيف فيديو من جهازك |
-| 5 | Publish screen with a demo title and a selected album. [Existing screen](../screenshots/local-single-device/13-publish.png) | You decide what your child sees | إنت اللي بتحدد طفلك يشوف إيه |
-| 6 | Parent album editor with a short ordered list. [Existing screen](../screenshots/local-single-device/35-reordered.png) | Put clips in the order you want | رتّب الفيديوهات زي ما تحب |
-| 7 | Viewing time settings showing the available session lengths. [Existing screen](../screenshots/local-single-device/47-limit-options.png) | Set a viewing time limit | حدّد وقت الفرجة |
-| 8 | Parent unlock screen before any digits are entered. [Existing screen](../screenshots/local-single-device/41-pin-gate.png) | A PIN for the grown-up settings | رقم سري لإعدادات الكبار |
+| #   | Capture                                                                                                                                                                   | English caption                 | كابشن بالمصري                          |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | -------------------------------------- |
+| 1   | Child album picker with two demo albums and All Videos. [Existing screen](../screenshots/local-single-device/38-child-albums.png)                                         | A library of videos you picked  | مكتبة فيها الفيديوهات اللي إنت اخترتها |
+| 2   | Portrait child player on a licensed or original animal clip. [Existing screen](../screenshots/local-single-device/39-feed-1.png)                                          | One video at a time             | فيديو واحد في كل مرة                   |
+| 3   | Local playback with airplane-mode indicator visible. Capture the actual player and status bar. [Existing screen](../screenshots/local-single-device/60-airplane-play.png) | Saved videos play offline       | الفيديوهات المحفوظة بتشتغل من غير نت   |
+| 4   | Parent's Add video screen with the photo and file choices. [Existing screen](../screenshots/local-single-device/08-add-video.png)                                         | Add a clip from your device     | ضيف فيديو من جهازك                     |
+| 5   | Publish screen with a demo title and a selected album. [Existing screen](../screenshots/local-single-device/13-publish.png)                                               | You decide what your child sees | إنت اللي بتحدد طفلك يشوف إيه           |
+| 6   | Parent album editor with a short ordered list. [Existing screen](../screenshots/local-single-device/35-reordered.png)                                                     | Put clips in the order you want | رتّب الفيديوهات زي ما تحب               |
+| 7   | Viewing time settings showing the available session lengths. [Existing screen](../screenshots/local-single-device/47-limit-options.png)                                   | Set a viewing time limit        | حدّد وقت الفرجة                         |
+| 8   | Parent unlock screen before any digits are entered. [Existing screen](../screenshots/local-single-device/41-pin-gate.png)                                                 | A PIN for the grown-up settings | رقم سري لإعدادات الكبار                 |
 
 ## Search terms for copy research
 
