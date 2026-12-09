@@ -107,6 +107,46 @@ const routes: ReadonlyArray<readonly [string, RegExp, Handler]> = [
   ],
   ["GET", /^\/v1\/overview$/, async ({ householdId }) => ok(await household.overview(householdId))],
 
+  // Several children (an addition to version 1: a phone that predates it never asks).
+  ["GET", /^\/v1\/children$/, async ({ householdId }) => ok(await household.children(householdId))],
+  [
+    "POST",
+    /^\/v1\/children$/,
+    async ({ householdId, body }) =>
+      ok(await household.addChild(householdId, body as ChildProfile)),
+  ],
+  [
+    "PUT",
+    /^\/v1\/children\/([^/]+)$/,
+    async ({ householdId, params, body }) =>
+      ok(await household.updateChild(householdId, params[0] ?? "", body as ChildProfile)),
+  ],
+  [
+    "DELETE",
+    /^\/v1\/children\/([^/]+)$/,
+    async ({ householdId, params }) => {
+      await household.removeChild(householdId, params[0] ?? "");
+      return none();
+    },
+  ],
+  [
+    "GET",
+    /^\/v1\/audience$/,
+    async ({ householdId }) => ok(await library.albumAudience(householdId)),
+  ],
+  [
+    "PUT",
+    /^\/v1\/albums\/([^/]+)\/audience$/,
+    async ({ householdId, params, body }) => {
+      await library.setAlbumAudience(
+        householdId,
+        params[0] ?? "",
+        (body as { childIds: string[] }).childIds,
+      );
+      return none();
+    },
+  ],
+
   ["GET", /^\/v1\/videos$/, async ({ householdId }) => ok(await library.videos(householdId))],
   [
     "GET",
@@ -214,7 +254,11 @@ const routes: ReadonlyArray<readonly [string, RegExp, Handler]> = [
     async ({ householdId, params }) =>
       ok(await library.removeFromAlbum(householdId, params[0] ?? "", params[1] ?? "")),
   ],
-  ["GET", /^\/v1\/child-feed$/, async () => ok(feedPaths(await library.childFeed()))],
+  [
+    "GET",
+    /^\/v1\/child-feed$/,
+    async ({ query }) => ok(feedPaths(await library.childFeed(query.get("child")))),
+  ],
 
   [
     "GET",
@@ -230,18 +274,19 @@ const routes: ReadonlyArray<readonly [string, RegExp, Handler]> = [
   [
     "GET",
     /^\/v1\/settings\/viewing$/,
-    async ({ householdId }) => ok(await deviceViewing.viewing(householdId)),
+    async ({ householdId, query }) =>
+      ok(await deviceViewing.viewing(householdId, query.get("child"))),
   ],
   [
     "PUT",
     /^\/v1\/settings\/viewing$/,
-    async ({ householdId, body }) =>
-      ok(
-        await deviceViewing.startViewing(
-          householdId,
-          (body as { limitMinutes: number | null }).limitMinutes,
-        ),
-      ),
+    async ({ householdId, body }) => {
+      const { limitMinutes, childId } = body as {
+        limitMinutes: number | null;
+        childId?: string | null;
+      };
+      return ok(await deviceViewing.startViewing(householdId, limitMinutes, childId));
+    },
   ],
 
   ["POST", /^\/v1\/uploads$/, ({ body }) => ok(lanUploads.start(body as LanUploadStart))],

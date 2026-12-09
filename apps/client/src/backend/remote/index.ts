@@ -49,6 +49,14 @@ const household: HouseholdApi = {
   get: api.household,
   saveChild: api.saveChild,
   overview: api.overview,
+  // The server's contract has one child per household (`Household.child`).
+  children: async (id) => {
+    const { child } = await api.household(id);
+    return child ? [{ id: "child", name: child.name, avatar: child.avatar }] : [];
+  },
+  addChild: todo<HouseholdApi["addChild"]>("self-hosted", "household.addChild"),
+  updateChild: todo<HouseholdApi["updateChild"]>("self-hosted", "household.updateChild"),
+  removeChild: todo<HouseholdApi["removeChild"]>("self-hosted", "household.removeChild"),
 };
 
 const library: LibraryApi = {
@@ -77,7 +85,10 @@ const library: LibraryApi = {
   },
   queue: null,
   addFromDevice: todo<LibraryApi["addFromDevice"]>("self-hosted", "library.addFromDevice"),
-  childFeed: api.childFeed,
+  childFeed: () => api.childFeed(),
+  // Albums are for every child: the server has one.
+  albumAudience: async () => ({}),
+  setAlbumAudience: todo<LibraryApi["setAlbumAudience"]>("self-hosted", "library.setAlbumAudience"),
 };
 
 const media: MediaApi = {
@@ -144,6 +155,7 @@ export const createRemoteBackend = (): Backend => ({
     lanHost: false,
     childMode: true,
     queuedUploads: false,
+    multiChild: false,
   },
   session,
   household,

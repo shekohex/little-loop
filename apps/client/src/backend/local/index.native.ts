@@ -48,6 +48,7 @@ export const localCapabilities: BackendCapabilities = {
   lanHost: true,
   childMode: true,
   queuedUploads: false,
+  multiChild: true,
 };
 
 const never = (feature: string): never => {

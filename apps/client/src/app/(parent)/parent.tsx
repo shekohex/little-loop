@@ -9,6 +9,7 @@ import { useMember } from "../../account/Guard.tsx";
 import { useBackend } from "../../backend/BackendProvider.tsx";
 import { Avatar, useAvatarName } from "../../components/Avatar.tsx";
 import { Button } from "../../components/Button.tsx";
+import { ChildSwitcher } from "../../components/ChildSwitcher.tsx";
 import { Icon, type IconName } from "../../components/Icon.tsx";
 import { Illustrated } from "../../components/Illustrated.tsx";
 import { LanSyncNote } from "../../components/LanSyncNote.tsx";
@@ -80,6 +81,7 @@ export default function ParentHome() {
         </View>
 
         <LanSyncNote />
+        <ChildSwitcher />
 
         {videos === 0 ? (
           <Illustrated

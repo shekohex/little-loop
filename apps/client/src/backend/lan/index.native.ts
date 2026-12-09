@@ -27,6 +27,7 @@ import { ApiError, NotImplementedError } from "../errors.ts";
 import type {
   Backend,
   BackendCapabilities,
+  ChildEntry,
   DownloadState,
   LanApi,
   MediaApi,
@@ -78,6 +79,7 @@ export const lanCapabilities: BackendCapabilities = {
   lanHost: false,
   childMode: false,
   queuedUploads: true,
+  multiChild: true,
 };
 
 /** The grown-up of a phone with no accounts: its owner, as in Local. */
@@ -137,6 +139,54 @@ const household: Backend["household"] = {
     cache.set(id, "household", reply.json);
     return reply.json as Household;
   },
+  children: async () => read<ChildEntry[]>(requireDevice(), "children", "/v1/children"),
+  addChild: async (_id, profile) => {
+    const id = requireDevice();
+    const reply = await send(id, {
+      method: "POST",
+      path: "/v1/children",
+      bodyText: JSON.stringify(profile),
+    });
+    if (reply.status >= 300) throw refuse(reply);
+    const entry = reply.json as ChildEntry;
+    cache.set(id, "children", [...(cache.get<ChildEntry[]>(id, "children") ?? []), entry]);
+    cache.remove(id, "household");
+    return entry;
+  },
+  updateChild: async (_id, childId, profile) => {
+    const id = requireDevice();
+    const reply = await send(id, {
+      method: "PUT",
+      path: `/v1/children/${encodeURIComponent(childId)}`,
+      bodyText: JSON.stringify(profile),
+    });
+    if (reply.status >= 300) throw refuse(reply);
+    const entry = reply.json as ChildEntry;
+    cache.set(
+      id,
+      "children",
+      (cache.get<ChildEntry[]>(id, "children") ?? []).map((child) =>
+        child.id === childId ? entry : child,
+      ),
+    );
+    cache.remove(id, "household");
+    return entry;
+  },
+  removeChild: async (_id, childId) => {
+    const id = requireDevice();
+    const reply = await send(id, {
+      method: "DELETE",
+      path: `/v1/children/${encodeURIComponent(childId)}`,
+    });
+    if (reply.status >= 300) throw refuse(reply);
+    cache.set(
+      id,
+      "children",
+      (cache.get<ChildEntry[]>(id, "children") ?? []).filter((child) => child.id !== childId),
+    );
+    cache.remove(id, "audience");
+    cache.remove(id, "household");
+  },
   overview: async () => {
     const id = requireDevice();
     try {
@@ -178,19 +228,23 @@ const settings: SettingsApi = {
   },
   childMotion: async () =>
     motionOf(await read<Partial<MotionSettings>>(requireDevice(), "motion", "/v1/settings/motion")),
-  viewing: async () => {
+  viewing: async (_h, childId) => {
     const id = requireDevice();
-    const value = await read<Allowance>(id, "viewing", "/v1/settings/viewing");
-    return value;
+    const query = childId ? `?child=${encodeURIComponent(childId)}` : "";
+    return read<Allowance>(id, `viewing${query}`, `/v1/settings/viewing${query}`);
   },
-  startViewing: async (_h, limitMinutes) => {
+  startViewing: async (_h, limitMinutes, childId) => {
     const id = requireDevice();
-    const body: Pick<LanViewing, "limitMinutes"> = { limitMinutes };
+    const body: Pick<LanViewing, "limitMinutes"> & { childId?: string | null } = {
+      limitMinutes,
+      ...(childId ? { childId } : {}),
+    };
+    const key = `viewing${childId ? `?child=${encodeURIComponent(childId)}` : ""}`;
     return mutate(id, { method: "PUT", path: "/v1/settings/viewing", body }, (reply) => {
       const next: Allowance = reply
         ? (reply as Allowance)
         : { limitMinutes, sessionId: "pending", usedMs: 0 };
-      cache.set(id, "viewing", next);
+      cache.set(id, key, next);
       return next;
     });
   },

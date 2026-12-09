@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import { useAccount } from "../../account/AccountProvider.tsx";
 import { Guard } from "../../account/Guard.tsx";
 import { KeepStateArt } from "../../components/KeepStateArt.tsx";
+import { WhoIsWatching } from "../../components/WhoIsWatching.tsx";
 import { ViewingTimeGate } from "../../viewing/ViewingTime.tsx";
 
 /** Locks parent controls every time child mode comes into view. */
@@ -16,9 +17,11 @@ function LockParentControls() {
   return (
     <>
       <KeepStateArt />
-      <ViewingTimeGate>
-        <Slot />
-      </ViewingTimeGate>
+      <WhoIsWatching>
+        <ViewingTimeGate>
+          <Slot />
+        </ViewingTimeGate>
+      </WhoIsWatching>
     </>
   );
 }

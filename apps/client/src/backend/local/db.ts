@@ -103,6 +103,18 @@ const migrations: ReadonlyArray<string> = [
     completed_at integer
   );
   `,
+  // Several children: an album can be limited to some of them. An album with
+  // restricted = 0 is for every child; with 1 it is only for the children listed in
+  // album_child (possibly none, after the only child it was for was removed).
+  `
+  alter table album add column restricted integer not null default 0;
+  create table album_child (
+    album_id text not null,
+    child_id text not null,
+    primary key (album_id, child_id)
+  );
+  create index album_child_by_child on album_child (child_id);
+  `,
 ];
 
 const open = (): SQLiteDatabase => {

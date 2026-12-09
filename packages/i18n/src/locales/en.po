@@ -19,6 +19,11 @@ msgstr "{0, plural, one {# change is waiting} other {# changes are waiting}}"
 msgid "{0, plural, one {# change was skipped because what it changed is gone.} other {# changes were skipped because what they changed is gone.}}"
 msgstr "{0, plural, one {# change was skipped because what it changed is gone.} other {# changes were skipped because what they changed is gone.}}"
 
+#. placeholder {0}: children.length
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "{0, plural, one {# child} other {# children}}"
+msgstr "{0, plural, one {# child} other {# children}}"
+
 #. placeholder {0}: household.devices
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "{0, plural, one {# paired device} other {# paired devices}}"
@@ -268,8 +273,13 @@ msgid "Active ({active})"
 msgstr "Active ({active})"
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
+#: ../../apps/client/src/app/(settings)/children.tsx
 msgid "Add"
 msgstr "Add"
+
+#: ../../apps/client/src/app/(settings)/children.tsx
+msgid "Add a child"
+msgstr "Add a child"
 
 #: ../../apps/client/src/app/(admin)/admin/sprites.tsx
 msgid "Add a pack"
@@ -309,6 +319,10 @@ msgstr "Add videos to it from their page or when you publish them."
 #: ../../apps/client/src/app/setup/child.tsx
 msgid "Add your child"
 msgstr "Add your child"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Add, edit or remove a child. Each has their own albums and time limit."
+msgstr "Add, edit or remove a child. Each has their own albums and time limit."
 
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "Added"
@@ -542,6 +556,7 @@ msgstr "Can't open the videos"
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
+#: ../../apps/client/src/app/(settings)/children.tsx
 #: ../../apps/client/src/app/(settings)/lan-devices.tsx
 #: ../../apps/client/src/app/(settings)/lan-host.tsx
 #: ../../apps/client/src/app/(settings)/mode.tsx
@@ -551,6 +566,7 @@ msgstr "Can't open the videos"
 #: ../../apps/client/src/app/share.tsx
 #: ../../apps/client/src/components/admin/AdminShell.tsx
 #: ../../apps/client/src/components/admin/parts.tsx
+#: ../../apps/client/src/components/ChildForm.tsx
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Cancel"
 msgstr "Cancel"
@@ -582,6 +598,10 @@ msgstr "Change thumbnail"
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Change where they live"
 msgstr "Change where they live"
+
+#: ../../apps/client/src/app/(child)/albums.tsx
+msgid "Change who is watching"
+msgstr "Change who is watching"
 
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Changed a storage quota"
@@ -635,6 +655,10 @@ msgstr "Checking the link"
 msgid "Checking the link…"
 msgstr "Checking the link…"
 
+#: ../../apps/client/src/app/(settings)/children.tsx
+msgid "Child added"
+msgstr "Child added"
+
 #: ../../apps/client/src/app/(settings)/lan-devices.tsx
 #: ../../apps/client/src/app/(settings)/mode.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
@@ -642,6 +666,7 @@ msgid "Child devices"
 msgstr "Child devices"
 
 #: ../../apps/client/src/app/setup/child.tsx
+#: ../../apps/client/src/components/ChildForm.tsx
 msgid "Child name (optional)"
 msgstr "Child name (optional)"
 
@@ -649,11 +674,20 @@ msgstr "Child name (optional)"
 msgid "Child profile"
 msgstr "Child profile"
 
+#: ../../apps/client/src/app/(settings)/children.tsx
+msgid "Child removed"
+msgstr "Child removed"
+
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/lan/host/Provider.tsx
 msgid "Child's device"
 msgstr "Child's device"
+
+#: ../../apps/client/src/app/(settings)/children.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Children"
+msgstr "Children"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Choose a JPEG, PNG or WebP picture."
@@ -668,6 +702,7 @@ msgid "Choose an artwork"
 msgstr "Choose an artwork"
 
 #: ../../apps/client/src/app/setup/child.tsx
+#: ../../apps/client/src/components/ChildForm.tsx
 msgid "Choose an avatar"
 msgstr "Choose an avatar"
 
@@ -678,6 +713,10 @@ msgstr "Choose another album"
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Choose another file"
 msgstr "Choose another file"
+
+#: ../../apps/client/src/app/(settings)/viewing-time.tsx
+msgid "Choose how long this child can watch in one session on this device. When it ends, only your PIN starts another."
+msgstr "Choose how long this child can watch in one session on this device. When it ends, only your PIN starts another."
 
 #: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Choose how long your child can watch in one session on this device. When it ends, only your PIN starts another."
@@ -996,6 +1035,10 @@ msgstr "Drag {title}"
 msgid "Drag, or use the arrows, to change the order."
 msgstr "Drag, or use the arrows, to change the order."
 
+#: ../../apps/client/src/app/(settings)/children.tsx
+msgid "Each child has their own time limit, and you can choose which albums each child sees. Videos are shared by the whole household."
+msgstr "Each child has their own time limit, and you can choose which albums each child sees. Videos are shared by the whole household."
+
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "Each household's albums and videos, for review and moderation."
 msgstr "Each household's albums and videos, for review and moderation."
@@ -1004,6 +1047,10 @@ msgstr "Each household's albums and videos, for review and moderation."
 msgid "Each place keeps its own videos. Switching only changes which one this app shows, and nothing is deleted."
 msgstr "Each place keeps its own videos. Switching only changes which one this app shows, and nothing is deleted."
 
+#: ../../apps/client/src/app/(settings)/children.tsx
+msgid "Edit"
+msgstr "Edit"
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Edit {title}"
 msgstr "Edit {title}"
@@ -1011,6 +1058,10 @@ msgstr "Edit {title}"
 #: ../../apps/client/src/app/(parent)/collections/[key]/edit.tsx
 msgid "Edit album"
 msgstr "Edit album"
+
+#: ../../apps/client/src/app/(settings)/children.tsx
+msgid "Edit child"
+msgstr "Edit child"
 
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Edit name and artwork"
@@ -1050,6 +1101,10 @@ msgstr "Enter the PIN again"
 #: ../../apps/client/src/app/unlock.tsx
 msgid "Enter your parent PIN"
 msgstr "Enter your parent PIN"
+
+#: ../../apps/client/src/components/AlbumForm.tsx
+msgid "Every child"
+msgstr "Every child"
 
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "Every device where {email} is signed in has to sign in again."
@@ -1183,6 +1238,10 @@ msgstr "Hi there!"
 #: ../../apps/client/src/components/words.ts
 msgid "Hidden"
 msgstr "Hidden"
+
+#: ../../apps/client/src/app/(parent)/collections/index.tsx
+msgid "Hidden from every child"
+msgstr "Hidden from every child"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Hide from child"
@@ -1549,6 +1608,10 @@ msgid "Manage a child's device?"
 msgstr "Manage a child's device?"
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Manage children"
+msgstr "Manage children"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Manage from a phone"
 msgstr "Manage from a phone"
 
@@ -1670,6 +1733,10 @@ msgstr "No albums yet."
 #: ../../apps/client/src/app/(settings)/lan-host.tsx
 msgid "No camera? Copy this text and paste it on the parent's phone."
 msgstr "No camera? Copy this text and paste it on the parent's phone."
+
+#: ../../apps/client/src/app/(settings)/children.tsx
+msgid "No child profile yet."
+msgstr "No child profile yet."
 
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/app/(child)/watch/[key].tsx
@@ -1894,6 +1961,11 @@ msgstr "One of the pictures isn't a readable WebP or PNG."
 msgid "One title is enough. Add both to match whichever language the app is in."
 msgstr "One title is enough. Add both to match whichever language the app is in."
 
+#. placeholder {0}: who.map((child, index) => ( <Fragment key={child.id}> {index > 0 && ", "} <ChildName child={child} /> </Fragment> ))
+#: ../../apps/client/src/app/(parent)/collections/index.tsx
+msgid "Only for {0}"
+msgstr "Only for {0}"
+
 #: ../../apps/client/src/app/(settings)/motion.tsx
 msgid "Only gentle fades and still pictures."
 msgstr "Only gentle fades and still pictures."
@@ -2109,6 +2181,10 @@ msgstr "Paste a link to a video from YouTube, Instagram or Facebook Reels."
 msgid "Paste the code instead"
 msgstr "Paste the code instead"
 
+#: ../../apps/client/src/components/AlbumForm.tsx
+msgid "Pick one or more children, or leave it for every child."
+msgstr "Pick one or more children, or leave it for every child."
+
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "Play"
 msgstr "Play"
@@ -2233,6 +2309,7 @@ msgstr "Recommended"
 msgid "Refused a different Google account"
 msgstr "Refused a different Google account"
 
+#: ../../apps/client/src/app/(settings)/children.tsx
 #: ../../apps/client/src/app/(settings)/lan-host.tsx
 msgid "Remove"
 msgstr "Remove"
@@ -2329,6 +2406,10 @@ msgstr "Remove the downloads of {name}"
 msgid "Remove the downloads of {title}"
 msgstr "Remove the downloads of {title}"
 
+#: ../../apps/client/src/app/(settings)/children.tsx
+msgid "Remove this child?"
+msgstr "Remove this child?"
+
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Removed a video from an album"
 msgstr "Removed a video from an album"
@@ -2416,6 +2497,7 @@ msgstr "Running"
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
+#: ../../apps/client/src/app/(settings)/children.tsx
 #: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Save"
 msgstr "Save"
@@ -2435,6 +2517,7 @@ msgstr "Save order"
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
+#: ../../apps/client/src/app/(settings)/children.tsx
 msgid "Saved"
 msgstr "Saved"
 
@@ -2962,6 +3045,10 @@ msgstr "The zip holds too many files."
 #: ../../apps/client/src/components/admin/sprite-words.ts
 msgid "The zip is larger than 20 MB."
 msgstr "The zip is larger than 20 MB."
+
+#: ../../apps/client/src/app/(settings)/children.tsx
+msgid "Their profile and their time limit are removed. Videos and albums stay. An album made only for this child stays hidden from your other children until you choose who can watch it."
+msgstr "Their profile and their time limit are removed. Videos and albums stay. An album made only for this child stays hidden from your other children until you choose who can watch it."
 
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "There are no published videos to download yet."
@@ -3501,8 +3588,13 @@ msgstr "We couldn't reach your child's device. Make sure both phones are on the 
 msgid "We couldn't read that video"
 msgstr "We couldn't read that video"
 
+#: ../../apps/client/src/app/(settings)/children.tsx
+msgid "We couldn't remove that. Try again."
+msgstr "We couldn't remove that. Try again."
+
 #: ../../apps/client/src/app/setup/child.tsx
 #: ../../apps/client/src/app/setup/household.tsx
+#: ../../apps/client/src/components/ChildForm.tsx
 msgid "We couldn't save that. Try again."
 msgstr "We couldn't save that. Try again."
 
@@ -3548,9 +3640,17 @@ msgstr "Which device?"
 msgid "While this is on, a small notification shows and a phone you pair can add videos and change settings from the same Wi-Fi."
 msgstr "While this is on, a small notification shows and a phone you pair can add videos and change settings from the same Wi-Fi."
 
+#: ../../apps/client/src/components/AlbumForm.tsx
+msgid "Who can watch this album?"
+msgstr "Who can watch this album?"
+
 #: ../../apps/client/src/app/(admin)/admin/audit.tsx
 msgid "Who did what, to what, and when. Entries can't be changed or removed."
 msgstr "Who did what, to what, and when. Entries can't be changed or removed."
+
+#: ../../apps/client/src/components/WhoIsWatching.tsx
+msgid "Who is watching?"
+msgstr "Who is watching?"
 
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "Who may sign in, which household they belong to, and who is an admin."

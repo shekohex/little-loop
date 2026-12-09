@@ -233,7 +233,26 @@ const toChildVideo = (row: VideoRow): ChildVideo => ({
   thumbnailUrl: thumbnailPath({ id: row.id, thumbnailVersion: row.thumbnail_version }),
 });
 
-const childFeed = (): ChildFeed => {
+/** Albums limited to some children: `albumKey → childIds`. The others are for everyone. */
+const audience = (): Record<string, string[]> => {
+  const db = database();
+  const restricted: Record<string, string[]> = {};
+  for (const row of db.getAllSync<{ id: string }>("select id from album where restricted = 1")) {
+    restricted[row.id] = [];
+  }
+  for (const row of db.getAllSync<{ album_id: string; child_id: string }>(
+    "select album_id, child_id from album_child",
+  )) {
+    restricted[row.album_id]?.push(row.child_id);
+  }
+  return restricted;
+};
+
+/**
+ * With a child named, only the albums for that child, and in "All videos" only the
+ * videos that child may see: those in an album they can see, or in no album at all.
+ */
+const childFeed = (childId?: string | null): ChildFeed => {
   const db = database();
   const rows = db.getAllSync<VideoRow>(
     "select * from video where status = 'published' order by created_at, id",
@@ -241,10 +260,22 @@ const childFeed = (): ChildFeed => {
   const members = db.getAllSync<{ album_id: string; video_id: string }>(
     "select album_id, video_id from album_video order by position",
   );
+  const limits = audience();
+  const visible = (albumKey: string) => {
+    const only = limits[albumKey];
+    return !childId || only === undefined || only.includes(childId);
+  };
+  const inSomeAlbum = new Set(members.map((member) => member.video_id));
+  const allowed = new Set(
+    members.filter((member) => visible(member.album_id)).map((member) => member.video_id),
+  );
   const videos = new Map(rows.map((row) => [row.id, toChildVideo(row)]));
   return {
-    allVideos: [...videos.values()],
+    allVideos: [...videos.values()].filter(
+      (video) => !childId || allowed.has(video.id) || !inSomeAlbum.has(video.id),
+    ),
     albums: listAlbums().flatMap(({ key, labels, artwork }) => {
+      if (!visible(key)) return [];
       const inAlbum = members.flatMap((member) => {
         const video = member.album_id === key ? videos.get(member.video_id) : undefined;
         return video ? [video] : [];
@@ -479,6 +510,7 @@ export const library: LibraryApi = {
     // Only the album and its list go: every video stays in the library.
     db.withTransactionSync(() => {
       db.runSync("delete from album_video where album_id = ?", key);
+      db.runSync("delete from album_child where album_id = ?", key);
       db.runSync("delete from album where id = ?", key);
     });
   },
@@ -532,7 +564,24 @@ export const library: LibraryApi = {
   queue: null,
   addFromDevice: async (_household, file, details) => addFromDevice(file, details),
 
-  childFeed: async () => childFeed(),
+  childFeed: async (childId) => childFeed(childId),
+
+  albumAudience: async () => audience(),
+  setAlbumAudience: async (_household, key, childIds) => {
+    const db = database();
+    if (!db.getFirstSync("select 1 from album where id = ?", key)) throw notFound();
+    db.withTransactionSync(() => {
+      db.runSync("delete from album_child where album_id = ?", key);
+      const known = new Set(
+        db.getAllSync<{ id: string }>("select id from child").map((row) => row.id),
+      );
+      const wanted = [...new Set(childIds)].filter((id) => known.has(id));
+      db.runSync("update album set restricted = ? where id = ?", wanted.length > 0 ? 1 : 0, key);
+      for (const id of wanted) {
+        db.runSync("insert into album_child (album_id, child_id) values (?, ?)", key, id);
+      }
+    });
+  },
 };
 
 export const libraryOverview = overview;

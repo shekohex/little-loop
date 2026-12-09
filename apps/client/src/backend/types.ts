@@ -92,6 +92,19 @@ export interface BackendCapabilities {
   readonly childMode: boolean;
   /** Videos are handed to the backend, which keeps them, sends them when it can and resumes them (`library.queue`). */
   readonly queuedUploads: boolean;
+  /**
+   * A household can hold several child profiles, each with its own albums and time
+   * limit (`household.children`, `library.albumAudience`, per-child `settings.viewing`).
+   * Without it the household has the one child its contract has always had.
+   */
+  readonly multiChild: boolean;
+}
+
+/** One child profile of a household. `id` is stable; the name is optional by design. */
+export interface ChildEntry {
+  readonly id: string;
+  readonly name: string | null;
+  readonly avatar: ChildProfile["avatar"];
 }
 
 export interface MediaSource {
@@ -128,6 +141,16 @@ export interface HouseholdApi {
   /** The child's profile, or `null` to skip it. */
   readonly saveChild: (id: string, profile: ChildProfile | null) => Promise<Household>;
   readonly overview: (householdId: string) => Promise<Overview>;
+  /** Only with `capabilities.multiChild`; otherwise the household's one child, if it has one. */
+  readonly children: (householdId: string) => Promise<ChildEntry[]>;
+  readonly addChild: (householdId: string, profile: ChildProfile) => Promise<ChildEntry>;
+  readonly updateChild: (
+    householdId: string,
+    id: string,
+    profile: ChildProfile,
+  ) => Promise<ChildEntry>;
+  /** Their own albums' audience and time limit go with them. Videos and albums stay. */
+  readonly removeChild: (householdId: string, id: string) => Promise<void>;
 }
 
 export interface UploadsApi {
@@ -231,8 +254,23 @@ export interface LibraryApi {
     details: Omit<NewUpload, "fileName" | "size">,
   ) => Promise<Video>;
 
-  /** What this device may watch, for child mode. */
-  readonly childFeed: () => Promise<ChildFeed>;
+  /**
+   * What this device may watch, for child mode. With several children (`multiChild`)
+   * `childId` narrows it to what that child's albums allow.
+   */
+  readonly childFeed: (childId?: string | null) => Promise<ChildFeed>;
+
+  /**
+   * Which children can see which album, as `albumKey → childIds`. An album that is
+   * absent (or empty) is for every child. Only with `capabilities.multiChild`.
+   */
+  readonly albumAudience: (householdId: string) => Promise<Record<string, string[]>>;
+  /** An empty list makes the album visible to every child again. */
+  readonly setAlbumAudience: (
+    householdId: string,
+    key: string,
+    childIds: ReadonlyArray<string>,
+  ) => Promise<void>;
 }
 
 /** Where pictures and video come from, and how a player or loader is allowed to read them. */
@@ -293,10 +331,17 @@ export interface SettingsApi {
   readonly saveMotion: (householdId: string, settings: MotionSettings) => Promise<MotionSettings>;
   /** For a child device, which has no account. */
   readonly childMotion: () => Promise<MotionSettings>;
-  /** The viewing limit and how much of the session is used, of the device that plays. */
-  readonly viewing: (householdId: string) => Promise<Allowance>;
+  /**
+   * The viewing limit and how much of the session is used, of the device that plays.
+   * With several children (`multiChild`) each has their own, named by `childId`.
+   */
+  readonly viewing: (householdId: string, childId?: string | null) => Promise<Allowance>;
   /** Sets the limit and starts the session again from zero. */
-  readonly startViewing: (householdId: string, limitMinutes: number | null) => Promise<Allowance>;
+  readonly startViewing: (
+    householdId: string,
+    limitMinutes: number | null,
+    childId?: string | null,
+  ) => Promise<Allowance>;
 }
 
 /** Whether the grown-up's phone can see a child device, and what is waiting for it. */

@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { useAccount } from "../account/AccountProvider.tsx";
 import { useBackend } from "../backend/BackendProvider.tsx";
 import { ApiError } from "../backend/errors.ts";
+import { useChildren } from "../children/ChildrenProvider.tsx";
 import { useForeground, useOnline } from "./device.ts";
 import { dropKeptFeed, keepFeed, keptFeed } from "./keptFeed.ts";
 
@@ -20,7 +21,11 @@ export const useChildFeed = () => {
   const member = account.status === "member" ? account.member : null;
   const householdId =
     member?.householdId ?? (account.status === "paired" ? account.device.householdId : "");
-  const [feed, setFeed] = useState(() => keptFeed(householdId));
+  // With several children each has their own feed, kept apart.
+  const { watching, scopeOf } = useChildren();
+  const childId = scopeOf(watching);
+  const keptAs = childId ? `${householdId}#${childId}` : householdId;
+  const [feed, setFeed] = useState(() => keptFeed(keptAs));
   const [failed, setFailed] = useState(false);
   const online = useOnline();
   const foreground = useForeground();
@@ -31,8 +36,8 @@ export const useChildFeed = () => {
   const refresh = useCallback(async () => {
     try {
       if (signedInAt !== null) await backend.devices.ensureOwn({ householdId, signedInAt });
-      const next = await backend.library.childFeed();
-      keepFeed(householdId, next);
+      const next = await backend.library.childFeed(childId);
+      keepFeed(keptAs, next);
       downloads.reconcile(householdId, next);
       setFeed(next);
       setFailed(false);
@@ -45,7 +50,7 @@ export const useChildFeed = () => {
         void refreshAccount();
       }
     }
-  }, [backend, downloads, householdId, signedInAt, refreshAccount]);
+  }, [backend, downloads, householdId, signedInAt, refreshAccount, childId, keptAs]);
 
   useFocusEffect(
     useCallback(() => {

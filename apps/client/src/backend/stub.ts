@@ -27,6 +27,7 @@ const noCapabilities: BackendCapabilities = {
   lanHost: false,
   childMode: false,
   queuedUploads: false,
+  multiChild: false,
 };
 
 const never = (feature: string): never => {
@@ -48,6 +49,10 @@ export const createStubBackend = (mode: BackendMode): Backend => ({
     get: not("household.get"),
     saveChild: not("household.saveChild"),
     overview: not("household.overview"),
+    children: not("household.children"),
+    addChild: not("household.addChild"),
+    updateChild: not("household.updateChild"),
+    removeChild: not("household.removeChild"),
   },
   library: {
     videos: not("library.videos"),
@@ -76,6 +81,8 @@ export const createStubBackend = (mode: BackendMode): Backend => ({
     queue: null,
     addFromDevice: not("library.addFromDevice"),
     childFeed: not("library.childFeed"),
+    albumAudience: not("library.albumAudience"),
+    setAlbumAudience: not("library.setAlbumAudience"),
   },
   media: {
     source: () => never("media.source"),

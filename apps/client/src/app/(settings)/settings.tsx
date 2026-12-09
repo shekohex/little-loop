@@ -12,7 +12,9 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { useAccount } from "../../account/AccountProvider.tsx";
 import { useBackend } from "../../backend/BackendProvider.tsx";
 import { canSwitchMode } from "../../backend/mode";
+import { useChildren } from "../../children/ChildrenProvider.tsx";
 import { Button } from "../../components/Button.tsx";
+import { ChildName } from "../../components/ChildName.tsx";
 import { Dialog } from "../../components/Dialog.tsx";
 import { Icon } from "../../components/Icon.tsx";
 import { ParentTabs } from "../../components/ParentTabs.tsx";
@@ -30,15 +32,18 @@ function ViewingTimeCard() {
   const router = useRouter();
   const { settings } = useBackend();
   const { account } = useAccount();
+  const { managed, scopeOf, loaded } = useChildren();
   const householdId = account.status === "member" ? (account.member.householdId ?? "") : "";
+  const scope = scopeOf(managed);
   const [limit, setLimit] = useState<number | null | undefined>(undefined);
   useFocusEffect(
     useCallback(() => {
+      if (!loaded) return;
       void settings
-        .viewing(householdId)
+        .viewing(householdId, scope)
         .then((allowance) => setLimit(allowance.limitMinutes))
         .catch(() => setLimit(undefined));
-    }, [settings, householdId]),
+    }, [settings, householdId, scope, loaded]),
   );
   return (
     <SettingsCard
@@ -58,6 +63,31 @@ function ViewingTimeCard() {
           )
         }
         onPress={() => router.push("/viewing-time")}
+      />
+    </SettingsCard>
+  );
+}
+
+/** The children of this household, when it can hold several. */
+function ChildrenCard() {
+  const router = useRouter();
+  const { children, several } = useChildren();
+  return (
+    <SettingsCard
+      icon="userRound"
+      title={<Trans>Children</Trans>}
+      detail={<Trans>Add, edit or remove a child. Each has their own albums and time limit.</Trans>}
+    >
+      <SettingRow
+        label={<Trans>Manage children</Trans>}
+        value={
+          several ? (
+            <Plural value={children.length} one="# child" other="# children" />
+          ) : children[0] ? (
+            <ChildName child={children[0]} />
+          ) : undefined
+        }
+        onPress={() => router.push("/children")}
       />
     </SettingsCard>
   );
@@ -166,6 +196,7 @@ export default function Settings() {
           <Image source={art("settings")} style={styles.picture} contentFit="contain" alt="" />
         </View>
 
+        {member && capabilities.multiChild && <ChildrenCard />}
         <ViewingTimeCard />
         {capabilities.offlineCopies && <DownloadsCard />}
 

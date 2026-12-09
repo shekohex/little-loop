@@ -485,11 +485,28 @@ export const lanLibrary: LibraryApi = {
     throw new ApiError(501);
   },
 
-  childFeed: async (): Promise<ChildFeed> => {
+  childFeed: async (childId): Promise<ChildFeed> => {
     const id = requireDevice();
-    const reply = await send(id, { method: "GET", path: "/v1/child-feed" });
+    const query = childId ? `?child=${encode(childId)}` : "";
+    const reply = await send(id, { method: "GET", path: `/v1/child-feed${query}` });
     if (reply.status !== 200) throw refuse(reply);
     return reply.json as ChildFeed;
+  },
+
+  albumAudience: async () =>
+    read<Record<string, string[]>>(requireDevice(), "audience", "/v1/audience"),
+  setAlbumAudience: async (_h, key, childIds) => {
+    const id = requireDevice();
+    return mutate(
+      id,
+      { method: "PUT", path: `/v1/albums/${encode(key)}/audience`, body: { childIds } },
+      () => {
+        const kept = { ...(cache.get<Record<string, string[]>>(id, "audience") ?? {}) };
+        if (childIds.length > 0) kept[key] = [...childIds];
+        else delete kept[key];
+        cache.set(id, "audience", kept);
+      },
+    );
   },
 };
 

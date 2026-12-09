@@ -9,7 +9,12 @@
  */
 import { deviceStore } from "../device/store";
 
-const key = "littleloop.viewing";
+/**
+ * The device's own record, or one child's when a household has several. A child's
+ * record is a separate key, so removing that child removes only theirs.
+ */
+export const viewingKey = (childId?: string | null) =>
+  childId ? `littleloop.viewing.${childId}` : "littleloop.viewing";
 
 /** In minutes; `null` is no limit. The single minute is for trying it out. */
 export const limitChoices: ReadonlyArray<number | null> = [
@@ -48,14 +53,14 @@ const parse = (text: string): Allowance => {
   return unreadable;
 };
 
-const stored = async () => {
-  const text = await deviceStore.get(key).catch(() => null);
+const stored = async (childId?: string | null) => {
+  const text = await deviceStore.get(viewingKey(childId)).catch(() => null);
   return text === null ? null : parse(text);
 };
 
-const save = async (allowance: Allowance) => {
+const save = async (allowance: Allowance, childId?: string | null) => {
   // Storage may be unavailable; the count then lasts as long as the app does.
-  await deviceStore.set(key, JSON.stringify(allowance)).catch(() => {});
+  await deviceStore.set(viewingKey(childId), JSON.stringify(allowance)).catch(() => {});
   return allowance;
 };
 
@@ -67,31 +72,55 @@ const inTurn = <T>(work: () => Promise<T>) => {
   return result;
 };
 
-export const readAllowance = () => inTurn(async () => (await stored()) ?? unset);
+export const readAllowance = (childId?: string | null) =>
+  inTurn(async () => (await stored(childId)) ?? unset);
+
+/**
+ * From before a household could have several children the limit was the device's
+ * own. The first child takes it over, once, so a limit already set keeps working.
+ */
+export const adoptLegacyViewing = (childId: string) =>
+  inTurn(async () => {
+    const legacy = await deviceStore.get(viewingKey()).catch(() => null);
+    if (legacy === null) return;
+    const own = await deviceStore.get(viewingKey(childId)).catch(() => null);
+    if (own === null) await deviceStore.set(viewingKey(childId), legacy).catch(() => {});
+    await deviceStore.remove(viewingKey()).catch(() => {});
+  });
+
+/** Forgets one child's record, when their profile is removed. */
+export const dropAllowance = (childId: string) =>
+  inTurn(() => deviceStore.remove(viewingKey(childId)).catch(() => {}));
 
 /** Adds watched time to what is stored, never ending up below what was `seen`. */
-export const spend = (seen: Allowance, milliseconds: number) =>
+export const spend = (seen: Allowance, milliseconds: number, childId?: string | null) =>
   inTurn(async () => {
-    const current = (await stored()) ?? seen;
+    const current = (await stored(childId)) ?? seen;
     if (current.limitMinutes === null) return current;
     const used =
       current.sessionId === seen.sessionId ? Math.max(current.usedMs, seen.usedMs) : current.usedMs;
-    return save({ ...current, usedMs: used + Math.round(milliseconds) });
+    return save({ ...current, usedMs: used + Math.round(milliseconds) }, childId);
   });
 
 /** Sets the limit and starts counting from zero. For parent screens only. */
-export const startSession = (limitMinutes: number | null) =>
+export const startSession = (limitMinutes: number | null, childId?: string | null) =>
   inTurn(() =>
-    save({
-      limitMinutes,
-      sessionId: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-      usedMs: 0,
-    }),
+    save(
+      {
+        limitMinutes,
+        sessionId: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+        usedMs: 0,
+      },
+      childId,
+    ),
   );
 
 /** The viewing limit of the device that is playing, for the backends where that is this device. */
 export const deviceViewing = {
-  viewing: async (_householdId: string) => readAllowance(),
-  startViewing: async (_householdId: string, limitMinutes: number | null) =>
-    startSession(limitMinutes),
+  viewing: async (_householdId: string, childId?: string | null) => readAllowance(childId),
+  startViewing: async (
+    _householdId: string,
+    limitMinutes: number | null,
+    childId?: string | null,
+  ) => startSession(limitMinutes, childId),
 };
