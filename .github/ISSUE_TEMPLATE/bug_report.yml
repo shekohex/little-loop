@@ -1,0 +1,70 @@
+name: Bug report
+description: Something in LittleLoop does not work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. **Do not report security problems here**: see
+        [SECURITY.md](https://github.com/shekohex/little-loop/blob/main/SECURITY.md).
+        Please leave out real names, videos of children, tokens, cookies and secrets.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part?
+      options:
+        - The Android app
+        - The web app (PWA) or the dashboard
+        - The server (self-hosted)
+        - The media processor or decoder
+        - The Compose stack or the images
+        - The site
+        - Documentation
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The app version (Settings), the image tag (`docker compose images`), or the commit.
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - Local
+        - Wi-Fi parent remote
+        - Self-hosted
+        - Not sure
+  - type: input
+    id: device
+    attributes:
+      label: Device and system
+      description: For example "Pixel 8, Android 15", or "Debian 13, Docker 27, arm64".
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and screenshots
+      description: >-
+        For the server, `docker compose logs server` (or `media-processor`, `media-decoder`). For
+        the app, `adb logcat`. Remove anything private first.
+      render: shell

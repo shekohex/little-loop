@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Propose a feature or a change
+    url: https://github.com/shekohex/little-loop/discussions/new?category=ideas
+    about: Please start with a discussion. We talk it through before anything is built.
+  - name: Ask a question
+    url: https://github.com/shekohex/little-loop/discussions
+    about: Questions about using, self-hosting or building LittleLoop.
+  - name: Join the beta group
+    url: https://groups.google.com/g/littleloop-beta
+    about: The Google Group for testers and for early ideas.
+  - name: Report a security problem (privately)
+    url: https://github.com/shekohex/little-loop/security/advisories/new
+    about: Never open a public issue for a vulnerability. You can also write to security@littleloop.page.

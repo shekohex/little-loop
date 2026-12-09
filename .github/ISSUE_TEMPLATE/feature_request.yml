@@ -1,0 +1,48 @@
+name: Feature request
+description: Suggest something LittleLoop should do. Please discuss it first.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please start in [Discussions](https://github.com/shekohex/little-loop/discussions/new?category=ideas)**
+        (or in the [Google Group](https://groups.google.com/g/littleloop-beta)) before you open
+        a feature request or start building. We talk it through there, and only turn an idea that
+        fits the [product vision](https://github.com/shekohex/little-loop/blob/main/docs/product-vision.md)
+        into an issue.
+
+        Not every request will be accepted. LittleLoop is for young children: no ads, no
+        algorithm, no tracking, and a parent chooses every video.
+  - type: input
+    id: discussion
+    attributes:
+      label: Link to the discussion
+      description: The discussion or group post where this was talked through.
+      placeholder: https://github.com/shekohex/little-loop/discussions/...
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve, and for whom?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What do you propose?
+    validations:
+      required: true
+  - type: textarea
+    id: vision
+    attributes:
+      label: How does it fit the product vision?
+      description: For example, how it keeps the parent in control and keeps children's data private.
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I would like to build this myself, and I have read CONTRIBUTING.md.
