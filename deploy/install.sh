@@ -50,6 +50,12 @@ Options:
                         tunnel  Cloudflare Tunnel (no open ports; needs a token)
                         none    you run your own HTTPS reverse proxy
   --tunnel-token T    Cloudflare Tunnel token (LITTLELOOP_TUNNEL_TOKEN)
+  --lan-https, --no-lan-https
+                      faster at home: also serve devices on your network directly over
+                      HTTPS, next to the tunnel or on its own (LITTLELOOP_LAN_HTTPS=1|0).
+                      Needs your home DNS to answer the domain with this machine's address
+  --cf-dns-token T    Cloudflare API token for --lan-https, to get the certificate: Zone
+                      DNS Edit and Zone Read, for that one zone (LITTLELOOP_CF_DNS_TOKEN)
   --google-client-id ID, --google-client-secret S
                       your Google sign-in (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET).
                       Prefer the environment variables: flags show in the process list.
@@ -64,12 +70,15 @@ Options:
   --dry-run           print what would be done; change nothing
 
 Environment only: LITTLELOOP_BIND, LITTLELOOP_PORT (where the server listens on this
-machine; default 127.0.0.1:8787), COMPOSE_PROJECT_NAME.
+machine; default 127.0.0.1:8787), LITTLELOOP_LAN_BIND (the address --lan-https listens on;
+default all), COMPOSE_PROJECT_NAME.
 
 Examples:
   # unattended, behind Caddy
   LITTLELOOP_DOMAIN=loop.example.com LITTLELOOP_ADMIN_EMAILS=me@gmail.com \
   LITTLELOOP_HTTPS=caddy GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=... sh install.sh -y
+  # add direct HTTPS at home to an existing tunnel install (asks for the token, hidden)
+  sh install.sh --lan-https
   # upgrade, with a backup first
   sh install.sh --upgrade --backup
   # remove everything, data included
@@ -105,13 +114,17 @@ DOMAIN_IN=${LITTLELOOP_DOMAIN:-}
 ADMINS_IN=${LITTLELOOP_ADMIN_EMAILS:-}
 HTTPS_IN=${LITTLELOOP_HTTPS:-}
 TOKEN_IN=${LITTLELOOP_TUNNEL_TOKEN:-}
+LAN_IN=${LITTLELOOP_LAN_HTTPS:-}
+CFTOKEN_IN=${LITTLELOOP_CF_DNS_TOKEN:-}
+LAN_BIND_IN=${LITTLELOOP_LAN_BIND:-}
 GID_IN=${GOOGLE_CLIENT_ID:-}
 GSECRET_IN=${GOOGLE_CLIENT_SECRET:-}
 SOURCE=${LITTLELOOP_SOURCE:-}
 BIND_IN=${LITTLELOOP_BIND:-}
 PORT_IN=${LITTLELOOP_PORT:-}
 # Compose would put these ahead of .env. Everything is read above, and goes to .env.
-unset LITTLELOOP_VERSION GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET LITTLELOOP_BIND LITTLELOOP_PORT
+unset LITTLELOOP_VERSION GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET LITTLELOOP_BIND LITTLELOOP_PORT \
+  LITTLELOOP_LAN_BIND CLOUDFLARE_DNS_API_TOKEN
 ENV_SAVED=0
 
 TTY=/dev/tty
@@ -127,6 +140,7 @@ ANSWER=
 STAMP=$(date +%Y%m%d-%H%M%S)
 
 CFG_DOMAIN=; CFG_ADMINS=; CFG_MODE=; CFG_TOKEN=; CFG_GID=; CFG_GSECRET=; CFG_VERSION=
+CFG_LAN=0; CFG_CFTOKEN=; LAN_VIA_CADDY=0; PREV_PROFILES=
 START=1
 
 cleanup() {
@@ -322,6 +336,37 @@ check_token() {
   ANSWER=$(printf '%s' "$ANSWER" | tr -d ' \t')
   if plain_value "$ANSWER" && [ "${#ANSWER}" -ge 20 ]; then return 0; fi
   say "  That does not look like a tunnel token (a long string from Cloudflare Zero Trust)." >&2
+  return 1
+}
+
+check_lan() {
+  case $ANSWER in
+    1 | y | yes | true | on) ANSWER=1 ;;
+    0 | n | no | false | off) ANSWER=0 ;;
+    *) say "  LAN HTTPS is 1 (on) or 0 (off)." >&2; return 1 ;;
+  esac
+}
+
+# The shapes Caddy's Cloudflare module accepts: it logs a token it rejects, so a wrong
+# paste is stopped here. The 37 hex digits of the Global API Key are refused too.
+check_cf_token() {
+  ANSWER=$(printf '%s' "$ANSWER" | tr -d ' \t\r')
+  case $ANSWER in
+    *[!A-Za-z0-9_-]*) ;;
+    cfut_* | cfat_*) if [ "${#ANSWER}" -ge 37 ] && [ "${#ANSWER}" -le 261 ]; then return 0; fi ;;
+    cfk_*) say "  That is the Global API Key, which can do anything in your account. Create an API token." >&2; return 1 ;;
+    *)
+      if [ "${#ANSWER}" = 37 ]; then
+        case $ANSWER in
+          *[!0-9a-f]*) ;;
+          *) say "  That is the Global API Key, which can do anything in your account. Create an API token." >&2; return 1 ;;
+        esac
+      fi
+      if [ "${#ANSWER}" -ge 35 ] && [ "${#ANSWER}" -le 50 ]; then return 0; fi
+      ;;
+  esac
+  say "  That does not look like a Cloudflare API token (about 40 letters, digits, - or _, or" >&2
+  say "  a longer one starting cfut_ or cfat_)." >&2
   return 1
 }
 
@@ -603,6 +648,10 @@ require_cfg() { # NAME VALUE HOW
   die "$1 is missing: $3"
 }
 
+has_profile() { # LIST NAME: is NAME one of the comma separated profiles?
+  case ",$1," in *",$2,"*) return 0 ;; *) return 1 ;; esac
+}
+
 load_existing() {
   EX_DOMAIN=$(get_env PUBLIC_ORIGIN); EX_DOMAIN=${EX_DOMAIN#https://}
   EX_ADMINS=$(get_env ADMIN_EMAILS)
@@ -610,6 +659,10 @@ load_existing() {
   EX_GSECRET=$(get_env GOOGLE_CLIENT_SECRET)
   EX_TOKEN=$(get_env TUNNEL_TOKEN)
   EX_VERSION=$(get_env LITTLELOOP_VERSION)
+  EX_CFTOKEN=$(get_env CLOUDFLARE_DNS_API_TOKEN)
+  PREV_PROFILES=$(get_env COMPOSE_PROFILES | tr -d ' ')
+  EX_LAN=0
+  if has_profile "$PREV_PROFILES" lan; then EX_LAN=1; fi
   EX_MODE=
   if [ -f "$DIR/.env" ]; then
     case $(get_env COMPOSE_PROFILES) in
@@ -641,12 +694,38 @@ google_help() {
   say ""
 }
 
+cf_token_help() {
+  say ""
+  say "The certificate is proven with a DNS record, so no port has to be open to the internet."
+  say "Caddy writes that record with a Cloudflare API token, for ${CFG_DOMAIN}'s zone only:"
+  say "  Cloudflare > My Profile > API Tokens > Create Token > \"Edit zone DNS\" template"
+  say "  Permissions:    Zone / DNS / Edit, and add: Zone / Zone / Read"
+  say "  Zone Resources: Include / Specific zone / your domain's zone"
+}
+
+ask_cf_token() {
+  cf_token_help
+  ask "Cloudflare API token (hidden as you type)" "$CFG_CFTOKEN" check_cf_token 1
+  CFG_CFTOKEN=$ANSWER
+}
+
+# Caddy mode already answers on the home network with its own certificate.
+settle_lan() {
+  LAN_VIA_CADDY=0
+  if [ "$CFG_MODE" = caddy ] && [ "$CFG_LAN" = 1 ]; then CFG_LAN=0; LAN_VIA_CADDY=1; fi
+  [ "$CFG_LAN" = 1 ] || return 0
+  case $CFG_DOMAIN in
+    *:*) die "LAN HTTPS needs a domain without a port (devices use 443)" ;;
+  esac
+}
+
 gather_config() {
   load_existing
 
   # Explicit values (flags and environment) win over the existing .env.
   CFG_DOMAIN=$EX_DOMAIN; CFG_ADMINS=$EX_ADMINS; CFG_MODE=$EX_MODE; CFG_TOKEN=$EX_TOKEN
   CFG_GID=$EX_GID; CFG_GSECRET=$EX_GSECRET; CFG_VERSION=${EX_VERSION:-}
+  CFG_LAN=$EX_LAN; CFG_CFTOKEN=$EX_CFTOKEN
   if [ -n "$DOMAIN_IN" ]; then check_given "domain" "$DOMAIN_IN" check_domain; CFG_DOMAIN=$GIVEN; fi
   if [ -n "$ADMINS_IN" ]; then check_given "admin emails" "$ADMINS_IN" check_emails; CFG_ADMINS=$GIVEN; fi
   if [ -n "$HTTPS_IN" ]; then check_given "https mode" "$HTTPS_IN" check_mode; CFG_MODE=$GIVEN; fi
@@ -654,6 +733,8 @@ gather_config() {
   if [ -n "$GID_IN" ]; then check_given "Google client id" "$GID_IN" check_gid; CFG_GID=$GIVEN; fi
   if [ -n "$GSECRET_IN" ]; then check_given "Google client secret" "$GSECRET_IN" check_gsecret; CFG_GSECRET=$GIVEN; fi
   if [ -n "$VERSION_IN" ]; then check_given "version" "$VERSION_IN" check_version; CFG_VERSION=$GIVEN; fi
+  if [ -n "$CFTOKEN_IN" ]; then check_given "Cloudflare API token" "$CFTOKEN_IN" check_cf_token; CFG_CFTOKEN=$GIVEN; CFG_LAN=1; fi
+  if [ -n "$LAN_IN" ]; then check_given "LAN HTTPS" "$LAN_IN" check_lan; CFG_LAN=$GIVEN; fi
 
   complete=1
   { [ -n "$CFG_DOMAIN" ] && [ -n "$CFG_ADMINS" ] && [ -n "$CFG_GID" ] && [ -n "$CFG_GSECRET" ] && [ -n "$CFG_MODE" ]; } || complete=0
@@ -669,11 +750,18 @@ gather_config() {
     require_cfg "admin emails" "$CFG_ADMINS" "set LITTLELOOP_ADMIN_EMAILS or --admin-emails"
     require_cfg "Google client id" "$CFG_GID" "set GOOGLE_CLIENT_ID (see $DOCS_URL#google-sign-in)"
     require_cfg "Google client secret" "$CFG_GSECRET" "set GOOGLE_CLIENT_SECRET"
+    settle_lan
+    if [ "$CFG_LAN" = 1 ]; then
+      require_cfg "Cloudflare API token" "$CFG_CFTOKEN" "set LITTLELOOP_CF_DNS_TOKEN or --cf-dns-token"
+    fi
     return 0
   fi
 
   if [ "$complete" = 1 ] && [ "$RECONFIGURE" = 0 ]; then
     [ -n "$CFG_VERSION" ] || CFG_VERSION=latest
+    # Turning on LAN HTTPS for a working install needs one more answer, not all of them.
+    settle_lan
+    if [ "$CFG_LAN" = 1 ] && [ -z "$CFG_CFTOKEN" ]; then ask_cf_token; fi
     return 0
   fi
 
@@ -691,7 +779,8 @@ gather_config() {
     say "  1) caddy   Caddy gets a free certificate for the domain. Ports 80 and 443 must reach"
     say "             this machine, and the domain's DNS must point here."
     say "  2) tunnel  A Cloudflare Tunnel: no open ports. Needs a tunnel token."
-    say "  3) none    You run your own HTTPS reverse proxy in front of it."
+    say "  3) none    You run your own HTTPS reverse proxy in front of it, or you want LittleLoop"
+    say "             on your home network only (say yes to the question after this one)."
     ask "HTTPS mode" "${CFG_MODE:-caddy}" check_mode
     CFG_MODE=$ANSWER
   fi
@@ -701,6 +790,17 @@ gather_config() {
     say "after --token). Its public hostname must be $CFG_DOMAIN, service http://server:8787."
     ask "Tunnel token (hidden as you type)" "$CFG_TOKEN" check_token 1
     CFG_TOKEN=$ANSWER
+  fi
+  if [ "$CFG_MODE" != caddy ]; then
+    if [ -z "$LAN_IN" ] && [ -z "$CFTOKEN_IN" ]; then
+      say ""
+      say "Faster at home: devices on your Wi-Fi can connect to this machine directly over HTTPS,"
+      say "at the same address. It needs the domain in Cloudflare, and a DNS server at home"
+      say "(AdGuard Home, Pi-hole, a router) that you can point the domain at this machine."
+      if [ "$CFG_LAN" = 1 ]; then lan_def=y; else lan_def=n; fi
+      if confirm "Also serve your home network directly?" "$lan_def" "$lan_def"; then CFG_LAN=1; else CFG_LAN=0; fi
+    fi
+    if [ "$CFG_LAN" = 1 ] && [ -z "$CFTOKEN_IN" ]; then ask_cf_token; fi
   fi
   if [ -z "$ADMINS_IN" ]; then
     say ""
@@ -729,12 +829,18 @@ gather_config() {
     CFG_VERSION=$ANSWER
   fi
   [ -n "$CFG_VERSION" ] || CFG_VERSION=latest
+  settle_lan
 }
 
 show_config() {
   say "  Directory:   $DIR"
   say "  Domain:      https://$CFG_DOMAIN"
   say "  HTTPS:       $CFG_MODE"
+  if [ "$CFG_LAN" = 1 ]; then
+    say "  At home:     direct HTTPS on this network (certificate through Cloudflare DNS)"
+  elif [ "$LAN_VIA_CADDY" = 1 ]; then
+    say "  At home:     Caddy already serves this network; only your home DNS needs the record"
+  fi
   say "  Admins:      $CFG_ADMINS"
   if [ -z "$CFG_GID" ]; then
     say "  Google:      not set yet"
@@ -774,10 +880,16 @@ write_env() {
   we_set GOOGLE_CLIENT_ID "$CFG_GID"
   we_set GOOGLE_CLIENT_SECRET "$CFG_GSECRET"
   case $CFG_MODE in
-    caddy) we_set COMPOSE_PROFILES caddy ;;
-    tunnel) we_set COMPOSE_PROFILES tunnel; we_set TUNNEL_TOKEN "$CFG_TOKEN" ;;
-    none) we_set COMPOSE_PROFILES "" ;;
+    caddy) we_profiles=caddy ;;
+    tunnel) we_profiles=tunnel; we_set TUNNEL_TOKEN "$CFG_TOKEN" ;;
+    none) we_profiles= ;;
   esac
+  if [ "$CFG_LAN" = 1 ]; then
+    we_profiles=${we_profiles:+$we_profiles,}lan
+    we_set CLOUDFLARE_DNS_API_TOKEN "$CFG_CFTOKEN"
+    if [ -n "$LAN_BIND_IN" ]; then we_set LITTLELOOP_LAN_BIND "$LAN_BIND_IN"; fi
+  fi
+  we_set COMPOSE_PROFILES "$we_profiles"
   we_set LITTLELOOP_VERSION "$CFG_VERSION"
   if [ -n "$BIND_IN" ]; then we_set LITTLELOOP_BIND "$BIND_IN"; fi
   if [ -n "$PORT_IN" ]; then we_set LITTLELOOP_PORT "$PORT_IN"; fi
@@ -846,6 +958,73 @@ public_check() {
   say "  https://$CFG_DOMAIN/health answers"
 }
 
+https_port() { p=$(get_env HTTPS_PORT); printf '%s' "${p:-443}"; }
+
+# Does the LAN's Caddy on this machine answer for the domain, with a certificate that is
+# good? Asked of it directly, so what DNS says about the domain does not matter.
+lan_ok() {
+  lo_ip=$(get_env LITTLELOOP_LAN_BIND)
+  curl -fsS --max-time 5 -o /dev/null --resolve "$CFG_DOMAIN:$(https_port):${lo_ip:-127.0.0.1}" \
+    "https://$CFG_DOMAIN:$(https_port)/health" 2>/dev/null
+}
+
+lan_check() {
+  [ "$CFG_LAN" = 1 ] && [ "$DRY_RUN" = 0 ] || return 0
+  command -v curl >/dev/null 2>&1 || return 0
+  say "  waiting for the certificate for home HTTPS (a minute or two the first time)"
+  lc_n=0
+  until lan_ok; do
+    lc_n=$((lc_n + 1))
+    if [ "$lc_n" -gt 36 ]; then
+      warn "home HTTPS has no certificate yet. The log says why (often the Cloudflare token's"
+      warn "permissions or zone): cd $DIR && $(docker_hint) compose logs caddy-lan"
+      warn "To change the token: run the installer again with --reconfigure."
+      return 0
+    fi
+    sleep 5
+  done
+  say "  home HTTPS: https://$CFG_DOMAIN answers on this machine, with a valid certificate"
+}
+
+# This machine's private IPv4 addresses, one per line, the default route's first.
+lan_ips() {
+  {
+    if [ "$OS" = linux ]; then
+      ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' || true
+      ip -4 -o addr show scope global 2>/dev/null |
+        awk '$2 !~ /^(docker|br-|veth|virbr|cni|flannel|cali|tailscale|wg|zt)/ { sub(/\/.*/, "", $4); print $4 }' || true
+    else
+      li_if=$(route -n get default 2>/dev/null | awk '/interface:/ { print $2 }') || li_if=
+      if [ -n "$li_if" ]; then ipconfig getifaddr "$li_if" 2>/dev/null || true; fi
+      ifconfig 2>/dev/null | awk '/^[a-z]/ { i = $1 } $1 == "inet" && i ~ /^en/ { print $2 }' || true
+    fi
+  } | awk '/^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)/ && !seen[$0]++'
+}
+
+lan_hint() {
+  lh_host=${CFG_DOMAIN%%:*}
+  lh_all=$(get_env LITTLELOOP_LAN_BIND)
+  [ -n "$lh_all" ] || lh_all=$(lan_ips)
+  lh_ip=$(printf '%s\n' "$lh_all" | head -n 1)
+  say ""
+  printf '%sAt home%s: devices on your network can reach LittleLoop directly.\n' "$C_B" "$C_0"
+  if [ -z "$lh_ip" ]; then
+    say "  No private network address was found here. Use this machine's LAN address below."
+    lh_ip=LAN-ADDRESS
+  else
+    say "  This machine's address on your network: $(printf '%s' "$lh_all" | tr '\n' ' ')"
+  fi
+  say "  Make your home DNS server answer $lh_host with it, and keep that address fixed"
+  say "  (a DHCP reservation in the router)."
+  say "    AdGuard Home, Filters > Custom filtering rules:"
+  say "      ||$lh_host^\$dnsrewrite=$lh_ip"
+  say "    Pi-hole, Settings > Local DNS Records: $lh_host -> $lh_ip"
+  say "      and under All settings > Miscellaneous > misc.dnsmasq_lines: local=/$lh_host/"
+  say "  Then, from another computer at home:"
+  say "    curl -sI https://$lh_host/health     (direct: \"via: 1.1 Caddy\" and no \"cf-ray\")"
+  say "  More: $DOCS_URL#faster-at-home-connect-directly-on-your-wi-fi"
+}
+
 do_backup() {
   step "Backing up"
   say "  Stopping LittleLoop so that no file changes while it is copied."
@@ -865,6 +1044,22 @@ do_backup() {
   fi
 }
 
+# A profile that was switched off leaves its container running, holding ports 80 and 443
+# that another one may need now.
+retire_services() {
+  [ "$DRY_RUN" = 0 ] || return 0
+  rs_now=$(get_env COMPOSE_PROFILES | tr -d ' ')
+  for rs_pair in caddy:caddy cloudflared:tunnel caddy-lan:lan; do
+    rs_svc=${rs_pair%:*}; rs_prof=${rs_pair#*:}
+    has_profile "$PREV_PROFILES" "$rs_prof" || continue
+    if has_profile "$rs_now" "$rs_prof"; then continue; fi
+    grep -q "^  $rs_svc:" compose.yaml || continue
+    [ -n "$(compose --profile "$rs_prof" ps -aq "$rs_svc" 2>/dev/null)" ] || continue
+    say "  removing the $rs_svc container: it is no longer used"
+    compose --profile "$rs_prof" rm --stop --force "$rs_svc"
+  done
+}
+
 deploy_stack() { # existing(0|1)
   step "Pulling the images"
   # A terminal shows Docker's progress bars; a log or a pipe would get thousands of lines.
@@ -879,6 +1074,7 @@ deploy_stack() { # existing(0|1)
     do_backup
   fi
   step "Starting"
+  retire_services
   run compose up -d --remove-orphans
 }
 
@@ -893,9 +1089,15 @@ summary() {
   case $CFG_MODE in
     caddy) say "               Caddy is getting the certificate; the domain's DNS must point at this machine." ;;
     tunnel) say "               Through your Cloudflare Tunnel." ;;
-    none) say "               Your reverse proxy must send https://$CFG_DOMAIN to http://127.0.0.1:$(server_port)"
-          say "               (see $DOCS_URL#your-own-reverse-proxy-nginx-traefik-nginx-proxy-manager)." ;;
+    none) if [ "$CFG_LAN" = 1 ]; then
+            say "               On your home network, once your home DNS has it (below). For access from"
+            say "               outside, add a tunnel (--reconfigure) or your own reverse proxy."
+          else
+            say "               Your reverse proxy must send https://$CFG_DOMAIN to http://127.0.0.1:$(server_port)"
+            say "               (see $DOCS_URL#your-own-reverse-proxy-nginx-traefik-nginx-proxy-manager)."
+          fi ;;
   esac
+  if [ "$CFG_LAN" = 1 ] || [ "$LAN_VIA_CADDY" = 1 ]; then lan_hint; fi
   say ""
   say "Next, in the app: install LittleLoop from the store, choose ${C_B}Connect to my own server${C_0},"
   say "type https://$CFG_DOMAIN, then Continue with Google using an address from ADMIN_EMAILS."
@@ -946,6 +1148,14 @@ do_install() {
   fi
 
   download_files
+  if [ "$CFG_LAN" = 1 ] && ! grep -q '^  caddy-lan:' "$TMP/new/compose.yaml"; then
+    # Asked for by name: stop. Answered yes in passing on a new install: carry on without.
+    if [ -n "$LAN_IN$CFTOKEN_IN" ] || [ "$existing" = 1 ]; then
+      die "$SRC_LABEL has no LAN HTTPS yet. Nothing was changed. Run again with --version edge (the newest build of main), or wait for the next release."
+    fi
+    warn "$SRC_LABEL has no LAN HTTPS yet, so it is left out. Add it later with --lan-https."
+    CFG_LAN=0
+  fi
   make_dir
   if [ "$DRY_RUN" = 0 ]; then mkdir -p "$DIR/config-backups"; fi
   step "Writing the configuration"
@@ -970,7 +1180,7 @@ do_install() {
   deploy_stack "$existing"
   wait_healthy
   # Explicit: the if above ends with status 1 in a dry run on some shells (macOS sh).
-  if [ "$DRY_RUN" = 0 ]; then public_check; summary; fi
+  if [ "$DRY_RUN" = 0 ]; then lan_check; public_check; summary; fi
   return 0
 }
 
@@ -980,6 +1190,7 @@ do_status() {
   find_docker_access || die "cannot talk to the Docker daemon"
   cd "$DIR"
   CFG_DOMAIN=$(get_env PUBLIC_ORIGIN); CFG_DOMAIN=${CFG_DOMAIN#https://}
+  st_profiles=$(get_env COMPOSE_PROFILES | tr -d ' ')
   say "${C_B}LittleLoop${C_0} in $DIR"
   say "  Address:   https://${CFG_DOMAIN:-?}"
   say "  Version:   $(get_env LITTLELOOP_VERSION) (images: $(get_env LITTLELOOP_IMAGE_PREFIX))"
@@ -989,7 +1200,10 @@ do_status() {
   compose ps -a || true
   say ""
   if http_ok "$(health_url)"; then say "  local health:  ok ($(health_url))"; else say "  local health:  NOT answering ($(health_url))"; fi
-  if [ -n "$CFG_DOMAIN" ] && [ -n "$(get_env COMPOSE_PROFILES)" ]; then
+  if has_profile "$st_profiles" lan && command -v curl >/dev/null 2>&1; then
+    if lan_ok; then say "  home HTTPS:    ok (this machine's Caddy, valid certificate)"; else say "  home HTTPS:    NOT answering (see: compose logs caddy-lan)"; fi
+  fi
+  if [ -n "$CFG_DOMAIN" ] && [ -n "$st_profiles" ] && [ "$st_profiles" != lan ]; then
     if http_ok "https://$CFG_DOMAIN/health"; then say "  public health: ok (https://$CFG_DOMAIN/health)"; else say "  public health: NOT answering (https://$CFG_DOMAIN/health)"; fi
   fi
   if [ -d backups ]; then
@@ -1051,9 +1265,11 @@ main() {
       --purge) PURGE=1 ;;
       --dry-run) DRY_RUN=1 ;;
       --reconfigure) RECONFIGURE=1 ;;
+      --lan-https) LAN_IN=1 ;;
+      --no-lan-https) LAN_IN=0 ;;
       --backup) BACKUP=yes ;;
       --no-backup) BACKUP=no ;;
-      --dir | --version | --domain | --admin-emails | --https | --tunnel-token | --google-client-id | --google-client-secret | --source)
+      --dir | --version | --domain | --admin-emails | --https | --tunnel-token | --cf-dns-token | --google-client-id | --google-client-secret | --source)
         [ $# -ge 2 ] || die "$1 needs a value (see --help)"
         case $1 in
           --dir) DIR=$2 ;;
@@ -1062,6 +1278,7 @@ main() {
           --admin-emails) ADMINS_IN=$2 ;;
           --https) HTTPS_IN=$2 ;;
           --tunnel-token) TOKEN_IN=$2 ;;
+          --cf-dns-token) CFTOKEN_IN=$2 ;;
           --google-client-id) GID_IN=$2 ;;
           --google-client-secret) GSECRET_IN=$2 ;;
           --source) SOURCE=$2 ;;
