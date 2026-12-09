@@ -1,0 +1,23 @@
+{
+  "name": "@littleloop/play-release",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Google Play release tooling: store listing, in-app product, data safety, screenshots.",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "listing": "node src/listing.ts",
+    "art": "node src/art.ts",
+    "iap": "node src/iap.ts",
+    "data-safety": "node src/data-safety.ts",
+    "screenshots": "node src/screenshots.ts"
+  },
+  "dependencies": {
+    "@googleapis/androidpublisher": "42.4.0",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "6.0.3"
+  }
+}

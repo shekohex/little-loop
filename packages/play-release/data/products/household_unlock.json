@@ -1,0 +1,17 @@
+{
+  "productId": "household_unlock",
+  "purchaseOptionId": "buy",
+  "basePrice": { "regionCode": "EG", "currencyCode": "EGP", "units": "199", "nanos": 990000000 },
+  "listings": [
+    {
+      "languageCode": "ar",
+      "title": "افتح كل حاجة",
+      "description": "دفعة واحدة بتشيل حدود النسخة المجانية عن بيتك كله."
+    },
+    {
+      "languageCode": "en-US",
+      "title": "Unlock everything",
+      "description": "A single payment lifts the free limits for your whole household."
+    }
+  ]
+}

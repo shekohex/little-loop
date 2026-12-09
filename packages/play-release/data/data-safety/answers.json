@@ -1,0 +1,44 @@
+{
+  "$comment": "Candidate Data safety answers for the Play (store) build, from docs/store/data-safety.md: the mixed-mode release with Self-hosted and Billing under the conservative answers. A draft for the owner to confirm against the signed build (see docs/release.md) before the first --apply. Type ids are the response ids in template.csv.",
+  "collectsData": true,
+  "encryptedInTransit": true,
+  "userCanRequestDeletion": true,
+  "types": {
+    "PSL_NAME": {
+      "why": "Self-hosted: optional child nickname, parent's Google name.",
+      "purposes": ["PSL_APP_FUNCTIONALITY", "PSL_ACCOUNT_MANAGEMENT"]
+    },
+    "PSL_EMAIL": {
+      "why": "Self-hosted: parent's Google email for sign-in.",
+      "purposes": ["PSL_APP_FUNCTIONALITY", "PSL_ACCOUNT_MANAGEMENT"]
+    },
+    "PSL_USER_ACCOUNT": {
+      "why": "Self-hosted: the Google account identifier tied to an approved address.",
+      "purposes": ["PSL_APP_FUNCTIONALITY", "PSL_ACCOUNT_MANAGEMENT"]
+    },
+    "PSL_VIDEOS": {
+      "why": "Self-hosted: clips the parent chooses travel to the family's own server.",
+      "purposes": ["PSL_APP_FUNCTIONALITY"]
+    },
+    "PSL_PHOTOS": {
+      "why": "Self-hosted: custom pictures and thumbnails sent to the family's server.",
+      "purposes": ["PSL_APP_FUNCTIONALITY"]
+    },
+    "PSL_USER_GENERATED_CONTENT": {
+      "why": "Self-hosted: album names, video titles and other text the parent enters.",
+      "purposes": ["PSL_APP_FUNCTIONALITY"]
+    },
+    "PSL_DEVICE_ID": {
+      "why": "Paired-device identifiers; the LAN beacon is an app-scoped value (conservative, see the worksheet).",
+      "purposes": ["PSL_APP_FUNCTIONALITY", "PSL_ACCOUNT_MANAGEMENT"]
+    },
+    "PSL_PURCHASE_HISTORY": {
+      "why": "Play Billing: purchase state and token for acknowledgement and restore of household_unlock.",
+      "purposes": ["PSL_APP_FUNCTIONALITY"]
+    },
+    "PSL_PERFORMANCE_DIAGNOSTICS": {
+      "why": "The Billing library's own diagnostics, kept until an internal-testing capture says otherwise.",
+      "purposes": ["PSL_APP_FUNCTIONALITY"]
+    }
+  }
+}
