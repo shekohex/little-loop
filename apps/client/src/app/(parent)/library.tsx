@@ -19,6 +19,7 @@ import { StatusChip } from "../../components/StatusChip.tsx";
 import { Txt } from "../../components/Txt.tsx";
 import { VideoThumb } from "../../components/VideoThumb.tsx";
 import { useLanguageName, useStatusName } from "../../components/words.ts";
+import { ImportStatusButton } from "../../importing/ImportEntry.tsx";
 import { useLocale } from "../../locale/LocaleProvider.tsx";
 import { albumLabel, bytes, date, videoTitle } from "../../media/format.ts";
 import { useLoad } from "../../media/useLoad.ts";
@@ -68,7 +69,6 @@ function Row({ video, albums }: { video: Video; albums: ReadonlyArray<AlbumSumma
 /** Screen 10: everything in the household's library, whatever its status. */
 export default function Library() {
   const backend = useBackend();
-  const { importer } = backend.capabilities;
   const { household } = useMember();
   const householdId = household?.id ?? "";
   const router = useRouter();
@@ -177,14 +177,7 @@ export default function Library() {
           icon={(color) => <Icon name="plus" color={color} />}
           onPress={() => router.push("/add-video")}
         />
-        {importer && (
-          <Button
-            look="quiet"
-            label={<Trans>Import status</Trans>}
-            icon={(color) => <Icon name="download" color={color} />}
-            onPress={() => router.push("/imports")}
-          />
-        )}
+        <ImportStatusButton />
       </ScrollView>
       <ParentTabs current="library" />
     </Screen>

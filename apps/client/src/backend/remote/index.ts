@@ -3,13 +3,13 @@
  * session cookie by itself; Android attaches the session and the device token.
  */
 
+import { isStore } from "../../config/flavor.ts";
 import { deviceViewing } from "../../viewing/allowance.ts";
 import type {
   AdminApi,
   Backend,
   DevicesApi,
   HouseholdApi,
-  ImportingApi,
   LibraryApi,
   MediaApi,
   SessionApi,
@@ -24,7 +24,8 @@ import { finishSignIn, signInWithGoogle } from "./auth/google";
 import { serverOrigin } from "./auth/origin";
 import { credentialDelivery, dropDeviceToken, keepDeviceToken } from "./credential";
 import { downloads } from "./downloads";
-import { previewPath, privateSource, thumbnailPath, videoPath } from "./media";
+import { importing, previewPath } from "./importing.ts";
+import { privateSource, thumbnailPath, videoPath } from "./media";
 import { ensureOwnDevice } from "./ownDevice.ts";
 import { request } from "./request";
 import { canChangeServer, serverApi } from "./server";
@@ -99,15 +100,6 @@ const media: MediaApi = {
   thumbnailPath,
 };
 
-const importing: ImportingApi = {
-  list: api.imports,
-  get: api.import,
-  check: api.checkLink,
-  start: api.startImport,
-  retry: api.retryImport,
-  discard: api.discardImport,
-};
-
 const devices: DevicesApi = {
   session: api.deviceSession,
   leave: api.forgetDevice,
@@ -141,8 +133,8 @@ export const createRemoteBackend = (): Backend => ({
   mode: "self-hosted",
   capabilities: {
     needsNetwork: true,
-    importer: true,
-    admin: true,
+    importer: !isStore,
+    admin: !isStore,
     accounts: true,
     multiParent: true,
     linkPairing: true,
