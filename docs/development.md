@@ -57,6 +57,10 @@ Typecheck is incremental (`node_modules/.cache/tsc/`); delete that folder if you
 ShellCheck is optional: without it the hooks say so and carry on. A new worktree needs its own
 `pnpm install`. To skip the hooks once: `LEFTHOOK=0 git commit` or `LEFTHOOK=0 git push`.
 
+In CI, Checks runs on every push and pull request. The Images workflow runs only when something
+that goes into an image changed (its `paths` list), which includes the web app but not docs, the
+site or the Android-only parts of the client.
+
 ## Develop
 
 ```sh
