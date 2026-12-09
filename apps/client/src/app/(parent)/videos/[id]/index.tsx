@@ -302,9 +302,15 @@ export default function VideoPage() {
           {watched.current && video.status === "draft" && <Celebration size={150} />}
           <Player key={video.thumbnailVersion} video={video} />
           <Txt size="supporting" style={styles.centred}>
-            <Trans>
-              Added {added} · {size} on the server
-            </Trans>
+            {backend.capabilities.deviceLibrary ? (
+              <Trans>
+                Added {added} · {size} on this device
+              </Trans>
+            ) : (
+              <Trans>
+                Added {added} · {size} on the server
+              </Trans>
+            )}
           </Txt>
           <Button
             look="outline"

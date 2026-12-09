@@ -32,6 +32,7 @@ export function DeleteVideo({
   failed?: boolean;
 }) {
   const backend = useBackend();
+  const onDevice = backend.capabilities.deviceLibrary;
   const { locale } = useLocale();
   const [affected, setAffected] = useState<Albums | null>(null);
   const [busy, setBusy] = useState(false);
@@ -67,7 +68,11 @@ export function DeleteVideo({
 
   const problem = failed && (
     <Problem>
-      <Trans>We couldn't reach the server. Check your connection and try again.</Trans>
+      {onDevice ? (
+        <Trans>We couldn't delete it. Try again.</Trans>
+      ) : (
+        <Trans>We couldn't reach the server. Check your connection and try again.</Trans>
+      )}
     </Problem>
   );
 
@@ -89,7 +94,7 @@ export function DeleteVideo({
   return (
     <View style={styles.danger}>
       <Txt weight="heading">
-        <Trans>Delete from the server</Trans>
+        {onDevice ? <Trans>Delete from this device</Trans> : <Trans>Delete from the server</Trans>}
       </Txt>
       <Txt size="supporting">
         <Trans>
@@ -100,7 +105,9 @@ export function DeleteVideo({
       {!affected && problem}
       <Button
         look="outline"
-        label={<Trans>Delete from server…</Trans>}
+        label={
+          onDevice ? <Trans>Delete from this device…</Trans> : <Trans>Delete from server…</Trans>
+        }
         icon={(color) => <Icon name="trash" color={color} />}
         busy={busy && !affected}
         onPress={ask}
@@ -111,7 +118,11 @@ export function DeleteVideo({
           onDismiss={() => setAffected(null)}
         >
           <Txt>
-            <Trans>The file is erased from your server. This can't be undone.</Trans>
+            {onDevice ? (
+              <Trans>The file is erased from this device. This can't be undone.</Trans>
+            ) : (
+              <Trans>The file is erased from your server. This can't be undone.</Trans>
+            )}
           </Txt>
           {affected.length === 0 ? (
             <Txt>

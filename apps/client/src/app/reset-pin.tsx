@@ -36,6 +36,8 @@ function ResetAdultPin() {
   const router = useRouter();
   const { member } = useMember();
   const { unlocked, unlock, refresh } = useAccount();
+  // With no accounts there is no one to prove it to: the grown-up question is the gate.
+  const proofNeeded = backend.capabilities.accounts;
   // Better Auth returns here with `?error=` when sign-in is refused.
   const { error } = useLocalSearchParams<{ error?: string }>();
   const [busy, setBusy] = useState(false);
@@ -62,8 +64,8 @@ function ResetAdultPin() {
     router.replace(unlocked ? "/settings" : "/unlock");
   };
 
-  if (ready === null) return <Loading />;
-  if (ready) {
+  if (proofNeeded && ready === null) return <Loading />;
+  if (!proofNeeded || ready) {
     return (
       <ChoosePin
         owner={member.userId}

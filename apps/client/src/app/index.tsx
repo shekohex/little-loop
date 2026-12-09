@@ -8,6 +8,7 @@ import Svg, { Ellipse } from "react-native-svg";
 import { useAccount } from "../account/AccountProvider.tsx";
 import { homeFor } from "../account/Guard.tsx";
 import { useBackend } from "../backend/BackendProvider.tsx";
+import { canKeepOnDevice, keepOnDevice } from "../backend/mode";
 import { Button } from "../components/Button.tsx";
 import { ChildNotice } from "../components/ChildNotice.tsx";
 import { DefaultServer } from "../components/DefaultServer";
@@ -18,7 +19,7 @@ import { Screen } from "../components/Screen.tsx";
 import { Loading, Problem } from "../components/Status.tsx";
 import { Txt } from "../components/Txt.tsx";
 
-/** Screen 01: the only way in for an adult is an approved Google account. */
+/** Screen 01: an adult keeps everything on this device, or signs in to a server with Google. */
 function Welcome() {
   const { session, capabilities } = useBackend();
   const { t } = useLingui();
@@ -31,6 +32,17 @@ function Welcome() {
   const [busy, setBusy] = useState(false);
   const [unreachable, setUnreachable] = useState(false);
   const email = account.status === "notApproved" ? account.email : null;
+  // Where Google already said something, or a server was chosen, there is no choice to make.
+  const [chosen, setChosen] = useState<"device" | "server" | null>(
+    email || error ? "server" : null,
+  );
+  const choosing = canKeepOnDevice && chosen !== "server";
+
+  const keep = async () => {
+    setChosen("device");
+    setBusy(true);
+    await keepOnDevice();
+  };
 
   const signIn = async () => {
     setBusy(true);
@@ -83,8 +95,29 @@ function Welcome() {
         </View>
 
         <View style={styles.actions}>
-          {problem && <Problem>{problem}</Problem>}
-          {email ? (
+          {problem && !choosing && <Problem>{problem}</Problem>}
+          {choosing ? (
+            <>
+              <Button
+                label={<Trans>Keep everything on this device</Trans>}
+                icon={(color) => <Icon name="smartphone" color={color} />}
+                busy={busy}
+                onPress={keep}
+              />
+              <Txt size="supporting" style={styles.centred}>
+                <Trans>
+                  Recommended. No account and no internet needed: your videos stay on this device.
+                </Trans>
+              </Txt>
+              <Button
+                look="outline"
+                label={<Trans>Connect to my own server</Trans>}
+                icon={(color) => <Icon name="database" color={color} />}
+                disabled={busy}
+                onPress={() => setChosen("server")}
+              />
+            </>
+          ) : email ? (
             <>
               <Txt style={styles.centred}>
                 <Trans>Signed in as {email}</Trans>
@@ -101,10 +134,21 @@ function Welcome() {
               onPress={signIn}
             />
           )}
+          {canKeepOnDevice && !choosing && !email && !busy && (
+            <Button
+              look="quiet"
+              label={<Trans>Back</Trans>}
+              onPress={() => {
+                setChosen(null);
+                setUnreachable(false);
+              }}
+            />
+          )}
           {!email && capabilities.linkPairing && (
             <Button
               look="quiet"
               label={<Trans>This is a child's device</Trans>}
+              disabled={busy}
               onPress={() => router.push("/pair")}
             />
           )}

@@ -200,7 +200,17 @@ export default function Settings() {
         )}
 
         {member && (
-          <SettingsCard icon="userRound" title={<Trans>Account</Trans>} detail={member.email}>
+          <SettingsCard
+            icon={capabilities.accounts ? "userRound" : "lockKeyhole"}
+            title={capabilities.accounts ? <Trans>Account</Trans> : <Trans>Parent PIN</Trans>}
+            detail={
+              capabilities.accounts ? (
+                member.email
+              ) : (
+                <Trans>Your videos and settings stay on this device.</Trans>
+              )
+            }
+          >
             <SettingRow
               label={<Trans>Change PIN</Trans>}
               onPress={() => router.push("/reset-pin")}
@@ -211,7 +221,9 @@ export default function Settings() {
                 onPress={() => router.push("/admin")}
               />
             )}
-            <SettingRow label={<Trans>Sign out</Trans>} danger onPress={() => setLeaving(true)} />
+            {capabilities.accounts && (
+              <SettingRow label={<Trans>Sign out</Trans>} danger onPress={() => setLeaving(true)} />
+            )}
           </SettingsCard>
         )}
 

@@ -16,6 +16,7 @@ import { Txt } from "../../components/Txt.tsx";
 function CreateHousehold() {
   const backend = useBackend();
   const { setHousehold, signOut } = useAccount();
+  const { accounts } = backend.capabilities;
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -38,11 +39,15 @@ function CreateHousehold() {
         <>
           {failed && (
             <Problem>
-              <Trans>We couldn't reach the server. Check your connection and try again.</Trans>
+              {accounts ? (
+                <Trans>We couldn't reach the server. Check your connection and try again.</Trans>
+              ) : (
+                <Trans>We couldn't save that. Try again.</Trans>
+              )}
             </Problem>
           )}
           <Button label={<Trans>Create household</Trans>} busy={busy} onPress={create} />
-          <Button look="quiet" label={<Trans>Sign out</Trans>} onPress={signOut} />
+          {accounts && <Button look="quiet" label={<Trans>Sign out</Trans>} onPress={signOut} />}
           <LanguageToggle />
         </>
       }
@@ -57,15 +62,23 @@ function CreateHousehold() {
         <Trans>Your family library</Trans>
       </Txt>
       <Txt style={styles.centred}>
-        <Trans>Create a private video library for your family. You'll be one of its parents.</Trans>
-      </Txt>
-      <View style={styles.note}>
-        <Txt size="supporting" style={styles.centred}>
+        {accounts ? (
           <Trans>
-            Did another parent already set one up? Ask the server owner to add you to it instead.
+            Create a private video library for your family. You'll be one of its parents.
           </Trans>
-        </Txt>
-      </View>
+        ) : (
+          <Trans>Create a private video library for your family on this device.</Trans>
+        )}
+      </Txt>
+      {accounts && (
+        <View style={styles.note}>
+          <Txt size="supporting" style={styles.centred}>
+            <Trans>
+              Did another parent already set one up? Ask the server owner to add you to it instead.
+            </Trans>
+          </Txt>
+        </View>
+      )}
     </Page>
   );
 }
