@@ -8,7 +8,10 @@
  * refusal, proves the device is there; a refused connection or a silence proves
  * nothing but "not now", and nothing is lost by it.
  */
+import type { LanHello } from "@littleloop/shared/lan";
 import { AppState } from "react-native";
+import { entitlement } from "../../entitlement/entitlement.ts";
+import { limitOf, overLimit } from "../../entitlement/limits.ts";
 import { type FoundService, lanLink, type NativeRequest } from "../../lan/link.native.ts";
 import { ApiError } from "../errors.ts";
 import type { LanDevice, LanStatus, Reachability } from "../types.ts";
@@ -168,7 +171,10 @@ export const send = async (
 /** A refusal from the device, as the screens already know it. */
 export const refuse = (reply: Reply): ApiError => {
   const body = (reply.json ?? {}) as { reason?: string; albums?: never };
-  return new ApiError(reply.status, body);
+  const refusal = new ApiError(reply.status, body);
+  // The device is over the free tier's limit: the grown-up is shown the unlock.
+  const kind = limitOf(refusal);
+  return kind ? overLimit(kind) : refusal;
 };
 
 export const isUnreachable = (error: unknown): error is Unreachable => error instanceof Unreachable;
@@ -190,13 +196,17 @@ const addHost = (id: string, host: string, port: number) => {
   emit();
 };
 
+/** Seen on the network, by the beacon each device advertises (never its id). */
 const found = new Map<string, FoundService>();
-export const discovered = (id: string) => found.get(id);
+export const discovered = (deviceId: string) => found.get(lanLink.beaconOf(deviceId));
 
 const onFound = (service: FoundService) => {
-  found.set(service.id, service);
-  addHost(service.id, service.host, service.port);
-  void sync(service.id);
+  found.set(service.beacon, service);
+  const known = lanDb().getAllSync<{ id: string }>("select id from device");
+  const id = known.find((row) => lanLink.beaconOf(row.id) === service.beacon)?.id;
+  if (!id) return;
+  addHost(id, service.host, service.port);
+  void sync(id);
 };
 
 let watchers = 0;
@@ -320,6 +330,48 @@ export const drain = (deviceId: string): Promise<void> => {
   return run;
 };
 
+const revokedTold = new Set<string>();
+
+/**
+ * Household unlock, both ways, as a yes or a no. A phone that owns the purchase
+ * tells the device; a device that says it is unlocked unlocks this phone too (a
+ * second grown-up never buys again); a phone whose purchase was refunded says so
+ * once. Nothing else about the purchase is ever sent.
+ */
+const shareEntitlement = async (deviceId: string, hello: LanHello | null) => {
+  if (!hello || hello.unlocked === undefined) return;
+  const own = entitlement.owns();
+  try {
+    if (own && !hello.unlocked) {
+      await send(deviceId, {
+        method: "PUT",
+        path: "/v1/entitlement",
+        headers: { "Content-Type": "application/json" },
+        bodyText: JSON.stringify({ unlocked: true }),
+      });
+      entitlement.setTold(true);
+    } else if (
+      !own &&
+      entitlement.snapshot().revoked &&
+      hello.unlocked &&
+      !revokedTold.has(deviceId)
+    ) {
+      revokedTold.add(deviceId);
+      await send(deviceId, {
+        method: "PUT",
+        path: "/v1/entitlement",
+        headers: { "Content-Type": "application/json" },
+        bodyText: JSON.stringify({ unlocked: false }),
+      });
+      entitlement.setTold(false);
+    } else if (!own) {
+      entitlement.setTold(hello.unlocked);
+    }
+  } catch {
+    // The next time the device answers tries again.
+  }
+};
+
 /** Is it there? If it is, replays what is waiting and lets the senders know. */
 export const sync = async (deviceId: string) => {
   const row = deviceRow(deviceId);
@@ -332,6 +384,7 @@ export const sync = async (deviceId: string) => {
       timeoutMs: 8000,
     });
     if (reply.status !== 200) return;
+    void shareEntitlement(deviceId, reply.json as LanHello | null);
   } catch {
     return;
   }

@@ -25,6 +25,7 @@ import type { Bytes, DeviceFile, LibraryApi } from "../types.ts";
 import { toBytes } from "./bytes.ts";
 import { database } from "./db.ts";
 import { schedule } from "./prepare.ts";
+import { requireRoom } from "./room.ts";
 import {
   autoThumbnailFile,
   ensureDirectories,
@@ -312,6 +313,10 @@ const addFromDevice = async (
 ): Promise<Video> => {
   ensureDirectories();
   const id = videoId ?? randomUUID();
+  // A phone's send that is finishing again already holds its slot.
+  if (!(videoId && database().getFirstSync("select 1 from video where id = ?", id))) {
+    requireRoom("videos");
+  }
   const extension = safeExtension(file.name);
   const from = new File(file.uri);
   const to = videoFile(id, extension);
@@ -477,6 +482,7 @@ export const library: LibraryApi = {
   createAlbum: async (_household, input, chosenKey) => {
     const { arabic, english } = albumLabels(input);
     if (!arabic && !english) throw conflict("title-required");
+    if (!(chosenKey && findAlbum(chosenKey))) requireRoom("albums");
     // A phone that was offline made the key itself, so replaying it twice makes one album.
     const key = chosenKey ?? randomUUID();
     if (chosenKey && findAlbum(chosenKey)) return must(findAlbum(chosenKey));
