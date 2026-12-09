@@ -1,6 +1,7 @@
 # The self-hosting images: ghcr.io/shekohex/littleloop-{server,media-processor,media-decoder}.
 #
-# - A `v*` tag builds both architectures and pushes X.Y.Z, X.Y, latest and the commit.
+# - A published GitHub release (tag vX.Y.Z) pushes X.Y.Z, X.Y and the commit, and `latest`
+#   only for a full release: a pre-release (a Play internal-testing build) never moves `latest`.
 # - Run by hand ("Run workflow"), it pushes the commit's tag, and `latest` if asked.
 # - A push to main publishes `edge` and the commit's tag, for both architectures.
 # - A pull request only checks that the images build (amd64, no push).
@@ -9,8 +10,9 @@
 name: Images
 
 on:
+  release:
+    types: [published]
   push:
-    tags: ["v*"]
     branches: [main]
     # What can change an image. The web app is part of the server image, so the client
     # counts; its Android-only parts and what the images never copy do not.
@@ -119,7 +121,7 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=sha
             type=edge,branch=main
-            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') || inputs.latest == true }}
+            type=raw,value=latest,enable=${{ (github.event_name == 'release' && !github.event.release.prerelease) || inputs.latest == true }}
           labels: |
             org.opencontainers.image.title=${{ matrix.title }}
             org.opencontainers.image.description=${{ matrix.description }}

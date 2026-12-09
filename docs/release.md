@@ -421,7 +421,8 @@ gh workflow run android-release.yml -f lane=dry-run -f tag=v0.1.1 -f prerelease=
 ```
 
 **Publishing a release also publishes the self-hosting images** (`.github/workflows/images.yml`
-runs on the `v*` tag), tagged with the version and `latest`, pre-releases included.
+runs on `release: published`), tagged with the version. Only a full release moves `latest`;
+a pre-release (an internal-testing build) never does.
 
 **If the run fails.** Before the upload, a passing failure (network, runner) is fixed with
 **Re-run failed jobs**. If the commit itself is wrong, delete the release and its tag

@@ -532,9 +532,10 @@ It is how the server is developed; for running a family's server, use this page.
 
 ### Publishing a release (maintainers)
 
-1. `git tag v0.1.0 && git push origin v0.1.0`. The **Images** workflow builds the three
-   images for `linux/amd64` and `linux/arm64` and pushes `0.1.0`, `0.1`, `latest` and the
-   commit's tag to `ghcr.io/shekohex/littleloop-{server,media-processor,media-decoder}`.
+1. Publish a GitHub release: `gh release create v0.1.0`. The **Images** workflow builds the
+   three images for `linux/amd64` and `linux/arm64` and pushes `0.1.0`, `0.1` and the
+   commit's tag to `ghcr.io/shekohex/littleloop-{server,media-processor,media-decoder}`,
+   plus `latest` for a full release (never for a `--prerelease`).
 2. The first time, GitHub creates each package as **private**. Open each under the
    repository's **Packages**, **Package settings → Change visibility → Public**, so that
    anyone can pull without signing in.
