@@ -24,6 +24,11 @@ msgstr "{0, plural, one {# change was skipped because what it changed is gone.} 
 msgid "{0, plural, one {# child} other {# children}}"
 msgstr "{0, plural, one {# child} other {# children}}"
 
+#. placeholder {0}: state.waiting
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "{0, plural, one {# is being prepared} other {# are being prepared}}"
+msgstr "{0, plural, one {# is being prepared} other {# are being prepared}}"
+
 #. placeholder {0}: household.devices
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "{0, plural, one {# paired device} other {# paired devices}}"
@@ -34,11 +39,21 @@ msgstr "{0, plural, one {# paired device} other {# paired devices}}"
 msgid "{0, plural, one {# published} other {# published}}"
 msgstr "{0, plural, one {# published} other {# published}}"
 
+#. placeholder {0}: state.failed
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "{0, plural, one {# video couldn't be copied. It was left where it is.} other {# videos couldn't be copied. They were left where they are.}}"
+msgstr "{0, plural, one {# video couldn't be copied. It was left where it is.} other {# videos couldn't be copied. They were left where they are.}}"
+
 #. placeholder {0}: device.sending
 #: ../../apps/client/src/app/(settings)/lan-devices.tsx
 #: ../../apps/client/src/components/LanSyncNote.tsx
 msgid "{0, plural, one {# video is waiting to be sent} other {# videos are waiting to be sent}}"
 msgstr "{0, plural, one {# video is waiting to be sent} other {# videos are waiting to be sent}}"
+
+#. placeholder {0}: summary.eligible
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "{0, plural, one {# video to copy} other {# videos to copy}}"
+msgstr "{0, plural, one {# video to copy} other {# videos to copy}}"
 
 #. placeholder {0}: album.videoCount
 #. placeholder {0}: household.videos
@@ -56,6 +71,11 @@ msgstr "{0, plural, one {Last # day} other {Last # days}}"
 msgid "{0, plural, one {Removed # file.} other {Removed # files.}}"
 msgstr "{0, plural, one {Removed # file.} other {Removed # files.}}"
 
+#. placeholder {0}: summary.copied
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "{0} already copied"
+msgstr "{0} already copied"
+
 #. placeholder {0}: ltr(added)
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "{0} can now sign in."
@@ -70,6 +90,12 @@ msgstr "{0} has a different key now"
 #: ../../apps/client/src/components/LanSyncNote.tsx
 msgid "{0} is out of reach"
 msgstr "{0} is out of reach"
+
+#. placeholder {0}: state.done
+#. placeholder {1}: state.total
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "{0} of {1} done"
+msgstr "{0} of {1} done"
 
 #. placeholder {0}: imports.running
 #. placeholder {1}: imports.queued
@@ -198,6 +224,10 @@ msgstr "{wait, plural, one {Too many wrong tries. Wait # second.} other {Too man
 #: ../../apps/client/src/components/admin/words.ts
 msgid "A Google account changed its email"
 msgstr "A Google account changed its email"
+
+#: ../../apps/client/src/app/pair.tsx
+msgid "A grown-up can change that in Settings, with the PIN."
+msgstr "A grown-up can change that in Settings, with the PIN."
 
 #: ../../apps/client/src/app/pair.tsx
 msgid "A grown-up is signed in here"
@@ -435,6 +465,10 @@ msgstr "Allow the parent's phone to manage this device"
 msgid "Android only"
 msgstr "Android only"
 
+#: ../../apps/client/src/components/DefaultServer.native.tsx
+msgid "Answer this to change the server. This part is for grown-ups."
+msgstr "Answer this to change the server. This part is for grown-ups."
+
 #: ../../apps/client/src/components/GrownUpQuestion.tsx
 msgid "Answer this to choose a PIN."
 msgstr "Answer this to choose a PIN."
@@ -557,6 +591,7 @@ msgstr "Can't open the videos"
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 #: ../../apps/client/src/app/(settings)/children.tsx
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
 #: ../../apps/client/src/app/(settings)/lan-devices.tsx
 #: ../../apps/client/src/app/(settings)/lan-host.tsx
 #: ../../apps/client/src/app/(settings)/mode.tsx
@@ -578,6 +613,10 @@ msgstr "Cancel import"
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "Cancel upload"
 msgstr "Cancel upload"
+
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "Carry on copying"
+msgstr "Carry on copying"
 
 #: ../../apps/client/src/components/admin/sprite-words.ts
 msgid "Celebrating a new device"
@@ -821,6 +860,31 @@ msgstr "Continue with Google"
 msgid "Cookie header"
 msgstr "Cookie header"
 
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Copy my library"
+msgstr "Copy my library"
+
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "Copy my videos"
+msgstr "Copy my videos"
+
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "Copy videos between this device and your server. Nothing is moved or deleted: the originals stay where they are, and videos already copied are skipped next time. If the copy stops, start it again and it carries on."
+msgstr "Copy videos between this device and your server. Nothing is moved or deleted: the originals stay where they are, and videos already copied are skipped next time. If the copy stops, start it again and it carries on."
+
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "Copy what is new"
+msgstr "Copy what is new"
+
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "Copying a library is available in the Android app."
+msgstr "Copying a library is available in the Android app."
+
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "Copying…"
+msgstr "Copying…"
+
 #: ../../apps/client/src/importing/words.ts
 msgid "Couldn't fetch this one"
 msgstr "Couldn't fetch this one"
@@ -989,6 +1053,10 @@ msgstr "Dismiss"
 msgid "Done"
 msgstr "Done"
 
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "Done. Everything was copied."
+msgstr "Done. Everything was copied."
+
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Download {name}"
 msgstr "Download {name}"
@@ -1135,6 +1203,10 @@ msgstr "Failed imports show which step stopped them. Files are kept only for sav
 msgid "Falling asleep, when time is up"
 msgstr "Falling asleep, when time is up"
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Feedback"
+msgstr "Feedback"
+
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Files no video or import accounts for. Removing them frees space and never deletes a library record. Files changed in the last {minutes} minutes are left alone."
 msgstr "Files no video or import accounts for. Removing them frees space and never deletes a library record. Files changed in the last {minutes} minutes are left alone."
@@ -1206,6 +1278,10 @@ msgstr "From a Docker secret. A value saved here replaces it."
 msgid "From files"
 msgstr "From files"
 
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "From my server to this device"
+msgstr "From my server to this device"
+
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "From photos"
 msgstr "From photos"
@@ -1213,6 +1289,10 @@ msgstr "From photos"
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "From this device"
 msgstr "From this device"
+
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "From this device to my server"
+msgstr "From this device to my server"
 
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "Getting the video ready…"
@@ -1757,6 +1837,10 @@ msgstr "No connection. These videos are on this device."
 msgid "No devices yet."
 msgstr "No devices yet."
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "No email app found on this device"
+msgstr "No email app found on this device"
+
 #: ../../apps/client/src/app/(settings)/lan-host.tsx
 msgid "No home Wi-Fi address found. Connect this device to your Wi-Fi."
 msgstr "No home Wi-Fi address found. Connect this device to your Wi-Fi."
@@ -2014,6 +2098,10 @@ msgstr "Open this code on your child's device instead."
 msgid "Opening an album"
 msgstr "Opening an album"
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Opens an email draft to the LittleLoop team. It holds only the app version, the mode, the Android version and the language. Nothing about your child."
+msgstr "Opens an email draft to the LittleLoop team. It holds only the app version, the mode, the Android version and the language. Nothing about your child."
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Optional translations show when the app is used in that language."
 msgstr "Optional translations show when the app is used in that language."
@@ -2260,6 +2348,10 @@ msgstr "Publish video"
 #: ../../apps/client/src/components/words.ts
 msgid "Published"
 msgstr "Published"
+
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "Published videos and their albums. Drafts and hidden videos stay on the server."
+msgstr "Published videos and their albums. Drafts and hidden videos stay on the server."
 
 #. placeholder {0}: videos.published
 #. placeholder {1}: videos.draft
@@ -2566,6 +2658,10 @@ msgstr "Search targets"
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "Select albums"
 msgstr "Select albums"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Send feedback"
+msgstr "Send feedback"
 
 #: ../../apps/client/src/app/(settings)/server.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
@@ -2910,6 +3006,14 @@ msgstr "The code was used or has expired. Show a new one on your child's device.
 msgid "The cookie header from a signed-in browser, such as name=value; other=value."
 msgstr "The cookie header from a signed-in browser, such as name=value; other=value."
 
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "The copy is paused. Carry on whenever you like: what was copied is kept."
+msgstr "The copy is paused. Carry on whenever you like: what was copied is kept."
+
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "The copy stopped because the server could not be reached. Carry on when you are back online."
+msgstr "The copy stopped because the server could not be reached. Carry on when you are back online."
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "The devices you manage over your home Wi-Fi."
 msgstr "The devices you manage over your home Wi-Fi."
@@ -3002,6 +3106,10 @@ msgstr "The server couldn't store the file. Check its free space and try again."
 msgid "The server dashboard is only for the server administrator."
 msgstr "The server dashboard is only for the server administrator."
 
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "The server has no room for more videos."
+msgstr "The server has no room for more videos."
+
 #: ../../apps/client/src/components/words.ts
 msgid "The server is nearly out of space. Ask whoever runs it to free some up."
 msgstr "The server is nearly out of space. Ask whoever runs it to free some up."
@@ -3053,6 +3161,10 @@ msgstr "Their profile and their time limit are removed. Videos and albums stay. 
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "There are no published videos to download yet."
 msgstr "There are no published videos to download yet."
+
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "There is no library on this device yet."
+msgstr "There is no library on this device yet."
 
 #: ../../apps/client/src/components/admin/sprite-words.ts
 msgid "There is no pack.json in the zip."
@@ -3139,6 +3251,10 @@ msgstr "This is a child's device"
 #: ../../apps/client/src/app/share.tsx
 msgid "This is a child's device. Import links from a parent's phone."
 msgstr "This is a child's device. Import links from a parent's phone."
+
+#: ../../apps/client/src/app/pair.tsx
+msgid "This is already a child's device"
+msgstr "This is already a child's device"
 
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "This is your own account."
@@ -3498,6 +3614,10 @@ msgstr "Videos kept on this device, to watch without a connection."
 msgid "Videos you import from a link appear here."
 msgstr "Videos you import from a link appear here."
 
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "Videos, thumbnails, albums and what is in each album. Which child sees which album stays on this device."
+msgstr "Videos, thumbnails, albums and what is in each album. Which child sees which album stays on this device."
+
 #: ../../apps/client/src/app/(admin)/admin/index.tsx
 msgid "View"
 msgstr "View"
@@ -3562,6 +3682,7 @@ msgstr "We couldn't publish the video. Try again."
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 #: ../../apps/client/src/app/(parent)/import-link.tsx
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/app/pair.tsx

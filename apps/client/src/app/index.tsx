@@ -231,7 +231,8 @@ function Welcome() {
               label={<Trans>Continue with Google</Trans>}
               icon={() => <GoogleMark />}
               busy={busy}
-              onPress={signIn}
+              // Google sign-in is the grown-up's: ask first, unless they just answered.
+              onPress={gated(() => void signIn())}
             />
           )}
           {canKeepOnDevice && mode !== "lan" && !choosing && !email && !busy && (

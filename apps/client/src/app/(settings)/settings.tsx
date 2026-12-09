@@ -22,11 +22,13 @@ import { Screen } from "../../components/Screen.tsx";
 import { SettingRow, SettingsCard } from "../../components/Settings.tsx";
 import { Problem } from "../../components/Status.tsx";
 import { Txt } from "../../components/Txt.tsx";
+import { feedbackFacts, openFeedback } from "../../feedback/draft.ts";
 import { useLanStatus } from "../../lan/useLanStatus.ts";
 import { useLocale } from "../../locale/LocaleProvider.tsx";
 import { art } from "../../media/artwork.ts";
 import { bytes } from "../../media/format.ts";
 import { useMotion } from "../../motion/MotionProvider.tsx";
+import { useToast } from "../../motion/Toast.tsx";
 
 function ViewingTimeCard() {
   const router = useRouter();
@@ -181,6 +183,7 @@ export default function Settings() {
   const { locale } = useLocale();
   const { account, signOut, unpair } = useAccount();
   const { capabilities, server, mode } = useBackend();
+  const toast = useToast();
   const [leaving, setLeaving] = useState(false);
   const { calm } = useMotion().settings;
   const member = account.status === "member" ? account.member : null;
@@ -245,6 +248,12 @@ export default function Settings() {
               }
               onPress={() => router.push("/mode")}
             />
+            {mode === "self-hosted" && (
+              <SettingRow
+                label={<Trans>Copy my library</Trans>}
+                onPress={() => router.push("/copy-library")}
+              />
+            )}
           </SettingsCard>
         )}
 
@@ -275,6 +284,28 @@ export default function Settings() {
         )}
 
         {member && capabilities.lanRemote && <LanDevicesCard />}
+
+        {member && (
+          <SettingsCard
+            icon="mail"
+            title={<Trans>Feedback</Trans>}
+            detail={
+              <Trans>
+                Opens an email draft to the LittleLoop team. It holds only the app version, the
+                mode, the Android version and the language. Nothing about your child.
+              </Trans>
+            }
+          >
+            <SettingRow
+              label={<Trans>Send feedback</Trans>}
+              onPress={async () => {
+                if (!(await openFeedback(feedbackFacts(mode, locale)))) {
+                  toast(t`No email app found on this device`);
+                }
+              }}
+            />
+          </SettingsCard>
+        )}
 
         {capabilities.customServer && (
           <SettingsCard

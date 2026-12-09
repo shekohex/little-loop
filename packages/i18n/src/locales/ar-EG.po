@@ -24,6 +24,11 @@ msgstr "{0, plural, zero {} one {اتخطّى تعديل واحد لأن الل�
 msgid "{0, plural, one {# child} other {# children}}"
 msgstr "{0, plural, zero {مفيش أطفال} one {طفل واحد} two {طفلين} few {# أطفال} many {# طفل} other {# طفل}}"
 
+#. placeholder {0}: state.waiting
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "{0, plural, one {# is being prepared} other {# are being prepared}}"
+msgstr "{0, plural, zero {} one {فيديو واحد بيتجهّز} two {فيديوهين بيتجهّزوا} few {# فيديوهات بيتجهّزوا} many {# فيديو بيتجهّزوا} other {# فيديو بيتجهّزوا}}"
+
 #. placeholder {0}: household.devices
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "{0, plural, one {# paired device} other {# paired devices}}"
@@ -34,11 +39,21 @@ msgstr "{0, plural, zero {مفيش أجهزة مربوطة} one {جهاز واح
 msgid "{0, plural, one {# published} other {# published}}"
 msgstr "{0, plural, zero {مفيش حاجة منشورة} one {فيديو واحد منشور} two {فيديوهين منشورين} few {# فيديوهات منشورة} many {# فيديو منشور} other {# فيديو منشور}}"
 
+#. placeholder {0}: state.failed
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "{0, plural, one {# video couldn't be copied. It was left where it is.} other {# videos couldn't be copied. They were left where they are.}}"
+msgstr "{0, plural, zero {} one {معرفناش ننسخ فيديو واحد. اتساب مكانه.} two {معرفناش ننسخ فيديوهين. اتساب مكانهم.} few {معرفناش ننسخ # فيديوهات. اتسابوا مكانهم.} many {معرفناش ننسخ # فيديو. اتسابوا مكانهم.} other {معرفناش ننسخ # فيديو. اتسابوا مكانهم.}}"
+
 #. placeholder {0}: device.sending
 #: ../../apps/client/src/app/(settings)/lan-devices.tsx
 #: ../../apps/client/src/components/LanSyncNote.tsx
 msgid "{0, plural, one {# video is waiting to be sent} other {# videos are waiting to be sent}}"
 msgstr "{0, plural, zero {مفيش فيديوهات مستنية} one {فيديو واحد مستني يتبعت} two {فيديوهين مستنيين يتبعتوا} few {# فيديوهات مستنية تتبعت} many {# فيديو مستني يتبعت} other {# فيديو مستني يتبعت}}"
+
+#. placeholder {0}: summary.eligible
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "{0, plural, one {# video to copy} other {# videos to copy}}"
+msgstr "{0, plural, zero {مفيش فيديوهات للنسخ} one {فيديو واحد للنسخ} two {فيديوهين للنسخ} few {# فيديوهات للنسخ} many {# فيديو للنسخ} other {# فيديو للنسخ}}"
 
 #. placeholder {0}: album.videoCount
 #. placeholder {0}: household.videos
@@ -56,6 +71,11 @@ msgstr "{0, plural, zero {النهارده} one {آخر يوم} two {آخر يو
 msgid "{0, plural, one {Removed # file.} other {Removed # files.}}"
 msgstr "{0, plural, zero {ما اتمسحش أي ملف.} one {اتمسح ملف واحد.} two {اتمسح ملفين.} few {اتمسح # ملفات.} many {اتمسح # ملف.} other {اتمسح # ملف.}}"
 
+#. placeholder {0}: summary.copied
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "{0} already copied"
+msgstr "{0} اتنسخوا قبل كده"
+
 #. placeholder {0}: ltr(added)
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "{0} can now sign in."
@@ -70,6 +90,12 @@ msgstr "{0} مفتاحه اتغيّر"
 #: ../../apps/client/src/components/LanSyncNote.tsx
 msgid "{0} is out of reach"
 msgstr "{0} مش في المتناول"
+
+#. placeholder {0}: state.done
+#. placeholder {1}: state.total
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "{0} of {1} done"
+msgstr "{0} من {1} خلصوا"
 
 #. placeholder {0}: imports.running
 #. placeholder {1}: imports.queued
@@ -198,6 +224,10 @@ msgstr "{wait, plural, zero {محاولات غلط كتير. استنى شوية
 #: ../../apps/client/src/components/admin/words.ts
 msgid "A Google account changed its email"
 msgstr "حساب جوجل غيّر الإيميل بتاعه"
+
+#: ../../apps/client/src/app/pair.tsx
+msgid "A grown-up can change that in Settings, with the PIN."
+msgstr "الكبير يقدر يغيّر ده من الإعدادات، بالـ PIN."
 
 #: ../../apps/client/src/app/pair.tsx
 msgid "A grown-up is signed in here"
@@ -435,6 +465,10 @@ msgstr "اسمح لتليفون الأهل يدير الجهاز ده"
 msgid "Android only"
 msgstr "أندرويد بس"
 
+#: ../../apps/client/src/components/DefaultServer.native.tsx
+msgid "Answer this to change the server. This part is for grown-ups."
+msgstr "جاوب عشان تغيّر السيرفر. الجزء ده للكبار."
+
 #: ../../apps/client/src/components/GrownUpQuestion.tsx
 msgid "Answer this to choose a PIN."
 msgstr "جاوب على ده عشان تختار رقم سري."
@@ -557,6 +591,7 @@ msgstr "مش عارفين نفتح الفيديوهات"
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 #: ../../apps/client/src/app/(settings)/children.tsx
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
 #: ../../apps/client/src/app/(settings)/lan-devices.tsx
 #: ../../apps/client/src/app/(settings)/lan-host.tsx
 #: ../../apps/client/src/app/(settings)/mode.tsx
@@ -578,6 +613,10 @@ msgstr "إلغاء الاستيراد"
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "Cancel upload"
 msgstr "الغي الرفع"
+
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "Carry on copying"
+msgstr "كمّل النسخ"
 
 #: ../../apps/client/src/components/admin/sprite-words.ts
 msgid "Celebrating a new device"
@@ -821,6 +860,31 @@ msgstr "المتابعة باستخدام Google"
 msgid "Cookie header"
 msgstr "هيدر الكوكيز"
 
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Copy my library"
+msgstr "انسخ مكتبتي"
+
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "Copy my videos"
+msgstr "انسخ فيديوهاتي"
+
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "Copy videos between this device and your server. Nothing is moved or deleted: the originals stay where they are, and videos already copied are skipped next time. If the copy stops, start it again and it carries on."
+msgstr "انسخ الفيديوهات بين الجهاز ده وسيرفرك. مفيش حاجة بتتنقل أو بتتمسح: الأصول بتفضل مكانها، والفيديوهات اللي اتنسخت قبل كده بتتخطّى المرة الجاية. لو النسخ وقف، ابدأه تاني وهيكمّل."
+
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "Copy what is new"
+msgstr "انسخ الجديد بس"
+
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "Copying a library is available in the Android app."
+msgstr "نسخ المكتبة متاح في تطبيق أندرويد."
+
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "Copying…"
+msgstr "بيتنسخ…"
+
 #: ../../apps/client/src/importing/words.ts
 msgid "Couldn't fetch this one"
 msgstr "معرفناش نجيب الفيديو ده"
@@ -989,6 +1053,10 @@ msgstr "إخفاء"
 msgid "Done"
 msgstr "تمام"
 
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "Done. Everything was copied."
+msgstr "تمّ. كل حاجة اتنسخت."
+
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Download {name}"
 msgstr "نزّل {name}"
@@ -1135,6 +1203,10 @@ msgstr "الاستيرادات الفاشلة بتبيّن وقفت في أنه�
 msgid "Falling asleep, when time is up"
 msgstr "بينام لما الوقت يخلص"
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Feedback"
+msgstr "ملاحظاتك"
+
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Files no video or import accounts for. Removing them frees space and never deletes a library record. Files changed in the last {minutes} minutes are left alone."
 msgstr "ملفات مش تبع أي فيديو أو استيراد. مسحها بيفضّي مساحة ومش بيمسح أي سجل من المكتبة. الملفات اللي اتغيرت في آخر {minutes} دقيقة بتتساب."
@@ -1206,6 +1278,10 @@ msgstr "جاية من Docker secret. القيمة اللي تتحفظ هنا ب�
 msgid "From files"
 msgstr "من الملفات"
 
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "From my server to this device"
+msgstr "من سيرفري للجهاز ده"
+
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "From photos"
 msgstr "من الصور"
@@ -1213,6 +1289,10 @@ msgstr "من الصور"
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "From this device"
 msgstr "من الجهاز ده"
+
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "From this device to my server"
+msgstr "من الجهاز ده لسيرفري"
 
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "Getting the video ready…"
@@ -1757,6 +1837,10 @@ msgstr "مفيش اتصال. الفيديوهات دي موجودة على ال�
 msgid "No devices yet."
 msgstr "لسه مفيش أجهزة."
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "No email app found on this device"
+msgstr "مفيش تطبيق إيميل على الجهاز ده"
+
 #: ../../apps/client/src/app/(settings)/lan-host.tsx
 msgid "No home Wi-Fi address found. Connect this device to your Wi-Fi."
 msgstr "مفيش عنوان واي فاي للبيت. وصّل الجهاز ده بالواي فاي."
@@ -2014,6 +2098,10 @@ msgstr "افتح الكود ده على جهاز طفلك."
 msgid "Opening an album"
 msgstr "فتح ألبوم"
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Opens an email draft to the LittleLoop team. It holds only the app version, the mode, the Android version and the language. Nothing about your child."
+msgstr "بيفتح مسودة إيميل لفريق ليتل لوب. فيها بس إصدار التطبيق والوضع وإصدار أندرويد واللغة. ولا حاجة عن طفلك."
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Optional translations show when the app is used in that language."
 msgstr "الترجمة اختيارية، وبتظهر لما التطبيق يكون باللغة دي."
@@ -2260,6 +2348,10 @@ msgstr "انشر الفيديو"
 #: ../../apps/client/src/components/words.ts
 msgid "Published"
 msgstr "منشور"
+
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "Published videos and their albums. Drafts and hidden videos stay on the server."
+msgstr "الفيديوهات المنشورة وألبوماتها. المسودات والفيديوهات المخفية بتفضل على السيرفر."
 
 #. placeholder {0}: videos.published
 #. placeholder {1}: videos.draft
@@ -2566,6 +2658,10 @@ msgstr "دوّر في الأهداف"
 #: ../../apps/client/src/app/(parent)/videos/[id]/publish.tsx
 msgid "Select albums"
 msgstr "اختار الألبومات"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Send feedback"
+msgstr "ابعت ملاحظاتك"
 
 #: ../../apps/client/src/app/(settings)/server.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
@@ -2910,6 +3006,14 @@ msgstr "الكود اتستخدم أو انتهت صلاحيته. اعرض كو�
 msgid "The cookie header from a signed-in browser, such as name=value; other=value."
 msgstr "هيدر الكوكيز من متصفح مسجّل دخول، زي name=value; other=value."
 
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "The copy is paused. Carry on whenever you like: what was copied is kept."
+msgstr "النسخ واقف مؤقتًا. كمّل وقت ما تحب: اللي اتنسخ بيفضل موجود."
+
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "The copy stopped because the server could not be reached. Carry on when you are back online."
+msgstr "النسخ وقف عشان معرفناش نوصل للسيرفر. كمّل لما ترجع أونلاين."
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "The devices you manage over your home Wi-Fi."
 msgstr "الأجهزة اللي بتديرها على واي فاي البيت."
@@ -3002,6 +3106,10 @@ msgstr "السيرفر ما قدرش يخزّن الملف. اتأكد من ال
 msgid "The server dashboard is only for the server administrator."
 msgstr "لوحة تحكم السيرفر لمدير السيرفر بس."
 
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "The server has no room for more videos."
+msgstr "مفيش مكان على السيرفر لفيديوهات أكتر."
+
 #: ../../apps/client/src/components/words.ts
 msgid "The server is nearly out of space. Ask whoever runs it to free some up."
 msgstr "السيرفر مساحته قربت تخلص. اطلب من المسؤول عنه يفضّي شوية."
@@ -3053,6 +3161,10 @@ msgstr "ملفه وحدّ الوقت بتاعه بيتمسحوا. الفيديو
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "There are no published videos to download yet."
 msgstr "لسه مفيش فيديوهات منشورة تتنزّل."
+
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "There is no library on this device yet."
+msgstr "لسه مفيش مكتبة على الجهاز ده."
 
 #: ../../apps/client/src/components/admin/sprite-words.ts
 msgid "There is no pack.json in the zip."
@@ -3139,6 +3251,10 @@ msgstr "ده جهاز طفل"
 #: ../../apps/client/src/app/share.tsx
 msgid "This is a child's device. Import links from a parent's phone."
 msgstr "ده جهاز طفل. استورد اللينكات من موبايل واحد من الأهل."
+
+#: ../../apps/client/src/app/pair.tsx
+msgid "This is already a child's device"
+msgstr "ده جهاز طفل بالفعل"
 
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "This is your own account."
@@ -3498,6 +3614,10 @@ msgstr "فيديوهات محفوظة على الجهاز، تتشاف من غي
 msgid "Videos you import from a link appear here."
 msgstr "الفيديوهات اللي تستوردها من لينك هتظهر هنا."
 
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
+msgid "Videos, thumbnails, albums and what is in each album. Which child sees which album stays on this device."
+msgstr "الفيديوهات والصور المصغّرة والألبومات واللي جوه كل ألبوم. أنهي طفل يشوف أنهي ألبوم بيفضل على الجهاز ده."
+
 #: ../../apps/client/src/app/(admin)/admin/index.tsx
 msgid "View"
 msgstr "عرض"
@@ -3562,6 +3682,7 @@ msgstr "ما قدرناش ننشر الفيديو. جرّب تاني."
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 #: ../../apps/client/src/app/(parent)/import-link.tsx
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
+#: ../../apps/client/src/app/(settings)/copy-library.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/index.tsx
 #: ../../apps/client/src/app/pair.tsx

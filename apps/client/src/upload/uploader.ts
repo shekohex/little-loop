@@ -65,6 +65,47 @@ const pause = (milliseconds: number) => new Promise((done) => setTimeout(done, m
 const final = (error: unknown) =>
   error instanceof ApiError && error.status < 500 && ![408, 429].includes(error.status);
 
+/**
+ * Sends every part the backend does not have yet and finishes the upload, so a
+ * retry (or a new start after the app closed) only sends what is missing. The
+ * file is read a part at a time; `sent` is called with the bytes the backend now
+ * holds. Used by the upload screens and by "Copy my library".
+ */
+export const sendUpload = async (
+  backend: Backend,
+  householdId: string,
+  videoId: string,
+  file: Pick<PickedFile, "read">,
+  signal: AbortSignal,
+  sent: (bytes: number) => void,
+) => {
+  const upload = await backend.library.uploads.status(householdId, videoId);
+  const have = new Set(upload.received);
+  const length = (part: number) =>
+    Math.min(upload.partBytes, upload.size - (part - 1) * upload.partBytes);
+  let total = upload.received.reduce((sum, part) => sum + length(part), 0);
+  sent(total);
+
+  for (let part = 1; part <= upload.partCount; part += 1) {
+    if (have.has(part)) continue;
+    const start = (part - 1) * upload.partBytes;
+    const bytes = await file.read(start, start + length(part));
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        await backend.library.uploads.sendPart(householdId, videoId, part, bytes, signal);
+        break;
+      } catch (error) {
+        if (signal.aborted || final(error) || attempt === 4) throw error;
+        await pause(attempt * 1000);
+      }
+    }
+    total += length(part);
+    sent(total);
+  }
+
+  await backend.library.uploads.complete(householdId, videoId);
+};
+
 const run = async (videoId: string) => {
   const transfer = transfers.get(videoId);
   const file = files.get(videoId);
@@ -76,31 +117,9 @@ const run = async (videoId: string) => {
   change(videoId, { state: "sending", reason: null });
 
   try {
-    const upload = await backend.library.uploads.status(householdId, videoId);
-    const have = new Set(upload.received);
-    const length = (part: number) =>
-      Math.min(upload.partBytes, upload.size - (part - 1) * upload.partBytes);
-    let sent = upload.received.reduce((total, part) => total + length(part), 0);
-    change(videoId, { sent });
-
-    for (let part = 1; part <= upload.partCount; part += 1) {
-      if (have.has(part)) continue;
-      const start = (part - 1) * upload.partBytes;
-      const bytes = await file.read(start, start + length(part));
-      for (let attempt = 1; ; attempt += 1) {
-        try {
-          await backend.library.uploads.sendPart(householdId, videoId, part, bytes, abort.signal);
-          break;
-        } catch (error) {
-          if (abort.signal.aborted || final(error) || attempt === 4) throw error;
-          await pause(attempt * 1000);
-        }
-      }
-      sent += length(part);
-      change(videoId, { sent });
-    }
-
-    await backend.library.uploads.complete(householdId, videoId);
+    await sendUpload(backend, householdId, videoId, file, abort.signal, (sent) =>
+      change(videoId, { sent }),
+    );
     change(videoId, { state: "done" });
     files.delete(videoId);
   } catch (error) {
