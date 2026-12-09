@@ -1,21 +1,26 @@
 # Self-hosting LittleLoop
 
-Run your own LittleLoop server on a computer you own, with one `docker compose up -d`.
-The videos, the accounts and the parent dashboard stay with you. Nothing here needs
-Node, pnpm or a copy of the source code: you download three small files, and Docker
-pulls the program.
+Run your own LittleLoop server on a computer you own, with one command. The videos, the
+accounts and the parent dashboard stay with you. Nothing here needs Node, pnpm or a copy of
+the source code: one small file tells Docker what to pull and run.
+
+```sh
+curl -fsSL https://littleloop.page/self-host.sh | sh
+```
 
 The Android and iPhone apps are bought from the store. **Connect to my own server**
 in the app points them at the server you run here.
 
 - [What runs](#what-runs)
 - [What you need](#what-you-need)
-- [Quick start](#quick-start)
+- [Install](#install)
+- [The installer](#the-installer)
 - [Google sign-in](#google-sign-in)
 - [HTTPS](#https)
 - [Connect the app](#connect-the-app)
 - [Settings](#settings)
 - [Update](#update)
+- [Uninstall](#uninstall)
 - [Back up and restore](#back-up-and-restore)
 - [Troubleshooting](#troubleshooting)
 - [Advanced and development](#advanced-and-development)
@@ -43,9 +48,10 @@ The images are built for `linux/amd64` and `linux/arm64`: a PC, a NAS, a Raspber
 
 ## What you need
 
-- **A computer that stays on** with Docker and Docker Compose v2. Any Linux box, a NAS
-  that runs containers (Synology, QNAP, Unraid, TrueNAS), or a Mac or Windows PC with
-  Docker Desktop or OrbStack. If it sleeps, your library is unavailable.
+- **A computer that stays on** with Docker and Docker Compose 2.23.1 or newer. Any Linux
+  box (the installer sets Docker up for you), a NAS that runs containers (Synology, QNAP,
+  Unraid, TrueNAS), or a Mac or Windows PC with Docker Desktop or OrbStack. If it sleeps,
+  your library is unavailable.
 - **2 GB of free memory** (converting a video can use up to 2 GB) and **2 CPU cores**
   or more. More cores make a video finish sooner.
 - **Disk:** about 1.5 GB for the images, plus your videos. A household may store 20 GiB by
@@ -56,32 +62,81 @@ The images are built for `linux/amd64` and `linux/arm64`: a PC, a NAS, a Raspber
   LittleLoop's **Local** mode instead; it needs no server.
 - **A Google account** to create your own sign-in ([Google sign-in](#google-sign-in)).
 
-## Quick start
+## Install
 
-About five minutes, once you have the domain and the Google sign-in.
+About five minutes, once you have the domain and the Google sign-in. There are three ways;
+they produce the same result (the same `compose.yaml`, the same `.env`).
 
-1. Make a folder and download the three files:
+### Option 1: the one-line installer
+
+```sh
+curl -fsSL https://littleloop.page/self-host.sh | sh
+```
+
+On Linux or macOS. It checks Docker (and on Linux offers to install it), then asks for:
+
+- the **public domain**;
+- how to get **HTTPS**: Caddy with a free certificate, a Cloudflare Tunnel (and its token),
+  or none, behind your own reverse proxy;
+- the **admin email(s)**;
+- your **Google client ID and secret**, with the exact redirect URI to register computed
+  from your domain ([Google sign-in](#google-sign-in) shows how to make them; you can press
+  Enter and add them later);
+- which **version** to run.
+
+Then it writes the files, starts LittleLoop, waits until it is healthy, and tells you
+what to do next. Every prompt has a default and checks your answer. Secrets are made by the
+stack itself and never printed. [The installer](#the-installer) lists every flag.
+
+On a server with no keyboard (a script, cloud-init, Ansible) give it the answers instead:
+
+```sh
+curl -fsSL https://littleloop.page/self-host.sh | \
+  LITTLELOOP_DOMAIN=loop.example.com LITTLELOOP_ADMIN_EMAILS=you@gmail.com \
+  LITTLELOOP_HTTPS=caddy GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=... \
+  sh -s -- --unattended
+```
+
+### Option 2: read it first
+
+Piping a download into a shell trusts whoever serves it. To look first:
+
+```sh
+curl -fsSL https://littleloop.page/self-host.sh -o self-host.sh
+less self-host.sh          # it is plain POSIX sh, about a thousand lines with comments
+sh self-host.sh --dry-run  # prints every step it would take, changes nothing
+sh self-host.sh
+```
+
+The script is `deploy/install.sh` in the repository. It never evaluates what it downloads;
+it asks before it installs Docker, and says so before every `sudo`. To pin it to a release,
+read it from that tag: `https://raw.githubusercontent.com/shekohex/little-loop/v0.1.0/deploy/install.sh`.
+
+### Option 3: copy and paste the compose file
+
+No installer: `deploy/compose/compose.yaml` is one self-contained file (the Caddy
+configuration is written inside it), and every setting has a safe default.
+
+1. Make a folder, and download the file or copy its text from the repository:
 
    ```sh
    mkdir littleloop && cd littleloop
-   base=https://raw.githubusercontent.com/shekohex/little-loop/main/deploy/compose
-   curl -fsSLO "$base/compose.yaml"
-   curl -fsSLO "$base/Caddyfile"
-   curl -fsSL  "$base/.env.example" -o .env
+   curl -fsSLO https://raw.githubusercontent.com/shekohex/little-loop/main/deploy/compose/compose.yaml
    ```
 
-2. Open `.env` and fill in the four lines under **REQUIRED**:
+2. Next to it, a `.env` with the four required values and how HTTPS works:
 
    ```sh
    PUBLIC_ORIGIN=https://loop.example.com    # your https address, nothing after the name
    ADMIN_EMAILS=you@gmail.com                # who runs the server (a Google address)
    GOOGLE_CLIENT_ID=...                      # from Google sign-in below
    GOOGLE_CLIENT_SECRET=...
+   COMPOSE_PROFILES=caddy                    # a free certificate; ports 80 and 443 open
    ```
 
-   And pick how it gets HTTPS: write `COMPOSE_PROFILES=caddy` (a free certificate; needs
-   ports 80 and 443 open to the internet) or `COMPOSE_PROFILES=tunnel` with a `TUNNEL_TOKEN`
-   (a Cloudflare Tunnel; opens no port). See [HTTPS](#https).
+   For `COMPOSE_PROFILES=tunnel` add `TUNNEL_TOKEN=...` (a Cloudflare Tunnel; opens no
+   port). Leave it empty to bring your own reverse proxy. See [HTTPS](#https).
+   `deploy/compose/.env.example` lists and explains every other setting.
 
 3. Start it:
 
@@ -93,12 +148,82 @@ About five minutes, once you have the domain and the Google sign-in.
    After about half a minute `server`, `media-processor` and `media-decoder` say
    `healthy`. `init` has run and stopped; that is right.
 
-4. Open your address, `https://loop.example.com`, and sign in with the Google account in
-   `ADMIN_EMAILS`. Then `/admin` is the server dashboard, where you approve other
-   parents.
+Whichever way you installed: open your address, `https://loop.example.com`, and sign in
+with the Google account in `ADMIN_EMAILS`. Then `/admin` is the server dashboard, where you
+approve other parents. To see what a container is doing:
+`docker compose logs -f server` (or `media-processor`, `media-decoder`), from the install
+folder.
 
-To see what a container is doing: `docker compose logs -f server` (or `media-processor`,
-`media-decoder`).
+## The installer
+
+`deploy/install.sh`, served at `https://littleloop.page/self-host.sh`. Pass options after
+`sh -s --` when piping: `curl -fsSL https://littleloop.page/self-host.sh | sh -s -- --status`.
+
+**What it does, in order:** detects the OS and CPU (Linux and macOS; `amd64` and `arm64`);
+checks Docker and Compose, and on Linux installs them if they are missing (Docker's
+official script, or `pacman`/`apk` on Arch and Alpine; it asks first, then uses `sudo`; on
+macOS it asks you to install Docker Desktop or OrbStack); downloads `compose.yaml` and
+`.env.example` from a pinned ref; asks the questions (or reads the flags); writes `.env`
+(mode `600`); pulls the images; starts the stack; waits for `/health`, and for the
+processor and decoder; prints where everything is.
+
+**Where.** `/opt/littleloop` when run as root, otherwise `~/littleloop`. Change it with
+`--dir`. It holds `compose.yaml`, `.env`, `backups/` (the archives that `tools backup`
+writes) and `config-backups/` (copies of what an upgrade replaced).
+
+**Which files.** By default the files of the newest GitHub release, or of `main` before
+the first release. `--version 0.1.0` takes the files of release `v0.1.0` and runs the
+`0.1.0` images, and stays on them until you pass another `--version`. Without it, the
+images are `latest`, which a later run (or `docker compose pull`) moves forward.
+
+**Run it again, and it upgrades.** It keeps your `.env` and uses its values as the
+defaults, adds any new setting from the release's `.env.example`, saves the old
+`compose.yaml` (and `.env`, if it changed) in `config-backups/`, then offers a backup
+(see below), pulls, starts and waits for health. Your settings are only asked about again
+with `--reconfigure`.
+
+### Options
+
+| Option                                         | What it does                                                                                                             |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `-y`, `--unattended`                           | No questions. Every answer comes from flags or the variables below; a missing one is an error. Agrees to install Docker. |
+| `--upgrade`                                    | Upgrade an existing install, with no questions. Implies `--unattended`.                                                  |
+| `--status`                                     | Show the version, the containers, the local and public health, and the backups.                                          |
+| `--uninstall`                                  | Stop and remove the containers. The volumes (your data) are kept. See [Uninstall](#uninstall).                           |
+| `--purge`                                      | With `--uninstall`: delete the volumes too.                                                                              |
+| `--dir DIR`                                    | Install directory.                                                                                                       |
+| `--version V`                                  | `0.1.0` pins a release; `latest` (the default) follows releases; `edge` follows `main`.                                  |
+| `--domain`, `--admin-emails`                   | See the variables below.                                                                                                 |
+| `--https MODE`                                 | `caddy`, `tunnel` or `none`.                                                                                             |
+| `--tunnel-token`                               | The Cloudflare Tunnel token.                                                                                             |
+| `--google-client-id`, `--google-client-secret` | Your Google sign-in. Flags show in the process list; prefer the variables.                                               |
+| `--reconfigure`                                | Ask about everything again, with the current values as the defaults.                                                     |
+| `--backup`, `--no-backup`                      | Back up before an upgrade, or not. Default: ask in a terminal, no when unattended.                                       |
+| `--source DIR\|URL`                            | Take `compose.yaml` and `.env.example` from a folder or base URL instead of GitHub (a fork, a mirror, a local copy).     |
+| `--dry-run`                                    | Print every step, including the commands, and change nothing.                                                            |
+| `-h`, `--help`                                 | The same list, in the terminal.                                                                                          |
+
+### Variables
+
+| Variable                                   | Same as          | Notes                                                                              |
+| ------------------------------------------ | ---------------- | ---------------------------------------------------------------------------------- |
+| `LITTLELOOP_DOMAIN`                        | `--domain`       | `loop.example.com`; a leading `https://` is dropped. Required.                     |
+| `LITTLELOOP_ADMIN_EMAILS`                  | `--admin-emails` | Comma separated. Required.                                                         |
+| `LITTLELOOP_HTTPS`                         | `--https`        | `caddy`, `tunnel` or `none`. Required for a new install.                           |
+| `LITTLELOOP_TUNNEL_TOKEN`                  | `--tunnel-token` | Required for `tunnel`.                                                             |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | the two flags    | Required. See [Google sign-in](#google-sign-in).                                   |
+| `LITTLELOOP_VERSION`                       | `--version`      | Default `latest`.                                                                  |
+| `LITTLELOOP_DIR`                           | `--dir`          |                                                                                    |
+| `LITTLELOOP_SOURCE`                        | `--source`       |                                                                                    |
+| `LITTLELOOP_BIND`, `LITTLELOOP_PORT`       | none             | Where the server listens on this machine (`127.0.0.1`, `8787`). Written to `.env`. |
+
+An unattended run on a machine that already has an install takes anything it is not given
+from the existing `.env`, so `LITTLELOOP_HTTPS` and the rest are only needed the first time.
+Values may not contain spaces, quotes, `$` or `#`.
+
+HTTPS needs a name even when it is `none` or when you are only trying it on one machine:
+the server refuses an address that is not `https://`, so give your proxy's name (or
+`localhost`, as the checks of the installer itself do).
 
 ## Google sign-in
 
@@ -220,7 +345,8 @@ to reach it from another computer, set `LITTLELOOP_BIND=0.0.0.0` in `.env`. Your
   over the compose network, and nothing outside has a reason to);
 - pass `Range` requests through unbuffered: videos are played in ranges.
 
-`deploy/compose/Caddyfile` is a working example of all three.
+The `configs` block at the bottom of `deploy/compose/compose.yaml` (the Caddy
+configuration) is a working example of all three.
 
 ## Connect the app
 
@@ -247,8 +373,8 @@ Things to know:
 
 ## Settings
 
-All of them are in `.env`. The four at the top are required; everything else has a default.
-`.env.example` explains each line.
+All of them are in `.env` (the installer writes it; `deploy/compose/.env.example` explains
+each line). The four at the top are required; everything else has a default.
 
 | Setting                                                                     | Default             | What it is                                                                        |
 | --------------------------------------------------------------------------- | ------------------- | --------------------------------------------------------------------------------- |
@@ -279,15 +405,42 @@ are in [decisions.md](decisions.md#importing-links); they are for the Alchemy st
 
 ## Update
 
+Run the installer again. It pulls the newest images for your version, recreates what
+changed, and waits until it is healthy:
+
+```sh
+curl -fsSL https://littleloop.page/self-host.sh | sh -s -- --upgrade --backup
+```
+
+`--backup` stops LittleLoop for a minute and writes a backup first (see the next section);
+without `--upgrade` it asks you instead. Your data stays in the volumes, and the database
+updates itself on the first start. Read the release notes before a new major version.
+
+To change which release you run: `--version 0.2.0` (to move to one) or `--version latest`
+(to follow releases).
+
+Without the installer, from the install folder:
+
 ```sh
 docker compose pull && docker compose up -d
 ```
 
-That fetches the newest images for `LITTLELOOP_VERSION` and recreates the containers that
-changed. Your data stays in the volumes, and the database updates itself on the first start.
-**Back up first** ([next section](#back-up-and-restore)), and read the release notes before
-a new major version. To go back, put the older number in `LITTLELOOP_VERSION`, restore the
-backup from before the update, and `docker compose up -d`.
+To go back, put the older number in `LITTLELOOP_VERSION` in `.env`, restore the backup from
+before the update, and `docker compose up -d`.
+
+## Uninstall
+
+```sh
+curl -fsSL https://littleloop.page/self-host.sh | sh -s -- --uninstall
+```
+
+This stops and removes the containers and the network. **The data stays** in the Docker
+volumes, and installing again finds it. In a terminal it then asks whether to delete the
+volumes too, and for that you must type `delete my data`; a script has to pass `--purge`.
+Offering a backup first is part of it. The install folder (with `.env`) is left for you
+to delete: `rm -rf /opt/littleloop`.
+
+By hand: `docker compose --profile '*' down` (add `--volumes` to delete the data).
 
 ## Back up and restore
 
@@ -301,11 +454,12 @@ docker compose run --rm tools backup
 docker compose start
 ```
 
-That writes `backups/littleloop-YYYYMMDD-HHMMSS.tar.gz` next to `compose.yaml`. **Copy
+That writes `backups/littleloop-YYYYMMDD-HHMMSS.tar.gz` next to `compose.yaml`. (The
+installer does the same for `--backup`.) **Copy
 that file somewhere else**, to another computer, a cloud drive or a disk you keep elsewhere.
 A backup on the same disk does not survive the disk.
 
-To restore, for a repaired computer or a new one (install Docker, put the three files and
+To restore, for a repaired computer or a new one (install Docker, put `compose.yaml` and
 your `.env` there, copy the backup file into a `backups/` folder next to `compose.yaml`):
 
 ```sh
@@ -384,4 +538,8 @@ It is how the server is developed; for running a family's server, use this page.
 2. The first time, GitHub creates each package as **private**. Open each under the
    repository's **Packages**, **Package settings → Change visibility → Public**, so that
    anyone can pull without signing in.
-3. Check it as a self-hoster would, on a clean machine: the three-file quick start above.
+3. Check it as a self-hoster would, on a clean machine: the one-line installer, and again
+   with `--version` set to the new number.
+4. `littleloop.page/self-host.sh` redirects to `deploy/install.sh` on `main`. With no release
+   yet the installer takes the files from `main`; after the first release, from the newest
+   release tag, so a release must contain the `deploy/compose` of that moment.
