@@ -1,0 +1,29 @@
+---
+import { getEntry, render } from "astro:content";
+import { type Locale, ui } from "../i18n/ui.ts";
+import { otherLocale, pagePath } from "../i18n/utils.ts";
+import Base from "../layouts/Base.astro";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = ui[locale].privacy;
+const entry = await getEntry("policy", locale);
+if (!entry) throw new Error(`Missing privacy policy section ${locale}`);
+const { Content } = await render(entry);
+const other = otherLocale(locale);
+---
+<Base locale={locale} page="privacy" title={t.title} description={t.description}>
+  <article class="wrap doc">
+    <header class="doc-header">
+      <h1>{t.heading}</h1>
+      <p>{t.lead}</p>
+    </header>
+    {entry.data.open > 0 ? <p class="callout draft-notice" role="note">{t.draftNotice(entry.data.open)}</p> : null}
+    <div class="prose">
+      <Content />
+    </div>
+    <p class="lang-pointer"><a href={pagePath(other, "privacy")} lang={ui[other].htmlLang} hreflang={ui[other].htmlLang}>{t.otherLanguage}</a></p>
+  </article>
+</Base>

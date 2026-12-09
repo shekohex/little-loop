@@ -1,0 +1,42 @@
+---
+import { getCollection, render } from "astro:content";
+import { config } from "../config.ts";
+import { type Locale, ui } from "../i18n/ui.ts";
+import type { Page } from "../i18n/utils.ts";
+import { pagePath } from "../i18n/utils.ts";
+import Base from "../layouts/Base.astro";
+
+interface Props {
+  locale: Locale;
+  page: "self-hosting" | "lan-remote";
+}
+const { locale, page } = Astro.props as {
+  locale: Locale;
+  page: Page & ("self-hosting" | "lan-remote");
+};
+const [entry] = await getCollection(
+  "guides",
+  (e) => e.data.page === page && e.data.lang === locale,
+);
+if (!entry) throw new Error(`Missing guide ${page}.${locale}`);
+const { Content } = await render(entry);
+const t = ui[locale];
+---
+<Base locale={locale} page={page} title={`${entry.data.title} | LittleLoop`} description={entry.data.description}>
+  <article class="wrap doc">
+    <header class="doc-header">
+      <h1>{entry.data.title}</h1>
+      <p>{entry.data.description}</p>
+    </header>
+    <div class="prose">
+      <Content />
+      <p class="guide-foot">
+        {config.repoUrl
+          ? <a href={config.repoUrl} rel="noopener">{t.guide.sourceCode}</a>
+          : <span class="pending">{t.guide.sourcePending}</span>}
+        {" · "}
+        <a href={pagePath(locale, "home")}>{t.guide.backHome}</a>
+      </p>
+    </div>
+  </article>
+</Base>

@@ -1,0 +1,23 @@
+---
+import { config } from "../config.ts";
+import { type Locale, ui } from "../i18n/ui.ts";
+import { pagePath } from "../i18n/utils.ts";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = ui[locale];
+---
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p class="footer-note">{t.footerNote}</p>
+    <nav aria-label={locale === "ar" ? "روابط إضافية" : "More"}>
+      <a href={pagePath(locale, "privacy")}>{t.nav.privacy}</a>
+      <a href={pagePath(locale, "lan-remote")}>{t.nav.remote}</a>
+      <a href={pagePath(locale, "self-hosting")}>{t.nav.selfHosting}</a>
+      {config.repoUrl ? <a href={config.repoUrl} rel="noopener">{t.footerSource}</a> : null}
+      {config.contactEmail ? <a href={`mailto:${config.contactEmail}`}>{t.footerContact}</a> : null}
+    </nav>
+  </div>
+</footer>
