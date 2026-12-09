@@ -173,6 +173,40 @@ export const apiLayer = (backend: ApiBackend) => {
           backend.saveChild(id, payload.profile),
         ),
       )
+      .handle("children", ({ params }) =>
+        Effect.flatMap(ownHousehold(params.householdId), (id) => backend.library(id).children()),
+      )
+      .handle("addChild", ({ params, payload }) =>
+        Effect.flatMap(ownHousehold(params.householdId), (id) =>
+          backend.library(id).addChild(id, payload),
+        ),
+      )
+      .handle("updateChild", ({ params, payload }) =>
+        ownHousehold(params.householdId).pipe(
+          Effect.flatMap((id) => backend.library(id).updateChild(params.childId, payload)),
+          Effect.flatMap(found),
+        ),
+      )
+      .handle("removeChild", ({ params }) =>
+        ownHousehold(params.householdId).pipe(
+          Effect.flatMap((id) => backend.library(id).removeChild(params.childId)),
+          Effect.flatMap((removed) => (removed ? Effect.void : Effect.fail(new NotFound()))),
+        ),
+      )
+      .handle("entitlement", ({ params }) =>
+        Effect.gen(function* () {
+          const id = yield* ownHousehold(params.householdId);
+          const { userId } = yield* CurrentMember;
+          return yield* backend.library(id).entitlement(userId);
+        }),
+      )
+      .handle("saveEntitlement", ({ params, payload }) =>
+        Effect.gen(function* () {
+          const id = yield* ownHousehold(params.householdId);
+          const { userId } = yield* CurrentMember;
+          return yield* backend.library(id).saveEntitlement(userId, payload.unlocked);
+        }),
+      )
       .handle("overview", ({ params }) =>
         Effect.flatMap(ownHousehold(params.householdId), (id) => backend.library(id).overview()),
       )
@@ -315,6 +349,16 @@ export const apiLayer = (backend: ApiBackend) => {
           Effect.flatMap(changed),
         ),
       )
+      .handle("audience", ({ params }) =>
+        Effect.flatMap(library(params.householdId), (own) => own.audience()),
+      )
+      .handle("saveAudience", ({ params, payload }) =>
+        library(params.householdId).pipe(
+          Effect.flatMap((own) => own.saveAudience(params.albumKey, payload.childIds)),
+          Effect.flatMap(found),
+          Effect.asVoid,
+        ),
+      )
       .handle("destroy", ({ params }) =>
         library(params.householdId).pipe(
           Effect.flatMap((own) => own.deleteAlbum(params.albumKey)),
@@ -338,10 +382,13 @@ export const apiLayer = (backend: ApiBackend) => {
 
   const child = HttpApiBuilder.group(LittleLoopApi, "child", (handlers) =>
     handlers
-      .handle("feed", () =>
+      .handle("feed", ({ query }) =>
         Effect.flatMap(CurrentDevice, ({ householdId }) =>
-          backend.library(householdId).childFeed(),
+          backend.library(householdId).childFeed(query.child ?? null),
         ),
+      )
+      .handle("children", () =>
+        Effect.flatMap(CurrentDevice, ({ householdId }) => backend.library(householdId).children()),
       )
       .handle("motion", () =>
         Effect.flatMap(CurrentDevice, ({ householdId }) =>

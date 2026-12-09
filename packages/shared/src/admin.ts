@@ -3,7 +3,7 @@
  * back: importer settings say only whether they are set.
  */
 import { Schema } from "effect";
-import { AdminSource, AlbumSummary, ChildProfile, Import, ImportSource, Video } from "./domain.ts";
+import { AdminSource, AlbumSummary, Child, Import, ImportSource, Video } from "./domain.ts";
 import { cookieSites } from "./importing.ts";
 
 /**
@@ -34,7 +34,7 @@ export const AdminHousehold = Schema.Struct({
   name: Schema.NullOr(Schema.String),
   createdAt: Schema.Number,
   parents: Schema.Array(Schema.Struct({ email: Schema.String, status: AdultStatus })),
-  child: Schema.NullOr(ChildProfile),
+  children: Schema.Array(Child),
   videos: Schema.Number,
   published: Schema.Number,
   albums: Schema.Number,

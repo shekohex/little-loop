@@ -99,6 +99,7 @@ export const deleteAlbum = Effect.fn("albums.delete")(function* (key: string) {
   const sql = yield* SqlClient.SqlClient;
   if (!(yield* findAlbum(key))) return null;
   yield* sql`delete from album_video where album_id = ${key}`;
+  yield* sql`delete from album_child where album_id = ${key}`;
   yield* sql`delete from album where id = ${key}`;
   return true;
 });

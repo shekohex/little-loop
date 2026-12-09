@@ -148,8 +148,8 @@ function Households({
             onPress={() => onChoose(household.id)}
             style={[styles.household, selected && styles.householdChosen]}
           >
-            {household.child ? (
-              <Avatar name={household.child.avatar} size={44} />
+            {household.children[0] ? (
+              <Avatar name={household.children[0].avatar} size={44} />
             ) : (
               <Icon name="users" size={32} />
             )}
@@ -181,7 +181,7 @@ function Details({ library, onChanged }: { library: AdminLibrary; onChanged: () 
   const used = bytes(household.storageBytes);
   const quota = bytes(household.quotaBytes);
   const reserved = bytes(household.reservedBytes);
-  const child = household.child;
+  const children = household.children;
   return (
     <Card
       title={nameOf(household)}
@@ -205,14 +205,15 @@ function Details({ library, onChanged }: { library: AdminLibrary; onChanged: () 
         </View>
         <View style={styles.fact}>
           <Txt size="supporting" weight="heading">
-            <Trans>Child profile</Trans>
+            <Plural value={children.length} one="Child profile" other="Child profiles" />
           </Txt>
-          {child ? (
-            <View style={styles.child}>
+          {children.map((child) => (
+            <View key={child.id} style={styles.child}>
               <Avatar name={child.avatar} size={44} />
               <Txt>{child.name ?? t`No name given`}</Txt>
             </View>
-          ) : (
+          ))}
+          {children.length === 0 && (
             <Txt>
               <Trans>Not set up.</Trans>
             </Txt>

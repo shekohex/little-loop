@@ -57,14 +57,14 @@ export const adminGroup = (backend: AdminBackend) => {
     Effect.gen(function* () {
       const own = library(household.id);
       const counts = yield* own.overview();
-      const { child } = yield* own.household(household.id);
+      const children = yield* own.children();
       const room = yield* jobs.room(household.id);
       return {
         id: household.id,
         name: household.name,
         createdAt: household.createdAt,
         parents: household.parents,
-        child,
+        children,
         videos: counts.published + counts.draft + counts.hidden + counts.processing + counts.failed,
         published: counts.published,
         albums: counts.albums,

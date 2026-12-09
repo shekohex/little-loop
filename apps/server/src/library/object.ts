@@ -32,6 +32,18 @@ export class HouseholdLibrary extends Workerd.DurableObject<HouseholdLibrary>()(
         household: (householdId: string) => run(Repository.household(householdId)),
         saveChild: (householdId: string, profile: ChildProfile | null) =>
           run(Repository.saveChild(householdId, profile)),
+        children: () => run(Repository.children()),
+        addChild: (householdId: string, profile: ChildProfile) =>
+          run(Repository.addChild(householdId, profile)),
+        updateChild: (id: string, profile: ChildProfile) =>
+          run(Repository.updateChild(id, profile)),
+        removeChild: (id: string) => run(Repository.removeChild(id)),
+        audience: () => run(Repository.audience()),
+        saveAudience: (key: string, childIds: ReadonlyArray<string>) =>
+          run(Repository.saveAudience(key, childIds)),
+        entitlement: (userId: string) => run(Repository.entitlement(userId)),
+        saveEntitlement: (userId: string, unlocked: boolean) =>
+          run(Repository.saveEntitlement(userId, unlocked)),
         motion: (householdId: string) => run(Repository.motion(householdId)),
         saveMotion: (householdId: string, settings: MotionSettings) =>
           run(Repository.saveMotion(householdId, settings)),
@@ -57,7 +69,7 @@ export class HouseholdLibrary extends Workerd.DurableObject<HouseholdLibrary>()(
         hideVideo: (id: string) => run(Videos.hideVideo(id)),
         removeVideo: (id: string) => run(Videos.removeVideo(id)),
         overview: () => run(Videos.overview()),
-        childFeed: () => run(Videos.childFeed()),
+        childFeed: (childId: string | null) => run(Videos.childFeed(childId)),
         playable: (id: string) => run(Videos.playable(id)),
         thumbnailGeneration: (id: string) => run(Videos.thumbnailGeneration(id)),
         setThumbnail: (id: string, generation: string | null, bytes: number, requestedAt: number) =>

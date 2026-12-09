@@ -228,10 +228,41 @@ export const ChildProfile = Schema.Struct({
 });
 export type ChildProfile = typeof ChildProfile.Type;
 
+/**
+ * One child of a household, as the parents and the child's own device see them.
+ * `id` is stable. The household's first child keeps the id the one-child
+ * server gave them (`child`).
+ */
+export const Child = Schema.Struct({ id: Schema.String, ...ChildProfile.fields });
+export type Child = typeof Child.Type;
+
+/**
+ * Which children may watch which album, as `albumKey → childIds`. An album that
+ * is absent is for every child. One that is present is only for the children
+ * listed, and for nobody once they have all been removed.
+ */
+export const AlbumAudience = Schema.Record(Schema.String, Schema.Array(Schema.String));
+export type AlbumAudience = typeof AlbumAudience.Type;
+
+/**
+ * Whether the household has been unlocked by one of its parents' apps (the store
+ * build's one-time purchase). Only a yes or a no is kept: never a purchase
+ * token, an order id or anything else that names a purchase. `mine` is this
+ * parent's own app having said so, which is the only one that may take it back;
+ * `others` is any other parent's.
+ */
+export const HouseholdEntitlement = Schema.Struct({
+  unlocked: Schema.Boolean,
+  mine: Schema.Boolean,
+  others: Schema.Boolean,
+});
+export type HouseholdEntitlement = typeof HouseholdEntitlement.Type;
+
 export const Household = Schema.Struct({
   id: Schema.String,
   /** The optional child profile step has been answered, by saving or skipping. */
   childSetupDone: Schema.Boolean,
+  /** The household's first child. The rest are listed by `children`. */
   child: Schema.NullOr(ChildProfile),
 });
 export type Household = typeof Household.Type;
