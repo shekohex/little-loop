@@ -1,0 +1,90 @@
+package me.shadykhalifa.littleloop.screenpin
+
+import android.app.ActivityManager
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
+import android.util.Log
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import expo.modules.kotlin.functions.Queues
+import expo.modules.kotlin.modules.Module
+import expo.modules.kotlin.modules.ModuleDefinition
+
+/**
+ * Android's app pinning ("lock task"). The app is not a device owner, so `pin`
+ * only asks: the system shows its own confirmation, and the person can unpin
+ * with the system's gesture at any time. No permission is involved.
+ */
+class ScreenPinModule : Module() {
+  override fun definition() = ModuleDefinition {
+    Name("ScreenPin")
+
+    Function("isPinned") {
+      val manager = appContext.reactContext?.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+      manager != null && manager.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
+    }
+
+    /** Resolves once the request is made, not once the person has answered it. */
+    AsyncFunction("pin") {
+      val activity = appContext.currentActivity ?: return@AsyncFunction false
+      try {
+        activity.startLockTask()
+        true
+      } catch (error: RuntimeException) {
+        // Not in the foreground just now; the next return to the app asks again.
+        Log.w(TAG, "Could not ask to pin", error)
+        false
+      }
+    }.runOnQueue(Queues.MAIN)
+
+    AsyncFunction("unpin") {
+      try {
+        appContext.currentActivity?.stopLockTask()
+      } catch (error: RuntimeException) {
+        Log.w(TAG, "Could not unpin", error)
+      }
+    }.runOnQueue(Queues.MAIN)
+
+    /**
+     * There is no public action for the app pinning page. The first of these
+     * has the "App pinning" row and scrolls to it; the others are the fallbacks.
+     */
+    AsyncFunction("openSettings") {
+      val activity = appContext.currentActivity ?: return@AsyncFunction false
+      val intents = listOf(
+        Intent("com.android.settings.MORE_SECURITY_PRIVACY_SETTINGS")
+          .putExtra(":settings:fragment_args_key", "screen_pinning_settings"),
+        Intent(Settings.ACTION_SECURITY_SETTINGS),
+        Intent(Settings.ACTION_SETTINGS),
+      )
+      intents.any { intent ->
+        try {
+          activity.startActivity(intent)
+          true
+        } catch (error: RuntimeException) {
+          false
+        }
+      }
+    }.runOnQueue(Queues.MAIN)
+
+    /** Hides the status and navigation bars; a swipe shows them for a moment. */
+    AsyncFunction("setImmersive") { immersive: Boolean ->
+      appContext.currentActivity?.window?.let { window ->
+        val bars = WindowCompat.getInsetsController(window, window.decorView)
+        if (immersive) {
+          bars.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+          bars.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+          bars.show(WindowInsetsCompat.Type.systemBars())
+        }
+      }
+    }.runOnQueue(Queues.MAIN)
+  }
+
+  private companion object {
+    const val TAG = "ScreenPin"
+  }
+}
