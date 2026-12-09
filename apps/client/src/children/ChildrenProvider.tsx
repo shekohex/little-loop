@@ -74,7 +74,7 @@ export function ChildrenProvider({ children: screens }: { children: ReactNode })
       return;
     }
     try {
-      setList(await backend.household.children(householdId));
+      setList(await backend.household.children(householdId, account.status === "paired"));
     } catch {
       // Out of reach: keep what was last known.
     }

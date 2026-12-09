@@ -61,6 +61,11 @@ msgstr "{0, plural, one {# video to copy} other {# videos to copy}}"
 msgid "{0, plural, one {# video} other {# videos}}"
 msgstr "{0, plural, one {# video} other {# videos}}"
 
+#. placeholder {0}: children.length
+#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
+msgid "{0, plural, one {Child profile} other {Child profiles}}"
+msgstr "{0, plural, one {Child profile} other {Child profiles}}"
+
 #. placeholder {0}: freeLimits.videos
 #: ../../apps/client/src/entitlement/UnlockEverything.tsx
 msgid "{0, plural, one {Free: # video at a time} other {Free: # videos at a time}}"
@@ -475,6 +480,10 @@ msgstr "Allow the parent's phone to manage this device"
 msgid "Android only"
 msgstr "Android only"
 
+#: ../../apps/client/src/entitlement/UnlockEverything.tsx
+msgid "Another grown-up in your household unlocked everything, so there are no limits on videos, albums, children or devices here either."
+msgstr "Another grown-up in your household unlocked everything, so there are no limits on videos, albums, children or devices here either."
+
 #: ../../apps/client/src/components/DefaultServer.native.tsx
 msgid "Answer this to change the server. This part is for grown-ups."
 msgstr "Answer this to change the server. This part is for grown-ups."
@@ -725,10 +734,6 @@ msgstr "Child devices"
 #: ../../apps/client/src/components/ChildForm.tsx
 msgid "Child name (optional)"
 msgstr "Child name (optional)"
-
-#: ../../apps/client/src/app/(admin)/admin/libraries.tsx
-msgid "Child profile"
-msgstr "Child profile"
 
 #: ../../apps/client/src/app/(settings)/children.tsx
 msgid "Child removed"
