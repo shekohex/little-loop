@@ -37,9 +37,11 @@ The MVP milestones (M0–M8, POLISH, SEC) come first. Only M8 is left.
 - Every household needs **one unlocked parent**. Child devices are free, but they can't do anything until they're paired to an unlocked parent.
 - On a single shared phone or tablet, switching to the grown-up side to add videos or build albums **is** the paid part. Child mode alone only plays what an unlocked parent set up.
 - Adding videos from the child device's own storage is a parent action. It happens behind the PIN and needs the household's unlock.
-- Free tier, so families can try it and so there is something for families who can't pay. This is an option to decide on after the market screening. For example:
-  - one child, one album and up to about 10 videos free;
-  - the unlock removes those limits.
+- **Free tier (agreed with the owner, 2026-12-09).** It exists on purpose, so families can try the app and families who can't pay still get something useful.
+  - Starting point: one child, one album and up to about 10 videos.
+  - The one-time unlock removes the limits.
+  - The exact limits are set after the market screening, based on what similar apps do.
+  - It's enforced on the parent side, since that's where content is added. Child devices just play what they have.
 - Open source means anyone can build an unlocked copy themselves. That's accepted: the people who would do that were never going to pay.
 
 ## Three modes, chosen during parent onboarding and changeable in settings
