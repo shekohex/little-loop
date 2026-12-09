@@ -1177,18 +1177,17 @@ the on-device library, opened directly. Both directions are copies, never moves.
   killed, network lost, Cancel) is a pause: the next start asks the server which
   parts it holds, sends the rest and skips finished videos. A cancel discards only
   the half-sent video. A later copy sends only what was added since.
-- **Not copied.** Which child sees which album (the server has one child), the
-  time limits, and the PIN.
+- **Not copied.** The children, which child sees which album, the time limits, and
+  the PIN (each side keeps its own; the server holds several children since step 7).
 
 ## Several children (step 5)
 
 The PRD and the vision ("Time limits, motion settings, PIN and albums are set per
-child") allow it, but the **server's contract has one child per household**
-(`Household.child`, the `child_profile` row `child`). Per-child albums there
-would need new schemas, endpoints, a migration and child devices bound to a
-child, which is a larger change than this step, so **Self-hosted keeps one
-child** (`capabilities.multiChild` is off, and the screens show nothing new).
-Local and the LAN remote, whose contract this repository owns, do it:
+child") allow it. In step 5 the **server's contract had one child per household**
+(`Household.child`, the `child_profile` row `child`), so Self-hosted kept one
+child and `capabilities.multiChild` was off there. **That is superseded by
+"Self-hosted parity" below (step 7)**, which brings the server up to what Local and
+the LAN remote, whose contract this repository owns, do here:
 
 - **Profiles.** `household.children / addChild / updateChild / removeChild`;
   Settings, Children (add, edit, remove). Removing a child removes their profile,
@@ -1308,8 +1307,8 @@ Evidence is in `docs/screenshots/step5/`. Emulator is the Pixel API 36 AVD with
 - Copying a parent's own custom thumbnail; the dev server's videos all use frames.
 - Verified App Links (`https://little-loop.0iq.xyz/...`): prod is stopped, so only
   the custom scheme was driven.
-- Self-hosted keeps one child (above), so none of the several-children screens
-  exist there.
+- Self-hosted kept one child (above) and had none of the several-children screens;
+  step 7 changed that.
 
 **Found while checking, and fixed.** The Children list stayed empty after set-up
 until a restart; the Unreachable screen had no way back to Local; a sign-in link
@@ -1377,9 +1376,9 @@ room, so the owner can overrule them:
   replaced (remove it, then pair another).
 - **Revocation never deletes.** After a refund the limits apply to new additions only;
   nothing already stored is removed or hidden.
-- **Self-hosted entitlement is per phone**, kept on the device that bought it. A second
-  parent in the same server household has none. A server-side entitlement would need
-  server work the brief put out of scope.
+- **Self-hosted entitlement was per phone** in step 6, kept on the device that bought it,
+  so a second parent in the same server household had none. **Superseded in step 7**
+  ("Self-hosted parity" below): the household carries a yes that the parents' apps read.
 
 Where it is enforced (always on the parent side, where content is added):
 
@@ -1514,6 +1513,158 @@ internal-testing run in `docs/beta.md`:
   diagnostics traffic (it tries to reach `firebaselogging.googleapis.com`) with the
   Data safety answers. This is recorded as a finding in `docs/store/sdk-audit.md`.
 - The unlock reaching a LAN child device straight after a purchase.
+
+## Self-hosted parity: several children and the household unlock (step 7)
+
+Self-hosted now matches Local and the LAN remote on two points the vision asks for:
+a second parent joins the household instead of buying again, and a household can hold
+several children, each with their own albums and time limit. Evidence is in
+`docs/screenshots/self-hosted-parity/` (`curl-evidence.txt` has the requests and
+answers); the dev stage from `pnpm dev` was used, the store flavor through Expo web.
+
+### Several children on the server
+
+- **Model** (library Durable Object, migration `0006`, applied by each object when it
+  starts, nothing edited that shipped). `child_profile` gains `created_at`; `album`
+  gains `restricted`; new `album_child (album_id, child_id)`. These are the shapes Local
+  uses (`restricted` + `album_child`), so an album is for every child unless limited,
+  and an album limited to a child who is then removed stays limited to nobody (hidden
+  from all) until a parent chooses again. It never opens by accident.
+- **Existing data.** The one row the one-child server called `child` stays and is the
+  first child: same id, so a device that remembered it still does, and `created_at` is
+  back-filled from `updated_at`. `Household.child` is still the first child, and the
+  setup step (`PUT .../child`) still edits that first one. A one-child household made
+  on the old code (6 published videos, 4 albums, an own-device token) answered
+  byte-identically after the migration: household, overview, albums, videos and the
+  child feed; its child list is the one child with the id `child`.
+- **Routes** (all through the shared contract in `packages/shared/src/api.ts`):
+  `GET/POST /api/households/:id/children`, `PUT/DELETE .../children/:childId`,
+  `GET /api/households/:id/audience`, `PUT .../albums/:key/audience` (`{childIds}`; an
+  empty list is "every child"), and for a child's device `GET /api/child/children` and
+  `?child=<id>` on `GET /api/child/feed`. Removing a child deletes their profile and
+  their place in audiences, never a video or an album. A feed asked for an unknown or
+  removed child id is not an error (like Local): that child sees the albums nobody
+  limited.
+- **Feed rule** (same as Local's): with a child named, only the albums that child may
+  see, and in "All videos" the videos in an album they can see, or in no album. Without
+  `?child=` (an older device) everything published.
+- **Admin.** `AdminHousehold.child` became `children`; `/admin/libraries` lists every
+  child profile. Nothing else in the dashboard assumed one child.
+- **A child cannot be trusted with the audience** and is not asked to be: media is by
+  unguessable id and the same household credential, and a child can pick a sibling's
+  face. Like step 5, this is a convenience for young children, not a barrier.
+
+### Several children in the app
+
+`capabilities.multiChild` is on for Self-hosted, so the existing screens appear with no
+new ones: Settings, Children; the child switcher on the parent home and the viewing time
+screen; "Who can watch this album?" on the album form; and "Who is watching?" on the
+child side.
+
+- **Child devices pick.** A paired device and a parent's own device in child mode both
+  show "Who is watching?" with more than one child, and forget the choice whenever the
+  grown-up side opens. A paired device has no session, so it reads the list from
+  `/api/child/children` (`household.children(id, asDevice)`, which `ChildrenProvider`
+  sets for `paired`). It is not assigned a child by the parent: a parent-side "this
+  device is for Nour" would be a new concept, and the pick is the same as step 5's.
+- **Time limits stay per device and per session** (above, "Viewing time"), now per
+  child: the record is `littleloop.viewing.<childId>`, exactly Local's key and shape.
+  The limit is set on the device that plays (the parent's own phone from Settings,
+  Viewing time, or a paired device from its own Settings behind its PIN). The server
+  never held a limit in Self-hosted, and still does not: a limit set remotely on a
+  paired tablet would be new work (and a new contract), left out here.
+  The old single `littleloop.viewing` record moves to the first child the first time the
+  children are listed (`adoptLegacyViewing`, as in Local), and a removed child's record
+  goes with them on the device that removed them.
+- **Downloads (Android).** The offline index kept one feed, which a child's own feed
+  would have pruned. With several children `reconcile` now judges what may stay against
+  the whole household's feed (one more request, only when there are several children),
+  and keeps each child's own feed to offer offline (`Index.feeds`). Not run on a device:
+  see "What was not proven".
+
+### The household unlock
+
+- **What the server keeps.** A table `household_unlock (user_id, marked_at)` in the
+  household's object: a **yes per parent**, nothing else. **No purchase token, order id,
+  product id or billing identifier is stored, accepted or logged**; extra fields in a
+  request body are ignored and never read. The household counts as unlocked while any
+  parent's yes is there.
+- **Routes.** `GET /api/households/:id/entitlement` answers
+  `{unlocked, mine, others}`; `PUT` with `{unlocked}` sets or clears the **caller's own**
+  yes. A parent can only take back their own, so one parent's refund cannot lock another
+  parent's purchase.
+- **Honest-client trust.** The server cannot see Google Play, and the server's code is
+  open source, so anyone who runs a server can mark it. That is accepted, as the
+  vision already accepts that anyone can build an unlocked copy ("the people who would
+  do that were never going to pay"). The mark proves nothing about a purchase and is
+  only believed by the store build's free-tier checks. A parent who is removed from
+  the household leaves their yes behind, and can no longer clear it; that is also accepted.
+- **Client** (`entitlement/household.ts`, store flavor; the full flavor has a no-op).
+  `RefreshPurchase`, mounted on the parent side, syncs whenever the parent side opens and
+  whenever this phone's own `purchased` changes: it says yes when Play says this phone
+  owns the unlock, takes its own yes back when it no longer does, and always caches what
+  the others said (`EntitlementState.household`). `unlocked()` is
+  `purchased || told || household`. The free-tier guard also asks the server once before
+  it refuses, so a second parent who has just been unlocked is not turned away by a stale
+  cache.
+- **Taking it back needs Play to have answered.** A yes is only cleared when
+  `checkedAt` is set, i.e. Google Play has answered on this install. A fresh install, or
+  a phone where Billing is unavailable, has not asked yet, and must not mistake that for a
+  refund. Revocation never deletes: the limits only apply to new additions, nothing
+  stored is hidden or removed.
+- **Stale caches go with the account.** The cached `household` flag is cleared by
+  `forgetHouseholdData` (sign-out, another household or server) and by a mode switch, so
+  another parent's word never unlocks Local or LAN on the same phone.
+
+### Free-tier limits stay client-side
+
+The brief asked for server enforcement "if cheap". It is not worth it, and would be wrong:
+
+- The server cannot tell the store build from the full one, the web app or a script, since
+  that would be a header the client chooses, and the free tier is a property of the Play
+  app, not of a server. The full flavor and the web app have no limits by design, so a
+  household that uses both would be refused by its own server.
+- Anyone running their own server can change it, and the app's source is open, so a
+  server limit would stop nobody who wanted to get around it. It would only add a second
+  place where "a refund must not delete anything" has to hold.
+- It stays enforced where content is added (`withFreeTier`, `entitlement/freeTier.ts`), as in
+  step 6.
+
+### What was proven (2026-12-09), and what was not
+
+Proven on the dev stage, with curl and with WebKit (media volume 0) for the screens:
+
+- Migration: see above. Two parents in one household (the admin allowlist's
+  `PUT /api/admin/users/household`), a second child added through the Children screen,
+  albums limited to one child each through the album form, child feeds per child
+  (`Mimi`: All videos, Animals, Numbers; `Nour`: All videos, Animals, Bedtime), a removed
+  child leaving their album limited to nobody, an unknown child id, 401 for a session on
+  `/api/child/*` and for a device on a parent route.
+- A paired web device picks each child ("Who is watching?" also in Arabic RTL), sees only
+  their albums, and a per-child limit: Nour at 1 minute got "Time's up" after 59 seconds
+  with Nour's record at 60,376 ms, while Mimi's 20 minute record stayed at 0. The old
+  single limit moved to the first child on the device that had it.
+- Store flavor, Expo web (`EXPO_PUBLIC_LITTLELOOP_FLAVOR=store`): parent B (second parent)
+  is refused adding a child before the unlock, with the limit message and the unlock
+  screen; after parent A's yes is marked (by `curl`), B adds a child with no
+  purchase of their own and Settings says "Unlocked"; after A's yes is cleared, B sees
+  "Free" and is refused again, with every child, album and video still there. A's store
+  app opened with Play not answering and did not take its own yes back.
+- `/admin/libraries` shows all three child profiles. No error in the server log.
+
+Not proven:
+
+- **A real purchase, and a real refund.** A's phone saying yes after buying, and taking it
+  back after a refund, is the client half that needs Google Play; only the server half
+  and the cache were run, with `curl` standing in for A's phone, as the brief allows. No
+  fake purchase provider or debug switch was added.
+- **Android.** No native (Kotlin) code was touched. The shared parent screens were run on
+  web; the Android-only TypeScript (`remote/downloads/index.native.ts`,
+  `backend/mode.native.ts`) was only type-checked, because the emulator and the Gradle
+  build in `apps/client/android` were in use by another session. The Android offline
+  index with several children is the part most worth a run on a device.
+- Server-held time limits (above), a parent assigning a device to one child, and copying
+  children and audiences with "Copy my library".
 
 ## Security
 
@@ -1660,6 +1811,20 @@ Two real phones on one Wi-Fi: follow `docs/lan-remote-test.md`. It covers the
 camera QR scan, router client isolation, a drop mid-transfer, Doze and battery
 limits, the notification prompt, and the Android 17 local-network permission, none
 of which the emulators could show.
+
+### Household unlock and several children in Self-hosted (step 7)
+
+On a Play internal-testing build (license tester), against your own server, with two
+parents in one household:
+
+- Parent A buys the unlock. On parent B's phone, open the parent side: Settings, Unlock
+  everything should say "Unlocked" and a second child can be added.
+- Refund A's purchase in Play Console. Open the app on A's phone (the parent side), then
+  on B's: both should say "Free" again, nothing deleted.
+- With three children and an album limited to one, run a child device on Android: each
+  child sees only their albums; with downloads on, go offline and check each child still
+  sees only their own downloaded videos (the Android offline index was not run on a
+  device).
 
 ### Library and uploads (M2)
 

@@ -12,7 +12,7 @@ Done in the store build, with the evidence in the step 6 section of [decisions.m
 - [x] No publisher fallback server; Self-hosted needs a grown-up and an explicit HTTPS address. Google Identity is not on the Local or child paths.
 - [x] The package has no link importer, no `text/plain` share target and no App Links filter.
 - [x] An in-app privacy-policy link and a "Delete all my data on this device" control sit behind the PIN. The policy URL is a placeholder to fill in.
-- [x] Purchase, restore and the limit messages are behind the adult gate; children never see them, and child playback needs no purchase (free tier: one child, one album, ten videos, one child device).
+- [x] Purchase, restore and the limit messages are behind the adult gate; children never see them, and child playback needs no purchase (free tier: one child, one album, ten videos, one child device; in Self-hosted a second parent is unlocked by the household's yes, which holds no purchase details).
 - [ ] Still open: the neutral-age-screen decision (section 2), the reviewer demo video and review server, the final policy URL and a re-audit of the Play-signed AAB.
 
 ## 1. Target audience and content
