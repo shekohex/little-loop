@@ -1,0 +1,2793 @@
+{
+  "regionsVersion": "2026/01",
+  "fx": {
+    "date": "2026-12-08",
+    "source": "https://api.frankfurter.dev/v2/rates?base=EGP&date=2026-12-08"
+  },
+  "ranges": {
+    "version": "2026/01",
+    "source": "https://play.google.com/supported-locations?hl=en&version=2026%2F01"
+  },
+  "regions": [
+    {
+      "regionCode": "AE",
+      "currencyCode": "AED",
+      "price": {
+        "units": "29",
+        "nanos": 990000000
+      },
+      "egp": 441.15,
+      "taxIncluded": true,
+      "rule": "mena-tier",
+      "note": "Gulf tier.",
+      "range": {
+        "min": 0.3,
+        "max": 3700.0
+      }
+    },
+    {
+      "regionCode": "AG",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "AL",
+      "currencyCode": "USD",
+      "price": {
+        "units": "4",
+        "nanos": 390000000
+      },
+      "egp": 237.16,
+      "taxIncluded": true,
+      "rule": "cap",
+      "note": "iOS proxy outlier. Held at the current price, level with North Macedonia (same income, Google's default).",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "AM",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "AO",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "AR",
+      "currencyCode": "ARS",
+      "price": {
+        "units": "6000",
+        "nanos": 0
+      },
+      "egp": 199.85,
+      "taxIncluded": false,
+      "rule": "kept-current",
+      "note": "Owner: keep. Discord withdrew ARS pricing.",
+      "range": {
+        "min": 74.75,
+        "max": 1494985.05
+      }
+    },
+    {
+      "regionCode": "AT",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "AU",
+      "currencyCode": "AUD",
+      "price": {
+        "units": "11",
+        "nanos": 990000000
+      },
+      "egp": 426.19,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 657.24 x 7.99/12.49 = EGP 420.44.",
+      "range": {
+        "min": 0.1,
+        "max": 1550.0
+      }
+    },
+    {
+      "regionCode": "AW",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "AZ",
+      "currencyCode": "AZN",
+      "price": {
+        "units": "6",
+        "nanos": 490000000
+      },
+      "egp": 206.2,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.08,
+        "max": 1699.99
+      }
+    },
+    {
+      "regionCode": "BA",
+      "currencyCode": "USD",
+      "price": {
+        "units": "4",
+        "nanos": 390000000
+      },
+      "egp": 237.16,
+      "taxIncluded": true,
+      "rule": "cap",
+      "note": "Same kind of iOS proxy outlier as Albania (not named by the owner): same price as Albania and North Macedonia.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "BD",
+      "currencyCode": "BDT",
+      "price": {
+        "units": "550",
+        "nanos": 0
+      },
+      "egp": 237.97,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 5.0,
+        "max": 110000.0
+      }
+    },
+    {
+      "regionCode": "BE",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "BF",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "3",
+        "nanos": 390000000
+      },
+      "egp": 198.76,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "BG",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "BH",
+      "currencyCode": "USD",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 431.64,
+      "taxIncluded": true,
+      "rule": "mena-tier",
+      "note": "Gulf tier.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "BJ",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "3",
+        "nanos": 390000000
+      },
+      "egp": 198.76,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "BM",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "BO",
+      "currencyCode": "BOB",
+      "price": {
+        "units": "44",
+        "nanos": 990000000
+      },
+      "egp": 201.19,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.4,
+        "max": 11300.0
+      }
+    },
+    {
+      "regionCode": "BR",
+      "currencyCode": "BRL",
+      "price": {
+        "units": "21",
+        "nanos": 900000000
+      },
+      "egp": 207.07,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 292.17 x 7.99/12.49 = EGP 186.90. Raised to Egypt's EGP 199.99 floor.",
+      "range": {
+        "min": 0.3,
+        "max": 5200.0
+      }
+    },
+    {
+      "regionCode": "BS",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "BW",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "BY",
+      "currencyCode": "USD",
+      "price": {
+        "units": "4",
+        "nanos": 390000000
+      },
+      "egp": 237.16,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "BZ",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "CA",
+      "currencyCode": "CAD",
+      "price": {
+        "units": "9",
+        "nanos": 990000000
+      },
+      "egp": 378.91,
+      "taxIncluded": false,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 606.49 x 7.99/12.49 = EGP 387.98. Sales tax is added at checkout.",
+      "range": {
+        "min": 0.1,
+        "max": 1380.0
+      }
+    },
+    {
+      "regionCode": "CD",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "CF",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "3",
+        "nanos": 390000000
+      },
+      "egp": 198.76,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "CG",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "CH",
+      "currencyCode": "CHF",
+      "price": {
+        "units": "7",
+        "nanos": 500000000
+      },
+      "egp": 475.04,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 728.40 x 7.99/12.49 = EGP 465.97.",
+      "range": {
+        "min": 0.05,
+        "max": 920.0
+      }
+    },
+    {
+      "regionCode": "CI",
+      "currencyCode": "XOF",
+      "price": {
+        "units": "2600",
+        "nanos": 0
+      },
+      "egp": 232.39,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 30.0,
+        "max": 627341.0
+      }
+    },
+    {
+      "regionCode": "CL",
+      "currencyCode": "CLP",
+      "price": {
+        "units": "4500",
+        "nanos": 0
+      },
+      "egp": 235.91,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Scaled proposal (EGP 224) is below Google's default, so the default stays.",
+      "range": {
+        "min": 50.0,
+        "max": 955000.0
+      }
+    },
+    {
+      "regionCode": "CM",
+      "currencyCode": "XAF",
+      "price": {
+        "units": "2700",
+        "nanos": 0
+      },
+      "egp": 241.33,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 30.0,
+        "max": 627340.0
+      }
+    },
+    {
+      "regionCode": "CO",
+      "currencyCode": "COP",
+      "price": {
+        "units": "15900",
+        "nanos": 0
+      },
+      "egp": 245.45,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 384.39 x 7.99/12.49 = EGP 245.90.",
+      "range": {
+        "min": 221.0,
+        "max": 3920000.0
+      }
+    },
+    {
+      "regionCode": "CR",
+      "currencyCode": "CRC",
+      "price": {
+        "units": "1600",
+        "nanos": 0
+      },
+      "egp": 195.17,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 35.0,
+        "max": 510000.0
+      }
+    },
+    {
+      "regionCode": "CV",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "CY",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "CZ",
+      "currencyCode": "CZK",
+      "price": {
+        "units": "199",
+        "nanos": 0
+      },
+      "egp": 477.4,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 741.29 x 7.99/12.49 = EGP 474.21.",
+      "range": {
+        "min": 1.3,
+        "max": 23700.0
+      }
+    },
+    {
+      "regionCode": "DE",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "DJ",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 990000000
+      },
+      "egp": 215.55,
+      "taxIncluded": false,
+      "rule": "mena-tier",
+      "note": "Entry tier.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "DK",
+      "currencyCode": "DKK",
+      "price": {
+        "units": "59",
+        "nanos": 0
+      },
+      "egp": 462.89,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 745.33 x 7.99/12.49 = EGP 476.80.",
+      "range": {
+        "min": 0.4,
+        "max": 7000.0
+      }
+    },
+    {
+      "regionCode": "DM",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "DO",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "DZ",
+      "currencyCode": "DZD",
+      "price": {
+        "units": "600",
+        "nanos": 0
+      },
+      "egp": 233.84,
+      "taxIncluded": false,
+      "rule": "mena-tier",
+      "note": "Maghreb tier.",
+      "range": {
+        "min": 7.9,
+        "max": 134500.0
+      }
+    },
+    {
+      "regionCode": "EC",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "EE",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "EG",
+      "currencyCode": "EGP",
+      "price": {
+        "units": "199",
+        "nanos": 990000000
+      },
+      "egp": 199.99,
+      "taxIncluded": true,
+      "rule": "kept-current",
+      "note": "Home price, unchanged.",
+      "range": {
+        "min": 0.9,
+        "max": 49000.0
+      }
+    },
+    {
+      "regionCode": "ER",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "ES",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "ET",
+      "currencyCode": "ETB",
+      "price": {
+        "units": "599",
+        "nanos": 0
+      },
+      "egp": 199.41,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 7.92,
+        "max": 158478.42
+      }
+    },
+    {
+      "regionCode": "FI",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "FJ",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "FM",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "FR",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "GA",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "3",
+        "nanos": 390000000
+      },
+      "egp": 198.76,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "GB",
+      "currencyCode": "GBP",
+      "price": {
+        "units": "6",
+        "nanos": 990000000
+      },
+      "egp": 490.97,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 771.93 x 7.99/12.49 = EGP 493.81.",
+      "range": {
+        "min": 0.05,
+        "max": 810.0
+      }
+    },
+    {
+      "regionCode": "GD",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "GE",
+      "currencyCode": "GEL",
+      "price": {
+        "units": "9",
+        "nanos": 0
+      },
+      "egp": 187.76,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.2,
+        "max": 2700.0
+      }
+    },
+    {
+      "regionCode": "GH",
+      "currencyCode": "GHS",
+      "price": {
+        "units": "55",
+        "nanos": 0
+      },
+      "egp": 249.42,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.7,
+        "max": 13500.0
+      }
+    },
+    {
+      "regionCode": "GI",
+      "currencyCode": "GBP",
+      "price": {
+        "units": "2",
+        "nanos": 790000000
+      },
+      "egp": 195.97,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 810.0
+      }
+    },
+    {
+      "regionCode": "GM",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "GN",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "GR",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "GT",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "GW",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "3",
+        "nanos": 390000000
+      },
+      "egp": 198.76,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "HK",
+      "currencyCode": "HKD",
+      "price": {
+        "units": "63",
+        "nanos": 0
+      },
+      "egp": 434.18,
+      "taxIncluded": false,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 675.40 x 7.99/12.49 = EGP 432.06.",
+      "range": {
+        "min": 0.5,
+        "max": 7900.0
+      }
+    },
+    {
+      "regionCode": "HN",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "HR",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "HT",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "HU",
+      "currencyCode": "HUF",
+      "price": {
+        "units": "2990",
+        "nanos": 0
+      },
+      "egp": 475.09,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 729.31 x 7.99/12.49 = EGP 466.55.",
+      "range": {
+        "min": 19.0,
+        "max": 370000.0
+      }
+    },
+    {
+      "regionCode": "ID",
+      "currencyCode": "IDR",
+      "price": {
+        "units": "69000",
+        "nanos": 0
+      },
+      "egp": 202.82,
+      "taxIncluded": false,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 305.69 x 7.99/12.49 = EGP 195.55. Raised to Egypt's EGP 199.99 floor. Google can collect local VAT here, and the country is not on its tax-inclusive list, so checkout may add tax.",
+      "range": {
+        "min": 1000.0,
+        "max": 16230000.0
+      }
+    },
+    {
+      "regionCode": "IE",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "IL",
+      "currencyCode": "ILS",
+      "price": {
+        "units": "24",
+        "nanos": 900000000
+      },
+      "egp": 410.34,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 659.02 x 7.99/12.49 = EGP 421.58.",
+      "range": {
+        "min": 0.2,
+        "max": 3800.0
+      }
+    },
+    {
+      "regionCode": "IN",
+      "currencyCode": "INR",
+      "price": {
+        "units": "499",
+        "nanos": 0
+      },
+      "egp": 291.37,
+      "taxIncluded": true,
+      "rule": "cap",
+      "note": "Owner: cap at INR 499 (the iOS proxy gave INR 1,099).",
+      "range": {
+        "min": 4.0,
+        "max": 84000.0
+      }
+    },
+    {
+      "regionCode": "IQ",
+      "currencyCode": "IQD",
+      "price": {
+        "units": "7500",
+        "nanos": 0
+      },
+      "egp": 267.37,
+      "taxIncluded": false,
+      "rule": "mena-tier",
+      "note": "Levant and Iraq tier.",
+      "range": {
+        "min": 80.0,
+        "max": 1310000.0
+      }
+    },
+    {
+      "regionCode": "IS",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "IT",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "JM",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "JO",
+      "currencyCode": "JOD",
+      "price": {
+        "units": "3",
+        "nanos": 490000000
+      },
+      "egp": 265.93,
+      "taxIncluded": false,
+      "rule": "mena-tier",
+      "note": "Levant and Iraq tier.",
+      "range": {
+        "min": 0.05,
+        "max": 710.0
+      }
+    },
+    {
+      "regionCode": "JP",
+      "currencyCode": "JPY",
+      "price": {
+        "units": "800",
+        "nanos": 0
+      },
+      "egp": 269.08,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 437.25 x 7.99/12.49 = EGP 279.71.",
+      "range": {
+        "min": 7.0,
+        "max": 155000.0
+      }
+    },
+    {
+      "regionCode": "KE",
+      "currencyCode": "KES",
+      "price": {
+        "units": "600",
+        "nanos": 0
+      },
+      "egp": 249.3,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 6.4,
+        "max": 134000.0
+      }
+    },
+    {
+      "regionCode": "KG",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "KH",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another. Google can collect local VAT here, and the country is not on its tax-inclusive list, so checkout may add tax.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "KM",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 990000000
+      },
+      "egp": 215.55,
+      "taxIncluded": false,
+      "rule": "mena-tier",
+      "note": "Entry tier.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "KN",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "KR",
+      "currencyCode": "KRW",
+      "price": {
+        "units": "7900",
+        "nanos": 0
+      },
+      "egp": 324.02,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 504.49 x 7.99/12.49 = EGP 322.73.",
+      "range": {
+        "min": 70.0,
+        "max": 600000.0
+      }
+    },
+    {
+      "regionCode": "KW",
+      "currencyCode": "USD",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 431.64,
+      "taxIncluded": false,
+      "rule": "mena-tier",
+      "note": "Gulf tier.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "KY",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "KZ",
+      "currencyCode": "KZT",
+      "price": {
+        "units": "3290",
+        "nanos": 0
+      },
+      "egp": 386.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 609.64 x 7.99/12.49 = EGP 389.99.",
+      "range": {
+        "min": 25.0,
+        "max": 450000.0
+      }
+    },
+    {
+      "regionCode": "LA",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another. Google can collect local VAT here, and the country is not on its tax-inclusive list, so checkout may add tax.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "LB",
+      "currencyCode": "USD",
+      "price": {
+        "units": "4",
+        "nanos": 990000000
+      },
+      "egp": 269.57,
+      "taxIncluded": false,
+      "rule": "mena-tier",
+      "note": "Levant and Iraq tier.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "LC",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "LI",
+      "currencyCode": "CHF",
+      "price": {
+        "units": "7",
+        "nanos": 500000000
+      },
+      "egp": 475.04,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 728.40 x 7.99/12.49 = EGP 465.97.",
+      "range": {
+        "min": 0.05,
+        "max": 920.0
+      }
+    },
+    {
+      "regionCode": "LK",
+      "currencyCode": "LKR",
+      "price": {
+        "units": "1225",
+        "nanos": 0
+      },
+      "egp": 199.03,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 11.4,
+        "max": 300000.0
+      }
+    },
+    {
+      "regionCode": "LR",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "LT",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "LU",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "LV",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "LY",
+      "currencyCode": "USD",
+      "price": {
+        "units": "4",
+        "nanos": 490000000
+      },
+      "egp": 242.56,
+      "taxIncluded": false,
+      "rule": "mena-tier",
+      "note": "Maghreb tier.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "MA",
+      "currencyCode": "MAD",
+      "price": {
+        "units": "44",
+        "nanos": 990000000
+      },
+      "egp": 239.31,
+      "taxIncluded": true,
+      "rule": "mena-tier",
+      "note": "Maghreb tier. Same as Google's default.",
+      "range": {
+        "min": 0.6,
+        "max": 10200.0
+      }
+    },
+    {
+      "regionCode": "MC",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "4",
+        "nanos": 90000000
+      },
+      "egp": 239.8,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "MD",
+      "currencyCode": "USD",
+      "price": {
+        "units": "4",
+        "nanos": 390000000
+      },
+      "egp": 237.16,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "MK",
+      "currencyCode": "USD",
+      "price": {
+        "units": "4",
+        "nanos": 390000000
+      },
+      "egp": 237.16,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "ML",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "3",
+        "nanos": 390000000
+      },
+      "egp": 198.76,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "MM",
+      "currencyCode": "MMK",
+      "price": {
+        "units": "8000",
+        "nanos": 0
+      },
+      "egp": 205.91,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 100.0,
+        "max": 2110000.0
+      }
+    },
+    {
+      "regionCode": "MN",
+      "currencyCode": "MNT",
+      "price": {
+        "units": "13400",
+        "nanos": 0
+      },
+      "egp": 200.37,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 170.0,
+        "max": 3419965.0
+      }
+    },
+    {
+      "regionCode": "MO",
+      "currencyCode": "MOP",
+      "price": {
+        "units": "29",
+        "nanos": 880000000
+      },
+      "egp": 199.92,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.5,
+        "max": 8100.0
+      }
+    },
+    {
+      "regionCode": "MT",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "MU",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "MV",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "MX",
+      "currencyCode": "MXN",
+      "price": {
+        "units": "129",
+        "nanos": 0
+      },
+      "egp": 351.09,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 541.60 x 7.99/12.49 = EGP 346.47.",
+      "range": {
+        "min": 1.2,
+        "max": 17200.0
+      }
+    },
+    {
+      "regionCode": "MY",
+      "currencyCode": "MYR",
+      "price": {
+        "units": "25",
+        "nanos": 900000000
+      },
+      "egp": 336.66,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 519.81 x 7.99/12.49 = EGP 332.53.",
+      "range": {
+        "min": 0.3,
+        "max": 4800.0
+      }
+    },
+    {
+      "regionCode": "MZ",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "NA",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "NE",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "3",
+        "nanos": 390000000
+      },
+      "egp": 198.76,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "NG",
+      "currencyCode": "NGN",
+      "price": {
+        "units": "5550",
+        "nanos": 0
+      },
+      "egp": 216.53,
+      "taxIncluded": true,
+      "rule": "kept-current",
+      "note": "Owner: keep. No cut.",
+      "range": {
+        "min": 25.0,
+        "max": 1490000.0
+      }
+    },
+    {
+      "regionCode": "NI",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "NL",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "NO",
+      "currencyCode": "NOK",
+      "price": {
+        "units": "89",
+        "nanos": 0
+      },
+      "egp": 486.42,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 737.83 x 7.99/12.49 = EGP 472.00.",
+      "range": {
+        "min": 0.5,
+        "max": 11000.0
+      }
+    },
+    {
+      "regionCode": "NP",
+      "currencyCode": "USD",
+      "price": {
+        "units": "4",
+        "nanos": 190000000
+      },
+      "egp": 226.35,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "NZ",
+      "currencyCode": "NZD",
+      "price": {
+        "units": "12",
+        "nanos": 990000000
+      },
+      "egp": 379.09,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 597.97 x 7.99/12.49 = EGP 382.53.",
+      "range": {
+        "min": 0.1,
+        "max": 1700.0
+      }
+    },
+    {
+      "regionCode": "OM",
+      "currencyCode": "USD",
+      "price": {
+        "units": "6",
+        "nanos": 990000000
+      },
+      "egp": 377.61,
+      "taxIncluded": true,
+      "rule": "mena-tier",
+      "note": "Gulf, lower purchasing power than its neighbours tier.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "PA",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "PE",
+      "currencyCode": "PEN",
+      "price": {
+        "units": "18",
+        "nanos": 900000000
+      },
+      "egp": 294.18,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 466.80 x 7.99/12.49 = EGP 298.62.",
+      "range": {
+        "min": 0.3,
+        "max": 3800.0
+      }
+    },
+    {
+      "regionCode": "PG",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "PH",
+      "currencyCode": "PHP",
+      "price": {
+        "units": "265",
+        "nanos": 0
+      },
+      "egp": 223.16,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Scaled proposal (EGP 178) is below Google's default, so the default stays.",
+      "range": {
+        "min": 3.0,
+        "max": 58000.0
+      }
+    },
+    {
+      "regionCode": "PK",
+      "currencyCode": "PKR",
+      "price": {
+        "units": "1299",
+        "nanos": 0
+      },
+      "egp": 253.46,
+      "taxIncluded": false,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 390.24 x 7.99/12.49 = EGP 249.64.",
+      "range": {
+        "min": 10.0,
+        "max": 279000.0
+      }
+    },
+    {
+      "regionCode": "PL",
+      "currencyCode": "PLN",
+      "price": {
+        "units": "34",
+        "nanos": 990000000
+      },
+      "egp": 462.05,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.75 x 7.99/12.49 = EGP 468.75.",
+      "range": {
+        "min": 0.25,
+        "max": 4100.0
+      }
+    },
+    {
+      "regionCode": "PT",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "PY",
+      "currencyCode": "PYG",
+      "price": {
+        "units": "20000",
+        "nanos": 0
+      },
+      "egp": 171.1,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 400.0,
+        "max": 7420000.0
+      }
+    },
+    {
+      "regionCode": "QA",
+      "currencyCode": "QAR",
+      "price": {
+        "units": "28",
+        "nanos": 990000000
+      },
+      "egp": 430.25,
+      "taxIncluded": false,
+      "rule": "mena-tier",
+      "note": "Gulf tier.",
+      "range": {
+        "min": 0.2,
+        "max": 3700.0
+      }
+    },
+    {
+      "regionCode": "RO",
+      "currencyCode": "RON",
+      "price": {
+        "units": "42",
+        "nanos": 990000000
+      },
+      "egp": 471.44,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 734.63 x 7.99/12.49 = EGP 469.95.",
+      "range": {
+        "min": 0.3,
+        "max": 5000.0
+      }
+    },
+    {
+      "regionCode": "RS",
+      "currencyCode": "RSD",
+      "price": {
+        "units": "949",
+        "nanos": 0
+      },
+      "egp": 473.22,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 747.48 x 7.99/12.49 = EGP 478.17.",
+      "range": {
+        "min": 6.0,
+        "max": 110000.0
+      }
+    },
+    {
+      "regionCode": "RU",
+      "currencyCode": "RUB",
+      "price": {
+        "units": "299",
+        "nanos": 0
+      },
+      "egp": 194.0,
+      "taxIncluded": true,
+      "rule": "kept-current",
+      "note": "Billing is paused in Russia; left as it is."
+    },
+    {
+      "regionCode": "RW",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "SA",
+      "currencyCode": "SAR",
+      "price": {
+        "units": "29",
+        "nanos": 990000000
+      },
+      "egp": 432.04,
+      "taxIncluded": true,
+      "rule": "mena-tier",
+      "note": "Gulf tier.",
+      "range": {
+        "min": 0.3,
+        "max": 3800.0
+      }
+    },
+    {
+      "regionCode": "SB",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "SC",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "SE",
+      "currencyCode": "SEK",
+      "price": {
+        "units": "89",
+        "nanos": 0
+      },
+      "egp": 464.87,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 731.26 x 7.99/12.49 = EGP 467.80.",
+      "range": {
+        "min": 0.6,
+        "max": 10900.0
+      }
+    },
+    {
+      "regionCode": "SG",
+      "currencyCode": "SGD",
+      "price": {
+        "units": "11",
+        "nanos": 490000000
+      },
+      "egp": 479.91,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 751.40 x 7.99/12.49 = EGP 480.68.",
+      "range": {
+        "min": 0.1,
+        "max": 1370.0
+      }
+    },
+    {
+      "regionCode": "SI",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "SK",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 468.46,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 732.29 x 7.99/12.49 = EGP 468.45.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "SL",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "SM",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "3",
+        "nanos": 390000000
+      },
+      "egp": 198.76,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "SN",
+      "currencyCode": "XOF",
+      "price": {
+        "units": "2600",
+        "nanos": 0
+      },
+      "egp": 232.39,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 30.0,
+        "max": 627341.0
+      }
+    },
+    {
+      "regionCode": "SO",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 990000000
+      },
+      "egp": 215.55,
+      "taxIncluded": false,
+      "rule": "mena-tier",
+      "note": "Entry tier.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "SR",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "SV",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "TC",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "TD",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "TG",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "3",
+        "nanos": 390000000
+      },
+      "egp": 198.76,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "TH",
+      "currencyCode": "THB",
+      "price": {
+        "units": "169",
+        "nanos": 0
+      },
+      "egp": 269.42,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 430.43 x 7.99/12.49 = EGP 275.35.",
+      "range": {
+        "min": 2.0,
+        "max": 37000.0
+      }
+    },
+    {
+      "regionCode": "TJ",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "TM",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "TN",
+      "currencyCode": "USD",
+      "price": {
+        "units": "4",
+        "nanos": 490000000
+      },
+      "egp": 242.56,
+      "taxIncluded": false,
+      "rule": "mena-tier",
+      "note": "Maghreb tier.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "TO",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "TR",
+      "currencyCode": "TRY",
+      "price": {
+        "units": "224",
+        "nanos": 990000000
+      },
+      "egp": 238.2,
+      "taxIncluded": true,
+      "rule": "kept-current",
+      "note": "Owner: keep. The Nitro quote is from 2024.",
+      "range": {
+        "min": 0.59,
+        "max": 40800.0
+      }
+    },
+    {
+      "regionCode": "TT",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "TW",
+      "currencyCode": "TWD",
+      "price": {
+        "units": "250",
+        "nanos": 0
+      },
+      "egp": 409.53,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 638.86 x 7.99/12.49 = EGP 408.69.",
+      "range": {
+        "min": 2.0,
+        "max": 33000.0
+      }
+    },
+    {
+      "regionCode": "TZ",
+      "currencyCode": "TZS",
+      "price": {
+        "units": "12000",
+        "nanos": 0
+      },
+      "egp": 241.87,
+      "taxIncluded": true,
+      "rule": "cap",
+      "note": "iOS proxy outlier. Held at the current price: neighbouring Kenya stays on Google's default (EGP 249).",
+      "range": {
+        "min": 130.0,
+        "max": 2590000.0
+      }
+    },
+    {
+      "regionCode": "UA",
+      "currencyCode": "UAH",
+      "price": {
+        "units": "199",
+        "nanos": 990000000
+      },
+      "egp": 239.75,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 2.0,
+        "max": 39800.0
+      }
+    },
+    {
+      "regionCode": "UG",
+      "currencyCode": "USD",
+      "price": {
+        "units": "4",
+        "nanos": 390000000
+      },
+      "egp": 237.16,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "US",
+      "currencyCode": "USD",
+      "price": {
+        "units": "7",
+        "nanos": 990000000
+      },
+      "egp": 431.64,
+      "taxIncluded": false,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 674.73 x 7.99/12.49 = EGP 431.63. Sales tax is added at checkout.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "UY",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "UZ",
+      "currencyCode": "UZS",
+      "price": {
+        "units": "50170",
+        "nanos": 0
+      },
+      "egp": 224.29,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 600.0,
+        "max": 11999880.0
+      }
+    },
+    {
+      "regionCode": "VA",
+      "currencyCode": "EUR",
+      "price": {
+        "units": "3",
+        "nanos": 390000000
+      },
+      "egp": 198.76,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 940.0
+      }
+    },
+    {
+      "regionCode": "VE",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "VG",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "VN",
+      "currencyCode": "VND",
+      "price": {
+        "units": "99000",
+        "nanos": 0
+      },
+      "egp": 205.41,
+      "taxIncluded": false,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 292.55 x 7.99/12.49 = EGP 187.15. Raised to Egypt's EGP 199.99 floor. Google can collect local VAT here, and the country is not on its tax-inclusive list, so checkout may add tax.",
+      "range": {
+        "min": 1300.0,
+        "max": 25430000.0
+      }
+    },
+    {
+      "regionCode": "VU",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "WS",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "YE",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 990000000
+      },
+      "egp": 215.55,
+      "taxIncluded": false,
+      "rule": "mena-tier",
+      "note": "Entry tier.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "ZA",
+      "currencyCode": "ZAR",
+      "price": {
+        "units": "139",
+        "nanos": 990000000
+      },
+      "egp": 435.12,
+      "taxIncluded": true,
+      "rule": "scaled-nitro",
+      "note": "Proposal EGP 668.23 x 7.99/12.49 = EGP 427.47.",
+      "range": {
+        "min": 0.9,
+        "max": 19200.0
+      }
+    },
+    {
+      "regionCode": "ZM",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": false,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another. Google can collect local VAT here, and the country is not on its tax-inclusive list, so checkout may add tax.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    },
+    {
+      "regionCode": "ZW",
+      "currencyCode": "USD",
+      "price": {
+        "units": "3",
+        "nanos": 690000000
+      },
+      "egp": 199.34,
+      "taxIncluded": true,
+      "rule": "google-default",
+      "note": "Google's current price; no evidence for another.",
+      "range": {
+        "min": 0.05,
+        "max": 999.99
+      }
+    }
+  ]
+}

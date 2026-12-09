@@ -8,11 +8,14 @@
  *   node src/iap.ts --apply      do it
  *   node src/iap.ts --apply --reprice      also re-convert the other regions' prices
  *   node src/iap.ts --apply --no-activate  leave a new product as a draft
+ *   node src/iap.ts --regions            diff Play's prices against the regional price table
+ *   node src/iap.ts --regions --apply    write the table (see regions.ts)
  *
  * Idempotent: it reads the product first. What it enforces on an existing product is the
  * listings and the Egypt price; the other regions' prices are written once, when the
  * product is created (or with --reprice), so a price you changed by hand in Play Console
- * stays. Uses the one-time products API (monetization.onetimeproducts), which replaces
+ * stays. --reprice replaces the table's prices with that conversion; run --regions again to
+ * restore them. Uses the one-time products API (monetization.onetimeproducts), which replaces
  * the older inappproducts one:
  * https://developers.google.com/android-publisher/api-ref/rest/v3/monetization.onetimeproducts
  */
@@ -20,6 +23,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { androidpublisher_v3 as v3 } from "@googleapis/androidpublisher";
 import { appConfig, dataDir, parseFlags, publisher, run } from "./play.ts";
+import { applyRegions } from "./regions.ts";
 
 interface Config {
   readonly productId: string;
@@ -76,6 +80,19 @@ const main = async () => {
   const { packageName } = appConfig();
   const { productId, purchaseOptionId } = config;
   const parent = `applications/${packageName}`;
+
+  if (flags.has("regions")) {
+    if (flags.has("reprice")) throw new Error("--regions and --reprice set the same prices.");
+    const { basePrice } = config;
+    await applyRegions({
+      packageName,
+      productId,
+      purchaseOptionId,
+      basePrice,
+      apply: flags.apply,
+    });
+    return;
+  }
 
   const convertRequest = { price: base };
   const createBody = (

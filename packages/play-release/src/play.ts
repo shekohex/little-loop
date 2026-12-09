@@ -23,7 +23,7 @@ export interface Flags {
   readonly has: (name: string) => boolean;
 }
 
-/** `--apply` is the only thing that lets a script touch the network. */
+/** `--apply` is the only thing that lets a script change anything on Play. */
 export const parseFlags = (argv: readonly string[]): Flags => {
   const names = new Set(argv.filter((arg) => arg.startsWith("--")));
   return {
