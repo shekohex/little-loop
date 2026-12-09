@@ -55,7 +55,7 @@ const toDevice = (row: DeviceRow): LanDevice => ({
   reachability: reach.get(row.id) ?? "unknown",
   pending: count("select count(*) as n from outbox where device_id = ?", row.id),
   sending: count(
-    "select count(*) as n from transfer where device_id = ? and state != 'done'",
+    "select count(*) as n from transfer where device_id = ? and state = 'pending'",
     row.id,
   ),
   skipped: row.skipped,
@@ -353,7 +353,7 @@ export const startLoop = () => {
       if (
         pendingCount(row.id) > 0 ||
         count(
-          "select count(*) as n from transfer where device_id = ? and state != 'done'",
+          "select count(*) as n from transfer where device_id = ? and state = 'pending'",
           row.id,
         ) > 0
       ) {

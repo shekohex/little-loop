@@ -16,6 +16,7 @@ import { Txt } from "./Txt.tsx";
 
 export function ChoosePin({
   owner,
+  questionAnswered = false,
   step,
   onBack,
   footer,
@@ -24,6 +25,8 @@ export function ChoosePin({
   onChosen,
 }: {
   owner: string;
+  /** Something stronger than the question has already proved a grown-up is here. */
+  questionAnswered?: boolean;
   step?: Step;
   onBack?: () => void;
   footer?: ReactNode;
@@ -32,7 +35,7 @@ export function ChoosePin({
   onRefused: () => void;
   onChosen: () => Promise<void>;
 }) {
-  const [passed, setPassed] = useState(false);
+  const [passed, setPassed] = useState(questionAnswered);
   const [first, setFirst] = useState<string | null>(null);
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);

@@ -36,7 +36,14 @@ const useResetReady = (owner: string, signedInAt: number) => {
  * With no account, the proof is the phone's own screen lock. A phone with no
  * lock can only ask the grown-up question, and says so.
  */
-function DeviceLockGate({ onPassed, onCancel }: { onPassed: () => void; onCancel: () => void }) {
+function DeviceLockGate({
+  onPassed,
+  onCancel,
+}: {
+  /** `proved` is true only when the phone's own screen lock was used. */
+  onPassed: (proved: boolean) => void;
+  onCancel: () => void;
+}) {
   const { t } = useLingui();
   const [lock, setLock] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
@@ -49,7 +56,7 @@ function DeviceLockGate({ onPassed, onCancel }: { onPassed: () => void; onCancel
     setBusy(true);
     setRefused(false);
     if (await proveDeviceOwner(t`Set a new LittleLoop PIN`)) {
-      onPassed();
+      onPassed(true);
       return;
     }
     setBusy(false);
@@ -67,7 +74,7 @@ function DeviceLockGate({ onPassed, onCancel }: { onPassed: () => void; onCancel
             label={lock ? <Trans>Use the phone's screen lock</Trans> : <Trans>Continue</Trans>}
             icon={(color) => <Icon name="lockKeyhole" color={color} />}
             busy={busy}
-            onPress={lock ? prove : onPassed}
+            onPress={lock ? prove : () => onPassed(false)}
           />
           <Button look="quiet" label={<Trans>Cancel</Trans>} onPress={onCancel} />
         </>
@@ -109,6 +116,8 @@ function ResetAdultPin() {
   const [unreachable, setUnreachable] = useState(false);
   const [ready, setReady] = useResetReady(member.userId, member.signedInAt);
   const [deviceProved, setDeviceProved] = useState(false);
+  // The grown-up question stays only for a phone with no screen lock.
+  const [lockUsed, setLockUsed] = useState(false);
 
   const reauthenticate = async () => {
     setBusy(true);
@@ -132,12 +141,21 @@ function ResetAdultPin() {
 
   if (proofNeeded && ready === null) return <Loading />;
   if (!proofNeeded && !deviceProved) {
-    return <DeviceLockGate onPassed={() => setDeviceProved(true)} onCancel={cancel} />;
+    return (
+      <DeviceLockGate
+        onPassed={(proved) => {
+          setLockUsed(proved);
+          setDeviceProved(true);
+        }}
+        onCancel={cancel}
+      />
+    );
   }
   if (!proofNeeded || ready) {
     return (
       <ChoosePin
         owner={member.userId}
+        questionAnswered={!proofNeeded && lockUsed}
         onBack={cancel}
         stillAllowed={async () => {
           const current = await backend.session.me();
