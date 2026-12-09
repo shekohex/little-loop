@@ -19,6 +19,8 @@ allowBuilds:
   # Its scripts download an `ffmpeg` command that nothing here runs.
   node-av: false
   sharp: true
+  # Installs the git hooks (lefthook.yml). It does nothing when CI is set.
+  lefthook: true
 
 minimumReleaseAgeExclude:
   - "@effect/platform-node-shared@4.2.1"

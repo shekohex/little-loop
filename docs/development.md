@@ -41,6 +41,22 @@ pnpm typecheck
 pnpm lint
 ```
 
+## Git hooks
+
+`pnpm install` installs them with [lefthook](https://lefthook.dev) (`lefthook.yml`), once for
+the checkout and all its worktrees. If they are missing, run `pnpm exec lefthook install`.
+
+- **pre-commit**, staged files only: `biome check --write`, with its fixes staged again, and
+  ShellCheck on shell scripts. What Biome cannot fix stops the commit. Unstaged changes in a
+  partly staged file are set aside while it runs, then put back.
+- **pre-push**, what CI's Checks workflow runs: typecheck, Biome, ShellCheck of `deploy/*.sh`
+  and the store listing check, in parallel. It checks the files as they are in your checkout,
+  not the commits being pushed, so uncommitted and untracked files count too.
+
+Typecheck is incremental (`node_modules/.cache/tsc/`); delete that folder if you ever doubt it.
+ShellCheck is optional: without it the hooks say so and carry on. A new worktree needs its own
+`pnpm install`. To skip the hooks once: `LEFTHOOK=0 git commit` or `LEFTHOOK=0 git push`.
+
 ## Develop
 
 ```sh

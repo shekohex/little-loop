@@ -7,7 +7,7 @@
   "scripts": {
     "extract": "lingui extract --clean",
     "compile": "lingui compile --typescript --strict",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json --incremental --tsBuildInfoFile ../../node_modules/.cache/tsc/i18n.tsbuildinfo"
   },
   "dependencies": {
     "@lingui/core": "6.12.0",

@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Google Play release tooling: store listing, in-app product, data safety, screenshots.",
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --incremental --tsBuildInfoFile ../../node_modules/.cache/tsc/play-release.tsbuildinfo",
     "listing": "node src/listing.ts",
     "art": "node src/art.ts",
     "iap": "node src/iap.ts",

@@ -1,0 +1,30 @@
+# Git hooks, so that what CI would reject does not leave this machine.
+# `pnpm install` sets them up (lefthook's postinstall), for the repository and all
+# its worktrees. Skip them once with LEFTHOOK=0 git commit / git push.
+# See docs/development.md, "Git hooks".
+
+# Without this the hook would pass, saying only that lefthook was not found.
+assert_lefthook_installed: true
+
+pre-commit:
+  parallel: false
+  jobs:
+    - name: biome
+      run: pnpm exec biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      stage_fixed: true
+    - name: shellcheck
+      glob: "*.sh"
+      run: sh scripts/hooks/shellcheck.sh {staged_files}
+
+# What .github/workflows/checks.yml runs, on the files as they are in this checkout.
+pre-push:
+  parallel: true
+  jobs:
+    - name: typecheck
+      run: pnpm typecheck
+    - name: biome
+      run: pnpm lint
+    - name: shellcheck
+      run: sh scripts/hooks/shellcheck.sh -s sh deploy/*.sh
+    - name: store listing
+      run: pnpm --filter @littleloop/play-release run listing -- --check

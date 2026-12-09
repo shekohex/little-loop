@@ -82,6 +82,10 @@ pnpm typecheck
 pnpm lint          # Biome; `pnpm format` fixes most of it
 ```
 
+`pnpm install` also sets up git hooks ([lefthook](https://lefthook.dev)): a commit is formatted
+by Biome, and a push runs the same checks as CI. `LEFTHOOK=0 git push` skips them once. See
+[docs/development.md](docs/development.md#git-hooks).
+
 (`AGENTS.md` holds the same rules for AI coding agents working in this repository.)
 
 ## Pull requests

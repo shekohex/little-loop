@@ -11,7 +11,7 @@
     "codegen": "pnpm --filter @littleloop/i18n run compile",
     "dev": "pnpm run codegen && pnpm --parallel --filter @littleloop/server --filter @littleloop/client run dev",
     "build": "pnpm run codegen && pnpm -r run build",
-    "typecheck": "pnpm run codegen && pnpm -r run typecheck",
+    "typecheck": "pnpm run codegen && pnpm -r --no-sort run typecheck",
     "lint": "biome check .",
     "format": "biome check --write .",
     "stack:plan": "pnpm run build && pnpm --filter @littleloop/server run stack:plan",
@@ -19,6 +19,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
+    "lefthook": "2.3.2",
     "typescript": "6.0.3"
   }
 }

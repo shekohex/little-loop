@@ -14,7 +14,7 @@
     "dev": "mkdir -p ../client/dist && DO_NOT_TRACK=1 LITTLELOOP_PORT=8788 DEV_PUBLIC_ORIGIN=http://localhost:8081 DEV_ADMIN_EMAILS=${DEV_ADMIN_EMAILS:-admin@dev.littleloop.test} alchemy dev --stage dev --env-file ../../.env",
     "stack:plan": "DO_NOT_TRACK=1 alchemy plan --stage prod --env-file ../../.env && rm -rf .alchemy/log",
     "stack:up": "DO_NOT_TRACK=1 alchemy deploy --stage prod --env-file ../../.env && rm -rf .alchemy/log",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json --incremental --tsBuildInfoFile ../../node_modules/.cache/tsc/server.tsbuildinfo"
   },
   "dependencies": {
     "@alchemy.run/better-auth": "https://pkg.alchemy.run/@alchemy.run/better-auth/-/6665a86228c013ece63d48cab9a052b269eb85226051198d3afbaca27df875c5.tgz",

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "EXPO_NO_TELEMETRY=1 expo start --web --port 8081",
     "build": "EXPO_NO_TELEMETRY=1 expo export --platform web && node scripts/stamp-assets.mjs",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --incremental --tsBuildInfoFile ../../node_modules/.cache/tsc/client.tsbuildinfo",
     "app-version": "node scripts/version.mjs",
     "build:android": "scripts/build-android.sh"
   },

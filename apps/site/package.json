@@ -7,7 +7,7 @@
     "dev": "DO_NOT_TRACK=1 astro dev",
     "build": "node scripts/og.mjs && DO_NOT_TRACK=1 astro build",
     "preview": "DO_NOT_TRACK=1 astro preview",
-    "typecheck": "DO_NOT_TRACK=1 astro check && tsc --noEmit",
+    "typecheck": "DO_NOT_TRACK=1 astro check && tsc --noEmit --incremental --tsBuildInfoFile ../../node_modules/.cache/tsc/site.tsbuildinfo",
     "stack:plan": "DO_NOT_TRACK=1 alchemy plan --stage prod --env-file ../../.env && rm -rf .alchemy/log",
     "stack:up": "DO_NOT_TRACK=1 alchemy deploy --stage prod --env-file ../../.env && rm -rf .alchemy/log",
     "deploy": "pnpm run stack:up",
