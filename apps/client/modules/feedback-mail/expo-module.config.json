@@ -1,0 +1,6 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "modules": ["me.shadykhalifa.littleloop.feedback.FeedbackMailModule"]
+  }
+}

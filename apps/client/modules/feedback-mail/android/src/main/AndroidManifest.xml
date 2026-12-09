@@ -1,0 +1,28 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- Hands the feedback screenshots to the mail app the grown-up picks. It serves
+         one folder of the cache (`cache/feedback/`, see res/xml/littleloop_feedback_paths.xml)
+         and only to the app that receives the intent with its read grant. -->
+    <provider
+      android:name="androidx.core.content.FileProvider"
+      android:authorities="${applicationId}.feedbackfiles"
+      android:exported="false"
+      android:grantUriPermissions="true">
+      <meta-data
+        android:name="android.support.FILE_PROVIDER_PATHS"
+        android:resource="@xml/littleloop_feedback_paths" />
+    </provider>
+  </application>
+
+  <!-- Whether any mail app can take the draft (package visibility, API 30+). -->
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.SEND" />
+      <data android:mimeType="message/rfc822" />
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.SEND_MULTIPLE" />
+      <data android:mimeType="message/rfc822" />
+    </intent>
+  </queries>
+</manifest>

@@ -32,9 +32,11 @@ export const feedbackFacts = (mode: BackendMode, language: string): FeedbackFact
   };
 };
 
-/** The `mailto:` address, with a subject and a body that ends with the facts. */
-export const feedbackLink = (facts: FeedbackFacts) => {
-  const body = [
+export const feedbackSubject = "LittleLoop feedback";
+
+/** The body the owner reads: room to write, then the facts. */
+export const feedbackBody = (facts: FeedbackFacts) =>
+  [
     "",
     "",
     "Tell us what you noticed above this line.",
@@ -44,8 +46,10 @@ export const feedbackLink = (facts: FeedbackFacts) => {
     `Platform: ${facts.platform}`,
     `Language: ${facts.language}`,
   ].join("\n");
-  return `mailto:${feedbackAddress}?subject=${encodeURIComponent("LittleLoop feedback")}&body=${encodeURIComponent(body)}`;
-};
+
+/** The `mailto:` address, with a subject and a body that ends with the facts. */
+export const feedbackLink = (facts: FeedbackFacts) =>
+  `mailto:${feedbackAddress}?subject=${encodeURIComponent(feedbackSubject)}&body=${encodeURIComponent(feedbackBody(facts))}`;
 
 /** False if no mail app could be opened. */
 export const openFeedback = async (facts: FeedbackFacts) => {

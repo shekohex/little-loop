@@ -23,13 +23,13 @@ import { SettingRow, SettingsCard } from "../../components/Settings.tsx";
 import { Problem } from "../../components/Status.tsx";
 import { Txt } from "../../components/Txt.tsx";
 import { UnlockCard } from "../../entitlement/UnlockCard.tsx";
-import { feedbackFacts, openFeedback } from "../../feedback/draft.ts";
+import { captureThisScreen } from "../../feedback/attachments";
+import { holdLastScreen } from "../../feedback/lastScreen.ts";
 import { useLanStatus } from "../../lan/useLanStatus.ts";
 import { useLocale } from "../../locale/LocaleProvider.tsx";
 import { art } from "../../media/artwork.ts";
 import { bytes } from "../../media/format.ts";
 import { useMotion } from "../../motion/MotionProvider.tsx";
-import { useToast } from "../../motion/Toast.tsx";
 import { PrivacyCard } from "../../privacy/PrivacyCard.tsx";
 
 function ViewingTimeCard() {
@@ -185,7 +185,6 @@ export default function Settings() {
   const { locale } = useLocale();
   const { account, signOut, unpair } = useAccount();
   const { capabilities, server, mode } = useBackend();
-  const toast = useToast();
   const [leaving, setLeaving] = useState(false);
   const { calm } = useMotion().settings;
   const member = account.status === "member" ? account.member : null;
@@ -295,17 +294,19 @@ export default function Settings() {
             title={<Trans>Feedback</Trans>}
             detail={
               <Trans>
-                Opens an email draft to the LittleLoop team. It holds only the app version, the
-                mode, the Android version and the language. Nothing about your child.
+                Write to the LittleLoop team, with a screenshot if you like. The email holds only
+                the app version, the mode, the Android version and the language. Nothing about your
+                child.
               </Trans>
             }
           >
             <SettingRow
               label={<Trans>Send feedback</Trans>}
               onPress={async () => {
-                if (!(await openFeedback(feedbackFacts(mode, locale)))) {
-                  toast(t`No email app found on this device`);
-                }
+                // This is a parent-side screen behind the PIN; it is kept in the
+                // cache only if the grown-up attaches it, and dropped otherwise.
+                holdLastScreen(await captureThisScreen());
+                router.push("/feedback");
               }}
             />
           </SettingsCard>

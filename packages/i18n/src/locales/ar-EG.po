@@ -280,6 +280,18 @@ msgstr "مقاس صورة مش متوافق مع الخلايا والأعمدة
 msgid "A question for grown-ups"
 msgstr "سؤال للكبار"
 
+#: ../../apps/client/src/app/(settings)/feedback.tsx
+msgid "A screenshot may show your family's videos or names. Look at it before you send it."
+msgstr "اللقطة ممكن تبيّن فيديوهات عيلتك أو أسماءهم. بُصّ عليها قبل ما تبعتها."
+
+#: ../../apps/client/src/app/(settings)/feedback.tsx
+msgid "A screenshot that will be attached"
+msgstr "لقطة شاشة هتتبعت مع الإيميل"
+
+#: ../../apps/client/src/app/(settings)/feedback.tsx
+msgid "A screenshot you picked"
+msgstr "لقطة شاشة إنت اخترتها"
+
 #: ../../apps/client/src/entitlement/UnlockCard.tsx
 msgid "A single payment lifts the free limits for your whole household."
 msgstr "دفعة واحدة بتشيل حدود النسخة المجانية عن بيتك كله."
@@ -556,6 +568,10 @@ msgstr "اطلب من حد كبير يشوف الإنترنت."
 #: ../../apps/client/src/app/(admin)/admin/index.tsx
 msgid "At a glance: households, content and imports."
 msgstr "نظرة سريعة على العائلات والمحتوى والاستيراد."
+
+#: ../../apps/client/src/app/(settings)/feedback.tsx
+msgid "Attach the screen I was just on"
+msgstr "أرفق الشاشة اللي كنت عليها دلوقتي"
 
 #: ../../apps/client/src/app/(admin)/admin/audit.tsx
 #: ../../apps/client/src/components/admin/AdminShell.tsx
@@ -1908,7 +1924,7 @@ msgstr "مفيش اتصال. الفيديوهات دي موجودة على ال�
 msgid "No devices yet."
 msgstr "لسه مفيش أجهزة."
 
-#: ../../apps/client/src/app/(settings)/settings.tsx
+#: ../../apps/client/src/app/(settings)/feedback.tsx
 msgid "No email app found on this device"
 msgstr "مفيش تطبيق إيميل على الجهاز ده"
 
@@ -2186,10 +2202,6 @@ msgstr "افتح الكود ده على جهاز طفلك."
 msgid "Opening an album"
 msgstr "فتح ألبوم"
 
-#: ../../apps/client/src/app/(settings)/settings.tsx
-msgid "Opens an email draft to the LittleLoop team. It holds only the app version, the mode, the Android version and the language. Nothing about your child."
-msgstr "بيفتح مسودة إيميل لفريق ليتل لوب. فيها بس إصدار التطبيق والوضع وإصدار أندرويد واللغة. ولا حاجة عن طفلك."
-
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Optional translations show when the app is used in that language."
 msgstr "الترجمة اختيارية، وبتظهر لما التطبيق يكون باللغة دي."
@@ -2353,6 +2365,10 @@ msgstr "الزق لينك فيديو من يوتيوب أو إنستجرام أ�
 msgid "Paste the code instead"
 msgstr "الصق الكود بدل كده"
 
+#: ../../apps/client/src/app/(settings)/feedback.tsx
+msgid "Pick a screenshot"
+msgstr "اختار لقطة شاشة"
+
 #: ../../apps/client/src/components/AlbumForm.tsx
 msgid "Pick one or more children, or leave it for every child."
 msgstr "اختار طفل أو أكتر، أو سيبه لكل الأطفال."
@@ -2494,6 +2510,7 @@ msgid "Refused a different Google account"
 msgstr "رفض حساب جوجل مختلف"
 
 #: ../../apps/client/src/app/(settings)/children.tsx
+#: ../../apps/client/src/app/(settings)/feedback.tsx
 #: ../../apps/client/src/app/(settings)/lan-host.tsx
 msgid "Remove"
 msgstr "إزالة"
@@ -2593,6 +2610,10 @@ msgstr "امسح تنزيلات {title}"
 #: ../../apps/client/src/app/(settings)/children.tsx
 msgid "Remove this child?"
 msgstr "تمسح الطفل ده؟"
+
+#: ../../apps/client/src/app/(settings)/feedback.tsx
+msgid "Remove this screenshot"
+msgstr "شيل لقطة الشاشة دي"
 
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Removed a video from an album"
@@ -2739,6 +2760,10 @@ msgstr "الانتقال بين الشاشات"
 msgid "Screens and cards slide and spring."
 msgstr "الشاشات والكروت بتتحرك وتنط."
 
+#: ../../apps/client/src/app/(settings)/feedback.tsx
+msgid "Screenshots"
+msgstr "لقطات الشاشة"
+
 #: ../../apps/client/src/app/(admin)/admin/audit.tsx
 msgid "Search"
 msgstr "دوّر"
@@ -2751,6 +2776,7 @@ msgstr "دوّر في الأهداف"
 msgid "Select albums"
 msgstr "اختار الألبومات"
 
+#: ../../apps/client/src/app/(settings)/feedback.tsx
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Send feedback"
 msgstr "ابعت ملاحظاتك"
@@ -3047,6 +3073,10 @@ msgstr "الإيميل ده موجود في القائمة بالفعل."
 msgid "That file isn't a readable zip."
 msgstr "الملف ده مش zip سليم."
 
+#: ../../apps/client/src/app/(settings)/feedback.tsx
+msgid "That is as many screenshots as one email takes here."
+msgstr "ده أقصى عدد لقطات في إيميل واحد هنا."
+
 #: ../../apps/client/src/app/lan-pair.tsx
 msgid "That isn't a LittleLoop pairing code. Scan the code on your child's device."
 msgstr "ده مش كود ربط بتاع LittleLoop. امسح الكود اللي على جهاز طفلك."
@@ -3123,6 +3153,10 @@ msgstr "الأجهزة اللي بتديرها على واي فاي البيت."
 #: ../../apps/client/src/app/(settings)/motion.tsx
 msgid "The elephant and the chick move."
 msgstr "الفيل والكتكوت بيتحركوا."
+
+#: ../../apps/client/src/app/(settings)/feedback.tsx
+msgid "The email could not be opened"
+msgstr "معرفناش نفتح الإيميل"
 
 #: ../../apps/client/src/importing/words.ts
 msgid "The file from {source} isn't a video LittleLoop can prepare."
@@ -3208,6 +3242,10 @@ msgstr "أولياء الأمور شالوه من قايمتهم."
 msgid "The phone didn't unlock. Please try again."
 msgstr "التليفون ما اتفتحش. جرّب تاني."
 
+#: ../../apps/client/src/app/(settings)/feedback.tsx
+msgid "The photo picker could not be opened"
+msgstr "معرفناش نفتح اختيار الصور"
+
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "The picture is too large. The limit is 5 MB."
 msgstr "الصورة كبيرة قوي. الحد الأقصى 5 MB."
@@ -3223,6 +3261,10 @@ msgstr "المعالج لسه ما بلّغش بحالة القرص."
 #: ../../apps/client/src/entitlement/UnlockEverything.tsx
 msgid "The purchase didn't go through, and you weren't charged. Please try again."
 msgstr "الشراء ماتمّش ومافيش فلوس اتخصمت منك. جرّب تاني."
+
+#: ../../apps/client/src/app/(settings)/feedback.tsx
+msgid "The screen you were just on"
+msgstr "الشاشة اللي كنت عليها دلوقتي"
 
 #: ../../apps/client/src/importing/words.ts
 msgid "The server administrator stopped this import."
@@ -3520,6 +3562,10 @@ msgstr "الاسم (بالعربي المصري)"
 msgid "Title (English)"
 msgstr "الاسم (بالإنجليزي)"
 
+#: ../../apps/client/src/app/(settings)/feedback.tsx
+msgid "To add a screenshot, attach it in your email app. Look at it first: it may show your family's videos."
+msgstr "عشان تضيف لقطة شاشة، أرفقها من تطبيق الإيميل. بُصّ عليها الأول: ممكن تبيّن فيديوهات عيلتك."
+
 #: ../../apps/client/src/app/reset-pin.tsx
 msgid "To set a new PIN, sign in with Google again as the owner of this account."
 msgstr "عشان تعمل رقم سري جديد، سجّل دخول بحساب Google ده تاني."
@@ -3531,6 +3577,10 @@ msgstr "عشان تعمل رقم سري جديد، افتح التليفون ب�
 #: ../../apps/client/src/components/NeedsNewCode.tsx
 msgid "To set a PIN here, make a new pairing code on your own device, under Settings, then Paired devices."
 msgstr "عشان تعمل رقم سري هنا، اعمل كود ربط جديد من جهازك، من الإعدادات وبعدين الأجهزة المربوطة."
+
+#: ../../apps/client/src/app/(settings)/feedback.tsx
+msgid "To show another screen, take a screenshot with your phone first, then pick it here."
+msgstr "لو عايز تورّينا شاشة تانية، صوّرها بالموبايل الأول وبعدين اختارها من هنا."
 
 #: ../../apps/client/src/components/words.ts
 msgid "Too many videos are uploading. Wait for one to finish, or cancel it."
@@ -3978,6 +4028,14 @@ msgstr "بيشتغل مرة واحدة، لمدة {time}"
 msgid "Works once. Expires in {minutes}:{seconds}"
 msgstr "بيشتغل مرة واحدة. بينتهي بعد {minutes}:{seconds}"
 
+#: ../../apps/client/src/app/(settings)/feedback.tsx
+msgid "Write the email"
+msgstr "اكتب الإيميل"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Write to the LittleLoop team, with a screenshot if you like. The email holds only the app version, the mode, the Android version and the language. Nothing about your child."
+msgstr "اكتب لفريق ليتل لوب، ومعاك لقطة شاشة لو حبيت. الإيميل فيه بس إصدار التطبيق والوضع وإصدار أندرويد واللغة. ولا حاجة عن طفلك."
+
 #: ../../apps/client/src/components/admin/sprite-words.ts
 msgid "Wrong PIN"
 msgstr "رقم سري غلط"
@@ -4038,6 +4096,10 @@ msgstr "مساحة التعلّم اللي إنت مختارها"
 #: ../../apps/client/src/entitlement/UnlockEverything.tsx
 msgid "Your earlier purchase was taken back. Nothing you added was removed, but the free limits apply to new things."
 msgstr "الشراء بتاعك اتسحب. مفيش حاجة من اللي ضفتها اتمسحت، بس حدود النسخة المجانية بتسري على الإضافات الجديدة."
+
+#: ../../apps/client/src/app/(settings)/feedback.tsx
+msgid "Your email app opens with a message to the LittleLoop team. It holds only the app version, the mode, the Android version and the language. Nothing about your child."
+msgstr "تطبيق الإيميل بيفتح برسالة لفريق ليتل لوب. فيها بس إصدار التطبيق والوضع وإصدار أندرويد واللغة. ولا حاجة عن طفلك."
 
 #: ../../apps/client/src/app/setup/household.tsx
 msgid "Your family library"
