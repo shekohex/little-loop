@@ -81,9 +81,13 @@ export function ChildrenProvider({ children: screens }: { children: ReactNode })
     setLoaded(true);
   }, [backend, householdId, account.status]);
 
+  // The household record changes when the first child is saved during setup (and
+  // when the account reloads), so the list is read again then.
+  const household = account.status === "member" ? account.household : null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `household` is the trigger.
   useEffect(() => {
     void refresh();
-  }, [refresh]);
+  }, [refresh, household]);
 
   useEffect(() => {
     void deviceStore.get(managedKey).then(
