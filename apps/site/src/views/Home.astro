@@ -1,16 +1,19 @@
 ---
-import { Image } from "astro:assets";
-import emptyChild from "../assets/illustrations/empty-child-mode.png";
+import { getImage, Image } from "astro:assets";
 import chick from "../assets/illustrations/mascot-chick-curious.png";
+import emptyChild from "../assets/illustrations/empty-child-mode.png";
 import elephant from "../assets/illustrations/mascot-elephant-happy.png";
 import sleepy from "../assets/illustrations/mascot-elephant-sleepy.png";
 import cloud from "../assets/illustrations/offline.png";
 import paired from "../assets/illustrations/paired-devices.png";
 import settings from "../assets/illustrations/settings.png";
-import { betaEmail, betaIsPlaceholder, config } from "../config.ts";
+import screenAr from "../assets/screens/child-library.ar.png";
+import screenEn from "../assets/screens/child-library.en.png";
+import { config, playPath } from "../config.ts";
 import { type Locale, ui } from "../i18n/ui.ts";
-import { pagePath, privacyHref } from "../i18n/utils.ts";
+import { absoluteUrl, pagePath, privacyHref } from "../i18n/utils.ts";
 import Base from "../layouts/Base.astro";
+import { faqPage, mobileApplication, organization, webSite } from "../seo.ts";
 
 interface Props {
   locale: Locale;
@@ -19,25 +22,54 @@ const { locale } = Astro.props;
 const t = ui[locale].home;
 const art = [emptyChild, paired, settings];
 const links = [undefined, pagePath(locale, "lan-remote"), pagePath(locale, "self-hosting")];
-const betaHref = `mailto:${betaEmail()}?subject=${encodeURIComponent(t.betaSubject)}`;
+const betaMail = `mailto:${config.betaEmail}?subject=${encodeURIComponent(t.betaSubject)}&body=${encodeURIComponent(t.betaBody)}`;
+const screen = locale === "ar" ? screenAr : screenEn;
+const shot = await getImage({ src: screen, width: 540, format: "webp" });
+const [priceBefore = "", priceAfter = ""] = t.paidLabel.split("%price%");
+const jsonLd = [
+  organization(),
+  webSite(locale),
+  mobileApplication(locale, [absoluteUrl(shot.src)]),
+  faqPage(locale),
+];
 ---
-<Base locale={locale} page="home" title={t.title} description={t.description}>
+<Base locale={locale} page="home" title={t.title} description={t.description} jsonLd={jsonLd}>
   <section class="wrap hero" aria-labelledby="hero-heading">
     <div class="hero-copy">
+      <p class="eyebrow">{t.eyebrow}</p>
       <h1 id="hero-heading">{t.heading[0]}<br /><span>{t.heading[1]}</span></h1>
       <p class="hero-intro">{t.intro}</p>
       <p class="hero-summary">{t.summary}</p>
       <div class="actions">
-        <a class="button" href="#beta">{t.cta}</a>
+        <a class="button" href={config.betaGroupUrl} rel="noopener">{t.cta}</a>
         <a class="text-link" href="#how">{t.how}</a>
       </div>
+      <p class="hint">{t.betaAccount}</p>
+      <div class="stores">
+        <a class="play-badge" href={playPath} rel="noopener">
+          <img src={`/badges/google-play-${locale}.png`} width="646" height="250" alt={t.playBadgeAlt} />
+        </a>
+        <p class="store-notes">
+          <span class="tag">{t.playBetaNote}</span>
+          <span>{t.iosNote}</span>
+        </p>
+      </div>
     </div>
-    <div class="hero-scene" role="img" aria-label={t.sceneAlt}>
+    <div class="hero-scene">
       <div class="scene-orbit" aria-hidden="true"></div>
       <div class="scene-floor" aria-hidden="true"></div>
       <div class="scene-spark" aria-hidden="true"></div>
-      <Image class="scene-elephant" src={elephant} alt="" widths={[360, 540]} sizes="(min-width: 52rem) 34vw, 70vw" loading="eager" format="webp" />
-      <Image class="scene-chick" src={chick} alt="" widths={[200, 300]} sizes="(min-width: 52rem) 16vw, 30vw" loading="eager" format="webp" />
+      <div class="phone">
+        <Image src={screen} alt={t.phoneAlt} widths={[270, 420, 540]} sizes="(min-width: 52rem) 17rem, 45vw" loading="eager" fetchpriority="high" format="webp" />
+      </div>
+      <div class="mascot scene-elephant" data-mascot data-idle="elephant-idle-blink" data-action="elephant-wave" data-label={ui[locale].mascots.elephant}>
+        <Image src={elephant} alt="" widths={[200, 400]} sizes="(min-width: 52rem) 20vw, 40vw" loading="eager" format="webp" />
+        <span class="sprite" aria-hidden="true"></span>
+      </div>
+      <div class="mascot scene-chick" data-mascot data-idle="chick-bob" data-action="chick-hop-celebrate" data-label={ui[locale].mascots.chick}>
+        <Image src={chick} alt="" widths={[120, 240]} sizes="(min-width: 52rem) 11vw, 22vw" loading="eager" format="webp" />
+        <span class="sprite" aria-hidden="true"></span>
+      </div>
     </div>
   </section>
 
@@ -53,7 +85,7 @@ const betaHref = `mailto:${betaEmail()}?subject=${encodeURIComponent(t.betaSubje
       {t.ways.map((way, i) => (
         <article class="mode-card">
           <div class="mode-art">
-            <Image src={art[i]!} alt={way.alt} widths={[240, 360]} sizes="(min-width: 42rem) 22vw, 12rem" format="webp" />
+            <Image src={art[i]!} alt="" widths={[240, 360]} sizes="(min-width: 42rem) 22vw, 12rem" format="webp" />
           </div>
           <div class="mode-copy">
             <h3>{way.title}</h3>
@@ -64,7 +96,7 @@ const betaHref = `mailto:${betaEmail()}?subject=${encodeURIComponent(t.betaSubje
       ))}
     </div>
     <div class="cloud">
-      <span><Image src={cloud} alt={t.cloudAlt} width={96} height={96} format="webp" />{t.cloud}</span>
+      <span><Image src={cloud} alt="" width={96} height={96} format="webp" />{t.cloud}</span>
       <span class="status">{t.soon}</span>
     </div>
   </section>
@@ -79,7 +111,10 @@ const betaHref = `mailto:${betaEmail()}?subject=${encodeURIComponent(t.betaSubje
         </ul>
         <a class="text-link" href={privacyHref(locale)}>{t.policyLink}</a>
       </div>
-      <Image src={sleepy} alt={t.privacyAlt} widths={[260, 400]} sizes="(min-width: 42rem) 16rem, 12rem" format="webp" />
+      <div class="mascot privacy-elephant" data-mascot data-idle="elephant-yawn-sleep" data-action="elephant-yawn-sleep" data-label={ui[locale].mascots.sleepy}>
+        <Image src={sleepy} alt="" widths={[260, 400]} sizes="(min-width: 42rem) 16rem, 12rem" format="webp" />
+        <span class="sprite" aria-hidden="true"></span>
+      </div>
     </div>
   </section>
 
@@ -93,24 +128,17 @@ const betaHref = `mailto:${betaEmail()}?subject=${encodeURIComponent(t.betaSubje
       </article>
       <article class="plan plan-paid">
         <h3>{t.paidTitle}</h3>
-        <p><strong>{t.paidLabel(config.price[locale])}</strong></p>
+        <p><strong>{priceBefore}<bdi>{config.price[locale]}</bdi>{priceAfter}</strong></p>
         <p>{t.paidText}</p>
-        <p class="pending">{t.priceNote}</p>
-        <p>
-          {config.playUrl
-            ? <a class="text-link" href={config.playUrl} rel="noopener">{t.playLink}</a>
-            : <span class="pending">{t.playPending}</span>}
-        </p>
+        <p class="note">{t.priceNote}</p>
       </article>
     </div>
     <div class="open-source">
       <div>
         <h3>{t.openTitle}</h3>
-        <p>{t.openText}</p>
+        <p>{t.openText(Boolean(config.repoUrl))}</p>
       </div>
-      {config.repoUrl
-        ? <a class="text-link" href={config.repoUrl} rel="noopener">{t.repoLink}</a>
-        : <span class="pending">{t.repoPending}</span>}
+      {config.repoUrl ? <a class="text-link" href={config.repoUrl} rel="noopener">{t.repoLink}</a> : null}
     </div>
   </section>
 
@@ -131,11 +159,16 @@ const betaHref = `mailto:${betaEmail()}?subject=${encodeURIComponent(t.betaSubje
       <div>
         <h2 id="beta-heading">{t.betaTitle}</h2>
         <p>{t.betaText}</p>
+        <p class="hint">{t.betaAccount}</p>
       </div>
       <div class="beta-action">
-        <a class="button" href={betaHref} aria-describedby={betaIsPlaceholder() ? "beta-pending" : undefined}>{t.betaButton}</a>
-        {betaIsPlaceholder() ? <p class="pending" id="beta-pending">{t.betaPending}</p> : null}
+        <a class="button" href={config.betaGroupUrl} rel="noopener">{t.betaButton}</a>
+        <a class="text-link" href={betaMail}>{t.betaEmailLink}</a>
       </div>
     </div>
   </section>
+
+  <script>
+    import "../scripts/mascots.ts";
+  </script>
 </Base>
