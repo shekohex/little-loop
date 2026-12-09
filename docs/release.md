@@ -288,6 +288,19 @@ The other regions' prices are never touched unless you add `--reprice` (by hand:
 stays. Running it twice does nothing the second time. It needs a build with the Billing permission
 uploaded first (1.9).
 
+**Regional prices** are set from
+`packages/play-release/data/products/household_unlock.regions.json`, the source of truth for every
+region ([why these numbers](pricing/regional-pricing.md)). This reads the product, prints current
+against wanted for each region, checks the prices against Play's ranges, and writes only with
+`--apply`. It needs the service account even for the dry run:
+
+```sh
+pnpm --filter @littleloop/play-release run iap -- --regions           # dry run
+pnpm --filter @littleloop/play-release run iap -- --regions --apply   # write
+```
+
+`--reprice` overwrites those prices with Play's conversion; run `--regions --apply` again after it.
+
 ### 3.4 Data safety: `fastlane data_safety`
 
 The API can write the whole form
