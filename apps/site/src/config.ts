@@ -58,7 +58,8 @@ export const config: SiteConfig = {
   betaEmail: env("SITE_BETA_EMAIL", "beta@littleloop.page"),
   feedbackEmail: env("SITE_FEEDBACK_EMAIL", "feedback@littleloop.page"),
   betaGroupUrl: env("SITE_BETA_GROUP_URL", "https://groups.google.com/g/littleloop-beta"),
-  // SITE_REPO_URL: the repository is private today, so this stays empty.
+  // SITE_REPO_URL: the repository is private today, so this stays empty. Once it is public,
+  // set SITE_REPO_URL=https://github.com/shekohex/little-loop (or make that the default here).
   repoUrl: env("SITE_REPO_URL"),
   // Launch price in Egypt, from docs/market-screening.md. Confirm in Play Console.
   price: { ar: env("SITE_PRICE_AR", "199.99 جنيه"), en: env("SITE_PRICE_EN", "EGP 199.99") },
