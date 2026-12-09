@@ -1224,6 +1224,42 @@ version and code, the mode, the Android version and API level, and the app
 language, and nothing else: no child data, no account or device identifier, no
 network call of ours. The grown-up reads it and presses send.
 
+### Feedback with screenshots (Android)
+
+Play has no in-app feedback API, so feedback stays an email: no server, no feedback SDK,
+no analytics. Settings, Feedback now opens its own screen (`/feedback`, in the `(settings)`
+group, so behind the PIN and not reachable from child mode) instead of firing the
+`mailto:` at once.
+
+- **Two ways to add an image, up to three in all.** "Attach the screen I was just on" is a
+  capture of the parent-side screen that opened this one (Settings): it is taken once, when the
+  row is pressed (`react-native-view-shot` 6.1.1, `captureScreen` as a JPEG in the cache), held
+  in memory (`feedback/lastScreen.ts`) and only attached if the grown-up taps the button.
+  Nothing captures child-mode screens, and nothing captures continuously; to show some other
+  screen the parent takes a phone screenshot first and **"Pick a screenshot"** picks it in the
+  system photo picker (`expo-image-picker`, no media permission, the picker hands over only
+  what was chosen). Each attachment shows a preview and a Remove button, with a note that
+  a screenshot may show the family's videos or names and should be checked.
+- **Sending.** `modules/feedback-mail` (first-party Kotlin, like `lan-link`) builds one
+  `ACTION_SEND` / `ACTION_SEND_MULTIPLE` (`message/rfc822`) with `EXTRA_EMAIL` (the constant in
+  `config/feedback.ts`), the subject, the same body as before (version, mode, Android version,
+  language) and the images as `FileProvider` content URIs in `EXTRA_STREAM` **and** in
+  `ClipData`, with `FLAG_GRANT_READ_URI_PERMISSION`, through the system chooser: the parent picks
+  their mail app. The provider (`<applicationId>.feedbackfiles`, not exported) serves one folder,
+  `cache/feedback/`, and the module refuses any path outside it. With no image attached the old
+  `mailto:` draft is used. It needs no new permission (`aapt2 dump permissions` is unchanged)
+  and adds `<queries>` for `SEND`/`SEND_MULTIPLE` of `message/rfc822` only.
+- **Cleaning up.** Files are temporary copies in `cache/feedback/`. Removing an attachment, or
+  leaving the screen without sending, deletes them at once. After sending they are kept, since
+  some mail apps read an attachment only when send is pressed in the mail app; the module
+  deletes everything older than an hour every time the app starts, and the screen does the
+  same when it opens.
+- **Web and the installed web app.** No capture and no picker: the same screen explains that a
+  screenshot can be attached in the mail app, and "Write the email" opens the `mailto:` draft.
+- **Why `copySync`.** In Expo SDK 58 `File.copy` and `File.move` are asynchronous; copying a
+  capture and removing the original in the next line lost the file, so the screen showed an
+  empty preview. The copy is synchronous now (found by running the release APK).
+
 ## Adult gate map (step 5)
 
 The PIN is the gate once one exists. Before it (no PIN yet, or Welcome while
