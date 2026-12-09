@@ -8,7 +8,7 @@ import Svg, { Ellipse } from "react-native-svg";
 import { useAccount } from "../account/AccountProvider.tsx";
 import { homeFor } from "../account/Guard.tsx";
 import { useBackend } from "../backend/BackendProvider.tsx";
-import { canKeepOnDevice, keepOnDevice } from "../backend/mode";
+import { canKeepOnDevice, chooseBackendMode, keepOnDevice } from "../backend/mode";
 import { Button } from "../components/Button.tsx";
 import { ChildNotice } from "../components/ChildNotice.tsx";
 import { DefaultServer } from "../components/DefaultServer";
@@ -42,6 +42,15 @@ function Welcome() {
     setChosen("device");
     setBusy(true);
     await keepOnDevice();
+  };
+
+  /** Only now does this install start talking to a server. */
+  const chooseServer = async (next: () => void) => {
+    setBusy(true);
+    await chooseBackendMode("self-hosted");
+    await refresh();
+    setBusy(false);
+    next();
   };
 
   const signIn = async () => {
@@ -114,7 +123,7 @@ function Welcome() {
                 label={<Trans>Connect to my own server</Trans>}
                 icon={(color) => <Icon name="database" color={color} />}
                 disabled={busy}
-                onPress={() => setChosen("server")}
+                onPress={() => void chooseServer(() => setChosen("server"))}
               />
             </>
           ) : email ? (
@@ -149,7 +158,7 @@ function Welcome() {
               look="quiet"
               label={<Trans>This is a child's device</Trans>}
               disabled={busy}
-              onPress={() => router.push("/pair")}
+              onPress={() => void chooseServer(() => router.push("/pair"))}
             />
           )}
           <DefaultServer />
