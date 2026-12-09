@@ -7,6 +7,7 @@ import { useVideoPlayer, VideoView } from "expo-video";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet } from "react-native";
 import { useBackend } from "../backend/BackendProvider.tsx";
+import { cappedBuffer } from "../media/buffer.ts";
 import type { PlaybackStatus, Stage, StageOptions } from "./types.ts";
 
 let wantsSilence = false;
@@ -17,6 +18,7 @@ export const primeStage = () => {};
 export const useStage = ({ clip, active }: StageOptions): Stage => {
   const { media } = useBackend();
   const player = useVideoPlayer(null, (created) => {
+    if (cappedBuffer) created.bufferOptions = cappedBuffer;
     created.timeUpdateEventInterval = 0.25;
     created.muted = wantsSilence;
   });

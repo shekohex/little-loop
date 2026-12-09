@@ -10,6 +10,7 @@ import { useVideoPlayer, VideoView } from "expo-video";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useBackend } from "../backend/BackendProvider.tsx";
+import { cappedBuffer } from "../media/buffer.ts";
 import { Icon } from "./Icon.tsx";
 
 export function Player({
@@ -28,7 +29,9 @@ export function Player({
   const [started, setStarted] = useState(false);
   // The player exists before the tap: browsers only start sound from the tap
   // itself, on a video element that is already there.
-  const player = useVideoPlayer(backend.source(media.video));
+  const player = useVideoPlayer(backend.source(media.video), (created) => {
+    if (cappedBuffer) created.bufferOptions = cappedBuffer;
+  });
   const portrait = (video.height ?? 0) > (video.width ?? 0);
   return (
     <View style={[styles.frame, portrait ? styles.portrait : styles.landscape]}>
