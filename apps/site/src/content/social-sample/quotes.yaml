@@ -1,0 +1,21 @@
+# SAMPLE QUOTES for local screenshots only. Invented; never deployed (read only in `astro dev`).
+- lang: ar
+  text: ابني بقى يختار الألبوم لوحده وأنا مطمّنة إن مفيش حاجة غريبة هتظهرله.
+  name: منى، أم لطفلين
+  source: تقييم على جوجل بلاي
+- lang: ar
+  text: أحلى حاجة إن الفيديوهات بتشتغل من غير نت في العربية.
+  name: أحمد
+- lang: ar
+  text: دفعت مرة واحدة وخلاص، ومفيش اشتراك ولا إعلانات.
+  name: سارة
+- lang: en
+  text: My daughter picks her own album now, and I know nothing odd will show up.
+  name: Mona, mother of two
+  source: Google Play review
+- lang: en
+  text: The best part is that videos keep playing offline in the car.
+  name: Ahmed
+- lang: en
+  text: One payment and done. No subscription, no ads.
+  name: Sara

@@ -1,5 +1,11 @@
 ---
 import { getImage, Image } from "astro:assets";
+import howAddAr from "../assets/how/add.ar.webp";
+import howAddEn from "../assets/how/add.en.webp";
+import howPublishAr from "../assets/how/publish.ar.webp";
+import howPublishEn from "../assets/how/publish.en.webp";
+import howWatchAr from "../assets/how/watch.ar.webp";
+import howWatchEn from "../assets/how/watch.en.webp";
 import emptyChild from "../assets/illustrations/empty-child-mode.png";
 import chick from "../assets/illustrations/mascot-chick-curious.png";
 import elephant from "../assets/illustrations/mascot-elephant-happy.png";
@@ -9,11 +15,16 @@ import paired from "../assets/illustrations/paired-devices.png";
 import settings from "../assets/illustrations/settings.png";
 import screenAr from "../assets/screens/child-library.ar.png";
 import screenEn from "../assets/screens/child-library.en.png";
+import Quotes from "../components/Quotes.astro";
+import Ratings from "../components/Ratings.astro";
+import StoreButton from "../components/StoreButton.astro";
 import { config, playPath } from "../config.ts";
+import { extra } from "../i18n/extra.ts";
 import { type Locale, ui } from "../i18n/ui.ts";
 import { absoluteUrl, pagePath, privacyHref } from "../i18n/utils.ts";
 import Base from "../layouts/Base.astro";
 import { faqPage, mobileApplication, organization, webSite } from "../seo.ts";
+import { getRatings } from "../social.ts";
 
 interface Props {
   locale: Locale;
@@ -26,10 +37,14 @@ const betaMail = `mailto:${config.betaEmail}?subject=${encodeURIComponent(t.beta
 const screen = locale === "ar" ? screenAr : screenEn;
 const shot = await getImage({ src: screen, width: 540, format: "webp" });
 const [priceBefore = "", priceAfter = ""] = t.paidLabel.split("%price%");
+const how = extra[locale].how;
+const howShots =
+  locale === "ar" ? [howAddAr, howPublishAr, howWatchAr] : [howAddEn, howPublishEn, howWatchEn];
+const playRating = (await getRatings()).find((r) => r.store === "google-play");
 const jsonLd = [
   organization(),
   webSite(locale),
-  mobileApplication(locale, [absoluteUrl(shot.src)]),
+  mobileApplication(locale, [absoluteUrl(shot.src)], playRating),
   faqPage(locale),
 ];
 ---
@@ -42,7 +57,7 @@ const jsonLd = [
       <p class="hero-summary">{t.summary}</p>
       <div class="actions">
         <a class="button" href={config.betaGroupUrl} rel="noopener">{t.cta}</a>
-        <a class="text-link" href="#how">{t.how}</a>
+        <a class="text-link" href="#how-it-works">{t.how}</a>
       </div>
       <p class="hint">{t.betaAccount}</p>
       <div class="stores">
@@ -51,8 +66,8 @@ const jsonLd = [
         </a>
         <p class="store-notes">
           <span class="tag">{t.playBetaNote}</span>
-          <span>{t.iosNote}</span>
         </p>
+        <StoreButton locale={locale} store="apple" />
       </div>
     </div>
     <div class="hero-scene">
@@ -78,6 +93,24 @@ const jsonLd = [
       {t.features.map((f) => <li>{f}</li>)}
     </ul>
   </div>
+
+  <section class="wrap section" id="how-it-works" aria-labelledby="how-heading">
+    <h2 id="how-heading">{how.title}</h2>
+    <ol class="steps">
+      {how.steps.map((step, i) => (
+        <li class="step">
+          <div class="step-shot">
+            <Image src={howShots[i]!} alt={step.alt} widths={[240, 360, 480]} sizes="(min-width: 42rem) 15rem, 60vw" format="webp" />
+          </div>
+          <div class="step-copy">
+            <span class="step-n" aria-hidden="true">{i + 1}</span>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
 
   <section class="wrap section" id="how" aria-labelledby="ways-heading">
     <h2 id="ways-heading">{t.waysTitle}</h2>
@@ -118,6 +151,8 @@ const jsonLd = [
     </div>
   </section>
 
+  <Ratings locale={locale} />
+
   <section class="wrap section" id="plans" aria-labelledby="plans-heading">
     <h2 id="plans-heading">{t.plansTitle}</h2>
     <div class="plan-grid">
@@ -131,6 +166,7 @@ const jsonLd = [
         <p><strong>{priceBefore}<bdi>{config.price[locale]}</bdi>{priceAfter}</strong></p>
         <p>{t.paidText}</p>
         <p class="note">{t.priceNote}</p>
+        <a class="text-link" href={pagePath(locale, "pricing")}>{extra[locale].pricing.eyebrow}</a>
       </article>
     </div>
     <div class="open-source">
@@ -141,6 +177,8 @@ const jsonLd = [
       {config.repoUrl ? <a class="text-link" href={config.repoUrl} rel="noopener">{t.repoLink}</a> : null}
     </div>
   </section>
+
+  <Quotes locale={locale} />
 
   <section class="wrap section faq" aria-labelledby="faq-heading">
     <h2 id="faq-heading">{t.faqTitle}</h2>

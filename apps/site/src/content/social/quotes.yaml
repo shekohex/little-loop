@@ -1,0 +1,12 @@
+# Parent quotes. The site shows nothing until a real, permitted quote is here, so leave
+# this empty (`[]`) until you have them. Only add words a parent agreed to share.
+#
+#   lang    ar | en: the language of `text`; the page shows quotes in its own language
+#   text    the quote
+#   name    how to credit the parent, e.g. "Mona" or "Mona, mother of two"
+#   source  optional, e.g. "Google Play review"
+#
+# - lang: en
+#   text: "..."
+#   name: "..."
+[]

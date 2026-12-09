@@ -1,0 +1,52 @@
+---
+import { extra } from "../i18n/extra.ts";
+import type { Locale } from "../i18n/ui.ts";
+import { getRatings } from "../social.ts";
+import { glyphs } from "./icons.ts";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = extra[locale].ratings;
+const ratings = await getRatings();
+const [before = "", rest = ""] = t.summary.split("%score%");
+const [between = "", after = ""] = rest.split("%count%");
+const star = "M12 1.8l2.9 6.4 7 .7-5.2 4.7 1.5 6.9L12 17l-6.2 3.5 1.5-6.9L2.1 8.9l7-.7z";
+---
+{ratings.length > 0 ? (
+  <section class="wrap section" aria-labelledby="ratings-heading">
+    <h2 id="ratings-heading">{t.title}</h2>
+    <ul class="ratings">
+      {ratings.map((r) => {
+        const name = r.store === "google-play" ? t.googlePlay : t.appStore;
+        const score = r.score.toFixed(1);
+        const pct = Math.round((r.score / 5) * 100);
+        const body = (
+          <>
+            <svg class="rating-brand" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
+              <path d={glyphs[r.store === "google-play" ? "googleplay" : "apple"]} fill="currentColor" />
+            </svg>
+            <span class="rating-text">
+              <strong dir="ltr">{name}</strong>
+              <span class="stars" aria-hidden="true" style={`--fill:${pct}%`}>
+                {["stars-bg", "stars-fg"].map((layer) => (
+                  <svg class={layer} viewBox="0 0 120 24" width="120" height="24" focusable="false">
+                    {[0, 1, 2, 3, 4].map((i) => <path d={star} transform={`translate(${i * 24} 0)`} />)}
+                  </svg>
+                ))}
+              </span>
+              <span class="rating-summary">{before}<bdi>{score}</bdi>{between}<bdi>{r.count.toLocaleString("en")}</bdi>{after}</span>
+            </span>
+          </>
+        );
+        const label = t.aria(name, score, r.count.toLocaleString("en"));
+        return (
+          <li>
+            {r.url ? <a class="rating-card" href={r.url} aria-label={label}>{body}</a> : <div class="rating-card" role="group" aria-label={label}>{body}</div>}
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+) : null}

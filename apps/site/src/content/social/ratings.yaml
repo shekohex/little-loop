@@ -1,0 +1,12 @@
+# Store ratings. The site shows nothing until a store has real numbers here, so leave
+# this empty (`[]`) until the app is public and has ratings.
+#
+#   store   google-play | app-store
+#   score   average out of 5, e.g. 4.7
+#   count   number of ratings, e.g. 128
+#   url     optional link to the listing (Google Play can use "/play")
+#
+# - store: google-play
+#   score: 4.7
+#   count: 128
+[]

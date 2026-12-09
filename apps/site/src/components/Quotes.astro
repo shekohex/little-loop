@@ -1,0 +1,28 @@
+---
+import { extra } from "../i18n/extra.ts";
+import type { Locale } from "../i18n/ui.ts";
+import { getQuotes } from "../social.ts";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const quotes = await getQuotes(locale);
+---
+{quotes.length > 0 ? (
+  <section class="wrap section" aria-labelledby="quotes-heading">
+    <h2 id="quotes-heading">{extra[locale].quotes.title}</h2>
+    <div class="quotes" role="region" tabindex="0" aria-labelledby="quotes-heading">
+    <ul>
+      {quotes.map((q) => (
+        <li>
+          <figure>
+            <blockquote><p>{q.text}</p></blockquote>
+            <figcaption><strong>{q.name}</strong>{q.source ? <span>{q.source}</span> : null}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+    </div>
+  </section>
+) : null}

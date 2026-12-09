@@ -1,0 +1,8 @@
+# SAMPLE DATA for local screenshots only. Never deployed: the loader reads this file only in `astro dev`.
+- store: google-play
+  score: 4.7
+  count: 128
+  url: /play
+- store: app-store
+  score: 4.8
+  count: 64
