@@ -13,7 +13,7 @@ import { Image } from "expo-image";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
-import { adminApi } from "../../../api/admin.ts";
+import { useBackend } from "../../../backend/BackendProvider.tsx";
 import { AdminShell } from "../../../components/admin/AdminShell.tsx";
 import {
   Bar,
@@ -107,12 +107,13 @@ function ImportDialog({
   onChanged: () => void;
   onClose: () => void;
 }) {
+  const backend = useBackend();
   const sourceName = useSourceName();
   const stage = useStageName();
   const failure = useImportFailure();
   const { busy, problem, run } = useChange();
   const { data, error, setData } = useLoad(
-    () => adminApi.import(householdId, id),
+    () => backend.admin.import(householdId, id),
     (detail) => (isMoving(detail.entry) ? 3000 : null),
   );
   if (!data) {
@@ -130,7 +131,7 @@ function ImportDialog({
     );
   }
   const { entry, attempts } = data;
-  const act = (change: () => ReturnType<typeof adminApi.import>) =>
+  const act = (change: () => ReturnType<typeof backend.admin.import>) =>
     void run(async () => {
       setData(await change());
       onChanged();
@@ -167,7 +168,7 @@ function ImportDialog({
           label={<Trans>Try again</Trans>}
           icon={(color) => <Icon name="replay" color={color} />}
           busy={busy}
-          onPress={() => act(() => adminApi.retryImport(householdId, id))}
+          onPress={() => act(() => backend.admin.retryImport(householdId, id))}
         />
       )}
       {entry.canCancel && (
@@ -175,7 +176,7 @@ function ImportDialog({
           look="outline"
           label={<Trans>Stop this import</Trans>}
           busy={busy}
-          onPress={() => act(() => adminApi.cancelImport(householdId, id))}
+          onPress={() => act(() => backend.admin.cancelImport(householdId, id))}
         />
       )}
       <Button look="quiet" label={<Trans>Close</Trans>} onPress={onClose} />
@@ -184,6 +185,7 @@ function ImportDialog({
 }
 
 function History({ households }: { households: AdminStorage["households"] }) {
+  const backend = useBackend();
   const { t } = useLingui();
   const params = useLocalSearchParams<{ state?: string }>();
   const nameOf = useHouseholdName();
@@ -204,7 +206,7 @@ function History({ households }: { households: AdminStorage["households"] }) {
   };
   const filterKey = `${state}/${household}`;
   const { data, error, reload } = useLoad(
-    async () => ({ filterKey, page: await adminApi.imports(filter) }),
+    async () => ({ filterKey, page: await backend.admin.imports(filter) }),
     ({ page }) => (page.entries.some(isMoving) ? 3000 : 15_000),
   );
   // Older pages stay as loaded; the newest one keeps refreshing.
@@ -304,7 +306,7 @@ function History({ households }: { households: AdminStorage["households"] }) {
           disabled={more.busy}
           onPress={() =>
             void more.run(async () => {
-              const page = await adminApi.imports({ ...filter, before: next });
+              const page = await backend.admin.imports({ ...filter, before: next });
               setOlder({
                 filterKey: data.filterKey,
                 entries: [...(kept?.entries ?? []), ...page.entries],
@@ -329,12 +331,13 @@ function History({ households }: { households: AdminStorage["households"] }) {
 
 /** Files nothing accounts for, shown before any of them is removed. */
 function Orphans({ onRemoved, onClose }: { onRemoved: () => void; onClose: () => void }) {
+  const backend = useBackend();
   const { t } = useLingui();
   const when = useWhen();
   const [left, setLeft] = useState<ReadonlySet<string>>(new Set());
   const [removed, setRemoved] = useState<{ removed: number; bytes: number } | null>(null);
   const { busy, problem, run } = useChange();
-  const { data, error, reload } = useLoad<OrphanReport>(adminApi.orphans);
+  const { data, error, reload } = useLoad<OrphanReport>(backend.admin.orphans);
   const chosen = data?.objects.filter((object) => !left.has(object.key)) ?? [];
   const size = bytes(chosen.reduce((sum, object) => sum + object.bytes, 0));
   const minutes = Math.ceil((data?.graceSeconds ?? 0) / 60);
@@ -405,7 +408,7 @@ function Orphans({ onRemoved, onClose }: { onRemoved: () => void; onClose: () =>
           busy={busy}
           onPress={() =>
             void run(async () => {
-              setRemoved(await adminApi.removeOrphans(chosen.map((object) => object.key)));
+              setRemoved(await backend.admin.removeOrphans(chosen.map((object) => object.key)));
               await reload();
               onRemoved();
             })
@@ -486,6 +489,7 @@ function SecretRow({
   status: SecretStatus;
   onChanged: (settings: ImporterSettings) => void;
 }) {
+  const backend = useBackend();
   const { t } = useLingui();
   const when = useWhen();
   const [asking, setAsking] = useState<"set" | "clear" | null>(null);
@@ -553,7 +557,7 @@ function SecretRow({
             disabled={!value.trim()}
             onPress={() =>
               void run(async () => {
-                onChanged(await adminApi.setSecret(target, value.trim()));
+                onChanged(await backend.admin.setSecret(target, value.trim()));
                 close();
               })
             }
@@ -565,7 +569,7 @@ function SecretRow({
         <Confirm
           title={t`Clear this value?`}
           confirm={t`Clear`}
-          onConfirm={async () => onChanged(await adminApi.clearSecret(target))}
+          onConfirm={async () => onChanged(await backend.admin.clearSecret(target))}
           onCancel={close}
         >
           <Txt>{label}</Txt>
@@ -576,8 +580,9 @@ function SecretRow({
 }
 
 function Importer() {
+  const backend = useBackend();
   const { t } = useLingui();
-  const { data, error, reload, setData } = useLoad(adminApi.importer);
+  const { data, error, reload, setData } = useLoad(backend.admin.importer);
   const { problem, run } = useChange();
   if (!data) return error ? <Unreachable onRetry={reload} /> : <Loading />;
   const deployed = data.tokenServer.deployed === true;
@@ -628,7 +633,7 @@ function Importer() {
           value={deployed && data.tokenServer.enabled}
           disabled={!deployed}
           onChange={(enabled) =>
-            void run(async () => setData(await adminApi.setTokenServer(enabled)))
+            void run(async () => setData(await backend.admin.setTokenServer(enabled)))
           }
         />
       </View>
@@ -639,7 +644,8 @@ function Importer() {
 
 /** Screen 17. */
 export default function Imports() {
-  const { data, error, reload } = useLoad(adminApi.storage, () => 30_000);
+  const backend = useBackend();
+  const { data, error, reload } = useLoad(backend.admin.storage, () => 30_000);
   if (!data) return error ? <Unreachable onRetry={reload} /> : <Loading />;
   return (
     <AdminShell

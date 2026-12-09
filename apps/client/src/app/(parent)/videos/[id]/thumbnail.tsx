@@ -7,8 +7,8 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { useMember } from "../../../../account/Guard.tsx";
-import { ApiError, api } from "../../../../api";
-import { privateSource, thumbnailPath, videoPath } from "../../../../api/media";
+import { useBackend } from "../../../../backend/BackendProvider.tsx";
+import { ApiError } from "../../../../backend/errors.ts";
 import { Button } from "../../../../components/Button.tsx";
 import { Icon } from "../../../../components/Icon.tsx";
 import { Illustrated } from "../../../../components/Illustrated.tsx";
@@ -38,6 +38,7 @@ function FramePicker({
   video: Video;
   onUse: (picture: Still["picture"]) => void;
 }) {
+  const backend = useBackend();
   const { t } = useLingui();
   const [frames, setFrames] = useState<Frames | "opening" | "unavailable">("opening");
   const [offered, setOffered] = useState<Moment[]>([]);
@@ -49,7 +50,7 @@ function FramePicker({
   useEffect(() => {
     let opened: Frames | null = null;
     let left = false;
-    openFrames(videoPath(video.id)).then(
+    openFrames(backend.media.source(backend.media.videoPath(video.id))).then(
       async (next) => {
         if (left) return next?.close();
         if (!next) return setFrames("unavailable");
@@ -68,7 +69,7 @@ function FramePicker({
       left = true;
       opened?.close();
     };
-  }, [video.id]);
+  }, [backend, video.id]);
 
   /** Decodes where the handle is now, skipping positions it has already left. */
   const scrub = async (seconds: number) => {
@@ -151,13 +152,19 @@ function FramePicker({
 
 /** The picture shown for a video here and in child mode. */
 export default function Thumbnail() {
+  const backend = useBackend();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { household } = useMember();
   const householdId = household?.id ?? "";
   const back = useBack("/library");
   const { t } = useLingui();
   const roomText = useRoomText();
-  const { data: video, error, reload, setData } = useLoad(() => api.video(householdId, id));
+  const {
+    data: video,
+    error,
+    reload,
+    setData,
+  } = useLoad(() => backend.library.video(householdId, id));
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -207,7 +214,11 @@ export default function Thumbnail() {
       return setProblem(notAPicture);
     }
     await save(async () =>
-      api.setThumbnail(householdId, video.id, file.blob ?? (await file.read(0, file.size))),
+      backend.library.setThumbnail(
+        householdId,
+        video.id,
+        file.blob ?? (await file.read(0, file.size)),
+      ),
     );
   };
 
@@ -215,7 +226,7 @@ export default function Thumbnail() {
     <Page title={<Trans>Thumbnail</Trans>} onBack={back}>
       <View style={styles.group}>
         <Image
-          source={privateSource(thumbnailPath(video))}
+          source={backend.media.source(backend.media.thumbnailPath(video))}
           style={styles.preview}
           contentFit="contain"
           cachePolicy="memory"
@@ -241,7 +252,9 @@ export default function Thumbnail() {
       </View>
       <FramePicker
         video={video}
-        onUse={(picture) => save(() => api.setThumbnail(householdId, video.id, picture))}
+        onUse={(picture) =>
+          save(() => backend.library.setThumbnail(householdId, video.id, picture))
+        }
       />
       <Button
         look="outline"
@@ -256,7 +269,7 @@ export default function Thumbnail() {
         <Button
           look="quiet"
           label={<Trans>Use the automatic picture</Trans>}
-          onPress={() => save(() => api.resetThumbnail(householdId, video.id))}
+          onPress={() => save(() => backend.library.resetThumbnail(householdId, video.id))}
         />
       )}
     </Page>

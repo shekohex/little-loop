@@ -13,7 +13,7 @@ import type {
   OrphanReport,
   Video,
 } from "@littleloop/shared";
-import { accept, read, send } from "./index.ts";
+import { accept, read, send } from "./http.ts";
 import { request } from "./request";
 
 const user = async (action: string, email: string) =>
@@ -26,7 +26,7 @@ const link = (h: string, id: string) =>
   `/api/admin/imports/${encodeURIComponent(h)}/${encodeURIComponent(id)}`;
 
 /** Where the administrator watches a video from. */
-export const reviewPaths = (h: string, entry: { id: string; thumbnailVersion: number }) => ({
+const reviewPaths = (h: string, entry: { id: string; thumbnailVersion: number }) => ({
   video: `${video(h, entry.id)}/media`,
   thumbnail: `${video(h, entry.id)}/thumbnail?v=${entry.thumbnailVersion}`,
 });
@@ -39,6 +39,7 @@ const query = (values: Record<string, string | undefined>) => {
 };
 
 export const adminApi = {
+  reviewPaths,
   overview: async () => read<AdminOverview>(await request("/api/admin/overview")),
 
   users: async () => read<AdminUser[]>(await request("/api/admin/users")),

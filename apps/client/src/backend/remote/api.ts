@@ -22,49 +22,9 @@ import type {
   VideoDetails,
 } from "@littleloop/shared";
 import type { Locale } from "@littleloop/shared/locale";
-import type { MotionSettings } from "@littleloop/shared/sprites";
+import type { MotionSettings, SpriteManifest } from "@littleloop/shared/sprites";
+import { accept, read, send, soon } from "./http.ts";
 import { request } from "./request";
-
-/** What the server said, when it said no. */
-export interface Refusal {
-  readonly reason?: string;
-  readonly albums?: ReadonlyArray<{ key: string; labels: Record<string, string> }>;
-}
-
-export class ApiError extends Error {
-  readonly status: number;
-  readonly refusal: Refusal;
-
-  constructor(status: number, refusal: Refusal = {}) {
-    super(`The server answered ${status}`);
-    this.status = status;
-    this.refusal = refusal;
-  }
-}
-
-export const accept = async (response: Response) => {
-  if (!response.ok) {
-    throw new ApiError(response.status, await response.json().catch(() => ({})));
-  }
-  return response;
-};
-
-export const read = async <T>(response: Response) => (await (await accept(response)).json()) as T;
-
-export const send = (method: string, path: string, body?: unknown) =>
-  request(path, {
-    method,
-    ...(body === undefined
-      ? {}
-      : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
-  });
-
-/** For the questions asked while opening: better to say "no connection" than wait. */
-const soon = () => {
-  const abort = new AbortController();
-  setTimeout(() => abort.abort(), 10_000);
-  return { signal: abort.signal };
-};
 
 const household = (id: string) => `/api/households/${encodeURIComponent(id)}`;
 const video = (h: string, id: string) => `${household(h)}/videos/${encodeURIComponent(id)}`;
@@ -161,6 +121,14 @@ export const api = {
   saveMotion: async (h: string, settings: MotionSettings) =>
     read<MotionSettings>(await send("PUT", `${household(h)}/motion`, settings)),
   childMotion: async () => read<MotionSettings>(await request("/api/child/motion")),
+
+  /** `null` when there is nothing to give, which leaves what is kept as it is. */
+  spriteManifest: async (audience: "parent" | "child") => {
+    const response = await request(
+      audience === "child" ? "/api/child/sprites/manifest" : "/api/sprites/manifest",
+    );
+    return response.ok ? ((await response.json()) as SpriteManifest) : null;
+  },
 
   childFeed: async () => read<ChildFeed>(await request("/api/child/feed", soon())),
 

@@ -6,7 +6,7 @@ import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useMember } from "../../account/Guard.tsx";
-import { api } from "../../api";
+import { useBackend } from "../../backend/BackendProvider.tsx";
 import { Avatar, useAvatarName } from "../../components/Avatar.tsx";
 import { Button } from "../../components/Button.tsx";
 import { Icon, type IconName } from "../../components/Icon.tsx";
@@ -48,16 +48,18 @@ function Counts({ overview }: { overview: Overview }) {
 
 /** Screen 09, and screen 04 while the library has nothing in it. */
 export default function ParentHome() {
+  const backend = useBackend();
+  const { importer } = backend.capabilities;
   const router = useRouter();
   const { household } = useMember();
   const avatarName = useAvatarName();
   const child = household?.child;
   const { data, error, reload } = useLoad(
-    () => api.overview(household?.id ?? ""),
+    () => backend.household.overview(household?.id ?? ""),
     (overview) => (overview.processing > 0 ? 3000 : null),
   );
   const imports = useLoad(
-    () => api.imports(household?.id ?? ""),
+    () => (importer ? backend.importing.list(household?.id ?? "") : Promise.resolve([])),
     (entries) => (entries.some(isMoving) ? 3000 : null),
   );
   const arriving = imports.data?.filter(isMoving).length ?? 0;
@@ -129,7 +131,7 @@ export default function ParentHome() {
           </Pressable>
         )}
 
-        {(imports.data?.length ?? 0) > 0 && (
+        {importer && (imports.data?.length ?? 0) > 0 && (
           <Pressable role="button" style={styles.notice} onPress={() => router.push("/imports")}>
             <Icon name="download" />
             <View style={styles.greeting}>
@@ -153,12 +155,14 @@ export default function ParentHome() {
           icon={(color) => <Icon name="plus" color={color} />}
           onPress={() => router.push("/add-video")}
         />
-        <Button
-          look="outline"
-          label={<Trans>Import a link</Trans>}
-          icon={(color) => <Icon name="link" color={color} />}
-          onPress={() => router.push("/import-link")}
-        />
+        {importer && (
+          <Button
+            look="outline"
+            label={<Trans>Import a link</Trans>}
+            icon={(color) => <Icon name="link" color={color} />}
+            onPress={() => router.push("/import-link")}
+          />
+        )}
         <Button
           look="outline"
           label={<Trans>Create an album</Trans>}

@@ -5,7 +5,8 @@
  */
 import type { NewUpload } from "@littleloop/shared";
 import { useSyncExternalStore } from "react";
-import { ApiError, api } from "../api";
+import { ApiError } from "../backend/errors.ts";
+import type { Backend } from "../backend/types.ts";
 import type { PickedFile } from "./source";
 
 export interface Transfer {
@@ -24,6 +25,8 @@ let transfers: ReadonlyMap<string, Transfer> = new Map();
 const listeners = new Set<() => void>();
 const files = new Map<string, PickedFile>();
 const aborts = new Map<string, AbortController>();
+/** Where each upload goes, so it carries on to the same place after a screen is gone. */
+const backends = new Map<string, Backend>();
 
 const warn = (event: { preventDefault: () => void }) => event.preventDefault();
 
@@ -46,6 +49,7 @@ const change = (videoId: string, patch: Partial<Transfer>) => {
 const forget = (videoId: string) => {
   files.delete(videoId);
   aborts.delete(videoId);
+  backends.delete(videoId);
   const next = new Map(transfers);
   next.delete(videoId);
   publish(next);
@@ -60,14 +64,15 @@ const final = (error: unknown) =>
 const run = async (videoId: string) => {
   const transfer = transfers.get(videoId);
   const file = files.get(videoId);
-  if (!transfer || !file) return;
+  const backend = backends.get(videoId);
+  if (!transfer || !file || !backend) return;
   const { householdId } = transfer;
   const abort = new AbortController();
   aborts.set(videoId, abort);
   change(videoId, { state: "sending", reason: null });
 
   try {
-    const upload = await api.upload(householdId, videoId);
+    const upload = await backend.library.uploads.status(householdId, videoId);
     const have = new Set(upload.received);
     const length = (part: number) =>
       Math.min(upload.partBytes, upload.size - (part - 1) * upload.partBytes);
@@ -80,7 +85,7 @@ const run = async (videoId: string) => {
       const bytes = await file.read(start, start + length(part));
       for (let attempt = 1; ; attempt += 1) {
         try {
-          await api.sendPart(householdId, videoId, part, bytes, abort.signal);
+          await backend.library.uploads.sendPart(householdId, videoId, part, bytes, abort.signal);
           break;
         } catch (error) {
           if (abort.signal.aborted || final(error) || attempt === 4) throw error;
@@ -91,7 +96,7 @@ const run = async (videoId: string) => {
       change(videoId, { sent });
     }
 
-    await api.completeUpload(householdId, videoId);
+    await backend.library.uploads.complete(householdId, videoId);
     change(videoId, { state: "done" });
     files.delete(videoId);
   } catch (error) {
@@ -107,17 +112,19 @@ const run = async (videoId: string) => {
 
 /** Tells the server about the file and starts sending it. */
 export const startUpload = async (
+  backend: Backend,
   householdId: string,
   file: PickedFile,
   details: Omit<NewUpload, "fileName" | "size">,
 ) => {
-  const upload = await api.startUpload(householdId, {
+  const upload = await backend.library.uploads.start(householdId, {
     ...details,
     fileName: file.name,
     size: file.size,
   });
   const { videoId } = upload;
   files.set(videoId, file);
+  backends.set(videoId, backend);
   publish(
     new Map(transfers).set(videoId, {
       videoId,
@@ -136,10 +143,10 @@ export const startUpload = async (
 export const resumeUpload = (videoId: string) => void run(videoId);
 
 /** Stops sending and has the server throw away what arrived. */
-export const cancelUpload = async (householdId: string, videoId: string) => {
+export const cancelUpload = async (backend: Backend, householdId: string, videoId: string) => {
   aborts.get(videoId)?.abort();
   try {
-    await api.cancelUpload(householdId, videoId);
+    await backend.library.uploads.cancel(householdId, videoId);
   } catch (error) {
     // Already gone is as good as cancelled.
     if (!(error instanceof ApiError && error.status === 404)) {

@@ -5,6 +5,7 @@
  */
 import { Redirect, usePathname } from "expo-router";
 import type { ReactNode } from "react";
+import { useCapabilities } from "../backend/BackendProvider.tsx";
 import { Loading, NotAllowed, Unreachable } from "../components/Status.tsx";
 import { pairingGraceSeconds } from "../pin/owner.ts";
 import { type Account, useAccount } from "./AccountProvider.tsx";
@@ -84,8 +85,11 @@ const redirectFor = (area: Area, account: Account, unlocked: boolean, path: stri
 export function Guard({ area, children }: { area: Area; children: ReactNode }) {
   const { account, unlocked, refresh } = useAccount();
   const path = usePathname();
+  const capabilities = useCapabilities();
   if (account.status === "loading") return <Loading />;
   if (account.status === "unreachable") return <Unreachable onRetry={refresh} />;
+  // A backend without an admin dashboard has nothing to show anyone here.
+  if (area === "admin" && !capabilities.admin) return <NotAllowed />;
   const target = redirectFor(area, account, unlocked, path);
   if (target === "denied") return <NotAllowed />;
   return target ? <Redirect href={target} /> : children;

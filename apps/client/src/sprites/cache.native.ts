@@ -4,7 +4,7 @@
  */
 import type { SpriteManifest } from "@littleloop/shared/sprites";
 import { Directory, File, Paths } from "expo-file-system";
-import { privateSource } from "../api/media.native";
+import type { MediaApi } from "../backend/types.ts";
 import type { KeptSprites, SpriteCache } from "./types.ts";
 
 const root = () => new Directory(Paths.document, "sprites");
@@ -21,11 +21,11 @@ const remove = (entry: File | Directory) => {
   }
 };
 
-const fetchAtlas = async (path: string, bytes: number, target: File) => {
+const fetchAtlas = async (media: MediaApi, path: string, bytes: number, target: File) => {
   const part = new File(root(), `${target.name}.part`);
   remove(part);
   try {
-    const { uri, headers } = privateSource(path);
+    const { uri, headers } = media.source(path);
     await File.downloadFileAsync(uri, part, { headers, idempotent: true });
     if (part.size !== bytes) throw new Error("Incomplete");
     part.moveSync(target, { overwrite: true });
@@ -34,14 +34,14 @@ const fetchAtlas = async (path: string, bytes: number, target: File) => {
   }
 };
 
-const gather = async (manifest: SpriteManifest, fetching: boolean): Promise<KeptSprites> => {
+const gather = async (manifest: SpriteManifest, media: MediaApi | null): Promise<KeptSprites> => {
   const atlases = new Map<string, string>();
   for (const { atlas, bytes } of Object.values(manifest.slots)) {
     const name = fileName(atlas);
     if (!name || atlases.has(atlas)) continue;
     const here = () => new File(root(), name);
     try {
-      if (here().size !== bytes && fetching) await fetchAtlas(atlas, bytes, here());
+      if (here().size !== bytes && media) await fetchAtlas(media, atlas, bytes, here());
       if (here().size === bytes) atlases.set(atlas, here().uri);
     } catch {
       // The bundled picture stands in until it can be fetched.
@@ -54,11 +54,11 @@ export const spriteCache: SpriteCache = {
   load: async () => {
     const file = new File(root(), manifestName);
     if (!file.exists) return null;
-    return gather(JSON.parse(file.textSync()) as SpriteManifest, false);
+    return gather(JSON.parse(file.textSync()) as SpriteManifest, null);
   },
-  keep: async (manifest) => {
+  keep: async (manifest, media) => {
     root().create({ idempotent: true, intermediates: true });
-    const kept = await gather(manifest, true);
+    const kept = await gather(manifest, media);
     const draft = new File(root(), "manifest.tmp");
     remove(draft);
     draft.create();

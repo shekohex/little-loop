@@ -1,13 +1,13 @@
 /** Which sheet each slot draws right now. */
-import { type SpriteManifest, type SpriteSlot, spriteSlots } from "@littleloop/shared/sprites";
+import { type SpriteSlot, spriteSlots } from "@littleloop/shared/sprites";
 import { useSyncExternalStore } from "react";
-import { request } from "../api/request";
+import type { Backend } from "../backend/types.ts";
 import { bundledSheets, type Sheet } from "./bundled.ts";
 import { spriteCache } from "./cache";
 import type { KeptSprites } from "./types.ts";
 
-/** A child's browser sends its device cookie only under `/api/child`. */
-export type SpriteBase = "/api/sprites" | "/api/child/sprites";
+/** Who is asking: a child device has its own credential, a grown-up has a session. */
+export type SpriteAudience = "parent" | "child";
 
 let sheets: Record<SpriteSlot, Sheet> = bundledSheets;
 let shown: KeptSprites | null = null;
@@ -71,22 +71,20 @@ export const showKeptSprites = () => {
 
 let working: Promise<void> | null = null;
 
-const update = async (base: SpriteBase) => {
+const update = async (backend: Backend, audience: SpriteAudience) => {
   const mine = generation;
   await showKeptSprites();
-  const response = await request(`${base}/manifest`);
-  if (!response.ok) return;
-  const manifest = (await response.json()) as SpriteManifest;
-  if (mine !== generation) return;
+  const manifest = await backend.sprites.manifest(audience);
+  if (!manifest || mine !== generation) return;
   if (shown && shown.manifest.revision === manifest.revision && complete(shown)) return;
-  const kept = await spriteCache.keep(manifest);
+  const kept = await spriteCache.keep(manifest, backend.media);
   if (mine === generation) show(kept);
   else await spriteCache.clear();
 };
 
 /** Shows what was kept, then asks the server what is on now. */
-export const refreshSprites = (base: SpriteBase) => {
-  working ??= update(base)
+export const refreshSprites = (backend: Backend, audience: SpriteAudience) => {
+  working ??= update(backend, audience)
     // Offline: what is already here keeps being drawn.
     .catch(() => {})
     .finally(() => {

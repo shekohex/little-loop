@@ -6,7 +6,9 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet } from "react-native";
 import { useMember } from "../../account/Guard.tsx";
-import { ApiError, api } from "../../api";
+import { useBackend } from "../../backend/BackendProvider.tsx";
+import { ApiError } from "../../backend/errors.ts";
+import { Requires } from "../../backend/Requires.tsx";
 import { Button } from "../../components/Button.tsx";
 import { Field } from "../../components/Field.tsx";
 import { Icon } from "../../components/Icon.tsx";
@@ -19,7 +21,8 @@ import { art } from "../../media/artwork.ts";
 import { useBack } from "../../media/useLoad.ts";
 
 /** Pasting a link, or looking at one shared to the app. */
-export default function ImportLink() {
+function ImportLink() {
+  const backend = useBackend();
   const { household } = useMember();
   const router = useRouter();
   const back = useBack("/parent");
@@ -37,7 +40,7 @@ export default function ImportLink() {
     setBusy(true);
     setProblem(null);
     try {
-      const entry = await api.checkLink(household?.id ?? "", url.trim());
+      const entry = await backend.importing.check(household?.id ?? "", url.trim());
       await stagedLink.drop();
       router.replace({ pathname: "/imports/[id]", params: { id: entry.id } });
     } catch (error) {
@@ -92,6 +95,14 @@ export default function ImportLink() {
         <Trans>Only import videos you have the right to keep.</Trans>
       </Txt>
     </Page>
+  );
+}
+
+export default function ImportLinkScreen() {
+  return (
+    <Requires capability="importer">
+      <ImportLink />
+    </Requires>
   );
 }
 

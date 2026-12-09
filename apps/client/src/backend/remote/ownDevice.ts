@@ -4,17 +4,17 @@
  * new sign-in, because the credential lasts only as long as that sign-in.
  */
 import type { Member } from "@littleloop/shared";
-import { api } from "../api";
-import { credentialDelivery, keepDeviceToken } from "../device/credential";
-import { defaultDeviceName } from "../device/name.ts";
-import { devicePlatform } from "../device/platform";
-import { deviceStore } from "../device/store";
+import { defaultDeviceName } from "../../device/name.ts";
+import { devicePlatform } from "../../device/platform";
+import { deviceStore } from "../../device/store";
+import { api } from "./api.ts";
+import { credentialDelivery, keepDeviceToken } from "./credential";
 
-const key = "littleloop.own-device";
+export const ownDeviceKey = "littleloop.own-device";
 
 const get = async (householdId: string, signedInAt: number) => {
   const current = await api.deviceSession();
-  const made = await deviceStore.get(key);
+  const made = await deviceStore.get(ownDeviceKey);
   if (
     current?.kind === "own" &&
     current.householdId === householdId &&
@@ -30,7 +30,7 @@ const get = async (householdId: string, signedInAt: number) => {
     credential: credentialDelivery,
   });
   await keepDeviceToken(issued.token);
-  await deviceStore.set(key, `${issued.session.deviceId} ${signedInAt}`);
+  await deviceStore.set(ownDeviceKey, `${issued.session.deviceId} ${signedInAt}`);
 };
 
 /** Two screens asking at once must not each replace the other's credential. */

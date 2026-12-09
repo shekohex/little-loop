@@ -6,8 +6,9 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useMember } from "../../../account/Guard.tsx";
-import { ApiError, api } from "../../../api";
-import { previewPath, privateSource } from "../../../api/media";
+import { useBackend } from "../../../backend/BackendProvider.tsx";
+import { ApiError } from "../../../backend/errors.ts";
+import { Requires } from "../../../backend/Requires.tsx";
 import { Button } from "../../../components/Button.tsx";
 import { Icon } from "../../../components/Icon.tsx";
 import { Illustrated } from "../../../components/Illustrated.tsx";
@@ -31,6 +32,7 @@ import { Sprite } from "../../../sprites/Sprite.tsx";
 
 /** Screen 11: what the link holds, as far as the site says. */
 function Preview({ entry }: { entry: Import }) {
+  const backend = useBackend();
   const sourceName = useSourceName();
   return (
     <View style={styles.card}>
@@ -38,7 +40,7 @@ function Preview({ entry }: { entry: Import }) {
       {entry.hasPreview && (
         <View style={styles.picture}>
           <Image
-            source={privateSource(previewPath(entry.id))}
+            source={backend.media.source(backend.media.previewPath(entry.id))}
             style={styles.fill}
             contentFit="contain"
             cachePolicy="memory"
@@ -120,7 +122,8 @@ function Working({ entry }: { entry: Import }) {
   );
 }
 
-export default function ImportStatus() {
+function ImportStatus() {
+  const backend = useBackend();
   const { household } = useMember();
   const householdId = household?.id ?? "";
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -138,7 +141,7 @@ export default function ImportStatus() {
     reload,
     setData,
   } = useLoad(
-    () => api.import(householdId, id),
+    () => backend.importing.get(householdId, id),
     (current) => (isMoving(current) ? 1500 : null),
   );
 
@@ -176,7 +179,7 @@ export default function ImportStatus() {
 
   const discard = async () => {
     setBusy(true);
-    await api.discardImport(householdId, entry.id).catch(() => {});
+    await backend.importing.discard(householdId, entry.id).catch(() => {});
     router.replace("/imports");
   };
 
@@ -193,7 +196,7 @@ export default function ImportStatus() {
                 label={<Trans>Import video</Trans>}
                 icon={(color) => <Icon name="download" color={color} />}
                 busy={busy}
-                onPress={() => act(() => api.startImport(householdId, entry.id))}
+                onPress={() => act(() => backend.importing.start(householdId, entry.id))}
               />
               <View style={styles.line}>
                 <Icon name="pencil" />
@@ -236,7 +239,7 @@ export default function ImportStatus() {
                   label={<Trans>Try again</Trans>}
                   icon={(color) => <Icon name="replay" color={color} />}
                   busy={busy}
-                  onPress={() => act(() => api.retryImport(householdId, entry.id))}
+                  onPress={() => act(() => backend.importing.retry(householdId, entry.id))}
                 />
               )}
               <Button
@@ -251,7 +254,7 @@ export default function ImportStatus() {
                   label={<Trans>Try again</Trans>}
                   icon={(color) => <Icon name="replay" color={color} />}
                   busy={busy}
-                  onPress={() => act(() => api.retryImport(householdId, entry.id))}
+                  onPress={() => act(() => backend.importing.retry(householdId, entry.id))}
                 />
               )}
               <Button look="quiet" label={<Trans>Remove from the list</Trans>} onPress={discard} />
@@ -286,6 +289,14 @@ export default function ImportStatus() {
         </>
       )}
     </Page>
+  );
+}
+
+export default function ImportStatusScreen() {
+  return (
+    <Requires capability="importer">
+      <ImportStatus />
+    </Requires>
   );
 }
 

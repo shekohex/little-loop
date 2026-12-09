@@ -2,6 +2,8 @@
  * Web: stills from a video, decoded in the browser with Mediabunny. Only the
  * ranges needed are fetched from the private stream.
  */
+import type { MediaSource } from "../backend/types.ts";
+
 export interface Still {
   /** For showing it. */
   readonly uri: string;
@@ -23,10 +25,10 @@ const encode = (canvas: HTMLCanvasElement | OffscreenCanvas) =>
     : new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.9));
 
 /** `null` when this browser cannot decode the video itself. */
-export const openFrames = async (path: string): Promise<Frames | null> => {
+export const openFrames = async (source: MediaSource): Promise<Frames | null> => {
   const { CanvasSink, Input, MP4, UrlSource } = await import("mediabunny");
   const input = new Input({
-    source: new UrlSource(new URL(path, window.location.href).href),
+    source: new UrlSource(new URL(source.uri, window.location.href).href),
     formats: [MP4],
   });
   const track = await input.getPrimaryVideoTrack();

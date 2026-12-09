@@ -3,7 +3,7 @@
  * page that loses its connection still has every picture.
  */
 import type { SpriteManifest } from "@littleloop/shared/sprites";
-import { request } from "../api/request";
+import type { MediaApi } from "../backend/types.ts";
 import type { KeptSprites, SpriteCache } from "./types.ts";
 
 const name = "littleloop-sprites";
@@ -13,12 +13,12 @@ const urls = new Map<string, string>();
 /** Only secure pages have one; elsewhere the browser's HTTP cache does the work. */
 const store = async () => (globalThis.caches ? await globalThis.caches.open(name) : null);
 
-const local = async (cache: Cache, path: string, fetching: boolean) => {
+const local = async (cache: Cache, path: string, media: MediaApi | null) => {
   const known = urls.get(path);
   if (known) return known;
   let response = await cache.match(path);
-  if (!response && fetching) {
-    const fetched = await request(path);
+  if (!response && media) {
+    const fetched = await media.fetch(path);
     if (!fetched.ok) return null;
     await cache.put(path, fetched.clone());
     response = fetched;
@@ -29,7 +29,7 @@ const local = async (cache: Cache, path: string, fetching: boolean) => {
   return url;
 };
 
-const gather = async (manifest: SpriteManifest, fetching: boolean): Promise<KeptSprites> => {
+const gather = async (manifest: SpriteManifest, media: MediaApi | null): Promise<KeptSprites> => {
   const cache = await store();
   const paths = new Set(Object.values(manifest.slots).map((entry) => entry.atlas));
   const atlases = new Map<string, string>();
@@ -38,7 +38,7 @@ const gather = async (manifest: SpriteManifest, fetching: boolean): Promise<Kept
       atlases.set(path, path);
       continue;
     }
-    const url = await local(cache, path, fetching).catch(() => null);
+    const url = await local(cache, path, media).catch(() => null);
     if (url) atlases.set(path, url);
   }
   return { manifest, atlases };
@@ -47,10 +47,10 @@ const gather = async (manifest: SpriteManifest, fetching: boolean): Promise<Kept
 export const spriteCache: SpriteCache = {
   load: async () => {
     const stored = globalThis.localStorage.getItem(manifestKey);
-    return stored ? gather(JSON.parse(stored) as SpriteManifest, false) : null;
+    return stored ? gather(JSON.parse(stored) as SpriteManifest, null) : null;
   },
-  keep: async (manifest) => {
-    const kept = await gather(manifest, true);
+  keep: async (manifest, media) => {
+    const kept = await gather(manifest, media);
     globalThis.localStorage.setItem(manifestKey, JSON.stringify(manifest));
     const cache = await store();
     for (const entry of (await cache?.keys()) ?? []) {

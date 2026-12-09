@@ -8,9 +8,9 @@ import { spacing } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState, useSyncExternalStore } from "react";
-import { Platform, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { useAccount } from "../../account/AccountProvider.tsx";
-import { defaultOrigin, serverOrigin } from "../../auth/origin";
+import { useBackend } from "../../backend/BackendProvider.tsx";
 import { Button } from "../../components/Button.tsx";
 import { Dialog } from "../../components/Dialog.tsx";
 import { Icon } from "../../components/Icon.tsx";
@@ -19,7 +19,6 @@ import { Screen } from "../../components/Screen.tsx";
 import { SettingRow, SettingsCard } from "../../components/Settings.tsx";
 import { Problem } from "../../components/Status.tsx";
 import { Txt } from "../../components/Txt.tsx";
-import { downloads } from "../../downloads";
 import { useLocale } from "../../locale/LocaleProvider.tsx";
 import { art } from "../../media/artwork.ts";
 import { bytes } from "../../media/format.ts";
@@ -59,6 +58,7 @@ function ViewingTimeCard() {
 
 function DownloadsCard() {
   const router = useRouter();
+  const { downloads } = useBackend();
   const { files } = useSyncExternalStore(downloads.subscribe, downloads.state);
   const used = [...files.values()].reduce((sum, size) => sum + size, 0);
   return (
@@ -121,6 +121,7 @@ export default function Settings() {
   const router = useRouter();
   const { locale } = useLocale();
   const { account, signOut, unpair } = useAccount();
+  const { capabilities, server } = useBackend();
   const [leaving, setLeaving] = useState(false);
   const { calm } = useMotion().settings;
   const member = account.status === "member" ? account.member : null;
@@ -137,7 +138,7 @@ export default function Settings() {
         </View>
 
         <ViewingTimeCard />
-        <DownloadsCard />
+        {capabilities.offlineCopies && <DownloadsCard />}
 
         <SettingsCard
           icon="globe"
@@ -165,7 +166,7 @@ export default function Settings() {
           </SettingsCard>
         )}
 
-        {member && (
+        {member && capabilities.linkPairing && (
           <SettingsCard
             icon="tablet"
             title={<Trans>Child devices</Trans>}
@@ -178,7 +179,7 @@ export default function Settings() {
           </SettingsCard>
         )}
 
-        {Platform.OS !== "web" && (
+        {capabilities.customServer && (
           <SettingsCard
             icon="database"
             title={<Trans>Advanced</Trans>}
@@ -187,10 +188,10 @@ export default function Settings() {
             <SettingRow
               label={<Trans>Server</Trans>}
               value={
-                serverOrigin === defaultOrigin ? (
+                server.origin === server.defaultOrigin ? (
                   <Trans>Default</Trans>
                 ) : (
-                  serverOrigin.replace(/^https?:\/\//, "")
+                  server.origin.replace(/^https?:\/\//, "")
                 )
               }
               onPress={() => router.push("/server")}
@@ -204,7 +205,7 @@ export default function Settings() {
               label={<Trans>Change PIN</Trans>}
               onPress={() => router.push("/reset-pin")}
             />
-            {member.isServerAdmin && (
+            {member.isServerAdmin && capabilities.admin && (
               <SettingRow
                 label={<Trans>Server admin</Trans>}
                 onPress={() => router.push("/admin")}

@@ -4,7 +4,8 @@ import { colors, radii, spacing } from "@littleloop/ui-tokens";
 import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useMember } from "../../../account/Guard.tsx";
-import { api } from "../../../api";
+import { useBackend } from "../../../backend/BackendProvider.tsx";
+import { Requires } from "../../../backend/Requires.tsx";
 import { Button } from "../../../components/Button.tsx";
 import { Icon } from "../../../components/Icon.tsx";
 import { Illustrated } from "../../../components/Illustrated.tsx";
@@ -79,13 +80,18 @@ function Entry({ entry, published }: { entry: Import; published: boolean }) {
 }
 
 /** Screen 12. */
-export default function ImportHistory() {
+function ImportHistory() {
+  const backend = useBackend();
   const { household } = useMember();
   const router = useRouter();
   const back = useBack("/parent");
   const { data, error, reload } = useLoad(
     // The videos too: an import does not know what became of its draft.
-    () => Promise.all([api.imports(household?.id ?? ""), api.videos(household?.id ?? "")]),
+    () =>
+      Promise.all([
+        backend.importing.list(household?.id ?? ""),
+        backend.library.videos(household?.id ?? ""),
+      ]),
     ([entries]) => (entries.some(isMoving) ? 2000 : null),
   );
 
@@ -128,6 +134,14 @@ export default function ImportHistory() {
         </>
       )}
     </Page>
+  );
+}
+
+export default function ImportHistoryScreen() {
+  return (
+    <Requires capability="importer">
+      <ImportHistory />
+    </Requires>
   );
 }
 

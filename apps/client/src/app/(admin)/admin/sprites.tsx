@@ -8,9 +8,8 @@ import { spriteLimits, spriteSlots } from "@littleloop/shared/sprites";
 import { colors, radii, spacing } from "@littleloop/ui-tokens";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { ApiError } from "../../../api";
-import { adminApi } from "../../../api/admin.ts";
-import { privateSource } from "../../../api/media";
+import { useBackend } from "../../../backend/BackendProvider.tsx";
+import { ApiError } from "../../../backend/errors.ts";
 import { AdminShell } from "../../../components/admin/AdminShell.tsx";
 import { Card, Confirm, Pill, SmallButton, useChange } from "../../../components/admin/parts.tsx";
 import { useRefusal, useSlotName } from "../../../components/admin/sprite-words.ts";
@@ -30,6 +29,7 @@ import { pickZip } from "../../../upload/source";
 const packKey = (pack: { id: string; version: number }) => `${pack.id}@${pack.version}`;
 
 function Upload({ onUploaded }: { onUploaded: () => void }) {
+  const backend = useBackend();
   const { t } = useLingui();
   const toast = useToast();
   const refusal = useRefusal();
@@ -45,7 +45,7 @@ function Upload({ onUploaded }: { onUploaded: () => void }) {
     }
     setBusy(true);
     try {
-      await adminApi.uploadSpritePack(file.blob ?? (await file.read(0, file.size)));
+      await backend.admin.uploadSpritePack(file.blob ?? (await file.read(0, file.size)));
       toast(t`Pack uploaded`);
       onUploaded();
     } catch (cause) {
@@ -84,6 +84,7 @@ function Upload({ onUploaded }: { onUploaded: () => void }) {
 
 /** What every slot shows now, and the way back to the app's own art. */
 function Slots({ data, onChanged }: { data: AdminSprites; onChanged: () => void }) {
+  const backend = useBackend();
   const { t } = useLingui();
   const { locale } = useLocale();
   const slotName = useSlotName();
@@ -119,7 +120,7 @@ function Slots({ data, onChanged }: { data: AdminSprites; onChanged: () => void 
                   disabled={busy}
                   onPress={() =>
                     void run(async () => {
-                      await adminApi.resetSpriteSlot(slot);
+                      await backend.admin.resetSpriteSlot(slot);
                       onChanged();
                     })
                   }
@@ -142,6 +143,7 @@ function Pack({
   data: AdminSprites;
   onChanged: () => void;
 }) {
+  const backend = useBackend();
   const { t } = useLingui();
   const { locale } = useLocale();
   const when = useWhen();
@@ -167,7 +169,7 @@ function Pack({
 
   const activate = (slots: string[] | null) =>
     void run(async () => {
-      await adminApi.activateSprites(pack.id, pack.version, slots);
+      await backend.admin.activateSprites(pack.id, pack.version, slots);
       toast(t`Turned on. Devices pick it up within a minute.`);
       onChanged();
     });
@@ -226,7 +228,7 @@ function Pack({
                   sheet={{
                     key: animation.atlas,
                     animation: { ...animation, playback: "loop" },
-                    source: privateSource(animation.atlas),
+                    source: backend.media.source(animation.atlas),
                   }}
                   size={128}
                   play
@@ -258,7 +260,7 @@ function Pack({
           confirm={t`Delete`}
           onCancel={() => setDeleting(false)}
           onConfirm={async () => {
-            await adminApi.deleteSpritePack(pack.id, pack.version);
+            await backend.admin.deleteSpritePack(pack.id, pack.version);
             onChanged();
           }}
         >
@@ -270,13 +272,14 @@ function Pack({
 }
 
 export default function SpritePacks() {
-  const { data, error, reload } = useLoad(() => adminApi.sprites());
+  const backend = useBackend();
+  const { data, error, reload } = useLoad(() => backend.admin.sprites());
   if (!data) return error ? <Unreachable onRetry={reload} /> : <Loading />;
 
   const changed = () => {
     void reload();
     // This browser is a device too: show what was just chosen.
-    void refreshSprites("/api/sprites");
+    void refreshSprites(backend, "parent");
   };
 
   return (

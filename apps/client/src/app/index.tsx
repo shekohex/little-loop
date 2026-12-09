@@ -7,7 +7,7 @@ import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-n
 import Svg, { Ellipse } from "react-native-svg";
 import { useAccount } from "../account/AccountProvider.tsx";
 import { homeFor } from "../account/Guard.tsx";
-import { signInWithGoogle } from "../auth/google";
+import { useBackend } from "../backend/BackendProvider.tsx";
 import { Button } from "../components/Button.tsx";
 import { ChildNotice } from "../components/ChildNotice.tsx";
 import { DefaultServer } from "../components/DefaultServer";
@@ -20,6 +20,7 @@ import { Txt } from "../components/Txt.tsx";
 
 /** Screen 01: the only way in for an adult is an approved Google account. */
 function Welcome() {
+  const { session, capabilities } = useBackend();
   const { t } = useLingui();
   const router = useRouter();
   const { account, refresh, signOut } = useAccount();
@@ -34,7 +35,7 @@ function Welcome() {
   const signIn = async () => {
     setBusy(true);
     setUnreachable(false);
-    if ((await signInWithGoogle()) === "unreachable") {
+    if ((await session.signInWithGoogle()) === "unreachable") {
       setUnreachable(true);
     } else {
       // The web page has left by now; Android carries on here.
@@ -100,7 +101,7 @@ function Welcome() {
               onPress={signIn}
             />
           )}
-          {!email && (
+          {!email && capabilities.linkPairing && (
             <Button
               look="quiet"
               label={<Trans>This is a child's device</Trans>}

@@ -3,7 +3,7 @@ import type { AuditEntry, AuditPage } from "@littleloop/shared";
 import { spacing } from "@littleloop/ui-tokens";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { adminApi } from "../../../api/admin.ts";
+import { useBackend } from "../../../backend/BackendProvider.tsx";
 import { AdminShell } from "../../../components/admin/AdminShell.tsx";
 import { Card, SmallButton, useChange } from "../../../components/admin/parts.tsx";
 import { ltr, useActionName, useWhen } from "../../../components/admin/words.ts";
@@ -46,6 +46,7 @@ function Entry({ entry }: { entry: AuditEntry }) {
 
 /** Every administrator action, newest first. Nothing here can be edited. */
 function Entries({ filter, page }: { filter: Filter; page: AuditPage }) {
+  const backend = useBackend();
   const { t } = useLingui();
   const [older, setOlder] = useState<{ entries: AuditEntry[]; next: number | null } | null>(null);
   const { busy, problem, run } = useChange();
@@ -68,7 +69,7 @@ function Entries({ filter, page }: { filter: Filter; page: AuditPage }) {
           disabled={busy}
           onPress={() =>
             void run(async () => {
-              const more = await adminApi.audit({ ...filter, before: String(next) });
+              const more = await backend.admin.audit({ ...filter, before: String(next) });
               setOlder({
                 entries: [...(older?.entries ?? []), ...more.entries],
                 next: more.next,
@@ -82,13 +83,14 @@ function Entries({ filter, page }: { filter: Filter; page: AuditPage }) {
 }
 
 export default function Audit() {
+  const backend = useBackend();
   const { t } = useLingui();
   const action = useActionName();
   const [filter, setFilter] = useState<Filter>({ actor: any, action: any, q: "" });
   const [search, setSearch] = useState("");
   const { data, error, reload } = useLoad(async () => ({
     filter,
-    page: await adminApi.audit(filter),
+    page: await backend.admin.audit(filter),
   }));
   if (!data) return error ? <Unreachable onRetry={reload} /> : <Loading />;
   const { page } = data;

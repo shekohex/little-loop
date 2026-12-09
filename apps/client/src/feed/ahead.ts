@@ -5,6 +5,8 @@
  * the previous, current and next clips are held, and all are dropped when the
  * feed closes.
  */
+import type { MediaApi } from "../backend/types.ts";
+
 export const aheadLimitBytes = 12 * 1024 * 1024;
 
 type Entry = { readonly abort: AbortController; url: string | null };
@@ -29,15 +31,14 @@ export const keepOnly = (paths: ReadonlyArray<string>) => {
   }
 };
 
-export const fetchAhead = async (path: string) => {
+export const fetchAhead = async (media: MediaApi, path: string) => {
   if (entries.has(path)) return;
   const entry: Entry = { abort: new AbortController(), url: null };
   entries.set(path, entry);
   try {
     // One request tells the size, and for a small clip brings all of it.
-    const response = await fetch(path, {
+    const response = await media.fetch(path, {
       headers: { Range: `bytes=0-${aheadLimitBytes - 1}` },
-      credentials: "same-origin",
       signal: entry.abort.signal,
     });
     const total = Number(response.headers.get("Content-Range")?.split("/")[1]);

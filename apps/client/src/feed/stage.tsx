@@ -4,6 +4,7 @@
  * iPhone, which only allows sound on an element a tap has already touched.
  */
 import { createElement, useCallback, useEffect, useRef, useState } from "react";
+import { useBackend } from "../backend/BackendProvider.tsx";
 import { fetchAhead, keepOnly, sourceFor } from "./ahead.ts";
 import type { PlaybackStatus, Stage, StageOptions } from "./types.ts";
 
@@ -61,6 +62,7 @@ const waiting = (clipId: string | null): Playback => ({
 });
 
 export const useStage = ({ clip, next, previous, active }: StageOptions): Stage => {
+  const { media } = useBackend();
   // The host appears only once the pager knows its size.
   const attach = useCallback((host: HTMLDivElement | null) => host?.append(theElement()), []);
   const [playback, setPlayback] = useState<Playback>(() => waiting(null));
@@ -164,8 +166,8 @@ export const useStage = ({ clip, next, previous, active }: StageOptions): Stage 
   // Fetch ahead only once this clip has something to show, so they don't race.
   useEffect(() => {
     keepOnly([previousPath, path, nextPath].filter((item) => item !== null));
-    if (ready && nextPath) void fetchAhead(nextPath);
-  }, [ready, previousPath, path, nextPath]);
+    if (ready && nextPath) void fetchAhead(media, nextPath);
+  }, [media, ready, previousPath, path, nextPath]);
 
   const setSilent = useCallback((value: boolean) => {
     wantsSilence = value;

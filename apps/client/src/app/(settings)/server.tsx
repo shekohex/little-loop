@@ -7,8 +7,9 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { radii, spacing } from "@littleloop/ui-tokens";
 import { Redirect } from "expo-router";
 import { useState } from "react";
-import { Platform, StyleSheet, View } from "react-native";
-import { defaultOrigin, serverOrigin } from "../../auth/origin";
+import { StyleSheet, View } from "react-native";
+import { useBackend } from "../../backend/BackendProvider.tsx";
+import type { ServerCheck } from "../../backend/types.ts";
 import { Button } from "../../components/Button.tsx";
 import { Dialog } from "../../components/Dialog.tsx";
 import { Field } from "../../components/Field.tsx";
@@ -17,11 +18,12 @@ import { Page } from "../../components/Page.tsx";
 import { Problem } from "../../components/Status.tsx";
 import { Txt } from "../../components/Txt.tsx";
 import { useBack } from "../../media/useLoad.ts";
-import { checkServer, type ServerCheck } from "../../server/check.ts";
 import { switchServer } from "../../server/switch";
 
 function ServerAddress() {
   const { t } = useLingui();
+  const backend = useBackend();
+  const { origin: serverOrigin, defaultOrigin } = backend.server;
   const back = useBack("/settings");
   const [typed, setTyped] = useState("");
   const [checking, setChecking] = useState(false);
@@ -31,7 +33,7 @@ function ServerAddress() {
 
   const check = async () => {
     setChecking(true);
-    setResult(await checkServer(typed));
+    setResult(await backend.server.check(typed));
     setChecking(false);
   };
 
@@ -121,7 +123,7 @@ function ServerAddress() {
             busy={switching}
             onPress={() => {
               setSwitching(true);
-              void switchServer(target);
+              void switchServer(backend, target);
             }}
           />
           <Button look="quiet" label={<Trans>Cancel</Trans>} onPress={() => setTarget(null)} />
@@ -132,7 +134,8 @@ function ServerAddress() {
 }
 
 export default function Server() {
-  return Platform.OS === "web" ? <Redirect href="/settings" /> : <ServerAddress />;
+  const { customServer } = useBackend().capabilities;
+  return customServer ? <ServerAddress /> : <Redirect href="/settings" />;
 }
 
 const styles = StyleSheet.create({

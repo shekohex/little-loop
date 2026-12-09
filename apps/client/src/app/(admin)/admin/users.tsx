@@ -4,7 +4,7 @@ import { colors, spacing } from "@littleloop/ui-tokens";
 import { useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { useMember } from "../../../account/Guard.tsx";
-import { adminApi } from "../../../api/admin.ts";
+import { useBackend } from "../../../backend/BackendProvider.tsx";
 import { AdminShell } from "../../../components/admin/AdminShell.tsx";
 import {
   Card,
@@ -44,6 +44,7 @@ function AddUser({
   households: ReadonlyArray<AdminHousehold>;
   onAdded: () => void;
 }) {
+  const backend = useBackend();
   const { t } = useLingui();
   const [email, setEmail] = useState("");
   const [household, setHousehold] = useState<string>(none);
@@ -53,7 +54,9 @@ function AddUser({
 
   const submit = async () => {
     setAdded(null);
-    const done = await run(() => adminApi.addUser(email, household === none ? null : household));
+    const done = await run(() =>
+      backend.admin.addUser(email, household === none ? null : household),
+    );
     if (!done) return;
     setAdded(email.trim().toLowerCase());
     setEmail("");
@@ -121,6 +124,7 @@ function Manage({
   onChanged: () => Promise<void>;
   onClose: () => void;
 }) {
+  const backend = useBackend();
   const { t } = useLingui();
   const { member } = useMember();
   const options = useHouseholdOptions(households);
@@ -140,31 +144,31 @@ function Manage({
       title: t`Suspend this account?`,
       detail: t`${email} is signed out everywhere right now and can't sign in until reactivated.`,
       confirm: t`Suspend`,
-      change: () => adminApi.suspend(user.email),
+      change: () => backend.admin.suspend(user.email),
     },
     remove: {
       title: t`Remove from the list?`,
       detail: t`${email} is signed out and can no longer sign in. Their household and its videos stay.`,
       confirm: t`Remove email`,
-      change: () => adminApi.removeUser(user.email),
+      change: () => backend.admin.removeUser(user.email),
     },
     signOut: {
       title: t`Sign out everywhere?`,
       detail: t`Every device where ${email} is signed in has to sign in again.`,
       confirm: t`Sign out everywhere`,
-      change: () => adminApi.signOutUser(user.email),
+      change: () => backend.admin.signOutUser(user.email),
     },
     grant: {
       title: t`Make a server admin?`,
       detail: t`${email} will be able to manage every account, library and setting on this server.`,
       confirm: t`Make admin`,
-      change: () => adminApi.setAdmin(user.email, true),
+      change: () => backend.admin.setAdmin(user.email, true),
     },
     revoke: {
       title: t`Remove server admin?`,
       detail: t`${email} stays an approved parent but loses the dashboard.`,
       confirm: t`Remove admin`,
-      change: () => adminApi.setAdmin(user.email, false),
+      change: () => backend.admin.setAdmin(user.email, false),
     },
   };
 
@@ -196,7 +200,7 @@ function Manage({
         options={options}
         onChange={(value) =>
           void run(() =>
-            apply(() => adminApi.assignHousehold(user.email, value === none ? null : value)),
+            apply(() => backend.admin.assignHousehold(user.email, value === none ? null : value)),
           )
         }
       />
@@ -217,7 +221,7 @@ function Manage({
         <Button
           label={<Trans>Reactivate</Trans>}
           busy={busy}
-          onPress={() => void run(() => apply(() => adminApi.reactivate(user.email)))}
+          onPress={() => void run(() => apply(() => backend.admin.reactivate(user.email)))}
         />
       ) : (
         !own &&
@@ -265,6 +269,7 @@ type Filter = "all" | AdultStatus;
 
 /** Screen 15. */
 export default function Users() {
+  const backend = useBackend();
   const { t } = useLingui();
   const when = useWhen();
   const statusName = useAdultStatus();
@@ -273,7 +278,7 @@ export default function Users() {
   const [filter, setFilter] = useState<Filter>("all");
   const [managing, setManaging] = useState<string | null>(null);
   const { data, error, reload } = useLoad(() =>
-    Promise.all([adminApi.users(), adminApi.households()]),
+    Promise.all([backend.admin.users(), backend.admin.households()]),
   );
   if (!data) return error ? <Unreachable onRetry={reload} /> : <Loading />;
   const [users, households] = data;

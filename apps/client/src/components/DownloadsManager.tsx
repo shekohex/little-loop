@@ -8,9 +8,9 @@ import { colors, radii, spacing, touchTarget } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
 import { useState, useSyncExternalStore } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { useBackend } from "../backend/BackendProvider.tsx";
+import type { DownloadState } from "../backend/types.ts";
 import { useChildFeed } from "../child/useChildFeed.ts";
-import { downloads } from "../downloads";
-import type { DownloadState } from "../downloads/types.ts";
 import { useLocale } from "../locale/LocaleProvider.tsx";
 import { albumArt, art } from "../media/artwork.ts";
 import { albumLabel, bytes, videoTitle } from "../media/format.ts";
@@ -44,6 +44,7 @@ function Group({
   videos: ReadonlyArray<ChildVideo>;
   state: DownloadState;
 }) {
+  const { downloads } = useBackend();
   const { t } = useLingui();
   const { locale } = useLocale();
   const [open, setOpen] = useState(false);
@@ -129,6 +130,7 @@ function Group({
 }
 
 export function DownloadsManager({ onBack }: { onBack: () => void }) {
+  const { downloads } = useBackend();
   const { t } = useLingui();
   const { locale } = useLocale();
   const { feed, online, refresh } = useChildFeed();

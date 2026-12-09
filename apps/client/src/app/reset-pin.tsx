@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import { StyleSheet } from "react-native";
 import { useAccount } from "../account/AccountProvider.tsx";
 import { Guard, useMember } from "../account/Guard.tsx";
-import { api } from "../api";
-import { signInWithGoogle } from "../auth/google";
+import { useBackend } from "../backend/BackendProvider.tsx";
 import { Button } from "../components/Button.tsx";
 import { ChoosePin } from "../components/ChoosePin.tsx";
 import { GoogleMark } from "../components/GoogleMark.tsx";
@@ -33,6 +32,7 @@ const useResetReady = (owner: string, signedInAt: number) => {
 
 /** Changing or forgetting the PIN both go through Google first. */
 function ResetAdultPin() {
+  const backend = useBackend();
   const router = useRouter();
   const { member } = useMember();
   const { unlocked, unlock, refresh } = useAccount();
@@ -46,7 +46,7 @@ function ResetAdultPin() {
     setBusy(true);
     setUnreachable(false);
     await requestPinReset(member);
-    const result = await signInWithGoogle("/reset-pin");
+    const result = await backend.session.signInWithGoogle("/reset-pin");
     if (result === "unreachable") {
       await cancelPinReset();
       setUnreachable(true);
@@ -69,7 +69,7 @@ function ResetAdultPin() {
         owner={member.userId}
         onBack={cancel}
         stillAllowed={async () => {
-          const current = await api.me();
+          const current = await backend.session.me();
           return current !== null && current.signInAgeSeconds <= freshSignInSeconds;
         }}
         onRefused={() => setReady(false)}
@@ -122,6 +122,7 @@ function ResetAdultPin() {
 
 /** On a child device the proof is a new pairing code, entered just now. */
 function ResetDevicePin() {
+  const backend = useBackend();
   const router = useRouter();
   const { unlock } = useAccount();
   const [ready, setReady] = useResetReady(deviceOwner, 1);
@@ -132,7 +133,7 @@ function ResetDevicePin() {
       owner={deviceOwner}
       onBack={() => router.replace("/albums")}
       stillAllowed={async () => {
-        const device = await api.deviceSession();
+        const device = await backend.devices.session();
         return device !== null && device.pairedSecondsAgo < pairingGraceSeconds;
       }}
       onRefused={() => setReady(false)}

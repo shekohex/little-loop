@@ -11,7 +11,8 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useMember } from "../../account/Guard.tsx";
-import { ApiError, api } from "../../api";
+import { useBackend } from "../../backend/BackendProvider.tsx";
+import { ApiError } from "../../backend/errors.ts";
 import { AlbumChecklist } from "../../components/AlbumChecklist.tsx";
 import { Button } from "../../components/Button.tsx";
 import { Field } from "../../components/Field.tsx";
@@ -43,6 +44,7 @@ const refusal = ({ file, inspection }: Chosen) => {
 
 /** Screen 19. The video arrives as a private draft. */
 export default function AddVideo() {
+  const backend = useBackend();
   const { household } = useMember();
   const householdId = household?.id ?? "";
   const router = useRouter();
@@ -52,7 +54,7 @@ export default function AddVideo() {
   const languageName = useLanguageName();
   const failureText = useFailureText();
   const roomText = useRoomText();
-  const albums = useLoad(() => api.albums(householdId));
+  const albums = useLoad(() => backend.library.albums(householdId));
   const [chosen, setChosen] = useState<Chosen | null>(null);
   const [title, setTitle] = useState("");
   const [albumKeys, setAlbumKeys] = useState<string[]>([]);
@@ -78,7 +80,7 @@ export default function AddVideo() {
     setBusy("starting");
     setProblem(null);
     try {
-      const id = await startUpload(householdId, chosen.file, {
+      const id = await startUpload(backend, householdId, chosen.file, {
         title: title.trim(),
         contentLanguage: language,
         albumKeys,
@@ -141,12 +143,14 @@ export default function AddVideo() {
           </Txt>
         )}
         {refused && <Problem>{failureText(refused)}</Problem>}
-        <Button
-          look="quiet"
-          label={<Trans>Or import from a link</Trans>}
-          icon={(color) => <Icon name="link" color={color} />}
-          onPress={() => router.push("/import-link")}
-        />
+        {backend.capabilities.importer && (
+          <Button
+            look="quiet"
+            label={<Trans>Or import from a link</Trans>}
+            icon={(color) => <Icon name="link" color={color} />}
+            onPress={() => router.push("/import-link")}
+          />
+        )}
       </View>
 
       <Field label={t`Video name`} value={title} onChange={setTitle} maxLength={titleMaxLength} />

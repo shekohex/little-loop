@@ -2,7 +2,7 @@ import type { Video } from "@littleloop/shared";
 import { colors, radii, spacing } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
 import { type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
-import { privateSource, thumbnailPath } from "../api/media";
+import { useBackend } from "../backend/BackendProvider.tsx";
 import { duration } from "../media/format.ts";
 import { Icon } from "./Icon.tsx";
 import { Txt } from "./Txt.tsx";
@@ -12,11 +12,12 @@ export const hasMedia = (video: Pick<Video, "status">) =>
 
 /** A video's chosen picture and length. Videos without one yet show an icon. */
 export function VideoThumb({ video, style }: { video: Video; style?: StyleProp<ViewStyle> }) {
+  const { media } = useBackend();
   return (
     <View style={[styles.box, style]}>
       {hasMedia(video) ? (
         <Image
-          source={privateSource(thumbnailPath(video))}
+          source={media.source(media.thumbnailPath(video))}
           style={styles.fill}
           contentFit="cover"
           cachePolicy="memory"

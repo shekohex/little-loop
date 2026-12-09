@@ -5,9 +5,8 @@ import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { ApiError, type Refusal } from "../../../api";
-import { adminApi, reviewPaths } from "../../../api/admin.ts";
-import { privateSource } from "../../../api/media";
+import { useBackend } from "../../../backend/BackendProvider.tsx";
+import { ApiError, type Refusal } from "../../../backend/errors.ts";
 import { Avatar } from "../../../components/Avatar.tsx";
 import { AdminShell } from "../../../components/admin/AdminShell.tsx";
 import { Card, Confirm, More, SmallButton, useChange } from "../../../components/admin/parts.tsx";
@@ -85,13 +84,14 @@ function QuotaDialog({
   onChanged: () => void;
   onClose: () => void;
 }) {
+  const backend = useBackend();
   const { t } = useLingui();
   const [typed, setTyped] = useState(String(Math.round(household.quotaBytes / gigabyte)));
   const { busy, problem, run } = useChange();
   const value = gigabytes(typed);
   const save = async (bytes: number | null) => {
     const saved = await run(async () => {
-      await adminApi.setQuota(household.id, bytes);
+      await backend.admin.setQuota(household.id, bytes);
       onChanged();
     });
     if (saved) onClose();
@@ -171,6 +171,7 @@ function Households({
 }
 
 function Details({ library, onChanged }: { library: AdminLibrary; onChanged: () => void }) {
+  const backend = useBackend();
   const { t } = useLingui();
   const router = useRouter();
   const nameOf = useHouseholdName();
@@ -263,7 +264,7 @@ function Details({ library, onChanged }: { library: AdminLibrary; onChanged: () 
           title={t`Rename library`}
           initial={household.name ?? ""}
           onSave={async (name) => {
-            await adminApi.renameHousehold(household.id, name);
+            await backend.admin.renameHousehold(household.id, name);
             onChanged();
           }}
           onClose={() => setRenaming(false)}
@@ -274,6 +275,7 @@ function Details({ library, onChanged }: { library: AdminLibrary; onChanged: () 
 }
 
 function Albums({ library, onChanged }: { library: AdminLibrary; onChanged: () => Promise<void> }) {
+  const backend = useBackend();
   const { t } = useLingui();
   const { locale } = useLocale();
   const [deleting, setDeleting] = useState<AlbumSummary | null>(null);
@@ -316,7 +318,7 @@ function Albums({ library, onChanged }: { library: AdminLibrary; onChanged: () =
           title={t`Delete the album “${label}”?`}
           confirm={t`Delete album`}
           onConfirm={async () => {
-            await adminApi.deleteAlbum(library.household.id, deleting.key);
+            await backend.admin.deleteAlbum(library.household.id, deleting.key);
             await onChanged();
           }}
           onCancel={() => setDeleting(null)}
@@ -344,6 +346,7 @@ function Moderate({
   onChanged: () => Promise<void>;
   onClose: () => void;
 }) {
+  const backend = useBackend();
   const { t } = useLingui();
   const { locale } = useLocale();
   const [affected, setAffected] = useState<NonNullable<Refusal["albums"]> | null>(null);
@@ -353,7 +356,7 @@ function Moderate({
   const ask = () =>
     run(async () => {
       try {
-        await adminApi.deleteVideo(householdId, video.id, false);
+        await backend.admin.deleteVideo(householdId, video.id, false);
         await onChanged();
         onClose();
       } catch (error) {
@@ -368,7 +371,7 @@ function Moderate({
         title={t`Delete this video for good?`}
         confirm={t`Delete permanently`}
         onConfirm={async () => {
-          await adminApi.deleteVideo(householdId, video.id, true);
+          await backend.admin.deleteVideo(householdId, video.id, true);
           await onChanged();
           onClose();
         }}
@@ -398,7 +401,9 @@ function Moderate({
   const held = albums.filter((album) => video.albumKeys.includes(album.key));
   return (
     <Dialog title={videoTitle(video, locale)} onDismiss={onClose}>
-      {hasMedia(video) && <Player video={video} media={reviewPaths(householdId, video)} />}
+      {hasMedia(video) && (
+        <Player video={video} media={backend.admin.reviewPaths(householdId, video)} />
+      )}
       <StatusChip status={video.status} />
       {problem && <Problem>{problem}</Problem>}
       {video.status === "published" && (
@@ -407,7 +412,7 @@ function Moderate({
           busy={busy}
           onPress={() =>
             void run(async () => {
-              await adminApi.unpublish(householdId, video.id);
+              await backend.admin.unpublish(householdId, video.id);
               await onChanged();
             })
           }
@@ -422,7 +427,7 @@ function Moderate({
             label={<Trans>Remove from “{label}”</Trans>}
             onPress={() =>
               void run(async () => {
-                await adminApi.removeFromAlbum(householdId, album.key, video.id);
+                await backend.admin.removeFromAlbum(householdId, album.key, video.id);
                 await onChanged();
               })
             }
@@ -441,6 +446,7 @@ function Moderate({
 }
 
 function Videos({ library, onChanged }: { library: AdminLibrary; onChanged: () => Promise<void> }) {
+  const backend = useBackend();
   const { t } = useLingui();
   const { locale } = useLocale();
   const language = useLanguageName();
@@ -462,7 +468,9 @@ function Videos({ library, onChanged }: { library: AdminLibrary; onChanged: () =
             <View style={styles.thumb}>
               {hasMedia(entry) ? (
                 <Image
-                  source={privateSource(reviewPaths(library.household.id, entry).thumbnail)}
+                  source={backend.media.source(
+                    backend.admin.reviewPaths(library.household.id, entry).thumbnail,
+                  )}
                   style={styles.fill}
                   contentFit="cover"
                   cachePolicy="memory"
@@ -504,7 +512,8 @@ function Videos({ library, onChanged }: { library: AdminLibrary; onChanged: () =
 }
 
 function Library({ id, onListChanged }: { id: string; onListChanged: () => void }) {
-  const { data, error, reload } = useLoad(() => adminApi.library(id));
+  const backend = useBackend();
+  const { data, error, reload } = useLoad(() => backend.admin.library(id));
   if (!data) return error ? <Unreachable onRetry={reload} /> : <Loading />;
   const changed = async () => {
     await reload();
@@ -521,11 +530,12 @@ function Library({ id, onListChanged }: { id: string; onListChanged: () => void 
 
 /** Screen 16. */
 export default function Libraries() {
+  const backend = useBackend();
   const { t } = useLingui();
   const router = useRouter();
   const { household } = useLocalSearchParams<{ household?: string }>();
   const [adding, setAdding] = useState(false);
-  const { data, error, reload } = useLoad(adminApi.households);
+  const { data, error, reload } = useLoad(backend.admin.households);
   if (!data) return error ? <Unreachable onRetry={reload} /> : <Loading />;
   const chosen = data.find((entry) => entry.id === household)?.id ?? data[0]?.id;
 
@@ -564,7 +574,7 @@ export default function Libraries() {
           title={t`Add library`}
           initial=""
           onSave={async (name) => {
-            const added = await adminApi.addHousehold(name);
+            const added = await backend.admin.addHousehold(name);
             await reload();
             router.setParams({ household: added.id });
           }}

@@ -8,13 +8,14 @@ import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useAccount } from "../account/AccountProvider.tsx";
 import { homeFor } from "../account/Guard.tsx";
+import { Requires } from "../backend/Requires.tsx";
 import { Button } from "../components/Button.tsx";
 import { Illustrated } from "../components/Illustrated.tsx";
 import { Page } from "../components/Page.tsx";
 import { Loading, Unreachable } from "../components/Status.tsx";
 import { stagedLink } from "../importing/staged.ts";
 
-export default function Share() {
+function Share() {
   const { account, unlocked, refresh } = useAccount();
   const router = useRouter();
   const { text } = useLocalSearchParams<{ text?: string }>();
@@ -68,5 +69,13 @@ export default function Share() {
         }
       />
     </Page>
+  );
+}
+
+export default function ShareScreen() {
+  return (
+    <Requires capability="importer">
+      <Share />
+    </Requires>
   );
 }

@@ -6,12 +6,14 @@ import { Trans } from "@lingui/react/macro";
 import { spacing } from "@littleloop/ui-tokens";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { defaultOrigin, serverOrigin } from "../auth/origin.native";
+import { useBackend } from "../backend/BackendProvider.tsx";
 import { switchServer } from "../server/switch.native";
 import { Button } from "./Button.tsx";
 import { Txt } from "./Txt.tsx";
 
 export function DefaultServer() {
+  const backend = useBackend();
+  const { origin: serverOrigin, defaultOrigin } = backend.server;
   const [busy, setBusy] = useState(false);
   if (serverOrigin === defaultOrigin) return null;
   return (
@@ -25,7 +27,7 @@ export function DefaultServer() {
         busy={busy}
         onPress={() => {
           setBusy(true);
-          void switchServer(defaultOrigin);
+          void switchServer(backend, defaultOrigin);
         }}
       />
     </View>
