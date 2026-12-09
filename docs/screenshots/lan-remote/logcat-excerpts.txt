@@ -1,0 +1,6 @@
+# LAN remote: logcat excerpts (two emulators, no adb forward, 2026-12-09)
+
+## child (emulator-5554)
+12-09 12:59:24.348 I/LittleLoopLan( 6027): paired a phone
+
+## parent (emulator-5556)
