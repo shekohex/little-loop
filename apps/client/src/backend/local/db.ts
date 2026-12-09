@@ -7,7 +7,9 @@
  * The schema version is SQLite's own `user_version`: each entry of `migrations`
  * runs once, in order, inside a transaction.
  */
+
 import { openDatabaseSync, type SQLiteDatabase } from "expo-sqlite";
+import { AppState } from "react-native";
 
 const migrations: ReadonlyArray<string> = [
   `
@@ -101,6 +103,16 @@ const open = (): SQLiteDatabase => {
       db.execSync(`pragma user_version = ${version + 1}`);
     });
   }
+  // Auto Backup copies only the main file (see `plugins/with-backup-rules.js`), so
+  // fold the write-ahead log into it whenever the app leaves the screen.
+  AppState.addEventListener("change", (state) => {
+    if (state === "active") return;
+    try {
+      db.execSync("pragma wal_checkpoint(truncate)");
+    } catch {
+      // Busy: the next time the app goes away is soon enough.
+    }
+  });
   return db;
 };
 
