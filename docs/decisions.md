@@ -813,13 +813,17 @@ grouped by domain: `session`, `household`, `library` (with `uploads`), `media`,
   flow all live there. **LocalBackend** (`src/backend/local/`) keeps the library
   on the device; see Local mode. `src/backend/stub.ts` is the backend that
   provides nothing (`cloud`, which is reserved, and `local` on the web).
-- The mode (`self-hosted`, `local`, `cloud`; `cloud` is reserved) is read once at
-  start (`src/backend/mode*.ts`) and a change restarts the app, like switching
-  server. Only the first-run Welcome screen changes it today.
+- **LanBackend** (`src/backend/lan/`) is the third: a grown-up's phone driving a
+  Local child device over the home network; see LAN remote.
+- The mode (`self-hosted`, `local`, `lan`, `cloud`; `cloud` is reserved) is read
+  once at start (`src/backend/mode*.ts`) and a change restarts the app, like
+  switching server. Only the first-run Welcome screen changes it today.
 - `backend.capabilities` says what a backend can provide: `needsNetwork`,
   `importer`, `admin`, `accounts`, `multiParent`, `linkPairing`,
   `serverUploadResume`, `offlineCopies`, `deviceLibrary`, `customServer`,
-  `remoteSprites`. The UI hides a feature by reading it (or wraps a
+  `remoteSprites`, `lanRemote` (this phone drives another device), `lanHost` (this
+  device can be driven), `childMode` (this phone can show the child's feed) and
+  `queuedUploads` (the backend keeps added videos in its own queue). The UI hides a feature by reading it (or wraps a
   screen in `<Requires capability="...">`), never by asking which mode is active.
 - Code outside React (the uploader, sprite cache, frame reader, ahead-of-time
   fetch) is handed the backend, or just its `media`, as a parameter.
@@ -836,9 +840,14 @@ device" still pairs with a server. The choice is stored with the mode
 - **No account.** `session.me()` always answers one grown-up (`userId` `local`,
   no email, `signInAgeSeconds` 0), so the household, child and PIN steps, the
   guards and the PIN screens run unchanged. Without Google there is nobody to
-  prove who asks for a new PIN, so "Change PIN" and "Forgot PIN?" go straight to
-  the grown-up question and a new PIN. A child who can do that sum could reset
-  it; accepted for now.
+  prove who asks for a new PIN, so "Change PIN" and "Forgot PIN?" ask for **the
+  phone's own screen lock** first (`expo-local-authentication`, device credential
+  only, `pin/deviceCredential.native.ts`) and then go straight to choosing a PIN.
+  Only a phone with no screen lock falls back to the grown-up question, and the
+  screen says so and suggests setting a lock. The question is also skipped after a
+  successful device unlock (`ChoosePin questionAnswered`). Checked on the
+  emulator: with a screen lock set, the system prompt appears and then "Set a
+  parent PIN"; with it cleared, the "no screen lock" text and Continue.
 - **The household has no name** in the shared `Household` shape and nothing shows
   one, so setup does not ask for it. The `name` column is kept (empty).
 - **Capabilities.** On: `deviceLibrary`. Off: `needsNetwork` (so "no connection"
@@ -896,17 +905,223 @@ device" still pairs with a server. The choice is stored with the mode
   and every video whose file is missing is shown as "couldn't be added" (the
   start-up check `markMissingVideos`), for the parent to delete and add again.
   The WAL files are excluded and the app checkpoints the database whenever it
-  leaves the screen, so the one file is whole. The PIN, the mode, the viewing
+  leaves the screen (`getAllSync('pragma wal_checkpoint(truncate)')`, then
+  `passive` if something is reading), so the one file holds the library. Checked
+  with `adb shell bmgr backupnow`: the stored archive is `_manifest` plus
+  `SQLite/littleloop.db` (~65 KB while the device held ~1.1 MB of video) and the
+  restored rows include the titles and albums. `execSync` does not run a pragma
+  that returns a row, which is why the first version never folded the log in. The PIN, the mode, the viewing
   limit, the device credential and every key live in the keystore or
   `SecureStore`, which a new phone cannot decrypt, so they are excluded by name
   as well and a restored install asks for a new PIN. LAN identity files are in
   the app's `no_backup` directory, which Android never backs up.
-- **Not in Local yet.** LAN pairing of a parent's phone (step 4); switching mode
-  from settings, and the data move that implies (step 5); the free-tier limits
+- **Not in Local yet.** Switching mode from settings, and the data move that
+  implies (step 5); the free-tier limits
   and the unlock (step 6); viewing stats; iOS; several children in the UI; moving
   or exporting the library to another device (uninstalling keeps only the
   database through Auto Backup, never the videos); a share of several clips at once;
   recovering a forgotten PIN with proof of identity.
+
+## LAN remote: a parent's phone manages a Local child device
+
+Step 4 of the vision's order. A child's phone or tablet in Local mode can serve its
+library to a parent's phone on the same Wi-Fi, with no server and no cloud. The
+parent's phone is a third backend (`LanBackend`, mode `lan`); the same screens
+drive it, so the library, albums, drafts, publish, time limit and calm mode, and
+adding videos all work from the parent's phone. First-run Welcome gains a third
+choice, **Manage my child's device**, next to Keep everything on this device and
+Connect to my own server.
+
+### Who is the server
+
+The **child device** serves; the parent's phone is the client. The library lives
+on the child, which keeps its own feed offline and never depends on the parent
+being there. While **Allow the parent's phone to manage this device** is on
+(Settings, Parent's phone, behind the PIN) a foreground service of type
+`connectedDevice` keeps the listener alive, with a quiet ongoing notification
+(low importance, no sound, not dismissable) so the parent can see it is on. The
+switch is off by default and the service is `START_NOT_STICKY`: nothing listens
+until a grown-up turns it on, and a reboot does not turn it back on by itself
+(the app restores it when opened).
+
+**Why a native module (`modules/lan-link`, Kotlin) and not a JS library.** The
+design needs things the React Native HTTP-server libraries do not give: the
+client's certificate identity per connection (to authorise by key, and to cut a
+removed phone's open connections), streaming file bodies straight to disk with an
+offset (resume), range reads of video files, and no cleartext listener. NanoHTTPD
+and Ktor need their own TLS plumbing for client-certificate identity and add a
+dependency set for what is a small, well-bounded HTTP/1.1 subset; a hand-written
+server over `SSLServerSocket` is about 400 lines (`Http.kt`, `LanServer.kt`) with
+request-line and header limits (8 KiB line, 48 headers, 6 MiB inline body, 16
+connections). The module also owns the keys (`Identity.kt`), the peer list
+(`Peers.kt`), the pinned client (`Client.kt`), DNS-SD (`Discovery.kt`) and the
+service (`LanService.kt`). Requests reach the JavaScript side as events and are
+answered by the same code that backs Local (`src/lan/host/handlers.native.ts`), so
+the rules (publish, delete with confirmation, album order) are not written twice.
+Uploaded bytes never cross the bridge: the native side appends them to a `.part`
+file. The protocol is plain HTTP/1.1 and JSON over TLS, so an iOS or desktop
+client can be written later without this module.
+
+### Protocol (`packages/shared/src/lan.ts`, `lanApiVersion` 1)
+
+Routes mirror the server's API and carry its shapes (`Video`, `AlbumSummary`,
+`Household`, ...): `GET /v1/hello`, `household`, `overview`, `videos`, `albums`,
+`child-feed`, `PATCH /v1/videos/:id` (only the fields to change), `publish`,
+`unpublish`, `hide`, `DELETE ...?confirm=permanent`, thumbnails, album order,
+`settings/motion`, `settings/viewing`, and `media/videos/:id` and
+`media/thumbnails/:id/:version` with ranges. Adding a video is three idempotent
+calls: `POST /v1/uploads` (an id the phone chose, which becomes the video's id),
+`PUT /v1/uploads/:id/bytes` with `X-Offset` (4 MiB per request, straight from the
+file, appended on the child; a `409` or a repeat answers with how much it holds),
+`POST /v1/uploads/:id/complete`. A retry after any failure, including an app
+restart, asks the child how much it has and continues from there.
+
+### Pairing, keys and the threat model
+
+- **Keys.** Each side has an EC P-256 key pair in the **Android Keystore**
+  (not exportable) and a self-signed certificate the keystore signs (30 years;
+  the certificate carries nothing the pin does not already say). Identity is the
+  SHA-256 of the public key (SPKI), base64url. Keys, the paired-phone list and the
+  device id are never in a backup: the first two live in the keystore, the list in
+  `noBackupFilesDir/lan/`, and the backup rules name them as excluded anyway.
+- **Channel.** TLS 1.3 (1.2 allowed), **mutual**, no certificate authority and no
+  hostname check. The parent pins the child's key from the pairing code and
+  refuses any other key; the child accepts any certificate in the handshake and
+  then authorises each request by looking the client key up in its paired list.
+  An unknown key gets `401` on everything except `POST /v1/pair`. So there is no
+  bearer token to steal: a captured request cannot be replayed from another key,
+  and the traffic is encrypted. Plain HTTP and TLS 1.1 do not connect.
+- **Pairing.** Behind the PIN, "Show a pairing code" makes a QR (and the same
+  text to copy) with the device id and name, the key fingerprint, the address
+  hints and a **one-time secret** (16 random bytes), valid ten minutes, single
+  use, and burned after five wrong guesses. The child's screen also shows the
+  fingerprint in groups, so a grown-up can compare it by eye. The parent connects
+  to the address, checks the key against the fingerprint **before sending the
+  secret**, then posts `{secret, name}` and the child stores the parent's key.
+  A man in the middle without the code cannot present the right key. Where there
+  is no camera (or no permission) the parent pastes the text.
+- **Removing a phone.** "Remove" on the child deletes the key and **drops that
+  phone's open connections** at once; its next request gets `401` and the parent's
+  list says the device removed its permissions, with Pair again.
+- **What this protects against.** Another device on the Wi-Fi (a guest, a
+  neighbour with the password, an infected laptop): it can connect but gets `401`
+  and cannot read or change anything. A listener on the Wi-Fi: it sees only TLS.
+  A child with the child's device: the pairing code and the paired-phone list are
+  behind the parent PIN. A leaked code: it works once, for ten minutes, and the
+  new phone shows in the child's list with Remove and in the ongoing
+  notification's service.
+- **What it does not.** Someone who photographs the QR and pairs within the ten
+  minutes before the parent does (the parent's own pairing then fails with
+  "expired", which is the sign). A parent's phone that is stolen unlocked: remove
+  it from the child. Anyone who can unlock the child's device and knows the PIN.
+  Both ends see the other's name, which the other end chose.
+- **Cleartext.** The one cleartext socket is a loopback proxy on `127.0.0.1` for
+  the image and video loaders, which cannot present a client key. Its path holds a
+  random per-run token, it only relays `GET /v1/media/...` of paired devices, and
+  the network security config allows cleartext to `127.0.0.1` only.
+
+### Discovery
+
+DNS-SD, service `_littleloop._tcp`, with TXT `id` and `v`, registered by the
+service with Android's `NsdManager` and found with `NsdManager` browse (a
+`MulticastLock` is held while it runs). The pairing code carries address hints
+because mDNS is unreliable on some routers (client isolation, guest networks); a
+stale address is replaced when the service is seen again. The parent browses only
+while the app is open and the list or pairing screen needs it.
+
+### Outbox: the parent's edits while the child is away
+
+Reads fall back to a **cache** per device (`lan.db`, not backed up), so the parent
+sees the last known library with "last seen". Edits to titles, descriptions,
+translations, language, albums (create, rename, reorder, remove a video),
+publish, unpublish, hide, the time limit and calm mode go **straight to the
+child** when it is there and nothing is waiting, and otherwise into the **outbox**
+with an optimistic change in the cache. The outbox is replayed **in order** when
+the child answers again (the engine polls every few seconds and also reacts to a
+discovery sighting). A `5xx`, a timeout or `429` stops the replay and keeps the
+item; any other `4xx` (the video was deleted on the child, say) drops the item
+and counts it as skipped, so one bad edit never blocks the rest. A `401` marks the
+device removed. **Not queued**, because a guess would be wrong or unsafe:
+deleting a video for good, and a new thumbnail picture; these need the child.
+Added videos are copied into the parent's private storage first and sent by the
+resumable upload above, one at a time, and wait ("Will sync when you're on the
+same Wi-Fi") when the child is out of reach; a refused video says why and can be
+retried or cancelled. Nothing the parent does while connected is lost if the app
+closes: the rows are in SQLite.
+
+**Conflict rule: last write wins, per field.** A change sends only the fields the
+parent changed, grouped as title, description, titles, descriptions, content
+language and albums, so editing a title on the parent does not overwrite an album
+the child changed. There are no timestamps or version vectors: the write that
+reaches the child last wins that field. An edit made offline is replayed after
+reconnecting, so it wins over what the device did in the meantime for those
+fields, which is acceptable because one grown-up usually does both. A second
+paired phone is the same: whoever writes last wins. Album creation takes a key the
+phone chose, so a replay cannot make two albums.
+
+### Permission audit (checked in the built APK with `aapt2 dump permissions`)
+
+- No location permission, **no `NEARBY_WIFI_DEVICES`** and no `ACCESS_FINE_LOCATION`:
+  `NsdManager` on an existing Wi-Fi network needs neither (those are for Wi-Fi scans
+  and Wi-Fi Aware/Direct, which this does not use).
+- Declared for LAN: `INTERNET`, `ACCESS_NETWORK_STATE`, `CHANGE_WIFI_MULTICAST_STATE`
+  (the multicast lock for DNS-SD), `FOREGROUND_SERVICE`,
+  `FOREGROUND_SERVICE_CONNECTED_DEVICE` and `POST_NOTIFICATIONS`. The last is asked
+  only when a grown-up turns the switch on (denied: the service still runs, the
+  notification is hidden by the system); the others are install-time.
+- `CAMERA` is asked only on the parent's "Scan the QR code" button; denying it
+  leaves the paste option. `USE_BIOMETRIC` comes from the device-credential PIN
+  reset (`expo-local-authentication`, device credential only).
+- Single-device Local never starts any of this: the switch is off, nothing is
+  declared that asks at install, and denying the notification or camera changes
+  nothing for it.
+- **Android 17 (API 37) `ACCESS_LOCAL_NETWORK`.** Android 17 gates connections to
+  local-network addresses behind a runtime permission for apps that target it.
+  This app targets 36 and does not need it today. Before raising `targetSdk` to 37,
+  declare `ACCESS_LOCAL_NETWORK` in the module manifest and request it in the same
+  adult pairing moment (child: before showing the code; parent: before scanning),
+  and re-run the two-phone test; check the release notes then, as the exact scope
+  was not final when this was written.
+- **Doze and battery.** The foreground service keeps the listener running, but a
+  phone that is asleep on battery can still be quiet on Wi-Fi, and some makers
+  stop services aggressively. The design assumes this: edits and videos wait in
+  the parent's outbox and go when the child answers, and the child's own feed
+  never needs the network. Nothing here asks for a battery-optimisation exemption.
+
+### Videos are not backed up
+
+Auto Backup keeps only the child's database (see Backup under Local mode). The
+parent's cache and outbox (`lan.db`), the keys and the paired list are not backed
+up. A video added from the parent lives on the child only, so a replaced child
+device needs the videos added again.
+
+### What was and was not proven (2026-12-09)
+
+Proven on **two Android 16 emulators** (release build, `-no-audio`, one child and
+one parent, started with the emulator's shared Wi-Fi ports): the foreground
+service, NSD registration, NSD discovery from the other emulator and a direct TCP
+connection between them **with no `adb forward`**, QR and paste pairing over the
+pinned channel, adding two videos from the system photo picker with the draft
+appearing and playing on the child, rename, album change, publish, time limit,
+the child offline (app force-stopped) with edits waiting in the outbox and
+replaying once it answered, removing the parent on the child and the parent being
+refused, `curl` without a key getting `401` and plain HTTP and TLS 1.1 getting
+nothing, the Auto Backup contents, the device-credential PIN reset, and the
+Welcome screen with no error. Screenshots are in `docs/screenshots/lan-remote/`
+and `docs/screenshots/part-a/`.
+
+**Not proven, needs two real phones** (script: `docs/lan-remote-test.md`): the
+router's own behaviour (client isolation, guest networks, mDNS forwarding), real
+Doze and OEM battery limits, a long video over real Wi-Fi with a drop in the
+middle, the QR scanner on a real camera (the emulator has none, so the paste path
+was used), the notification permission prompt on a fresh install, and the Android
+17 permission. The Google sign-in on a phone needs the Android OAuth client.
+
+### Not in step 4
+
+Switching mode from Settings and the data move (step 5), the free tier and unlock
+(step 6), viewing stats, iOS, a cloud relay, and more than one child profile in
+the UI.
 
 ## Security
 
@@ -1046,6 +1261,13 @@ client must list `https://little-loop.0iq.xyz/api/auth/callback/google`.
 8. On the iPhone, add the site to the Home Screen and repeat steps 2 to 4 inside
    it. The installed app has its own storage, so it asks for its own PIN.
 9. Switch the language to **English** and look through the same screens.
+
+### Parent's phone managing a Local child device (step 4)
+
+Two real phones on one Wi-Fi: follow `docs/lan-remote-test.md`. It covers the
+camera QR scan, router client isolation, a drop mid-transfer, Doze and battery
+limits, the notification prompt, and the Android 17 local-network permission, none
+of which the emulators could show.
 
 ### Library and uploads (M2)
 
