@@ -1,0 +1,132 @@
+#!/usr/bin/env node
+import { mkdir, readFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+import sharp from "sharp";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const repository = resolve(here, "../../..");
+const assets = join(repository, "apps/client/assets");
+const out = join(here, "out");
+const phone = { width: 1080, height: 1920 };
+const feature = { width: 1024, height: 500 };
+const contact = { width: 1080, height: 1204 };
+const directions = ["storybook", "paper", "ribbon"];
+const subjects = [
+  { theme: "plum", art: "mascot-elephant-happy" },
+  { theme: "mint", art: "mascot-chick-curious" },
+  { theme: "butter", art: "offline-saved" },
+  { theme: "lavender", art: "mascot-chick-happy", leading: true },
+  { theme: "plum", art: "publish-complete" },
+  { theme: "butter", art: "shapes-colors-collection", leading: true },
+  { theme: "mint", art: "viewing-time" },
+  { theme: "lavender", art: "admin-locked" },
+];
+
+const args = process.argv.slice(2);
+if (args.length && (args[0] !== "--directions" || args.length !== 2)) {
+  throw new Error("Usage: ./render [--directions OUTPUT_DIRECTORY]");
+}
+const preview = args.length ? resolve(args[1]) : null;
+const read = (path) => readFile(join(here, path), "utf8");
+const dataUrl = (mime, data) => `data:${mime};base64,${data.toString("base64")}`;
+const font = (family, file) => readFile(join(assets, "fonts", file)).then((data) =>
+  `@font-face { font-family: "${family}"; font-weight: 700 900; src: url(${dataUrl("font/ttf", data)}) format("truetype"); }`,
+);
+const escape = (value) => value
+  .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+const headline = (lines) => `<h1>${lines.map((line) => `<span>${escape(line)}</span>`).join("")}</h1>`;
+const img = (src, classes = "") => `<img alt="" class="${classes}" src="${src}">`;
+const sparks = '<i class="spark one"></i><i class="spark two dot"></i><i class="spark three"></i><i class="spark four dot"></i>';
+const [shell, css, nunito, baloo, art] = await Promise.all([
+  read("templates/frame.html"), read("templates/store.css"),
+  font("Nunito", "Nunito-ExtraBold.ttf"), font("Baloo", "BalooBhaijaan2-Bold.ttf"),
+  Promise.all([...new Set([...subjects.map((s) => s.art), "mascot-chick-happy", "mascot-elephant-curious"])].map(async (key) =>
+    [key, dataUrl("image/png", await sharp(join(assets, "illustrations", `${key}.png`)).trim().resize({ width: 380 }).png().toBuffer())],
+  )).then(Object.fromEntries),
+]);
+
+async function device(frame) {
+  const image = sharp(resolve(repository, frame.capture));
+  const { width, height } = await image.metadata();
+  const [top, bottom] = frame.trim ?? [0, 0];
+  const capture = await image.extract({ left: 0, top, width, height: height - top - bottom })
+    .resize({ width: 654 }).png().toBuffer();
+  return `<div class="device">${img(dataUrl("image/png", capture))}</div>`;
+}
+
+async function capture(page, locale, classes, content, size, path) {
+  const styles = css + nunito + baloo;
+  const fields = { lang: locale.lang, dir: locale.dir, class: classes, content, styles };
+  const html = shell.replaceAll(/\{\{(\w+)\}\}/g, (_, key) => fields[key]);
+  await page.setViewportSize(size);
+  await page.setContent(html);
+  await page.evaluate(async () => {
+    await Promise.all([...document.images].map((image) => image.decode()));
+    await document.fonts.ready;
+    const heading = document.querySelector("h1");
+    if (!heading) return;
+    const family = getComputedStyle(heading).fontFamily.split(",")[0];
+    if (!(await document.fonts.load(`800 50px ${family}`, heading.textContent)).length) {
+      throw new Error(`Headline font did not load: ${family}`);
+    }
+    const lines = [...heading.querySelectorAll("span")];
+    if (heading.closest(".phone")) {
+      const longest = Math.max(...lines.map((line) => line.getBoundingClientRect().width));
+      const available = heading.getBoundingClientRect().width - 12;
+      const size = parseFloat(getComputedStyle(heading).fontSize);
+      if (longest > available) heading.style.fontSize = `${Math.max(82, size * available / longest)}px`;
+    }
+    for (const line of lines) {
+      const { left, right, bottom } = line.getBoundingClientRect();
+      const phone = heading.closest(".phone");
+      if (left < 60 || right > innerWidth - 60 || (phone && bottom > 312)) {
+        throw new Error(`Headline does not fit: ${line.textContent}`);
+      }
+    }
+  });
+  await mkdir(dirname(path), { recursive: true });
+  const pixels = await page.screenshot({ animations: "disabled" });
+  await sharp(pixels).removeAlpha().toColourspace("srgb").png({ compressionLevel: 9 }).toFile(path);
+  console.log(`${size.width}×${size.height} ${path}`);
+}
+
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({ deviceScaleFactor: 1 });
+  for (const code of ["ar", "en"]) {
+    const locale = JSON.parse(await read(`copy/${code}.json`));
+    if (locale.phone.length !== subjects.length) throw new Error(`${code} needs eight captures`);
+    const folder = join(out, code);
+    const rendered = [];
+    for (const [index, frame] of locale.phone.entries()) {
+      if (preview && index > 0) break;
+      const subject = subjects[index];
+      const ornament = `mascot${subject.leading ? " leading" : ""}${index === 0 ? " hero" : ""}`;
+      const chick = index === 0 ? img(art["mascot-chick-happy"], "mascot chick") : "";
+      const html = `<div class="arch"></div><div class="loop"></div>${sparks}${headline(frame.headline)}
+        ${await device(frame)}${img(art[subject.art], ornament)}${chick}`;
+      for (const direction of preview ? directions : [directions[0]]) {
+        const path = preview ? join(preview, `${code}-${direction}.png`)
+          : join(folder, "phone", `${String(index + 1).padStart(2, "0")}.png`);
+        await capture(page, locale, `phone ${subject.theme} ${direction}`, html, phone, path);
+        rendered.push(path);
+      }
+    }
+    if (preview) continue;
+    const graphic = join(folder, "feature-graphic.png");
+    const { name, headline: promise } = locale.feature;
+    await capture(page, locale, "feature", `<div class="ground"></div>
+      <header><p class="wordmark" dir="ltr">${escape(name)}</p>${headline(promise)}</header>
+      <div class="stage">${sparks}${img(art["mascot-elephant-curious"], "mascot elephant")}
+      ${img(art["mascot-chick-happy"], "mascot chick")}</div>`, feature, graphic);
+    const sheet = await Promise.all([...rendered, graphic].map(async (path) => img(
+      dataUrl("image/png", await sharp(path).resize({ width: path === graphic ? 590 : 275 }).png().toBuffer()),
+      path === graphic ? "cover" : "",
+    )));
+    await capture(page, locale, "contact", sheet.join(""), contact, join(folder, "contact-sheet.png"));
+  }
+} finally {
+  await browser.close();
+}
