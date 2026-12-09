@@ -1,0 +1,47 @@
+[workerd-launcher] joining the cluster as 10.0.3.18:7000
+service little-loop: The compatibility flag nodejs_compat became the default as of 2026-08-04 so does not need to be specified anymore.
+service alchemy-admin: The compatibility flag nodejs_compat became the default as of 2026-08-04 so does not need to be specified anymore.
+Listening on http://localhost:8788
+Listening on http://localhost:38764
+[14:04:14.187] INFO (#51): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+2026-12-09T14:04:17.025Z WARN [Better Auth]: Rate limiting could not determine a client IP and is falling back to a single shared per-path bucket. Ensure your runtime forwards a trusted client IP header, then set `advanced.ipAddress.ipAddressHeaders` or `advanced.ipAddress.trustedProxies` so the address can be resolved.
+[14:04:36.704] INFO (#8215): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+workerd/server/server/run.rs:586: warning: stopping with requests in flight at the connections deadline: they end as the process exits
+[workerd-launcher] joining the cluster as 10.0.3.20:7000
+service little-loop: The compatibility flag nodejs_compat became the default as of 2026-08-04 so does not need to be specified anymore.
+service alchemy-admin: The compatibility flag nodejs_compat became the default as of 2026-08-04 so does not need to be specified anymore.
+Listening on http://localhost:8788
+Listening on http://localhost:38764
+[14:09:29.947] INFO (#13276): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+2026-12-09T14:09:29.978Z WARN [Better Auth]: Rate limiting could not determine a client IP and is falling back to a single shared per-path bucket. Ensure your runtime forwards a trusted client IP header, then set `advanced.ipAddress.ipAddressHeaders` or `advanced.ipAddress.trustedProxies` so the address can be resolved.
+[14:11:04.530] INFO (#46732): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:11:34.490] INFO (#57258): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:12:15.070] INFO (#71566): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:12:33.069] INFO (#78098): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:13:04.630] INFO (#89645): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:13:34.981] INFO (#100564): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:13:49.896] INFO (#105512): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:14:19.592] INFO (#115426): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:15:23.724] INFO (#135433): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:15:37.965] INFO (#140301): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:15:59.181] INFO (#147724): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:16:15.815] INFO (#153544): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:17:25.423] INFO (#175552): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:17:38.162] INFO (#179849): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:17:59.855] INFO (#186703): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:18:18.017] INFO (#192653): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:18:34.921] INFO (#198324): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:19:05.226] INFO (#208185): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:19:35.130] INFO (#217921): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:20:01.001] INFO (#226622): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:20:40.732] INFO (#240581): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:21:11.650] INFO (#248299): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+workerd/server/cluster/http.rs:456: warning: cluster: LIST littleloop-dev-pool/v1/nodes/ had no answer in 1000 ms; sending it again
+workerd/server/cluster/cluster.rs:475: warning: listing the cluster timed out
+[14:21:37.261] INFO (#254955): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:23:02.817] INFO (#284470): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:23:21.529] INFO (#290423): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:23:40.097] INFO (#296704): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:24:24.358] INFO (#312645): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:24:54.740] INFO (#323658): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0
+[14:26:45.921] INFO (#362268): approvals bound to a Google account: 0, not yet: 3, users signed up without a binding: 0

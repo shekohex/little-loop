@@ -1,0 +1,71 @@
+# Migration: a one-child household created on the old code, read after migration 0006
+# (overview, albums, videos and the child feed from before and after are byte-identical)
+h.json identical
+h_overview.json identical
+h_albums.json identical
+h_videos.json identical
+child-feed.json identical (the own-device token made before the migration still works)
+
+# children after migration (the old row keeps the id 'child')
+[{"id":"child","name":null,"avatar":"elephant"}]
+
+# 3. parent A names the first child Mimi, then limits albums
+{"id": "child", "name": "Mimi", "avatar": "elephant"}
+Bedtime -> Nour only:
+ 204
+Numbers -> Mimi only (parent B does it):
+ 204
+audience:
+{"numbers": ["child"], "88e8ffff-67c5-4cd2-a998-8fdc22a8b598": ["7102fa1f-8844-4f81-94a9-c3d43c4b690f"]}
+unknown album -> 
+{"_tag":"NotFound"}404
+
+# 4. a child device (paired with a code from parent B) picks each child
+paired kind paired
+device children:
+[{"id": "child", "name": "Mimi", "avatar": "elephant"}, {"id": "7102fa1f-8844-4f81-94a9-c3d43c4b690f", "name": "Nour", "avatar": "rabbit"}]
+feed, no child (an older device):
+  allVideos: 6  albums: [('animals', 3), ('numbers', 4), ('88e8ffff', 1)]
+feed, Mimi:
+  allVideos: 6  albums: [('animals', 3), ('numbers', 4)]
+feed, Nour:
+  allVideos: 3  albums: [('animals', 3), ('88e8ffff', 1)]
+feed, an unknown child id (removed):
+  allVideos: 3  albums: [('animals', 3)]
+parent session on the child route -> 
+{"_tag":"Unauthorized"}401
+device on a parent route -> 
+{"_tag":"Unauthorized"}401
+
+# 5. household unlock, as parent B's client reads it
+B reads (nobody has unlocked):
+{"unlocked":false,"mine":false,"others":false}
+A marks the household unlocked:
+{"unlocked":true,"mine":true,"others":false}
+B reads -> others:true, unlocked:true:
+{"unlocked":true,"mine":false,"others":true}
+B tries to clear (only B's own mark goes):
+{"unlocked":true,"mine":false,"others":true}
+A still holds it, B reads again:
+{"unlocked":true,"mine":false,"others":true}
+A's phone sees a refund and clears its mark:
+{"unlocked":false,"mine":false,"others":false}
+B reads -> locked again:
+{"unlocked":false,"mine":false,"others":false}
+videos and albums are untouched by the clear:
+{"published":6,"draft":2,"hidden":0,"processing":0,"failed":0,"albums":4,"storageBytes":163475675}
+no session:
+{"_tag":"Unauthorized"} 401
+a device credential:
+{"_tag":"Unauthorized"} 401
+a body with a purchase token is not a field (extra keys are ignored, not stored):
+{"unlocked":true,"mine":true,"others":false}
+
+# removing Nour (their profile and audience place go; videos and albums stay)
+DELETE -> 204
+[{"id":"child","name":"Mimi","avatar":"elephant"}]
+audience after (Bedtime stays limited, to nobody; Numbers still Mimi's):
+{"numbers":["child"],"88e8ffff-67c5-4cd2-a998-8fdc22a8b598":[]}
+{"published":6,"draft":2,"hidden":0,"processing":0,"failed":0,"albums":4,"storageBytes":163475675}
+removing a child twice:
+{"_tag":"NotFound"} 404
