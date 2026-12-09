@@ -31,7 +31,14 @@ object LanClient {
   private val verifier = HostnameVerifier { _, _ -> true }
   private val lastGood = ConcurrentHashMap<String, String>()
 
-  fun open(target: Target, method: String, pathAndQuery: String, connectMs: Int, readMs: Int): HttpsURLConnection {
+  fun open(
+    target: Target,
+    method: String,
+    pathAndQuery: String,
+    connectMs: Int,
+    readMs: Int,
+    prepare: (HttpsURLConnection) -> Unit = {},
+  ): HttpsURLConnection {
     val context = Identity.clientContext(target.fingerprint)
     val key = target.fingerprint
     val ordered = target.hosts.sortedBy { if (it == lastGood[key]) 0 else 1 }
@@ -47,6 +54,7 @@ object LanClient {
       connection.readTimeout = readMs
       connection.useCaches = false
       connection.instanceFollowRedirects = false
+      prepare(connection)
       try {
         connection.connect()
         lastGood[key] = host
@@ -54,9 +62,11 @@ object LanClient {
       } catch (error: javax.net.ssl.SSLException) {
         pinFailed = true
         last = error
+        Log.d(TAG, "TLS to $host:${target.port} failed: ${error.javaClass.simpleName}: ${error.message}")
         connection.disconnect()
       } catch (error: IOException) {
         last = error
+        Log.d(TAG, "connect to $host:${target.port} failed: ${error.javaClass.simpleName}: ${error.message}")
         connection.disconnect()
       }
     }
@@ -113,7 +123,7 @@ object LoopbackProxy {
     val rest = "/" + segments.drop(3).joinToString("/")
     if (target == null || !rest.startsWith("/v1/media/")) { fail(output, 404); return }
     val connection = try {
-      LanClient.open(target, request.method, rest + if (request.query.isEmpty()) "" else "?${request.query}", 3000, 30_000).also { connection ->
+      LanClient.open(target, request.method, rest + if (request.query.isEmpty()) "" else "?${request.query}", 3000, 30_000) { connection ->
         request.headers["range"]?.let { connection.setRequestProperty("Range", it) }
         request.headers["if-none-match"]?.let { connection.setRequestProperty("If-None-Match", it) }
       }
@@ -160,12 +170,15 @@ object LanRequests {
     val file = bodyFile?.let { File(it.removePrefix("file://")) }
     val total = bytes?.size?.toLong() ?: file?.let { minOf(length ?: (it.length() - offset), it.length() - offset) } ?: 0L
 
-    val connection = LanClient.open(target, method, path, connectMs, timeout)
-    try {
-      for ((name, value) in headers) connection.setRequestProperty(name, value)
+    val connection = LanClient.open(target, method, path, connectMs, timeout) { prepared ->
+      for ((name, value) in headers) prepared.setRequestProperty(name, value)
       if (bytes != null || file != null) {
-        connection.doOutput = true
-        connection.setFixedLengthStreamingMode(total)
+        prepared.doOutput = true
+        prepared.setFixedLengthStreamingMode(total)
+      }
+    }
+    try {
+      if (bytes != null || file != null) {
         connection.outputStream.use { out ->
           if (bytes != null) out.write(bytes)
           else java.io.RandomAccessFile(file!!, "r").use { handle ->
