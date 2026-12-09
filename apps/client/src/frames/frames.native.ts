@@ -6,6 +6,7 @@ import { File } from "expo-file-system";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { createVideoPlayer, type VideoPlayer } from "expo-video";
 import type { MediaSource } from "../backend/types.ts";
+import { cappedBuffer } from "../media/buffer.ts";
 import type { Frames, Still } from "./frames.ts";
 
 export type { Frames, Still };
@@ -31,6 +32,7 @@ const lengthOf = (player: VideoPlayer) =>
 export const openFrames = async (source: MediaSource): Promise<Frames | null> => {
   // Never played or shown: it only holds the source and its credential.
   const player = createVideoPlayer(null);
+  if (cappedBuffer) player.bufferOptions = cappedBuffer;
   const length = lengthOf(player);
   await player.replaceAsync(source);
   const seconds = await length;
