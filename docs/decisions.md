@@ -817,7 +817,8 @@ grouped by domain: `session`, `household`, `library` (with `uploads`), `media`,
   Local child device over the home network; see LAN remote.
 - The mode (`self-hosted`, `local`, `lan`, `cloud`; `cloud` is reserved) is read
   once at start (`src/backend/mode*.ts`) and a change restarts the app, like
-  switching server. Only the first-run Welcome screen changes it today.
+  switching server. The first-run Welcome screen and Settings, Where your videos
+  live (behind the PIN, see Mode switching) change it.
 - `backend.capabilities` says what a backend can provide: `needsNetwork`,
   `importer`, `admin`, `accounts`, `multiParent`, `linkPairing`,
   `serverUploadResume`, `offlineCopies`, `deviceLibrary`, `customServer`,
@@ -915,12 +916,12 @@ device" still pairs with a server. The choice is stored with the mode
   `SecureStore`, which a new phone cannot decrypt, so they are excluded by name
   as well and a restored install asks for a new PIN. LAN identity files are in
   the app's `no_backup` directory, which Android never backs up.
-- **Not in Local yet.** Switching mode from settings, and the data move that
-  implies (step 5); the free-tier limits
-  and the unlock (step 6); viewing stats; iOS; several children in the UI; moving
-  or exporting the library to another device (uninstalling keeps only the
-  database through Auto Backup, never the videos); a share of several clips at once;
-  recovering a forgotten PIN with proof of identity.
+- **Not in Local yet.** The free-tier limits and the unlock (step 6); viewing
+  stats; iOS; exporting the library to a file or a new phone (uninstalling keeps
+  only the database through Auto Backup, never the videos; copying to a server is
+  Copy my library, step 5); a share of several clips at once; recovering a
+  forgotten PIN with proof of identity. Mode switching, several children and the
+  copy are step 5, below.
 
 ## LAN remote: a parent's phone manages a Local child device
 
@@ -1122,6 +1123,195 @@ was used), the notification permission prompt on a fresh install, and the Androi
 Switching mode from Settings and the data move (step 5), the free tier and unlock
 (step 6), viewing stats, iOS, a cloud relay, and more than one child profile in
 the UI.
+
+## First-run choice, mode switching and the copy (step 5)
+
+**First run (Android).** Welcome is one calm screen of four illustrated cards,
+house art from `assets/illustrations` and no emoji: **Keep everything on this
+device** (Recommended), **Manage my child's device**, **Connect to my own server**
+and **Cloud**, which is shown dashed and dimmed with **Coming soon** and has no
+behaviour. "Is this your child's own device?" and its button sit apart under
+them. Every grown-up path, and the child-device path too, starts with the
+grown-up question (`GrownUpGate`, remembered ten minutes). An install that was
+switched to a server from Settings opens on the Google screen with a Back, not on
+the choice again. The web build still has no choice: it is its server's.
+
+**Mode switch.** Settings, Where your videos live (`(settings)/mode.tsx`), behind
+the PIN like every setting. It shows the mode in use and the others, and before
+switching a dialog says what happens: **nothing is deleted, and switching back
+finds everything**. The mechanics keep that true:
+- each mode keeps its own library (the Local SQLite and files, the server's
+  library, the paired devices in `lan.db`);
+- the remembered account is **per mode** (`littleloop.account`,
+  `littleloop.account.local`, `...lan`), so switching never makes the other side
+  look like a different household and so never runs `forgetHouseholdData`;
+- PINs are already per owner (`local`, the Google user id, `device`). The new mode
+  therefore asks for its own household set-up and PIN the first time;
+- the server's session cookie stays in the keystore, so switching back to
+  Self-hosted is still signed in.
+"Pair or unpair as a LAN remote" is the **Manage my child's device** card (the
+mode `lan`, which opens on the pairing screen, or on the device if one is paired)
+and, in that mode, Paired devices (the existing list, with Forget). Pairings stay
+in `lan.db` when the phone switches away.
+
+**Copy my library** (Settings, in Self-hosted, Android; `library-copy/`). It
+needs the server's session, so it lives where signing in does; the other side is
+the on-device library, opened directly. Both directions are copies, never moves.
+- **Device to server.** Albums first (built-ins match by key, others are created),
+  then each ready video goes through the add-video screen's own resumable upload
+  (`sendUpload` in `upload/uploader.ts`, extracted from it), with its title and
+  albums. When the server has prepared it, its translations, status (draft,
+  published, hidden), albums and the parent's own thumbnail are applied, and last
+  each album's order is set. Failed or still-processing videos do not block the
+  rest.
+- **Server to device.** The published videos and the albums they are in. A video
+  is downloaded in 4 MiB `Range` requests written at their offset into a partial
+  file (so a restart continues), added through the Local library (which reads its
+  length and picture), and given its details, publish and thumbnail. Drafts and
+  hidden videos stay on the server.
+- **Resume and cancel.** Every step is a row in `copy_item` (Local database,
+  migration 4), keyed by direction, server and household. An interruption (app
+  killed, network lost, Cancel) is a pause: the next start asks the server which
+  parts it holds, sends the rest and skips finished videos. A cancel discards only
+  the half-sent video. A later copy sends only what was added since.
+- **Not copied.** Which child sees which album (the server has one child), the
+  time limits, and the PIN.
+
+## Several children (step 5)
+
+The PRD and the vision ("Time limits, motion settings, PIN and albums are set per
+child") allow it, but the **server's contract has one child per household**
+(`Household.child`, the `child_profile` row `child`). Per-child albums there
+would need new schemas, endpoints, a migration and child devices bound to a
+child, which is a larger change than this step, so **Self-hosted keeps one
+child** (`capabilities.multiChild` is off, and the screens show nothing new).
+Local and the LAN remote, whose contract this repository owns, do it:
+- **Profiles.** `household.children / addChild / updateChild / removeChild`;
+  Settings, Children (add, edit, remove). Removing a child removes their profile,
+  time limit and place in album audiences, never videos or albums.
+- **Albums.** `album.restricted` and `album_child` (migration 3). An album is for
+  every child unless limited; the album form has "Who can watch this album?". An
+  album limited to one child who is then removed stays hidden from the others
+  until a grown-up chooses (it never opens by accident). In a child's feed, "All
+  videos" holds the videos in an album that child sees, plus videos in no album.
+- **Time limits.** Per child, stored as `littleloop.viewing.<childId>`; the older
+  single device key moves to the first child the first time they are listed.
+- **Child side.** With more than one child, child mode asks **Who is watching?**
+  (big faces) and has a face button on the album screen to hand the device on.
+  It forgets the choice whenever the grown-up side opens. A child can pick a
+  sibling's face and so that sibling's limit; this is a convenience for young
+  children, not a barrier, and is noted here so nobody mistakes it for one.
+- **Parent side.** A switcher (`ChildSwitcher`) on the parent home and the viewing
+  time screen chooses whose limit is shown; albums list who they are limited to.
+- **LAN.** Additive routes on protocol version 1: `GET/POST /v1/children`,
+  `PUT/DELETE /v1/children/:id`, `GET /v1/audience`,
+  `PUT /v1/albums/:key/audience`, and `?child=` on `child-feed` and
+  `settings/viewing` (the viewing `PUT` takes `childId`). Child edits need the
+  child device to answer (like deleting a video); audience and limits go through
+  the outbox. A phone built before this gets 404 from an older child device; both
+  come from one build, so there is no negotiation.
+
+## Send feedback (step 5)
+
+Settings, Feedback, behind the PIN (and only for a grown-up's session, not a
+paired child device). It opens the mail app with `mailto:` and a draft addressed to
+`feedbackAddress` in `src/config/feedback.ts`, **a placeholder
+(`feedback@littleloop.example`) the owner replaces**. The body ends with the app
+version and code, the mode, the Android version and API level, and the app
+language, and nothing else: no child data, no account or device identifier, no
+network call of ours. The grown-up reads it and presses send.
+
+## Adult gate map (step 5)
+
+The PIN is the gate once one exists. Before it (no PIN yet, or Welcome while
+signed out, where the PIN screen cannot be shown) the gate is the grown-up
+question, which only stops small hands (see families-checklist section 2: it is
+not an age screen). What was tried is listed under "Step 5: what was proven"
+below; the table is the design, and that list says which rows were exercised.
+
+| Reached through | Where | Gate |
+| --- | --- | --- |
+| Pair a child device (`/pair`, App Link `https://<server>/pair?code=`) | Welcome, PairAgain, link | grown-up question; a device that is already a child's shows "already a child's device" and cannot be re-paired by a link |
+| Pair a phone with a child device (`/lan-pair`) | Welcome in `lan` mode, Settings | first pairing: grown-up question; later: PIN (`unlocked`) |
+| Mode change (`/mode`) | Settings | PIN (`(settings)` guard); Welcome choice: grown-up question |
+| Connect to a server, Continue with Google | Welcome | grown-up question before the button works |
+| Server address (`/server`) | Settings | PIN |
+| Use the default server | Welcome, pairing, unreachable | grown-up question (it wipes the PIN, so it cannot ask for it) |
+| Copy my library, Children, Feedback, Parent's phone, Viewing time | Settings | PIN |
+| External links | the Google browser fallback (after the question) and the feedback mail draft (PIN) | as above; there is no other link out of the app |
+| Forgot PIN / Change PIN (`/reset-pin`) | unlock, Settings | proof of the owner: Google sign-in, or the phone's screen lock; only a phone with no lock falls back to the question (said on screen) |
+| Share into the app (`littleloop://share`) | share sheet | PIN (`/unlock?next=` with a short list of destinations) |
+| Parent, settings and admin routes (`littleloop://parent`, `/settings`, `/mode`, `/copy-library`, ...) | any deep link | route guards: locked unless unlocked, which child mode clears |
+| Google return (`/app/auth`) | App Link | worthless without the verifier this install made; nothing changes otherwise |
+
+## Step 5: what was proven, and what was not
+
+Evidence is in `docs/screenshots/step5/`. Emulator is the Pixel API 36 AVD with
+`-no-audio`; the server was the `dev` stage from `pnpm dev`.
+
+**Proven on Android.**
+- First-run choice (`first-run-choice.png`, and in Arabic RTL,
+  `first-run-choice-ar-rtl.png`): the four cards, Cloud dashed and inert, the
+  grown-up question before any grown-up path (`grown-up-question-first-run.png`).
+- Mode switch (`mode-switch-screen.png`, `mode-switch-confirm-self-hosted.png`):
+  Local to Self-hosted and back, twice, in two installs. The Local library (videos,
+  albums, both children) was there after every return
+  (`local-data-intact-after-switch-back.png`).
+- Several children (Local): add a second child, give an album to one child only
+  (Mimi's child feed lacked it, Nour's had it, `child-albums-mimi.png`,
+  `child-albums-nour.png`), a different time limit per child
+  (`viewing-time-nour-10min.png`, `viewing-time-mimi.png`), the child-side picker
+  (`child-who-is-watching.png`).
+- Copy my library, device to server, in the debug build against the dev server:
+  summary counts, live progress (`big-demo 24 MB / 131 MB`), Cancel, killing the
+  app, then carrying on from the saved state; the server then held every video with
+  the same size as on the device, the draft still a draft, and its albums
+  (`copy-library-screen.png`, `copy-progress-big-video.png`,
+  `copy-paused-after-cancel.png`). Videos already copied were skipped
+  ("6 already copied"). Server to device downloaded the one video the server had
+  that the device had not (`copy-both-directions-done.png`), and Local then held
+  exactly seven videos, no duplicates (`local-library-after-reverse-copy.png`).
+- Deep links in child mode (`am start` with `littleloop:///...`): `/mode`,
+  `/server`, `/children`, `/copy-library`, `/lan-pair`, `/settings` stayed on the
+  child feed; a cold `/library` opened the PIN screen
+  (`deeplink-cold-library-asks-pin.png`); `/reset-pin` showed the grown-up
+  question / proof screen; `/pair?code=` on a phone with a signed-in grown-up
+  showed "A grown-up is signed in here".
+- Feedback: the row opens a `mailto:` that Android handed to the mail app
+  (`feedback-opens-mail-app.png`, the `ActivityTaskManager` line in logcat).
+- Web/PWA, WebKit with volume 0: sign-in, the library with all seven copied videos
+  and four albums (`web-parent-library.png`, `web-parent-albums.png`), settings,
+  child mode and its feed (`web-child-feed.png`), and `/settings`, `/mode`,
+  `/children`, `/copy-library`, `/library`, `/server` all ending on `/unlock`.
+
+**Not proven.**
+- The body of the feedback draft was not read: the emulator's mail app has no
+  account, so it stopped at its own welcome. The text is built in
+  `feedback/draft.ts` and holds only version, mode, Android version and language.
+- Android's Google sheet needs a Google account, which the emulator has not. The
+  sign-in used the browser fallback and the dev chooser (`android-dev-sign-in-chooser.png`),
+  with the hand-off code delivered by `am start` because the App Link only
+  matches the real domain. A temporary, uncommitted edit made the app skip the
+  native sheet for that run.
+- A child's time-up screen was not waited for: the only short limit is a
+  development choice and the real ones are ten minutes and up. The per-child
+  record and its keys were checked on screen.
+- Copying a parent's own custom thumbnail; the dev server's videos all use frames.
+- Verified App Links (`https://little-loop.0iq.xyz/...`): prod is stopped, so only
+  the custom scheme was driven.
+- Self-hosted keeps one child (above), so none of the several-children screens
+  exist there.
+
+**Found while checking, and fixed.** The Children list stayed empty after set-up
+until a restart; the Unreachable screen had no way back to Local; a sign-in link
+replayed by a mode change's restart broke Local and LAN on a blank screen
+(`/app/auth` threw 501); and a copy device to server then server to device would
+have made second copies. **Found, not changed:** opening a video's screen loads a
+large share of a high-bitrate file into Android's Java heap through the player's
+own buffer, so a 138 MB, 24 Mbps clip crashed the debug build with an
+`OutOfMemoryError` (the heap goes 27 MB to 148 MB on that one screen). This is the
+player (`expo-video`) and its buffer settings, older than step 5, and is
+performance work, so it is left for its own change.
 
 ## Security
 
