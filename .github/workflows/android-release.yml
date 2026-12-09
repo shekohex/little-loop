@@ -1,12 +1,19 @@
 # Builds the store AAB and runs one fastlane lane against Google Play.
 # The runbook, and every secret named below, is in docs/release.md.
 #
-#   - Manual: Actions -> "Android release" -> Run workflow, pick a lane.
-#   - A version tag (v0.2.0) runs the `internal` lane. The tag must match the version
-#     name in apps/client/app.json, so a tag never ships a different build than it names.
+#   - Publishing a GitHub release uploads a *draft* to Play: a pre-release to Internal
+#     testing, a release to Closed testing. Nobody gets it until it is rolled out in
+#     Console. The tag must be v<version in apps/client/app.json>.
+#   - Manual: Actions -> "Android release" -> Run workflow, pick a lane. `dry-run`
+#     checks what a release would do, and uploads nothing.
+#
+# A pushed tag alone does nothing here: publishing a release creates its tag, and a tag
+# trigger would upload the same version code twice.
 name: Android release
 
 on:
+  release:
+    types: [published] # pre-releases too
   workflow_dispatch:
     inputs:
       lane:
@@ -21,6 +28,7 @@ on:
           - rollout # raise the staged rollout already running on Production
           - metadata # push listing text, images and screenshots
           - build # only build and upload nothing (checks the signing secrets)
+          - dry-run # a release's checks and notes; no build, no upload
       rollout:
         description: "Production / rollout: percentage of users, 1 to 100"
         type: string
@@ -29,8 +37,16 @@ on:
         description: "internal: first upload of a new app (Play only accepts a draft release then)"
         type: boolean
         default: false
-  push:
-    tags: ["v*"]
+      tag:
+        description: "dry-run: the release tag to check, e.g. v0.2.0 (empty: skip)"
+        type: string
+      prerelease:
+        description: "dry-run: check as a pre-release (Internal testing)"
+        type: boolean
+        default: false
+      notes:
+        description: "dry-run: a release body, to check its ## en / ## ar sections"
+        type: string
 
 permissions:
   contents: read
@@ -45,6 +61,7 @@ env:
   FASTLANE_OPT_OUT_USAGE: "YES"
   EXPO_NO_TELEMETRY: "1"
   CI: "true"
+  PLAY_CLOSED_TRACK: alpha
 
 jobs:
   release:
@@ -56,33 +73,64 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           LANE_INPUT: ${{ inputs.lane }}
+          PRERELEASE: ${{ github.event_name == 'release' && github.event.release.prerelease || inputs.prerelease }}
         run: |
           lane="$LANE_INPUT"
-          if [ "$EVENT" = "push" ]; then lane=internal; fi
+          if [ "$EVENT" = "release" ]; then lane=draft; fi
+          build=false guard=false track=""
           case "$lane" in
-            internal | build) echo "build=true" >> "$GITHUB_OUTPUT" ;;
-            beta | production | rollout | metadata) echo "build=false" >> "$GITHUB_OUTPUT" ;;
+            draft) build=true guard=true ;;
+            dry-run) guard=true ;;
+            internal) build=true guard=true track=internal ;;
+            build) build=true ;;
+            beta | production | rollout | metadata) ;;
             *) echo "Unknown lane: $lane" >&2; exit 1 ;;
           esac
-          echo "lane=$lane" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/checkout@v7
-
-      - name: A tag names the version it ships
-        if: github.ref_type == 'tag'
-        run: |
-          name="$(node -p "require('./apps/client/app.json').expo.version")"
-          if [ "$GITHUB_REF_NAME" != "v$name" ]; then
-            echo "Tag $GITHUB_REF_NAME does not match version $name in apps/client/app.json." >&2
-            exit 1
+          if [ "$lane" = "draft" ] || [ "$lane" = "dry-run" ]; then
+            if [ "$PRERELEASE" = "true" ]; then track=internal; else track="$PLAY_CLOSED_TRACK"; fi
           fi
+          {
+            echo "lane=$lane"
+            echo "build=$build"
+            echo "guard=$guard"
+            echo "track=$track"
+          } >> "$GITHUB_OUTPUT"
+
+      # For a release this is the tagged commit.
+      - uses: actions/checkout@v7
 
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Play service account
+        if: steps.plan.outputs.lane != 'build'
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_JSON" ]; then
+            echo "No Google Play service account: set the PLAY_SERVICE_ACCOUNT_JSON secret. See docs/release.md, section 1." >&2
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$PLAY_JSON" > "$RUNNER_TEMP/play-service-account.json"
+          echo "SUPPLY_JSON_KEY=$RUNNER_TEMP/play-service-account.json" >> "$GITHUB_ENV"
+
+      # Before the long build: the tag, the version code against Play, and the notes.
+      # --write turns a release body's notes into the changelog files the upload reads.
+      - name: Check the version and the release notes
+        if: steps.plan.outputs.guard == 'true'
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          RELEASE_BODY: ${{ github.event.release.body || inputs.notes }}
+          RELEASE_TRACK: ${{ steps.plan.outputs.track }}
+        run: pnpm --filter @littleloop/play-release run preflight -- --write
+
       - uses: ruby/setup-ruby@v1 # reads .ruby-version, installs the Gemfile.lock gems
+        if: steps.plan.outputs.lane != 'dry-run'
         with:
           bundler-cache: true
 
@@ -106,8 +154,6 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'apps/client/app.config.js', 'apps/client/plugins/*.js', 'apps/client/modules/*/android/build.gradle') }}
           restore-keys: gradle-${{ runner.os }}-
-
-      - run: pnpm install --frozen-lockfile
 
       - name: Upload key and signing properties
         if: steps.plan.outputs.build == 'true'
@@ -136,38 +182,36 @@ jobs:
           } > "$dir/signing.properties"
           echo "LITTLELOOP_SIGNING=$dir/signing.properties" >> "$GITHUB_ENV"
 
-      - name: Play service account
-        if: steps.plan.outputs.lane != 'build'
-        env:
-          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-        run: |
-          if [ -z "$PLAY_JSON" ]; then
-            echo "No Google Play service account: set the PLAY_SERVICE_ACCOUNT_JSON secret. See docs/release.md, section 1." >&2
-            exit 1
-          fi
-          umask 077
-          printf '%s' "$PLAY_JSON" > "$RUNNER_TEMP/play-service-account.json"
-          echo "SUPPLY_JSON_KEY=$RUNNER_TEMP/play-service-account.json" >> "$GITHUB_ENV"
-
       - name: Run the lane
+        if: steps.plan.outputs.lane != 'dry-run'
         env:
           LANE: ${{ steps.plan.outputs.lane }}
           ROLLOUT: ${{ inputs.rollout }}
           FIRST_RELEASE: ${{ inputs.first_release }}
+          TRACK: ${{ steps.plan.outputs.track }}
         run: |
           args=()
           case "$LANE" in
             build) args+=(only:store) ;;
+            draft) args+=("track:$TRACK") ;;
             internal) [ "$FIRST_RELEASE" = "true" ] && args+=(status:draft) ;;
             production | rollout) args+=("rollout:$ROLLOUT") ;;
           esac
           bundle exec fastlane android "$LANE" "${args[@]}"
 
+      # What Play has now, the new release and its notes included.
+      - name: Show the tracks in the job summary
+        if: steps.plan.outputs.lane == 'draft' || steps.plan.outputs.lane == 'internal'
+        run: |
+          tracks="$(pnpm --silent --filter @littleloop/play-release run release)"
+          # shellcheck disable=SC2016 # the backticks are Markdown
+          printf '### Google Play after the upload\n\n```text\n%s\n```\n' "$tracks" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Remove the keys
         if: always()
         run: rm -rf "$RUNNER_TEMP/keys" "$RUNNER_TEMP/play-service-account.json"
 
-      # Only from main: what a tag's run saves, no other run can read.
+      # Only from main: what a release tag's run saves, no other run can read.
       - name: Save the Gradle cache
         if: >-
           steps.plan.outputs.build == 'true' && github.ref == 'refs/heads/main'
