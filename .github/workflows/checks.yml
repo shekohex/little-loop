@@ -25,6 +25,8 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: ShellCheck the installer
+        run: shellcheck -s sh deploy/*.sh
       - name: Typecheck
         run: pnpm typecheck
       - name: Biome
