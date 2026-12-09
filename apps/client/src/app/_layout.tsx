@@ -7,6 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AccountProvider } from "../account/AccountProvider.tsx";
 import { BackendProvider } from "../backend/BackendProvider.tsx";
 import { ChildrenProvider } from "../children/ChildrenProvider.tsx";
+import { LimitRedirect } from "../entitlement/LimitRedirect.tsx";
 import { LanHostProvider } from "../lan/host/Provider.tsx";
 import { LocaleProvider } from "../locale/LocaleProvider.tsx";
 import { MotionProvider } from "../motion/MotionProvider.tsx";
@@ -17,7 +18,12 @@ import { registerOfflineScreen } from "../pwa/register";
 registerOfflineScreen();
 
 function Screens() {
-  return <Stack screenOptions={useScreenOptions()} />;
+  return (
+    <>
+      <LimitRedirect />
+      <Stack screenOptions={useScreenOptions()} />
+    </>
+  );
 }
 
 export default function RootLayout() {

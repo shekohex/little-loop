@@ -18,6 +18,7 @@ import { ApiError } from "../../backend/errors.ts";
 import { household, session, settings } from "../../backend/local/household.ts";
 import { library } from "../../backend/local/library.ts";
 import { resolve } from "../../backend/local/storage.ts";
+import { entitlement } from "../../entitlement/entitlement.ts";
 import { deviceViewing } from "../../viewing/allowance.ts";
 import { type ForwardedRequest, lanLink } from "../link.native.ts";
 import { lanUploads } from "./uploads.native.ts";
@@ -92,8 +93,19 @@ const routes: ReadonlyArray<readonly [string, RegExp, Handler]> = [
         childSetupDone: me?.householdId
           ? (await household.get(me.householdId)).childSetupDone
           : false,
+        unlocked: entitlement.unlocked(),
       };
       return ok(hello);
+    },
+  ],
+  [
+    // A paired phone that bought the unlock says so (or that it was taken back). The
+    // device keeps only that yes or no: it is how a child device learns it is unlocked.
+    "PUT",
+    /^\/v1\/entitlement$/,
+    ({ body }) => {
+      entitlement.setTold((body as { unlocked?: unknown } | undefined)?.unlocked === true);
+      return none();
     },
   ],
   ["GET", /^\/v1\/household$/, async ({ householdId }) => ok(await household.get(householdId))],

@@ -14,6 +14,7 @@ import { ApiError } from "../errors.ts";
 import type { ChildEntry, HouseholdApi, SessionApi, SettingsApi } from "../types.ts";
 import { database, setting } from "./db.ts";
 import { libraryOverview } from "./library.ts";
+import { requireRoom } from "./room.ts";
 
 /** The one grown-up of a device with no accounts. Their PIN is kept under this name. */
 export const localOwner = "local";
@@ -132,6 +133,7 @@ export const household: HouseholdApi = {
   },
   addChild: async (id, profile) => {
     mustHaveHousehold(id);
+    requireRoom("children");
     const db = database();
     const now = Date.now();
     const childId = randomUUID();

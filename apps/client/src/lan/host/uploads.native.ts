@@ -12,6 +12,7 @@ import { Directory, File, Paths } from "expo-file-system";
 import { ApiError } from "../../backend/errors.ts";
 import { database } from "../../backend/local/db.ts";
 import { addVideoFile, videoById } from "../../backend/local/library.ts";
+import { requireRoom } from "../../backend/local/room.ts";
 
 const directory = new Directory(Paths.document, "library", "uploads");
 
@@ -64,6 +65,13 @@ export const lanUploads = {
     if (!Number.isInteger(input.size) || input.size <= 0)
       throw new ApiError(422, { reason: "damaged" });
     if (input.size > maxUploadBytes) throw new ApiError(422, { reason: "too-large" });
+    // Sends that were announced and are still arriving hold their slots too.
+    requireRoom(
+      "videos",
+      database().getFirstSync<{ n: number }>(
+        "select count(*) as n from lan_upload where completed_at is null",
+      )?.n ?? 0,
+    );
     directory.create({ intermediates: true, idempotent: true });
     database().runSync(
       `insert into lan_upload (id, file_name, size, title, content_language, album_keys, created_at)

@@ -9,6 +9,7 @@
  *
  *   POST   /v1/pair                     {secret, name, platform}   (one-time secret)
  *   GET    /v1/hello                    -> LanHello
+ *   PUT    /v1/entitlement              {unlocked}  (a paired phone: the household is, or no longer is, unlocked)
  *   GET    /v1/household                -> Household
  *   PUT    /v1/household/child          {profile}
  *   GET    /v1/overview                 -> Overview
@@ -59,6 +60,12 @@ export interface LanHello {
   readonly deviceName: string;
   readonly householdId: string | null;
   readonly childSetupDone: boolean;
+  /**
+   * Whether the household is unlocked (the one-time purchase; see the client's
+   * `entitlement`). Only a yes or a no: no purchase token, no account, no billing
+   * identifier ever crosses this link. Absent from a device that predates it.
+   */
+  readonly unlocked?: boolean;
 }
 
 export interface LanUploadStart {
