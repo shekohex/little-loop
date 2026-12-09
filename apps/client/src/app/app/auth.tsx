@@ -17,9 +17,14 @@ export default function AppAuth() {
 
   useEffect(() => {
     void (async () => {
-      const { returnTo, problem } = await session.finishSignIn(code, error);
-      await refresh();
-      router.replace((problem ? `${returnTo}?error=${problem}` : returnTo) as Href);
+      try {
+        const { returnTo, problem } = await session.finishSignIn(code, error);
+        await refresh();
+        router.replace((problem ? `${returnTo}?error=${problem}` : returnTo) as Href);
+      } catch {
+        // Never leave a stale link on a loading screen.
+        router.replace("/");
+      }
     })();
   }, [code, error, refresh, router, session]);
 
