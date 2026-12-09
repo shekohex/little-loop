@@ -807,17 +807,91 @@ grouped by domain: `session`, `household`, `library` (with `uploads`), `media`,
 
 - **RemoteBackend** (`src/backend/remote/`) is the self-hosted Effect server over
   HTTP: requests, auth client, device credential, downloads and the own-device
-  flow all live there. **LocalBackend** (`src/backend/local/`) is a stub: every
-  method rejects with `NotImplementedError`, every capability is off.
-- The mode (`self-hosted`, `local`, `cloud`; the last two are reserved) is read once
-  at start (`src/backend/mode*.ts`). Nothing in the UI changes it yet; a change
-  would restart the app, like switching server.
-- `backend.capabilities` says what a backend can provide: `importer`, `admin`,
-  `multiParent`, `linkPairing`, `serverUploadResume`, `offlineCopies`,
-  `customServer`, `remoteSprites`. The UI hides a feature by reading it (or wraps a
+  flow all live there. **LocalBackend** (`src/backend/local/`) keeps the library
+  on the device; see Local mode. `src/backend/stub.ts` is the backend that
+  provides nothing (`cloud`, which is reserved, and `local` on the web).
+- The mode (`self-hosted`, `local`, `cloud`; `cloud` is reserved) is read once at
+  start (`src/backend/mode*.ts`) and a change restarts the app, like switching
+  server. Only the first-run Welcome screen changes it today.
+- `backend.capabilities` says what a backend can provide: `needsNetwork`,
+  `importer`, `admin`, `accounts`, `multiParent`, `linkPairing`,
+  `serverUploadResume`, `offlineCopies`, `deviceLibrary`, `customServer`,
+  `remoteSprites`. The UI hides a feature by reading it (or wraps a
   screen in `<Requires capability="...">`), never by asking which mode is active.
 - Code outside React (the uploader, sprite cache, frame reader, ahead-of-time
   fetch) is handed the backend, or just its `media`, as a parameter.
+
+## Local mode
+
+Step 3 of the vision's order: one Android device is the child's and the parent's
+at once, with no server, no account and no connection. The first-run Welcome
+screen (Android only) offers **Keep everything on this device** (recommended) and
+**Connect to my own server** (the self-hosted flow with Google). "This is a child's
+device" still pairs with a server. The choice is stored with the mode
+(`mode.native.ts`) and the app restarts on it. The web build stays self-hosted.
+
+- **No account.** `session.me()` always answers one grown-up (`userId` `local`,
+  no email, `signInAgeSeconds` 0), so the household, child and PIN steps, the
+  guards and the PIN screens run unchanged. Without Google there is nobody to
+  prove who asks for a new PIN, so "Change PIN" and "Forgot PIN?" go straight to
+  the grown-up question and a new PIN. A child who can do that sum could reset
+  it; accepted for now.
+- **The household has no name** in the shared `Household` shape and nothing shows
+  one, so setup does not ask for it. The `name` column is kept (empty).
+- **Capabilities.** On: `deviceLibrary`. Off: `needsNetwork` (so "no connection"
+  never shows), `importer`, `admin`, `accounts` (no sign out, no email, no server
+  admin), `multiParent`, `linkPairing`, `serverUploadResume`, `offlineCopies`,
+  `customServer`, `remoteSprites` (only the bundled `littleloop-classic` pack).
+  Methods that exist only for a server reject with `NotImplementedError`; the ones
+  a device can answer trivially (`devices.session`, `leave`, `dropCredential`,
+  `ensureOwn`, `server.release`, `sprites.manifest`) are no-ops.
+- **Storage.** `src/backend/local/`, native only. The web gets the stub.
+  - `littleloop.db`, expo-sqlite in the app's private `SQLite/` directory.
+    `pragma user_version` is the schema version and `db.ts` lists the migrations.
+  - Files under `Paths.document/library/` (private to the app; Android backup is
+    off): `videos/<id>.<ext>` and `thumbnails/<id>.<version>.jpg`, with
+    `thumbnails/<id>.auto.jpg` as the frame taken from the video, kept so a reset
+    needs no decoding. A new picture is a new file, so the loader's cache and the
+    `thumbnailVersion` in the address change together.
+  - At start, files no row owns are deleted, and a video still `processing` is
+    prepared again.
+- **Schema** (same columns as the server's library, minus upload parts):
+  `household(id, name, created_at, child_setup_at, motion)`,
+  `child(id, household_id, display_name, avatar, ...)`, `album(id, artwork, label_ar,
+  label_en, position, ...)`, `video(...)`, `album_video(album_id, video_id,
+  position)` and `setting(key, value)` (language, install time). `animals`, `numbers`
+  and `songs` are inserted by the first migration, as the server's third library
+  migration does. The shared package gives the types and limits (title lengths,
+  extensions, thumbnail size); its Effect schemas stay out of the bundle, as they
+  do for the remote client. `child` holds many rows and the screens use the first;
+  per-child albums and settings need a column later. The rules (publish, hide,
+  delete with `ConfirmationRequired`, order mismatch) are the server's, with the
+  same `ApiError` statuses.
+- **Paths.** `media.videoPath` and `thumbnailPath` are `/local/...` paths and
+  `media.source` turns them into `file://` addresses, so the feed, the thumbnail
+  picker's frame reader and every image work unchanged. The web-only ahead-of-time
+  fetch (`feed/ahead.ts`) has nothing to do on the device.
+- **Adding a video.** The add screen has **From photos** (the system photo picker,
+  through expo-image-picker, which hands over only the chosen clip) and **From
+  files** (the document picker). No `READ_MEDIA_*` or storage permission is asked
+  or declared; the picker plugin's camera and microphone permissions are blocked in
+  `app.json`. The pick is moved from the picker's cache into private storage
+  (copied if it cannot be moved), then read once with the same expo-video decoder
+  the thumbnail screen uses: length, size on screen and the automatic frame at a
+  fifth of the way in. Nothing is transcoded. A file the decoder cannot open
+  becomes `failed` (`unsupported-format`), its bytes are deleted, and the existing
+  "couldn't be added" screen explains it.
+- **Share a video file.** The share sheet lists LittleLoop for `video/*` as well
+  as text. `with-share-intent.js` turns it into `littleloop://share?file=<content
+  address>&name=...`. `/share` copies the clip into the cache at once (the grant
+  lasts only while the app runs), waits for the PIN, and `/add-video` picks it up
+  like a file from the picker. Link sharing stays behind `importer`.
+- **Not in Local yet.** LAN pairing of a parent's phone (step 4); switching mode
+  from settings, and the data move that implies (step 5); the free-tier limits
+  and the unlock (step 6); viewing stats; iOS; several children in the UI; moving
+  or exporting the library to another device (Android backup is off, so
+  uninstalling the app loses everything); a share of several clips at once;
+  recovering a forgotten PIN with proof of identity.
 
 ## Security
 
