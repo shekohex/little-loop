@@ -68,8 +68,8 @@ const files = {
   nunitoSemi: join(assets, "fonts/Nunito-SemiBold.ttf"),
   baloo: join(assets, "fonts/BalooBhaijaan2-Bold.ttf"),
   rubik: join(assets, "fonts/Rubik-Medium.ttf"),
-  badgeAr: join(site, "public/badges/google-play-ar.png"),
-  badgeEn: join(site, "public/badges/google-play-en.png"),
+  badgeAr: join(here, "og/badges/google-play-ar.png"),
+  badgeEn: join(here, "og/badges/google-play-en.png"),
 };
 const captureFiles = ["ar", "en"].flatMap((l) =>
   [...new Set(Object.values(pages).flatMap((p) => p.screens))].map((n) => join(captures, l, `${n}.png`)),

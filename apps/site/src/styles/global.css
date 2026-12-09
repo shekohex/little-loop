@@ -197,7 +197,8 @@ img {
   font-weight: 500;
 }
 [lang="en"].language {
-  font-family: Nunito, system-ui, sans-serif;
+  font-family: system-ui, sans-serif;
+  font-weight: 600;
 }
 
 .hero {

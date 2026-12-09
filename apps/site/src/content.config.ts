@@ -74,8 +74,9 @@ const escapeHtml = (v: string) =>
 function fieldValue(name: string, lang: "ar" | "en"): string {
   const p = config.policy;
   const bdi = (v: string, dir = "") => `<bdi${dir}>${escapeHtml(v)}</bdi>`;
-  const mail = (v: string) =>
-    `<bdi dir="ltr"><a href="mailto:${escapeHtml(v)}">${escapeHtml(v)}</a></bdi>`;
+  // Markdown link syntax: an email written as the text of a raw `<a>` is turned into a second
+  // (autolinked) anchor, which leaves the first one empty.
+  const mail = (v: string) => `<bdi dir="ltr">[${v}](mailto:${v})</bdi>`;
   switch (name) {
     case "LEGAL ENTITY":
       return p.legalEntity ? bdi(p.legalEntity) : "LittleLoop";
