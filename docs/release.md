@@ -362,6 +362,18 @@ bundle exec fastlane rollout rollout:50        # later: 50 %
 bundle exec fastlane rollout rollout:100       # everyone
 ```
 
+**Every release has release notes, in Arabic and English.** Before step 2, add the new
+version's notes to the "Release notes" blocks in [store/listing.md](store/listing.md) and run
+`pnpm --filter @littleloop/play-release run listing` (it writes `changelogs/default.txt`; a
+`changelogs/<versionCode>.txt` overrides it for one version). `internal` uploads them, and `beta`
+and `production` put them on the promoted release. To check or fix the notes on any track:
+
+```sh
+pnpm --filter @littleloop/play-release run release                         # tracks, releases, notes
+pnpm --filter @littleloop/play-release run release -- notes alpha --apply  # re-apply the repo's notes
+pnpm --filter @littleloop/play-release run release -- promote internal alpha --apply
+```
+
 Changed the listing text or screenshots? Edit [store/listing.md](store/listing.md), run
 `pnpm --filter @littleloop/play-release run listing`, commit, then `bundle exec fastlane metadata`.
 

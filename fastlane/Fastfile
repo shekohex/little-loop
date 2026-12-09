@@ -149,6 +149,8 @@ platform :android do
       skip_upload_screenshots: true,
       skip_upload_changelogs: true
     )
+    # Every release carries notes: put the repo's notes on the promoted release.
+    play_release("release -- notes #{closed_track} --apply")
   end
 
   desc "Promote Closed testing to Production with a staged rollout. production rollout:10 (percent, required)"
@@ -169,6 +171,7 @@ platform :android do
       skip_upload_screenshots: true,
       skip_upload_changelogs: true
     )
+    play_release("release -- notes production --apply")
   end
 
   desc "Raise (or finish) the staged rollout already in progress on Production. rollout rollout:50"

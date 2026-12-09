@@ -10,6 +10,7 @@
     "art": "node src/art.ts",
     "iap": "node src/iap.ts",
     "data-safety": "node src/data-safety.ts",
+    "release": "node src/release.ts",
     "screenshots": "node src/screenshots.ts"
   },
   "dependencies": {
