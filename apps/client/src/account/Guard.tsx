@@ -87,7 +87,7 @@ export function Guard({ area, children }: { area: Area; children: ReactNode }) {
   const path = usePathname();
   const capabilities = useCapabilities();
   if (account.status === "loading") return <Loading />;
-  if (account.status === "unreachable") return <Unreachable onRetry={refresh} />;
+  if (account.status === "unreachable") return <Unreachable onRetry={refresh} leave />;
   // A backend without an admin dashboard has nothing to show anyone here.
   if (area === "admin" && !capabilities.admin) return <NotAllowed />;
   const target = redirectFor(area, account, unlocked, path);
