@@ -17,6 +17,7 @@ import { deviceOwner } from "../pin/owner.ts";
 import { checkPin, pinLength, pinLockedUntil } from "../pin/pin.ts";
 import { useSecondsUntil } from "../pin/useSecondsUntil.ts";
 import { Sprite } from "../sprites/Sprite.tsx";
+import { dropSharedFile } from "../upload/sharedFile";
 
 const reactions = ["mascot.idle", "pin.wrong", "pin.success"] as const;
 
@@ -72,6 +73,7 @@ function ParentUnlock({ owner }: { owner: string }) {
       onBack={() => {
         // Turning back here also says no to a link that was waiting.
         void stagedLink.drop();
+        dropSharedFile();
         router.replace("/albums");
       }}
       footer={
@@ -154,6 +156,7 @@ function Unlock() {
     next === "/admin/audit" ||
     next === "/admin/sprites" ||
     next === "/viewing-time" ||
+    next === "/add-video" ||
     next === "/import-link";
   return <Redirect href={known ? next : "/parent"} />;
 }

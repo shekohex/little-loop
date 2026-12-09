@@ -1,26 +1,52 @@
 /**
  * Puts LittleLoop in Android's share sheet for text, which is how apps share
- * links. A shared text is turned into `littleloop://share?text=…` as it arrives,
- * so the app handles it like any other address (`src/app/share.tsx`).
+ * links, and for video files. A shared text is turned into
+ * `littleloop://share?text=…` as it arrives, and a shared video into
+ * `littleloop://share?file=<content address>&name=…`, so the app handles both like
+ * any other address (`src/app/share.tsx`). The video's bytes are read later, by
+ * the app, from the address Android granted it; nothing is copied here.
  */
 const { withAndroidManifest, withMainActivity, AndroidConfig } = require("expo/config-plugins");
 
 const send = "android.intent.action.SEND";
 
-const filter = {
+const filterFor = (mimeType) => ({
   action: [{ $: { "android:name": send } }],
   category: [{ $: { "android:name": "android.intent.category.DEFAULT" } }],
-  data: [{ $: { "android:mimeType": "text/plain" } }],
-};
+  data: [{ $: { "android:mimeType": mimeType } }],
+});
+
+const mimeTypes = ["text/plain", "video/*"];
 
 const marker = "private fun asLink(";
 
-const imports = ["android.content.Intent", "android.net.Uri", "android.os.Bundle"];
+const imports = [
+  "android.content.Intent",
+  "android.net.Uri",
+  "android.os.Bundle",
+  "android.provider.OpenableColumns",
+];
 
 const methods = `
   /** A shared text becomes an address the app already knows how to open. */
+  @Suppress("DEPRECATION")
   private fun asLink(intent: Intent): Intent {
-    if (intent.action != Intent.ACTION_SEND || intent.type != "text/plain") return intent
+    if (intent.action != Intent.ACTION_SEND) return intent
+    if (intent.type?.startsWith("video/") == true) {
+      val stream = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM) ?: return intent
+      val name = try {
+        contentResolver.query(stream, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+          ?.use { if (it.moveToFirst()) it.getString(0) else null }
+      } catch (e: Exception) {
+        null
+      }
+      val file = Uri.Builder().scheme("littleloop").authority("share")
+        .appendQueryParameter("file", stream.toString())
+        .appendQueryParameter("name", (name ?: "").take(255))
+        .build()
+      return Intent(Intent.ACTION_VIEW, file, this, MainActivity::class.java)
+    }
+    if (intent.type != "text/plain") return intent
     val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return intent
     val address = Uri.Builder().scheme("littleloop").authority("share")
       .appendQueryParameter("text", text.take(4096))
@@ -39,10 +65,16 @@ const withIntentFilter = (config) =>
   withAndroidManifest(config, (manifest) => {
     const activity = AndroidConfig.Manifest.getMainActivityOrThrow(manifest.modResults);
     const filters = activity["intent-filter"] ?? [];
-    const present = filters.some((entry) =>
-      entry.action?.some((action) => action.$["android:name"] === send),
-    );
-    activity["intent-filter"] = present ? filters : [...filters, filter];
+    const present = (mimeType) =>
+      filters.some(
+        (entry) =>
+          entry.action?.some((action) => action.$["android:name"] === send) &&
+          entry.data?.some((data) => data.$["android:mimeType"] === mimeType),
+      );
+    activity["intent-filter"] = [
+      ...filters,
+      ...mimeTypes.filter((mimeType) => !present(mimeType)).map(filterFor),
+    ];
     return manifest;
   });
 

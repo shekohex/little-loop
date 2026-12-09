@@ -110,13 +110,24 @@ const run = async (videoId: string) => {
   }
 };
 
-/** Tells the server about the file and starts sending it. */
+/**
+ * A backend that keeps the library on this device takes the file in at once.
+ * Otherwise this tells the server about the file and starts sending it.
+ */
 export const startUpload = async (
   backend: Backend,
   householdId: string,
   file: PickedFile,
   details: Omit<NewUpload, "fileName" | "size">,
 ) => {
+  if (backend.capabilities.deviceLibrary && file.uri) {
+    const video = await backend.library.addFromDevice(
+      householdId,
+      { uri: file.uri, name: file.name, size: file.size },
+      details,
+    );
+    return video.id;
+  }
   const upload = await backend.library.uploads.start(householdId, {
     ...details,
     fileName: file.name,
