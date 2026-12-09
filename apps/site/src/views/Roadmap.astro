@@ -1,0 +1,55 @@
+---
+import { getCollection } from "astro:content";
+import { config } from "../config.ts";
+import { extra } from "../i18n/extra.ts";
+import { type Locale, ui } from "../i18n/ui.ts";
+import { pagePath } from "../i18n/utils.ts";
+import Base from "../layouts/Base.astro";
+import { breadcrumbs } from "../seo.ts";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = extra[locale].roadmap;
+const entries = (await getCollection("roadmap")).map((e) => e.data);
+const order = ["now", "next", "later", "done"] as const;
+const groups = order
+  .map((status) => ({ status, items: entries.filter((e) => e.status === status) }))
+  .filter((g) => g.items.length > 0);
+const formatDate = (d: Date) =>
+  new Intl.DateTimeFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en", {
+    dateStyle: "long",
+    timeZone: "UTC",
+  }).format(d);
+const jsonLd = [breadcrumbs(locale, [[pagePath(locale, "roadmap"), ui[locale].nav.roadmap]])];
+---
+<Base locale={locale} page="roadmap" title={t.title} description={t.description} jsonLd={jsonLd}>
+  <article class="wrap doc doc-wide">
+    <header class="doc-header">
+      <h1>{t.heading}</h1>
+      <p>{t.lead}</p>
+    </header>
+    <p class="notice" role="note">{t.note}</p>
+    <div class="roadmap">
+      {groups.map((g) => (
+        <section class={`road road-${g.status}`} aria-labelledby={`road-${g.status}`}>
+          <header>
+            <h2 id={`road-${g.status}`}>{t.status[g.status]}</h2>
+            <p>{t.statusHint[g.status]}</p>
+          </header>
+          <ul>
+            {g.items.map((item) => (
+              <li>
+                <h3>{item.title[locale]}</h3>
+                <p>{item.text[locale]}</p>
+                {item.date && g.status === "done" ? <p class="when"><time datetime={item.date.toISOString().slice(0, 10)}>{formatDate(item.date)}</time></p> : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+    {config.feedbackEmail ? <p class="roadmap-foot">{t.feedback} <a href={`mailto:${config.feedbackEmail}`}><bdi dir="ltr">{config.feedbackEmail}</bdi></a></p> : null}
+  </article>
+</Base>

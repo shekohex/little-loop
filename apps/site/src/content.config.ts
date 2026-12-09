@@ -1,8 +1,10 @@
 import { defineCollection } from "astro:content";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import type { LoaderContext } from "astro/loaders";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { parse as parseYaml } from "yaml";
 import { config } from "./config.ts";
 
 /** Self-hosting and LAN remote guides: one Markdown file per page and language. */
@@ -180,4 +182,59 @@ const policy = defineCollection({
   },
 });
 
-export const collections = { guides, policy };
+const localized = z.object({ ar: z.string(), en: z.string() });
+
+/**
+ * A YAML file that is a list, one collection entry per item. Entries get an `id` of their own
+ * (an `id` field, or their position) so the owner never has to number them.
+ */
+function yamlList(file: string) {
+  return {
+    name: `yaml-${file}`,
+    load: async ({ store, parseData, generateDigest, watcher }: LoaderContext) => {
+      const source = fileURLToPath(new URL(file, import.meta.url));
+      const read = async () => {
+        const parsed: unknown = parseYaml(await readFile(source, "utf8"));
+        const items = Array.isArray(parsed) ? parsed : [];
+        store.clear();
+        for (const [i, item] of items.entries()) {
+          const raw = item as Record<string, unknown>;
+          const id = String(raw.id ?? raw.store ?? i + 1);
+          const data = await parseData({ id, data: raw });
+          store.set({ id, data, digest: generateDigest(data) });
+        }
+      };
+      await read();
+      watcher?.add(source);
+      watcher?.on("change", (changed) => {
+        if (changed === source) void read();
+      });
+    },
+  };
+}
+
+/** The roadmap: one list in `src/content/roadmap/roadmap.yaml`. See the comments at its top. */
+const roadmap = defineCollection({
+  loader: yamlList("content/roadmap/roadmap.yaml"),
+  schema: z.object({
+    id: z.string().optional(),
+    status: z.enum(["now", "next", "later", "done"]),
+    date: z.coerce.date().optional(),
+    title: localized,
+    text: localized,
+  }),
+});
+
+/** One Markdown file per release in `src/content/changelog/`. */
+const changelog = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/changelog" }),
+  schema: z.object({
+    version: z.string(),
+    date: z.coerce.date(),
+    label: localized.optional(),
+    highlights: z.object({ ar: z.array(z.string()), en: z.array(z.string()) }),
+    notes: localized.optional(),
+  }),
+});
+
+export const collections = { guides, policy, roadmap, changelog };

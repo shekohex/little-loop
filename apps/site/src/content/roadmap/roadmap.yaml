@@ -1,0 +1,95 @@
+# The public roadmap. One item per entry; the site sorts them by `status`
+# (now, next, later, done) and keeps the order written here inside each group.
+#
+#   id      unique, lower-case, no spaces
+#   status  now | next | later | done
+#   date    optional ISO date (2026-12-09), shown on "done" items
+#   title   { ar, en }
+#   text    { ar, en }   one or two sentences, written as what a parent gets
+#
+# Only write what is true today. Move an item between statuses by changing `status`.
+- id: local-mode
+  status: done
+  date: 2026-12-09
+  title:
+    ar: الوضع المحلي على جهاز واحد
+    en: Local mode on one device
+  text:
+    ar: المكتبة كلها على تليفون أو تابلت طفلك، من غير حساب ومن غير سيرفر. الفيديوهات المحفوظة بتشتغل من غير نت.
+    en: The whole library lives on your child's phone or tablet, with no account and no server. Saved videos play offline.
+- id: wifi-remote
+  status: done
+  date: 2026-12-09
+  title:
+    ar: تليفون الأهل كريموت على واي فاي البيت
+    en: A parent's phone as a Wi-Fi remote
+  text:
+    ar: اربط تليفونك بجهاز طفلك بكود QR، وضيف فيديوهات وغيّر الألبومات وحدد وقت الفرجة من عندك.
+    en: Pair your phone with your child's device using a QR code, then add videos, change albums and set viewing limits from your own phone.
+- id: self-hosted
+  status: done
+  date: 2026-12-09
+  title:
+    ar: السيرفر الخاص بصور Docker جاهزة
+    en: Self-hosted with prebuilt Docker images
+  text:
+    ar: شغّل سيرفر LittleLoop بأمر docker compose واحد، ومعاه لوحة تحكم لأكتر من ولي أمر.
+    en: Run the LittleLoop server with one docker compose command, with a dashboard for more than one parent.
+- id: several-children
+  status: done
+  date: 2026-12-09
+  title:
+    ar: أكتر من طفل في البيت
+    en: Several children in one household
+  text:
+    ar: لكل طفل ملفه وألبوماته ووقت فرجته، على السيرفر الخاص.
+    en: Each child gets their own profile, albums and viewing time, in Self-hosted mode.
+- id: closed-beta
+  status: done
+  date: 2026-12-09
+  title:
+    ar: النسخة التجريبية المغلقة على جوجل بلاي
+    en: Closed beta on Google Play
+  text:
+    ar: أول نسخة (0.1.0) متاحة لمجموعة اختبار صغيرة على أندرويد.
+    en: The first build (0.1.0) is with a small group of testers on Android.
+- id: play-launch
+  status: next
+  title:
+    ar: الإطلاق العام على جوجل بلاي
+    en: Public launch on Google Play
+  text:
+    ar: بعد ما الاختبار المغلق يخلص ونصلّح اللي بيظهر فيه، التطبيق يتنشر للكل على أندرويد.
+    en: Once the closed test is finished and what it finds is fixed, the app goes public on Android.
+- id: viewing-stats
+  status: next
+  title:
+    ar: إحصائيات الفرجة
+    en: Viewing stats
+  text:
+    ar: تعرف طفلك اتفرج على إيه وقد إيه، وتفضل الأرقام على أجهزة العيلة من غير تتبّع.
+    en: See what your child watched and for how long, with the numbers staying on your family's devices and no tracking.
+- id: ios
+  status: later
+  title:
+    ar: آيفون وآيباد
+    en: iPhone and iPad
+  text:
+    ar: لو فيه طلب كفاية، هنعمل نسخة iOS. دي مش وعد بميعاد.
+    en: If there is enough demand, we will build an iOS version. This is not a promise of a date.
+- id: cloud
+  status: later
+  title:
+    ar: السحابة (باشتراك شهري)
+    en: Cloud tier (monthly)
+  text:
+    ar: نسختنا المستضافة من السيرفر الخاص لمن لا يريد يشغّل سيرفر بنفسه، لو فيه طلب عليها.
+    en: Our hosted version of the self-hosted server for families who would rather not run one, only if there is demand.
+- id: story-videos
+  status: later
+  title:
+    ar: فيديوهات قصص
+    en: Story videos
+  text:
+    ar: فكرة لقصص قصيرة جاهزة بالمصري والإنجليزي تقدر تضيفها لمكتبتك. لسه مش مؤكدة.
+    en: An idea for short ready-made stories in Egyptian Arabic and English you can add to your library. Not confirmed yet.

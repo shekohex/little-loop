@@ -1,0 +1,48 @@
+---
+import { getCollection } from "astro:content";
+import { extra } from "../i18n/extra.ts";
+import { type Locale, ui } from "../i18n/ui.ts";
+import { pagePath } from "../i18n/utils.ts";
+import Base from "../layouts/Base.astro";
+import { breadcrumbs } from "../seo.ts";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = extra[locale].changelog;
+const releases = (await getCollection("changelog"))
+  .map((e) => e.data)
+  .sort((a, b) => b.date.getTime() - a.date.getTime());
+const formatDate = (d: Date) =>
+  new Intl.DateTimeFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en", {
+    dateStyle: "long",
+    timeZone: "UTC",
+  }).format(d);
+const feedPath = `${pagePath(locale, "changelog")}feed.xml`;
+const jsonLd = [breadcrumbs(locale, [[pagePath(locale, "changelog"), ui[locale].nav.changelog]])];
+---
+<Base locale={locale} page="changelog" title={t.title} description={t.description} jsonLd={jsonLd} feed={{ href: feedPath, title: t.feedTitle }}>
+  <article class="wrap doc doc-wide">
+    <header class="doc-header">
+      <h1>{t.heading}</h1>
+      <p>{t.lead}</p>
+      <p><a class="text-link" href={feedPath}>{t.feed}</a></p>
+    </header>
+    <div class="releases">
+      {releases.map((r) => (
+        <section class="release" aria-labelledby={`v-${r.version}`}>
+          <header>
+            <h2 id={`v-${r.version}`}>{t.versionLabel} <bdi dir="ltr">{r.version}</bdi></h2>
+            <p class="meta">
+              <time datetime={r.date.toISOString().slice(0, 10)}>{formatDate(r.date)}</time>
+              {r.label ? <span class="tag">{r.label[locale]}</span> : null}
+            </p>
+          </header>
+          <ul>{r.highlights[locale].map((h) => <li>{h}</li>)}</ul>
+          {r.notes ? <p class="release-note">{r.notes[locale]}</p> : null}
+        </section>
+      ))}
+    </div>
+  </article>
+</Base>
