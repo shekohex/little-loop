@@ -22,6 +22,7 @@ import { choiceUnsaved, markChoiceSaved } from "../locale/storage";
 import { deviceOwner } from "../pin/owner.ts";
 import { clearPin, hasPin } from "../pin/pin.ts";
 import { cancelPinReset } from "../pin/reset.ts";
+import { releaseChild } from "../pinning/childLock.ts";
 import { forgetHouseholdData } from "./forget.ts";
 import {
   forgetRemembered,
@@ -196,6 +197,12 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     const timer = setInterval(() => void refresh(), 30_000);
     return () => clearInterval(timer);
   }, [away, online, foreground, refresh]);
+
+  // Past the PIN, or the device is no longer anyone's: the app lets go of the screen.
+  const nobody = !["loading", "member", "paired"].includes(account.status);
+  useEffect(() => {
+    if (unlocked || nobody) releaseChild();
+  }, [unlocked, nobody]);
 
   const setMember = useCallback((member: Member) => {
     setAccount((current) => {

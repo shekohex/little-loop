@@ -304,6 +304,10 @@ msgstr "هزة خفيفة على الموبايل والتابلت."
 msgid "a web address"
 msgstr "عنوان على الإنترنت"
 
+#: ../../apps/client/src/components/KeepInAppCard.tsx
+msgid "A web page can't lock this device. Turn on “App pinning” in Android's settings, then pin LittleLoop from your recent apps."
+msgstr "صفحة الويب ما تقدرش تقفل الجهاز. شغّل «تثبيت الشاشة على تطبيق معيّن» من إعدادات أندرويد، وبعدين ثبّت LittleLoop من التطبيقات الأخيرة."
+
 #: ../../apps/client/src/app/(admin)/admin/sprites.tsx
 msgid "A zip of 20 MB or less with pack.json and its pictures. It is checked by the media processor before anything is kept."
 msgstr "ملف zip لا يزيد عن 20 ميجا فيه pack.json وصوره. معالج الوسائط بيفحصه قبل ما أي حاجة تتحفظ."
@@ -1512,6 +1516,10 @@ msgstr "استيرادات فشلت"
 msgid "Imports succeeded"
 msgstr "استيرادات نجحت"
 
+#: ../../apps/client/src/components/KeepInAppCard.tsx
+msgid "In Android's settings, turn on “App pinning” and “Ask for PIN before unpinning”, so unpinning with Android's own gesture or buttons locks the phone."
+msgstr "ومن إعدادات أندرويد شغّل «تثبيت الشاشة على تطبيق معيّن» و«طلب إدخال رقم التعريف الشخصي قبل إزالة التثبيت»، علشان لو التثبيت اتفك بحركة أو أزرار أندرويد التليفون يتقفل."
+
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "In progress"
 msgstr "شغالة"
@@ -1610,6 +1618,10 @@ msgstr "خلّي كل حاجة على الجهاز ده"
 #: ../../apps/client/src/app/(settings)/mode.tsx
 msgid "Keep everything on this device?"
 msgstr "تخلّي كل حاجة على الجهاز ده؟"
+
+#: ../../apps/client/src/components/KeepInAppCard.tsx
+msgid "Keep my child in LittleLoop"
+msgstr "خلّي طفلي جوه LittleLoop"
 
 #: ../../apps/client/src/privacy/PrivacyCard.tsx
 msgid "Keep my data"
@@ -2097,6 +2109,10 @@ msgstr "شغالة"
 msgid "On {0}"
 msgstr "على {0}"
 
+#: ../../apps/client/src/components/KeepInAppCard.tsx
+msgid "On an iPhone or iPad, use Guided Access: turn it on in Settings › Accessibility › Guided Access, open LittleLoop in child mode, then press the side or Home button three times. Do the same and enter its passcode to leave."
+msgstr "على الآيفون أو الآيباد استخدم «الوصول الموجّه»: شغّله من الإعدادات ‹ تسهيلات الاستخدام ‹ الوصول الموجّه، وافتح LittleLoop على وضع الطفل، ودوس الزرار الجانبي أو زرار الشاشة الرئيسية ٣ مرات. وللخروج اعمل نفس الشيء ودخّل رمزه."
+
 #: ../../apps/client/src/app/(settings)/downloads.tsx
 msgid "On iPhone and in the browser, videos play while there is an internet connection."
 msgstr "على الآيفون وفي المتصفح، الفيديوهات بتشتغل وانت متصل بالنت."
@@ -2189,6 +2205,10 @@ msgstr "الألبوم بس هو اللي بيتمسح. الفيديوهات ا�
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Only the copies on this device are removed. The videos stay in your library."
 msgstr "هيتمسح بس النسخ اللي على الجهاز ده. الفيديوهات هتفضل في مكتبتك."
+
+#: ../../apps/client/src/components/KeepInAppCard.tsx
+msgid "Open Android settings"
+msgstr "افتح إعدادات أندرويد"
 
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Open the library"
@@ -2372,6 +2392,10 @@ msgstr "اختار لقطة شاشة"
 #: ../../apps/client/src/components/AlbumForm.tsx
 msgid "Pick one or more children, or leave it for every child."
 msgstr "اختار طفل أو أكتر، أو سيبه لكل الأطفال."
+
+#: ../../apps/client/src/components/KeepInAppCard.tsx
+msgid "Pin the app in child mode"
+msgstr "ثبّت التطبيق في وضع الطفل"
 
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "Play"
@@ -3772,6 +3796,10 @@ msgstr "اللي اتستخدم في الجلسة دي: {used} من {limit, plur
 #: ../../apps/client/src/components/admin/AdminShell.tsx
 msgid "Users"
 msgstr "المستخدمين"
+
+#: ../../apps/client/src/components/KeepInAppCard.tsx
+msgid "Uses Android's app pinning, so the Home and recent apps buttons don't leave LittleLoop in child mode. Android asks you to confirm each time. Your parent PIN unpins; if the phone has a screen lock, Android may ask for that too."
+msgstr "بيستخدم تثبيت الشاشة في أندرويد، فزرار الشاشة الرئيسية والتطبيقات الأخيرة ما يخرّجوش من LittleLoop في وضع الطفل. أندرويد هيطلب منك تأكيد كل مرة. رقم ولي الأمر السري بيفك التثبيت، ولو التليفون عليه قفل شاشة ممكن أندرويد يطلبه كمان."
 
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Using another server"

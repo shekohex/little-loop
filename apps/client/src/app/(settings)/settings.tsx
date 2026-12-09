@@ -17,6 +17,7 @@ import { Button } from "../../components/Button.tsx";
 import { ChildName } from "../../components/ChildName.tsx";
 import { Dialog } from "../../components/Dialog.tsx";
 import { Icon } from "../../components/Icon.tsx";
+import { KeepInAppCard } from "../../components/KeepInAppCard.tsx";
 import { ParentTabs } from "../../components/ParentTabs.tsx";
 import { Screen } from "../../components/Screen.tsx";
 import { SettingRow, SettingsCard } from "../../components/Settings.tsx";
@@ -202,6 +203,7 @@ export default function Settings() {
 
         {member && capabilities.multiChild && <ChildrenCard />}
         <ViewingTimeCard />
+        {capabilities.childMode && <KeepInAppCard />}
         {capabilities.offlineCopies && <DownloadsCard />}
 
         <SettingsCard

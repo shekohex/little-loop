@@ -1,8 +1,8 @@
 import { Plural, Trans } from "@lingui/react/macro";
 import { Image } from "expo-image";
-import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { BackHandler, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useAccount } from "../account/AccountProvider.tsx";
 import { Guard } from "../account/Guard.tsx";
 import { Button } from "../components/Button.tsx";
@@ -44,6 +44,23 @@ function ParentUnlock({ owner }: { owner: string }) {
     void pinLockedUntil(owner).then(setLockedUntil);
   }, [owner]);
 
+  const back = useCallback(() => {
+    // Turning back here also says no to a link that was waiting.
+    void stagedLink.drop();
+    dropSharedFile();
+    router.replace("/albums");
+  }, [router]);
+  // Android's Back does the same: to the child's screen, never out of the app.
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+        back();
+        return true;
+      });
+      return () => subscription.remove();
+    }, [back]),
+  );
+
   const enter = async (next: string) => {
     setValue(next);
     setMood(null);
@@ -70,12 +87,7 @@ function ParentUnlock({ owner }: { owner: string }) {
   return (
     <Page
       title={<Trans>Parent unlock</Trans>}
-      onBack={() => {
-        // Turning back here also says no to a link that was waiting.
-        void stagedLink.drop();
-        dropSharedFile();
-        router.replace("/albums");
-      }}
+      onBack={back}
       footer={
         <Button
           look="quiet"

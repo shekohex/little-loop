@@ -304,6 +304,10 @@ msgstr "A small tap on phones and tablets."
 msgid "a web address"
 msgstr "a web address"
 
+#: ../../apps/client/src/components/KeepInAppCard.tsx
+msgid "A web page can't lock this device. Turn on “App pinning” in Android's settings, then pin LittleLoop from your recent apps."
+msgstr "A web page can't lock this device. Turn on “App pinning” in Android's settings, then pin LittleLoop from your recent apps."
+
 #: ../../apps/client/src/app/(admin)/admin/sprites.tsx
 msgid "A zip of 20 MB or less with pack.json and its pictures. It is checked by the media processor before anything is kept."
 msgstr "A zip of 20 MB or less with pack.json and its pictures. It is checked by the media processor before anything is kept."
@@ -1512,6 +1516,10 @@ msgstr "Imports failed"
 msgid "Imports succeeded"
 msgstr "Imports succeeded"
 
+#: ../../apps/client/src/components/KeepInAppCard.tsx
+msgid "In Android's settings, turn on “App pinning” and “Ask for PIN before unpinning”, so unpinning with Android's own gesture or buttons locks the phone."
+msgstr "In Android's settings, turn on “App pinning” and “Ask for PIN before unpinning”, so unpinning with Android's own gesture or buttons locks the phone."
+
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "In progress"
 msgstr "In progress"
@@ -1610,6 +1618,10 @@ msgstr "Keep everything on this device"
 #: ../../apps/client/src/app/(settings)/mode.tsx
 msgid "Keep everything on this device?"
 msgstr "Keep everything on this device?"
+
+#: ../../apps/client/src/components/KeepInAppCard.tsx
+msgid "Keep my child in LittleLoop"
+msgstr "Keep my child in LittleLoop"
 
 #: ../../apps/client/src/privacy/PrivacyCard.tsx
 msgid "Keep my data"
@@ -2097,6 +2109,10 @@ msgstr "On"
 msgid "On {0}"
 msgstr "On {0}"
 
+#: ../../apps/client/src/components/KeepInAppCard.tsx
+msgid "On an iPhone or iPad, use Guided Access: turn it on in Settings › Accessibility › Guided Access, open LittleLoop in child mode, then press the side or Home button three times. Do the same and enter its passcode to leave."
+msgstr "On an iPhone or iPad, use Guided Access: turn it on in Settings › Accessibility › Guided Access, open LittleLoop in child mode, then press the side or Home button three times. Do the same and enter its passcode to leave."
+
 #: ../../apps/client/src/app/(settings)/downloads.tsx
 msgid "On iPhone and in the browser, videos play while there is an internet connection."
 msgstr "On iPhone and in the browser, videos play while there is an internet connection."
@@ -2189,6 +2205,10 @@ msgstr "Only the album goes. Its videos stay in your library."
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Only the copies on this device are removed. The videos stay in your library."
 msgstr "Only the copies on this device are removed. The videos stay in your library."
+
+#: ../../apps/client/src/components/KeepInAppCard.tsx
+msgid "Open Android settings"
+msgstr "Open Android settings"
 
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Open the library"
@@ -2372,6 +2392,10 @@ msgstr "Pick a screenshot"
 #: ../../apps/client/src/components/AlbumForm.tsx
 msgid "Pick one or more children, or leave it for every child."
 msgstr "Pick one or more children, or leave it for every child."
+
+#: ../../apps/client/src/components/KeepInAppCard.tsx
+msgid "Pin the app in child mode"
+msgstr "Pin the app in child mode"
 
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "Play"
@@ -3772,6 +3796,10 @@ msgstr "Used in this session: {used} of {limit, plural, one {# minute} other {# 
 #: ../../apps/client/src/components/admin/AdminShell.tsx
 msgid "Users"
 msgstr "Users"
+
+#: ../../apps/client/src/components/KeepInAppCard.tsx
+msgid "Uses Android's app pinning, so the Home and recent apps buttons don't leave LittleLoop in child mode. Android asks you to confirm each time. Your parent PIN unpins; if the phone has a screen lock, Android may ask for that too."
+msgstr "Uses Android's app pinning, so the Home and recent apps buttons don't leave LittleLoop in child mode. Android asks you to confirm each time. Your parent PIN unpins; if the phone has a screen lock, Android may ask for that too."
 
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Using another server"
