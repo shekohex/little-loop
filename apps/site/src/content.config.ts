@@ -26,33 +26,114 @@ const policySections = [
   { lang: "ar", start: "## عربي مصري", end: "## Internal legal review before publishing" },
 ] as const;
 
-const fields: Record<string, { value: string; label: string }> = {
-  "LEGAL ENTITY": { value: config.policy.legalEntity, label: "legal entity" },
-  "POSTAL ADDRESS": { value: config.policy.postalAddress, label: "postal address" },
-  "EFFECTIVE DATE": { value: config.policy.effectiveDate, label: "effective date" },
-  "PRIVACY EMAIL": { value: config.policy.privacyEmail, label: "privacy email" },
-  "ORDER RECORD RETENTION": { value: config.policy.orderRecordRetention, label: "order retention" },
-  "SUPPORT RETENTION": { value: config.policy.supportRetention, label: "support retention" },
-  "ACCOUNT DELETION URL IF APPLICABLE": {
-    value: config.policy.accountDeletionUrl,
-    label: "account deletion URL",
-  },
-};
+const arMonths = [
+  "يناير",
+  "فبراير",
+  "مارس",
+  "أبريل",
+  "مايو",
+  "يونيو",
+  "يوليو",
+  "أغسطس",
+  "سبتمبر",
+  "أكتوبر",
+  "نوفمبر",
+  "ديسمبر",
+];
+const enMonths = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+/** `2026-12-09` becomes "9 December 2026" or "9 ديسمبر 2026". Any other text is shown as typed. */
+function formatDate(value: string, lang: "ar" | "en"): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!m) return value;
+  const month = (lang === "ar" ? arMonths : enMonths)[Number(m[2]) - 1];
+  return month ? `${Number(m[3])} ${month} ${m[1]}` : value;
+}
+
+const escapeHtml = (v: string) =>
+  v.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
 /**
- * Turns each `**[FIELD]**` into the owner's value when the config has one, and
- * otherwise into a visible, marked placeholder. Returns how many stayed open.
+ * What each `**[FIELD]**` becomes. The owner's value goes in an isolated `<bdi>` so it
+ * keeps its own direction inside Arabic text. A field the owner has not filled in is
+ * never shown as a placeholder: the sentence around it is reworded or left out below.
  */
-function fillPlaceholders(markdown: string): { text: string; open: number } {
-  let open = 0;
-  const text = markdown.replace(/\*\*\[([A-Z ]+)\]\*\*/g, (whole, name: string) => {
-    const field = fields[name];
-    if (!field) return whole;
-    if (field.value) return `<strong>${field.value}</strong>`;
-    open += 1;
-    return `<mark class="placeholder" dir="ltr" data-field="${field.label}">[${name}]</mark>`;
+function fieldValue(name: string, lang: "ar" | "en"): string {
+  const p = config.policy;
+  const bdi = (v: string, dir = "") => `<bdi${dir}>${escapeHtml(v)}</bdi>`;
+  const mail = (v: string) =>
+    `<bdi dir="ltr"><a href="mailto:${escapeHtml(v)}">${escapeHtml(v)}</a></bdi>`;
+  switch (name) {
+    case "LEGAL ENTITY":
+      return p.legalEntity ? bdi(p.legalEntity) : "LittleLoop";
+    case "POSTAL ADDRESS":
+      return bdi(p.postalAddress);
+    case "EFFECTIVE DATE":
+      return bdi(formatDate(p.effectiveDate, lang));
+    case "PRIVACY EMAIL":
+      return mail(p.privacyEmail);
+    case "ORDER RECORD RETENTION":
+      return bdi(p.orderRecordRetention);
+    case "SUPPORT RETENTION":
+      return bdi(p.supportRetention);
+    case "ACCOUNT DELETION URL IF APPLICABLE":
+      return bdi(p.accountDeletionUrl, ' dir="ltr"');
+    default:
+      return "";
+  }
+}
+
+/**
+ * Fills the policy's fields from the config. Where the owner has not given a value yet,
+ * the clause is left out (publisher, postal address, deletion page) or worded in general
+ * terms (retention periods), so the public page never shows a blank or a draft marker.
+ */
+function fillPlaceholders(markdown: string, lang: "ar" | "en"): string {
+  const p = config.policy;
+  let text = markdown;
+  const drop = (pattern: RegExp) => {
+    text = text.replace(pattern, "");
+  };
+  if (!p.legalEntity) {
+    // "LittleLoop is published by <entity>, <address>." has nothing to say without the entity.
+    drop(/LittleLoop is published by \*\*\[LEGAL ENTITY\]\*\*, \*\*\[POSTAL ADDRESS\]\*\*\.\s*/);
+    drop(/تطبيق LittleLoop من \*\*\[LEGAL ENTITY\]\*\*، وعنواننا \*\*\[POSTAL ADDRESS\]\*\*\.\s*/);
+  }
+  if (!p.postalAddress) {
+    drop(/, \*\*\[POSTAL ADDRESS\]\*\*/);
+    drop(/، وعنواننا \*\*\[POSTAL ADDRESS\]\*\*/);
+  }
+  if (!p.accountDeletionUrl) {
+    drop(/\s*See \*\*\[ACCOUNT DELETION URL IF APPLICABLE\]\*\* for the Self-hosted account deletion procedure\./);
+    drop(/\s*خطوات مسح حساب التطبيق على السيرفر الخاص موجودة على \*\*\[ACCOUNT DELETION URL IF APPLICABLE\]\*\*\./);
+  }
+  if (!p.orderRecordRetention) {
+    text = text
+      .replace("for **[ORDER RECORD RETENTION]**", "for as long as those purposes need")
+      .replace("لمدة **[ORDER RECORD RETENTION]**", "للمدة اللي الأغراض دي محتاجاها");
+  }
+  if (!p.supportRetention) {
+    text = text
+      .replace("for **[SUPPORT RETENTION]**", "for as long as we need it to help you")
+      .replace("لمدة **[SUPPORT RETENTION]**", "للمدة اللي محتاجينها عشان نساعدك");
+  }
+  return text.replace(/\*\*\[([A-Z ]+)\]\*\*/g, (whole, name: string) => {
+    const value = fieldValue(name, lang);
+    return value ? (name === "PRIVACY EMAIL" ? value : `<strong>${value}</strong>`) : whole;
   });
-  return { text, open };
 }
 
 /** The privacy policy, read straight from docs/store/privacy-policy.md at build time. */
@@ -69,8 +150,8 @@ const policy = defineCollection({
           if (from < 0) throw new Error(`privacy-policy.md has no "${start}" section`);
           // The English section ends at the Arabic one; the Arabic one at the internal notes.
           const body = source.slice(from + start.length + 2, to < 0 ? undefined : to);
-          const { text, open } = fillPlaceholders(body.trim().replace(/^### /gm, "## "));
-          const data = await parseData({ id: lang, data: { lang, open } });
+          const text = fillPlaceholders(body.trim().replace(/^### /gm, "## "), lang);
+          const data = await parseData({ id: lang, data: { lang } });
           store.set({
             id: lang,
             data,
@@ -86,7 +167,7 @@ const policy = defineCollection({
         if (file === policySource) void read();
       });
     },
-    schema: z.object({ lang: z.enum(["ar", "en"]), open: z.number() }),
+    schema: z.object({ lang: z.enum(["ar", "en"]) }),
   },
 });
 

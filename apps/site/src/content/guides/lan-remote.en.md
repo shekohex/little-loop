@@ -42,4 +42,4 @@ If the child's device is off or on another network, edits you make on your phone
 
 ## Remove a paired phone
 
-On the child's device, open **Settings**, then **Parent's phone**, and tap **Remove** next to that phone. It is refused straight away and has to pair again. Turn the switch off to stop remote management for every paired phone.
+On the child's device, open **Settings**, then **Parent's phone**, and tap **Remove** next to that phone. It’s unpaired straight away and has to pair again. Turn the switch off to stop remote management for every paired phone.

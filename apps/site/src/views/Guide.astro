@@ -28,13 +28,11 @@ const t = ui[locale];
       <h1>{entry.data.title}</h1>
       <p>{entry.data.description}</p>
     </header>
+    {page === "self-hosting" && !config.repoUrl ? <p class="notice" role="note">{t.guide.repoNote}</p> : null}
     <div class="prose">
       <Content />
       <p class="guide-foot">
-        {config.repoUrl
-          ? <a href={config.repoUrl} rel="noopener">{t.guide.sourceCode}</a>
-          : <span class="pending">{t.guide.sourcePending}</span>}
-        {" · "}
+        {config.repoUrl ? <><a href={config.repoUrl} rel="noopener">{t.guide.sourceCode}</a>{" · "}</> : null}
         <a href={pagePath(locale, "home")}>{t.guide.backHome}</a>
       </p>
     </div>

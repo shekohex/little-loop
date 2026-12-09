@@ -20,7 +20,11 @@ export const absoluteUrl = (path: string) => new URL(path, config.siteUrl).href;
 
 export const otherLocale = (locale: Locale): Locale => (locale === "ar" ? "en" : "ar");
 
-export const hreflang: Record<Locale, string> = { ar: "ar-EG", en: "en" };
+/** `hreflang` values: plain language codes, with Arabic standing for the Egyptian default. */
+export const hreflang: Record<Locale, string> = { ar: "ar", en: "en" };
+
+/** `og:locale` values need a region. */
+export const ogLocale: Record<Locale, string> = { ar: "ar_EG", en: "en_US" };
 
 /** Alternate links for a page: every language, and x-default pointing at the default one. */
 export function alternates(page: Page): { hreflang: string; href: string }[] {

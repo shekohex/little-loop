@@ -17,7 +17,7 @@ const t = ui[locale];
       <a href={pagePath(locale, "lan-remote")}>{t.nav.remote}</a>
       <a href={pagePath(locale, "self-hosting")}>{t.nav.selfHosting}</a>
       {config.repoUrl ? <a href={config.repoUrl} rel="noopener">{t.footerSource}</a> : null}
-      {config.contactEmail ? <a href={`mailto:${config.contactEmail}`}>{t.footerContact}</a> : null}
+      {config.contactEmail ? <a href={`mailto:${config.contactEmail}`}>{t.footerContact}:&nbsp;<bdi dir="ltr">{config.contactEmail}</bdi></a> : null}
     </nav>
   </div>
 </footer>

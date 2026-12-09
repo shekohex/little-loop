@@ -1,7 +1,8 @@
 ---
 import { getEntry, render } from "astro:content";
+import { config } from "../config.ts";
 import { type Locale, ui } from "../i18n/ui.ts";
-import { otherLocale, pagePath } from "../i18n/utils.ts";
+import { hreflang, otherLocale, pagePath } from "../i18n/utils.ts";
 import Base from "../layouts/Base.astro";
 
 interface Props {
@@ -20,10 +21,10 @@ const other = otherLocale(locale);
       <h1>{t.heading}</h1>
       <p>{t.lead}</p>
     </header>
-    {entry.data.open > 0 ? <p class="callout draft-notice" role="note">{t.draftNotice(entry.data.open)}</p> : null}
     <div class="prose">
       <Content />
     </div>
-    <p class="lang-pointer"><a href={pagePath(other, "privacy")} lang={ui[other].htmlLang} hreflang={ui[other].htmlLang}>{t.otherLanguage}</a></p>
+    <p class="lang-pointer">{t.contact} <bdi dir="ltr"><a href={`mailto:${config.policy.privacyEmail}`}>{config.policy.privacyEmail}</a></bdi></p>
+    <p class="lang-pointer"><a href={pagePath(other, "privacy")} lang={ui[other].htmlLang} hreflang={hreflang[other]}>{t.otherLanguage}</a></p>
   </article>
 </Base>
