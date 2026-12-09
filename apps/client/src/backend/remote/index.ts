@@ -4,11 +4,11 @@
  */
 
 import { isStore } from "../../config/flavor.ts";
-import { deviceViewing } from "../../viewing/allowance.ts";
-import { ApiError } from "../errors.ts";
+import { adoptLegacyViewing, deviceViewing, dropAllowance } from "../../viewing/allowance.ts";
 import type {
   AdminApi,
   Backend,
+  ChildEntry,
   DevicesApi,
   HouseholdApi,
   LibraryApi,
@@ -51,19 +51,23 @@ const household: HouseholdApi = {
   get: api.household,
   saveChild: api.saveChild,
   overview: api.overview,
-  // A grown-up reads the list with their session. A child's device has none, and asks
-  // with its own credential, so a 401 here means "ask as a child's device".
-  children: async (id) => {
-    try {
-      return await api.children(id);
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 401) return api.childChildren();
-      throw error;
-    }
+  // A grown-up reads the list with their session; a paired child's device has none and
+  // asks with its own credential.
+  children: async (id, asDevice) => {
+    const list: ChildEntry[] = asDevice ? await api.childChildren() : await api.children(id);
+    // From before a household could have several children the limit was the device's
+    // own. The first child takes it over, once, so a limit already set keeps working.
+    if (list[0]) await adoptLegacyViewing(list[0].id);
+    return list;
   },
   addChild: api.addChild,
   updateChild: api.updateChild,
-  removeChild: api.removeChild,
+  removeChild: async (id, childId) => {
+    await api.removeChild(id, childId);
+    // Their time limit on this device goes with them; other devices drop theirs too late
+    // to matter, since nothing reads a removed child's record.
+    await dropAllowance(childId);
+  },
   unlock: { read: api.entitlement, save: api.saveEntitlement },
 };
 

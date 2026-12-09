@@ -152,8 +152,12 @@ export interface HouseholdApi {
   /** The child's profile, or `null` to skip it. */
   readonly saveChild: (id: string, profile: ChildProfile | null) => Promise<Household>;
   readonly overview: (householdId: string) => Promise<Overview>;
-  /** Only with `capabilities.multiChild`; otherwise the household's one child, if it has one. */
-  readonly children: (householdId: string) => Promise<ChildEntry[]>;
+  /**
+   * Only with `capabilities.multiChild`; otherwise the household's one child, if it has one.
+   * `asDevice`: the caller is a paired child device, which has a device credential and no
+   * grown-up's session.
+   */
+  readonly children: (householdId: string, asDevice?: boolean) => Promise<ChildEntry[]>;
   readonly addChild: (householdId: string, profile: ChildProfile) => Promise<ChildEntry>;
   readonly updateChild: (
     householdId: string,
