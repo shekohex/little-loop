@@ -88,3 +88,10 @@ export const startSession = (limitMinutes: number | null) =>
       usedMs: 0,
     }),
   );
+
+/** The viewing limit of the device that is playing, for the backends where that is this device. */
+export const deviceViewing = {
+  viewing: async (_householdId: string) => readAllowance(),
+  startViewing: async (_householdId: string, limitMinutes: number | null) =>
+    startSession(limitMinutes),
+};

@@ -277,9 +277,10 @@ const overview = (): Overview => {
 const addFromDevice = async (
   file: DeviceFile,
   details: { title?: string; contentLanguage: ContentLanguage; albumKeys: ReadonlyArray<string> },
+  videoId?: string,
 ): Promise<Video> => {
   ensureDirectories();
-  const id = randomUUID();
+  const id = videoId ?? randomUUID();
   const extension = safeExtension(file.name);
   const from = new File(file.uri);
   const to = videoFile(id, extension);
@@ -442,10 +443,12 @@ export const library: LibraryApi = {
 
   albums: async () => listAlbums(),
   album: async (_household, key) => albumDetail(key),
-  createAlbum: async (_household, input) => {
+  createAlbum: async (_household, input, chosenKey) => {
     const { arabic, english } = albumLabels(input);
     if (!arabic && !english) throw conflict("title-required");
-    const key = randomUUID();
+    // A phone that was offline made the key itself, so replaying it twice makes one album.
+    const key = chosenKey ?? randomUUID();
+    if (chosenKey && findAlbum(chosenKey)) return must(findAlbum(chosenKey));
     database().runSync(
       `insert into album (id, artwork, label_ar, label_en, position, created_at)
        select ?, ?, ?, ?, coalesce(max(position), 0) + 1, ? from album`,
@@ -526,9 +529,14 @@ export const library: LibraryApi = {
     },
     cancel: async () => {},
   },
+  queue: null,
   addFromDevice: async (_household, file, details) => addFromDevice(file, details),
 
   childFeed: async () => childFeed(),
 };
 
 export const libraryOverview = overview;
+
+/** For the LAN service: the same as `addFromDevice`, with the id a paired phone chose. */
+export const addVideoFile = addFromDevice;
+export const videoById = (id: string) => mustFind(id);

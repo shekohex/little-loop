@@ -44,15 +44,19 @@ import type {
 import type { DevicePlatform } from "@littleloop/shared/devices";
 import type { Locale } from "@littleloop/shared/locale";
 import type { MotionSettings, SpriteManifest } from "@littleloop/shared/sprites";
+import type { Allowance } from "../viewing/allowance.ts";
 import type { Downloads } from "./downloads.ts";
 
 export type { DownloadState, Downloads } from "./downloads.ts";
 export type { Refusal } from "./errors.ts";
 
-/** `cloud` is reserved: nothing implements it yet. */
-export type BackendMode = "self-hosted" | "local" | "cloud";
+/**
+ * `lan` is a grown-up's phone managing a child's device (which runs `local`)
+ * over the home network. `cloud` is reserved: nothing implements it yet.
+ */
+export type BackendMode = "self-hosted" | "local" | "lan" | "cloud";
 
-export const backendModes: ReadonlyArray<BackendMode> = ["self-hosted", "local", "cloud"];
+export const backendModes: ReadonlyArray<BackendMode> = ["self-hosted", "local", "lan", "cloud"];
 
 /** Binary content, as a screen holds it before it is sent. */
 export type Bytes = Blob | Uint8Array<ArrayBuffer>;
@@ -80,6 +84,14 @@ export interface BackendCapabilities {
   readonly customServer: boolean;
   /** Animation packs are managed on, and fetched from, the backend. Otherwise only the bundled pack is used. */
   readonly remoteSprites: boolean;
+  /** This phone manages one or more child devices over the home network (`lan`). */
+  readonly lanRemote: boolean;
+  /** This device can let a paired grown-up's phone manage it over the home network. */
+  readonly lanHost: boolean;
+  /** The child feed can be played on this device (not on a phone that only manages another). */
+  readonly childMode: boolean;
+  /** Videos are handed to the backend, which keeps them, sends them when it can and resumes them (`library.queue`). */
+  readonly queuedUploads: boolean;
 }
 
 export interface MediaSource {
@@ -133,6 +145,36 @@ export interface UploadsApi {
   readonly cancel: (householdId: string, id: string) => Promise<void>;
 }
 
+/** A video being sent by a backend that keeps its own queue of sends. */
+export interface QueuedTransfer {
+  readonly videoId: string;
+  readonly householdId: string;
+  readonly name: string;
+  readonly size: number;
+  readonly sent: number;
+  /**
+   * `waiting`: the other device cannot be reached; it is sent by itself when it can.
+   * `refused`: the other device said no (`reason`).
+   */
+  readonly state: "sending" | "waiting" | "refused" | "done";
+  readonly reason: string | null;
+}
+
+export interface TransferQueue {
+  /** Keeps a private copy of the file and starts sending it. Returns the new video's id. */
+  readonly add: (
+    householdId: string,
+    file: DeviceFile,
+    details: Omit<NewUpload, "fileName" | "size">,
+  ) => Promise<string>;
+  readonly subscribe: (listener: () => void) => () => void;
+  readonly snapshot: () => ReadonlyMap<string, QueuedTransfer>;
+  /** Try again now, instead of waiting for the next time the device is seen. */
+  readonly retry: (videoId: string) => void;
+  /** Throws the copy away, and asks the device to throw away what arrived. */
+  readonly cancel: (videoId: string) => Promise<void>;
+}
+
 export interface LibraryApi {
   readonly videos: (householdId: string) => Promise<Video[]>;
   readonly video: (householdId: string, id: string) => Promise<Video>;
@@ -151,7 +193,12 @@ export interface LibraryApi {
 
   readonly albums: (householdId: string) => Promise<AlbumSummary[]>;
   readonly album: (householdId: string, key: string) => Promise<AlbumDetail>;
-  readonly createAlbum: (householdId: string, input: AlbumInput) => Promise<AlbumSummary>;
+  /** `key` lets a device that was offline choose it, so replaying the call twice makes one album. */
+  readonly createAlbum: (
+    householdId: string,
+    input: AlbumInput,
+    key?: string,
+  ) => Promise<AlbumSummary>;
   readonly updateAlbum: (
     householdId: string,
     key: string,
@@ -170,6 +217,9 @@ export interface LibraryApi {
   ) => Promise<AlbumDetail>;
 
   readonly uploads: UploadsApi;
+
+  /** Only with `capabilities.queuedUploads`. */
+  readonly queue: TransferQueue | null;
 
   /**
    * Takes a file from this device into the library, as a draft that is being
@@ -243,6 +293,57 @@ export interface SettingsApi {
   readonly saveMotion: (householdId: string, settings: MotionSettings) => Promise<MotionSettings>;
   /** For a child device, which has no account. */
   readonly childMotion: () => Promise<MotionSettings>;
+  /** The viewing limit and how much of the session is used, of the device that plays. */
+  readonly viewing: (householdId: string) => Promise<Allowance>;
+  /** Sets the limit and starts the session again from zero. */
+  readonly startViewing: (householdId: string, limitMinutes: number | null) => Promise<Allowance>;
+}
+
+/** Whether the grown-up's phone can see a child device, and what is waiting for it. */
+export type Reachability = "unknown" | "online" | "offline";
+
+export interface LanDevice {
+  readonly id: string;
+  readonly name: string;
+  readonly householdId: string | null;
+  readonly fingerprint: string;
+  readonly reachability: Reachability;
+  /** Edits made while it was out of reach, waiting to be replayed in order. */
+  readonly pending: number;
+  /** Videos waiting to be sent, or being sent. */
+  readonly sending: number;
+  /** Edits that were dropped because what they changed was gone (reset by `clearSkipped`). */
+  readonly skipped: number;
+  /**
+   * `removed`: the child device no longer lists this phone. `key-changed`: it
+   * answers with a different key than the one paired. Both need a new pairing.
+   */
+  readonly problem: "removed" | "key-changed" | null;
+  readonly lastSeen: number | null;
+}
+
+export interface LanStatus {
+  readonly activeId: string | null;
+  readonly devices: ReadonlyArray<LanDevice>;
+}
+
+export type PairingFailure = "invalid-code" | "expired" | "unreachable" | "wrong-device" | "other";
+
+/** A grown-up's phone managing child devices over the home network. Only with `capabilities.lanRemote`. */
+export interface LanApi {
+  readonly status: () => LanStatus;
+  readonly subscribe: (listener: () => void) => () => void;
+  /** Pairs with what a QR code or a pasted code held. Rejects with a `PairingFailure` in `message`. */
+  readonly pair: (code: string, name: string) => Promise<LanDevice>;
+  /** Forgets a device on this phone; the child device still lists this phone until it is removed there. */
+  readonly forget: (id: string) => Promise<void>;
+  /** Makes another device the one the screens manage, and starts the app again. */
+  readonly use: (id: string) => Promise<void>;
+  /** Looks for the active device and replays what is waiting, now. */
+  readonly syncNow: () => void;
+  readonly clearSkipped: (id: string) => void;
+  /** Browse the home network for child devices while the pairing screens or the list are open. */
+  readonly watch: () => () => void;
 }
 
 export interface SpritesApi {
@@ -351,4 +452,6 @@ export interface Backend {
   /** Videos kept on this device. Only meaningful with `capabilities.offlineCopies`. */
   readonly downloads: Downloads;
   readonly admin: AdminApi;
+  /** Only with `capabilities.lanRemote`. */
+  readonly lan: LanApi | null;
 }

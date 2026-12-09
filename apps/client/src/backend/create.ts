@@ -1,3 +1,4 @@
+import { createLanBackend } from "./lan/index";
 import { createLocalBackend } from "./local/index";
 import { createRemoteBackend } from "./remote/index.ts";
 import { createStubBackend } from "./stub.ts";
@@ -10,6 +11,8 @@ export const createBackend = (mode: BackendMode): Backend => {
       return createRemoteBackend();
     case "local":
       return createLocalBackend();
+    case "lan":
+      return createLanBackend();
     case "cloud":
       return createStubBackend("cloud");
   }

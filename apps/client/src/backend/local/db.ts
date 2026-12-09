@@ -90,6 +90,19 @@ const migrations: ReadonlyArray<string> = [
     ('numbers', 'numbers', 'الأرقام', 'Numbers', 2, cast(strftime('%s', 'now') as integer) * 1000),
     ('songs', 'songs', 'أغاني تعليمية', 'Learning Songs', 3, cast(strftime('%s', 'now') as integer) * 1000);
   `,
+  // LAN: a send from a paired phone, kept until its file is a video.
+  `
+  create table lan_upload (
+    id text not null primary key,
+    file_name text not null,
+    size integer not null,
+    title text,
+    content_language text not null,
+    album_keys text not null,
+    created_at integer not null,
+    completed_at integer
+  );
+  `,
 ];
 
 const open = (): SQLiteDatabase => {

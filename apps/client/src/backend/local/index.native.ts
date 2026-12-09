@@ -44,6 +44,10 @@ export const localCapabilities: BackendCapabilities = {
   deviceLibrary: true,
   customServer: false,
   remoteSprites: false,
+  lanRemote: false,
+  lanHost: true,
+  childMode: true,
+  queuedUploads: false,
 };
 
 const never = (feature: string): never => {
@@ -123,6 +127,7 @@ export const createLocalBackend = (): Backend => {
       clearCache: async () => {},
     },
     admin: adminUnavailable(),
+    lan: null,
   };
 };
 

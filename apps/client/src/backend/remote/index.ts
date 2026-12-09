@@ -2,6 +2,8 @@
  * The self-hosted backend: the Effect server, over HTTP. The browser sends its
  * session cookie by itself; Android attaches the session and the device token.
  */
+
+import { deviceViewing } from "../../viewing/allowance.ts";
 import type {
   AdminApi,
   Backend,
@@ -73,6 +75,7 @@ const library: LibraryApi = {
     complete: api.completeUpload,
     cancel: api.cancelUpload,
   },
+  queue: null,
   addFromDevice: todo<LibraryApi["addFromDevice"]>("self-hosted", "library.addFromDevice"),
   childFeed: api.childFeed,
 };
@@ -116,6 +119,7 @@ const settings: SettingsApi = {
   motion: api.motion,
   saveMotion: api.saveMotion,
   childMotion: api.childMotion,
+  ...deviceViewing,
 };
 
 const sprites: SpritesApi = { manifest: api.spriteManifest };
@@ -136,6 +140,10 @@ export const createRemoteBackend = (): Backend => ({
     deviceLibrary: false,
     customServer: canChangeServer,
     remoteSprites: true,
+    lanRemote: false,
+    lanHost: false,
+    childMode: true,
+    queuedUploads: false,
   },
   session,
   household,
@@ -148,4 +156,5 @@ export const createRemoteBackend = (): Backend => ({
   server: serverApi,
   downloads,
   admin,
+  lan: null,
 });
