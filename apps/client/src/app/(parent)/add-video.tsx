@@ -22,6 +22,7 @@ import { Select } from "../../components/Select.tsx";
 import { Problem } from "../../components/Status.tsx";
 import { Txt } from "../../components/Txt.tsx";
 import { useFailureText, useLanguageName, useRoomText } from "../../components/words.ts";
+import { ImportLinkButton } from "../../importing/ImportEntry.tsx";
 import { useLocale } from "../../locale/LocaleProvider.tsx";
 import { bytes, duration } from "../../media/format.ts";
 import { useBack, useLoad } from "../../media/useLoad.ts";
@@ -203,14 +204,7 @@ export default function AddVideo() {
           </Txt>
         )}
         {refused && <Problem>{failureText(refused)}</Problem>}
-        {backend.capabilities.importer && (
-          <Button
-            look="quiet"
-            label={<Trans>Or import from a link</Trans>}
-            icon={(color) => <Icon name="link" color={color} />}
-            onPress={() => router.push("/import-link")}
-          />
-        )}
+        <ImportLinkButton look="quiet" />
       </View>
 
       <Field label={t`Video name`} value={title} onChange={setTitle} maxLength={titleMaxLength} />
