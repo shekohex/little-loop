@@ -118,10 +118,11 @@ over the app, and App Links and Google sign-in must be set up again.
 
 - Certificate SHA-256, public:
   `32:41:CF:BB:6C:75:88:14:00:A7:E3:37:C6:B7:B4:83:93:09:6C:05:7B:D7:79:9E:BE:3D:0F:40:E5:EF:55:CE`
-- Android Auto Backup is on for one file only, the Local library's SQLite
-  database (see Local mode, "Backup"). Everything else, the keystore and
-  `SecureStore` included, stays out, so a restored phone starts without a PIN,
-  a credential or a mode. Permissions the app does not use are removed in
+- Android Auto Backup: in the **full** build it is on for one file only, the Local
+  library's SQLite database (see Local mode, "Backup"). Everything else, the
+  keystore and `SecureStore` included, stays out, so a restored phone starts
+  without a PIN, a credential or a mode. In the **store** build it is off
+  entirely (see Step 6). Permissions the app does not use are removed in
   `app.json`.
 - Gradle's release lint needs more memory than the build machine gives it, so
   builds skip the `lintVital` tasks.
@@ -899,7 +900,7 @@ device" still pairs with a server. The choice is stored with the mode
   address>&name=...`. `/share` copies the clip into the cache at once (the grant
   lasts only while the app runs), waits for the PIN, and `/add-video` picks it up
   like a file from the picker. Link sharing stays behind `importer`.
-- **Backup.** Android Auto Backup (`plugins/with-backup-rules.js`) includes
+- **Backup (full build; the store build has none, see Step 6).** Android Auto Backup (`plugins/with-backup-rules.js`) includes
   `SQLite/littleloop.db` and nothing else, for cloud backup and for device
   transfer. **Videos and thumbnails are not backed up**: they are too large. A
   reinstall or new phone therefore brings back the albums, titles and settings,
@@ -916,8 +917,8 @@ device" still pairs with a server. The choice is stored with the mode
   `SecureStore`, which a new phone cannot decrypt, so they are excluded by name
   as well and a restored install asks for a new PIN. LAN identity files are in
   the app's `no_backup` directory, which Android never backs up.
-- **Not in Local yet.** The free-tier limits and the unlock (step 6); viewing
-  stats; iOS; exporting the library to a file or a new phone (uninstalling keeps
+- **Not in Local yet.** Viewing stats (the free-tier limits and the unlock
+  arrived in step 6, store build only); iOS; exporting the library to a file or a new phone (uninstalling keeps
   only the database through Auto Backup, never the videos; copying to a server is
   Copy my library, step 5); a share of several clips at once; recovering a
   forgotten PIN with proof of identity. Mode switching, several children and the
@@ -1121,8 +1122,8 @@ was used), the notification permission prompt on a fresh install, and the Androi
 ### Not in step 4
 
 Switching mode from Settings and the data move (step 5), the free tier and unlock
-(step 6), viewing stats, iOS, a cloud relay, and more than one child profile in
-the UI.
+(step 6, since done), viewing stats, iOS, a cloud relay, and more than one child
+profile in the UI.
 
 ## First-run choice, mode switching and the copy (step 5)
 
@@ -1246,6 +1247,9 @@ below; the table is the design, and that list says which rows were exercised.
 | Share into the app (`littleloop://share`)                                                             | share sheet                                                                        | PIN (`/unlock?next=` with a short list of destinations)                                                                               |
 | Parent, settings and admin routes (`littleloop://parent`, `/settings`, `/mode`, `/copy-library`, ...) | any deep link                                                                      | route guards: locked unless unlocked, which child mode clears                                                                         |
 | Google return (`/app/auth`)                                                                           | App Link                                                                           | worthless without the verifier this install made; nothing changes otherwise                                                           |
+| Unlock everything (`/unlock-everything`), purchase, "I already paid" (store build)                    | Settings card, a limit message                                                     | PIN (`(parent)` route guard); a child never reaches it                                                                                |
+| Privacy policy link, Delete all my data on this device (store and full)                               | Settings                                                                           | PIN                                                                                                                                   |
+| Server address for Self-hosted (store build, no default server)                                       | Welcome                                                                            | grown-up question, then an HTTPS address                                                                                              |
 
 ## Step 5: what was proven, and what was not
 
@@ -1317,6 +1321,199 @@ own buffer, so a 138 MB, 24 Mbps clip crashed the debug build with an
 `OutOfMemoryError` (the heap goes 27 MB to 148 MB on that one screen). This is the
 player (`expo-video`) and its buffer settings, older than step 5, and is
 performance work, so it is left for its own change.
+
+## Step 6: the store build, the free tier and the unlock
+
+### Two builds from one codebase
+
+`EXPO_PUBLIC_LITTLELOOP_FLAVOR` is `store` (the Play build) or `full` (the
+open-source build, and the default, which also covers web). One variable is read in
+two places that must agree: `app.config.js` at prebuild (manifest, share intent,
+backup, billing permission) and Metro at bundle time (`metro.config.js`, inlined
+into `src/config/flavor.ts` as `flavor` and `isStore`). `scripts/build-android.sh
+<store|full> [apk|aab|both]` sets it, runs `expo prebuild --clean` and Gradle, and
+signs with the upload key in `~/littleloop-keys`; `docs/beta.md` has the commands.
+
+How a flavor changes the code, in Metro (`resolveRequest`): when a module `x.ts(x)`
+has a sibling `x.<flavor>.ts(x)`, the sibling is used. The store build therefore swaps
+in a stand-in for the importer, the admin client, the unlock screen and billing; the
+full build swaps in a stand-in for entitlement and billing, so it has no limits and
+asks Play for nothing. In the store build Metro's `blockList` also removes the route
+files `(parent)/import-link.tsx`, `(parent)/imports/` and `(admin)/`, and
+`config.cacheVersion` keeps the two flavors' caches apart.
+
+**The importer is absent from the store bundle, not merely hidden.** The real importer
+files are never imported (the stand-ins are), the routes are not in the bundle's route
+table, and the server importer API calls were moved out of `backend/remote/api.ts`
+into `importing.ts`, which the store build replaces with `importing.store.ts`. Checked
+in the built APK's `index.android.bundle`: no `/v1/imports`, no `yt-dlp`, no staged-link
+or link-preview code. Two harmless leftovers remain: the shared backend type still
+names `admin.importer` (the store stand-in is an empty stub that refuses everything),
+and the `import-link` illustration, which other screens use as a picture.
+
+Store manifest (`aapt dump permissions`, `aapt dump xmltree`): `allowBackup=false`;
+one `SEND` filter, `video/*` only (no `text/plain`); no App Links filter; `INTERNET`,
+`ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE`,
+`FOREGROUND_SERVICE` + `_CONNECTED_DEVICE`, `POST_NOTIFICATIONS`, `WAKE_LOCK`,
+`USE_BIOMETRIC`/`USE_FINGERPRINT` (from the device credential), `CAMERA` (ZXing, below,
+declared `required=false`) and `com.android.vending.BILLING`. The full build blocks
+`BILLING`. Capabilities: `importer: !isStore`, `admin: !isStore`.
+
+### The free tier
+
+`src/entitlement/limits.ts`: `freeLimits = { children: 1, albums: 1, videos: 10, devices: 1 }`.
+It applies to the **store build only**, per household. Free for ever: PIN, time limits,
+adding videos within the limits, offline playback. Choices I made where the brief left
+room, so the owner can overrule them:
+
+- **The three starter albums do not count** toward the one-album limit. The limit is
+  on albums the parent makes ("one album of your own"); counting the built-in ones
+  would make the free tier unusable from the first minute.
+- **Videos** are counted as status other than `failed`, drafts included. Deleting a
+  video frees its slot at once.
+- **Devices.** In Local with a paired phone, the parent's controlling phone does not
+  count; the one child device it manages does. In Self-hosted only `kind !== "own"`
+  counts, so the parent's own phone in child mode is free and one paired device can be
+  replaced (remove it, then pair another).
+- **Revocation never deletes.** After a refund the limits apply to new additions only;
+  nothing already stored is removed or hidden.
+- **Self-hosted entitlement is per phone**, kept on the device that bought it. A second
+  parent in the same server household has none. A server-side entitlement would need
+  server work the brief put out of scope.
+
+Where it is enforced (always on the parent side, where content is added):
+
+- Local library: `backend/local/room.ts` `requireRoom(kind, pendingUploads)`, called from
+  `addFromDevice` (videos), `createAlbum` (albums), `household.addChild` (children) and
+  the LAN host's `lanUploads.start` (videos, counting uploads still in flight). A child
+  device in Local applies the same check when a paired phone adds something.
+- LAN and Self-hosted: the `withFreeTier` decorator (`entitlement/freeTier.ts`), wrapped
+  around the backend in `backend/create.ts` for `lan` and `self-hosted` only, guards
+  `createAlbum`, `uploads.start`, `queue.add`, `addChild`, `devices.pairingCode` and
+  `lan.pair`. If counting fails, the add is allowed: a limit must never lose a video.
+- A refusal is `ApiError(402, { reason: "limit-<kind>" })` from `overLimit(kind)`, which
+  also tells listeners. The parent sees the calm text from `useRoomText` where the add
+  was tried, and the root `LimitRedirect` opens `/unlock-everything?why=<kind>`. It does
+  so only when the parent side is unlocked with the PIN, so **a child never sees it**
+  (a child device just gets the plain text).
+
+### Entitlement and the purchase
+
+- **Library choice: `expo-iap` 6.7.2** (a maintained Expo module over Play Billing 8),
+  not `react-native-iap`. Reasons: it is an Expo config plugin and module like the rest
+  of the app (no manual Gradle edits, and `with-release-signing.js` still applies), it
+  exposes `initConnection`, `fetchProducts`, `requestPurchase`, `finishTransaction`
+  and `getAvailablePurchases`, and it has no analytics. It is wrapped once, in
+  `src/entitlement/billing.ts`; nothing else imports it, and the full build's
+  `billing.full.ts` is an empty stub.
+- **Product** `household_unlock`, one non-consumable. `price()` answers `ok`,
+  `no-product` or `unavailable`; the UI says "Google Play isn't available right now" or
+  "The unlock isn't available from Google Play yet" respectively. `buy()` finishes with
+  `finishTransaction({ isConsumable: false })`, which **acknowledges** the purchase (Play
+  refunds an unacknowledged one after three days).
+- **Restore** ("I already paid") runs `getAvailablePurchases` and adopts a found
+  `household_unlock`. **Pending** purchases (slow payment) are recorded as `pending` and
+  shown as "waiting for payment"; nothing unlocks until Play reports `purchased`.
+  **Cancelled** purchases change nothing. **Refunded** purchases are noticed when the
+  list of purchases no longer holds the product: `revoked` is set, the parent's phone
+  sends `unlocked: false` once to its child devices, and the "taken back" note shows.
+- **Offline.** The state is cached in `SecureStore` under `littleloop.entitlement`:
+  `{ purchased, pending, told, checkedAt, revoked }`. The parent side calls
+  `RefreshPurchase` at most every six hours and only when online, and a failed check
+  never un-unlocks. Billing connects lazily, only on the parent side; a child never
+  touches it. `unlocked()` is `purchased || told`.
+- **LAN child devices.** The paired parent's phone tells the child device it is
+  unlocked over the existing mTLS channel: `LanHello.unlocked?` in
+  `packages/shared/src/lan.ts` and `PUT /v1/entitlement { unlocked }` on the child host.
+  Only that boolean crosses. **No purchase token, order id, account or billing
+  identifier ever leaves the parent's phone.** The parent's engine (`shareEntitlement`
+  in `engine.native.ts`) sends `true` when it owns the purchase and the device is not yet
+  unlocked, sends `false` once after a refund, and adopts `hello.unlocked` when it owns
+  no purchase of its own.
+- The whole purchase entry point is behind the adult gate: the Settings card and
+  `/unlock-everything` are under the PIN-guarded `(parent)` routes, and a child device
+  has no route to them.
+- **Not done, and not faked:** there is no fake provider and no debug unlock switch. A
+  real purchase needs the app on Play; see "What can only be proven on Play".
+
+### Store audit fixes
+
+- **Cloud backup is off** in the store build (`android:allowBackup=false`, and the
+  backup-rules files exclude every domain: `with-backup-rules.js` takes `backup: false`).
+  The full build keeps the library-database-only backup. The cost: a store user's
+  library does not survive a reinstall; the data-safety draft is simpler for it.
+- **QR scanning: ML Kit replaced by ZXing**
+  (`com.journeyapps:zxing-android-embedded` 4.3.0 in `modules/lan-link`, started with
+  `IntentIntegrator` through the module's `scanQr`). It has no telemetry, no Play
+  Services, and no startup provider. `expo-camera` and its ML Kit and CameraX
+  dependencies are gone from both flavors. Pasting a code still works.
+- **Discovery shows a random value, not a device id.** The NSD service is named
+  `LittleLoop-<six hex>` and its TXT record `b` holds a 12-hex **beacon**, the first 6
+  bytes of SHA-256 of `"littleloop.beacon:" + deviceId`. It is per install, random for
+  anyone who does not already know the id, and needs no migration: a parent who is
+  already paired knows the child's id and works out the same beacon
+  (`lanLink.beaconOf`) to match it. The id itself is only sent inside the mTLS channel.
+- **Logs.** The module's `Trace.kt` logs only when `BuildConfig.DEBUG`; the JavaScript
+  logs that held anything are behind `__DEV__`. A release build writes none of them.
+- **No Google Identity on Local or child paths**, and the store build has **no default
+  server**: `defaultOrigin` is empty, the "use the default server" button is hidden,
+  and choosing Self-hosted shows `ServerAddressGate` (the grown-up question, then an
+  explicit HTTPS address checked with `server.check`/`server.use`) before anything is
+  sent. Nothing falls back to the publisher's server. The Google sign-in module is
+  loaded only inside `signInWithGoogle`.
+- **Privacy policy link** in Settings, behind the PIN. The URL is one constant,
+  `src/config/privacy.ts` (`https://littleloop.example/privacy`, a placeholder).
+- **Delete all my data on this device** in Settings for Local and LAN, behind the PIN,
+  with a confirmation. The native `eraseAll` stops the service, forgets paired peers,
+  erases the LAN identity, clears the `SecureStore` preferences and deletes the files,
+  no-backup and cache directories; JavaScript then reloads the app into Welcome.
+
+### The buffer cap (crash fix)
+
+A 138 MB, 24 Mbps video grew ExoPlayer's buffer from 27 MB to 148 MB and the app died
+with out-of-memory. `src/media/buffer.ts` `cappedBuffer` sets expo-video's
+`bufferOptions` to `maxBufferBytes` 16 MiB and `preferredForwardBufferDuration` 10 s on
+Android, and it is applied where every player is created: `components/Player.tsx`,
+`feed/stage.native.tsx` and `frames/frames.native.ts`. Nothing else about playback
+changed.
+
+### Version numbers
+
+`version` and `android.versionCode` live only in `app.json`; `pnpm app-version` (in
+`apps/client`) shows or bumps them. Play needs every upload's code to be higher than
+the last.
+
+### What was proven, and what was not (step 6)
+
+Proven on the emulators (screenshots in `docs/screenshots/step6/`):
+
+- Store build: no import entry points (01, 02); sharing a video file works (04); each
+  limit shows the calm message and the unlock screen: second album (03), eleventh video
+  (05, 06), second child device over LAN (11); the limit on the parent's phone for a
+  LAN child device (10); pairing by ZXing QR scan (09); "Delete all data" (12, 13); the
+  store Self-hosted address gate with no fallback server (14); the random NSD name
+  (`nsd-advert.txt`); cloud backup off (`allowBackup=false`); a 24 Mbps clip plays
+  without running out of memory (07).
+- Full build: no `BILLING` permission, `allowBackup` on, no limits (15: five albums),
+  no billing or telemetry log lines, and the server importer works against the dev
+  stack (`full-importer-dev-stack.txt`). The importer has no screen in Local mode, so
+  the full release APK can only show its entry points against a Self-hosted server,
+  and a release build refuses the HTTP dev stack.
+- The billing client connects lazily on the parent side only. On the emulator (no Play
+  Store) the unlock screen says Google Play is not available and the buy button is
+  disabled (03, 05).
+
+Not provable without a Play-signed build installed from a Play track, so left for the
+internal-testing run in `docs/beta.md`:
+
+- A real purchase, its acknowledgement, a refund, and the entitlement going away.
+- Restore ("I already paid") on a second device.
+- The price coming from Play (EGP 199.99 and the regional prices), pending purchases,
+  the license-tester flow.
+- A network capture of the Play-signed build, to compare the Billing library's own
+  diagnostics traffic (it tries to reach `firebaselogging.googleapis.com`) with the
+  Data safety answers. This is recorded as a finding in `docs/store/sdk-audit.md`.
+- The unlock reaching a LAN child device straight after a purchase.
 
 ## Security
 
