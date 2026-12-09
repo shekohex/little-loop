@@ -22,7 +22,7 @@ export const useChildFeed = () => {
   const householdId =
     member?.householdId ?? (account.status === "paired" ? account.device.householdId : "");
   // With several children each has their own feed, kept apart.
-  const { watching, scopeOf } = useChildren();
+  const { watching, scopeOf, several } = useChildren();
   const childId = scopeOf(watching);
   const keptAs = childId ? `${householdId}#${childId}` : householdId;
   const [feed, setFeed] = useState(() => keptFeed(keptAs));
@@ -38,10 +38,10 @@ export const useChildFeed = () => {
       if (signedInAt !== null) await backend.devices.ensureOwn({ householdId, signedInAt });
       const next = await backend.library.childFeed(childId);
       keepFeed(keptAs, next);
-      // A child's feed holds only what their albums allow, so what may stay on the
-      // device is judged against the whole household's (Android keeps copies).
+      // With several children a child's feed holds only what their albums allow, so what
+      // may stay on the device is judged against the whole household's (Android keeps copies).
       const everything =
-        childId && downloads.supported ? await backend.library.childFeed(null) : next;
+        childId && several && downloads.supported ? await backend.library.childFeed(null) : next;
       downloads.reconcile(householdId, next, childId ? { childId, everything } : undefined);
       setFeed(next);
       setFailed(false);
@@ -54,7 +54,7 @@ export const useChildFeed = () => {
         void refreshAccount();
       }
     }
-  }, [backend, downloads, householdId, signedInAt, refreshAccount, childId, keptAs]);
+  }, [backend, downloads, householdId, signedInAt, refreshAccount, childId, keptAs, several]);
 
   useFocusEffect(
     useCallback(() => {
