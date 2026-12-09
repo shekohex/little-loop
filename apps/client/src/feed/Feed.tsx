@@ -20,6 +20,7 @@ import { RoundButton } from "../components/RoundButton.tsx";
 import { useLocale } from "../locale/LocaleProvider.tsx";
 import { videoTitle } from "../media/format.ts";
 import { useMotion } from "../motion/MotionProvider.tsx";
+import { setImmersive } from "../pinning/native";
 import { Sprite } from "../sprites/Sprite.tsx";
 import { useCountViewing } from "../viewing/ViewingTime.tsx";
 import { Pager, type PagerHandle } from "./Pager.tsx";
@@ -119,6 +120,12 @@ export function Feed({
     active,
   });
   useCountViewing(active);
+  // Full screen while watching: the system bars come back with a swipe.
+  useEffect(() => {
+    if (!active) return;
+    setImmersive(true);
+    return () => setImmersive(false);
+  }, [active]);
 
   const { status, retry, toggle, setSilent, silent, gesture } = stage;
   // Only the connection coming back retries; a retry that fails stays failed.
