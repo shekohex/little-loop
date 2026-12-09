@@ -53,6 +53,14 @@
   text:
     ar: أول نسخة (0.1.0) متاحة لمجموعة اختبار صغيرة على أندرويد.
     en: The first build (0.1.0) is with a small group of testers on Android.
+- id: keep-in-app
+  status: now
+  title:
+    ar: طفلك يفضل جوه التطبيق
+    en: Keep your child in the app
+  text:
+    ar: في وضع الطفل، LittleLoop بيطلب من أندرويد يثبّته على الشاشة، ورقم ولي الأمر السري بيفكه. جاي في التحديث الجاي.
+    en: In child mode, LittleLoop asks Android to pin it to the screen, and your parent PIN lets it go. Coming in the next update.
 - id: play-launch
   status: next
   title:

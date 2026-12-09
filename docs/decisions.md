@@ -1799,6 +1799,49 @@ The App Link cannot reach the app from `localhost`, so the app's one-time challe
 `littleloop://app/auth?code=…` with `adb shell am start`. The app's own `/app/exchange`
 did the rest. Still not run: Google's real sign-in sheet and a real purchase.
 
+## Keeping the child in the app (screen pinning)
+
+The PRD asks for use with Android Screen Pinning and iPhone Guided Access. On
+Android, child mode now asks for pinning itself (`modules/screen-pin`:
+`startLockTask`, `stopLockTask`, `getLockTaskModeState`). No permission is added.
+
+**What Android does** (Pixel image, Android 16; Android 14 and 15 were not run):
+
+- `startLockTask()` works with nothing set up, also with **App pinning** off in
+  Settings. SystemUI shows "App is pinned" with **No thanks** and **Got it**, and
+  nothing is pinned until Got it. It asks every time.
+- Pinned, Home and Recents do nothing (`ActivityTaskManager: Attempted Lock Task
+  Mode violation`). The person unpins by swiping up and holding (gesture
+  navigation).
+- On a phone with a screen lock, unpinning locks the phone unless "Ask for PIN
+  before unpinning" is turned off. This also covers the app's own
+  `stopLockTask()`: after the parent PIN, Android asks for the phone's. With no
+  screen lock, neither locks anything.
+- There is no public settings action for pinning. The button opens "More security
+  & privacy" scrolled to "App pinning", else Security settings, else Settings.
+- The app is not told when pinning ends.
+
+**Design.**
+
+- "Keep my child in LittleLoop" is in this device's Settings, **on** by default
+  (it needs no setup), and kept on the device, not on the household.
+- Child mode asks once per stay. It lets go when the parent gate is passed (PIN,
+  or a new PIN), and when the device stops being anyone's.
+- If Android unpins, child mode stays as it is and nothing is asked on the spot.
+  It asks again after the app has been left and opened again. While pinned or
+  waiting, the app looks at the state once a second.
+- Pinning or not, Back goes from the player to the albums and no further. Back
+  on the PIN screen goes to the child's screen.
+- The player hides the system bars (a swipe shows them for a moment). Android
+  shows its own "Viewing full screen" note the first time. `expo-video` already
+  keeps the screen on while a video plays and lets it sleep when paused.
+- Web and iPhone cannot pin. The same card says how to use Guided Access.
+
+**Not proven.** Real phones and other makers' Android (their pinning screens and
+gestures differ), three-button navigation (Back + Overview), Android 14 and 15,
+and a Self-hosted parent resetting the PIN with Google while pinned (the phone
+screen lock prompt does work while pinned).
+
 ## Security
 
 What the security review of 2026-12-07 asked for, the choices made and what is

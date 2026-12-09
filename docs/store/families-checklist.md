@@ -58,7 +58,7 @@ Done in the store build, with the evidence in the step 6 section of [decisions.m
 
 1. Use **English** on Welcome if preferred. Choose **Keep everything on this device**. Create a demo household, optionally add a fictional child nickname or skip the name, and set and confirm a six-digit parent PIN chosen by the reviewer. No Google account, network or purchase is required to reach these free flows.
 2. Open **Add a video** and choose a short synthetic or licensed sample through the Android picker. Provide a stable sample-file link in the reviewer instructions. Preview the clip, create an album and publish it.
-3. Open **Enter child mode**. Choose the album or **All Videos**, play the clip and swipe when more than one is available. Confirm playback in airplane mode. Child playback has no chat, external links, ads, purchases or Google sign-in.
+3. Open **Enter child mode**. Android shows its "App is pinned" note: tap **Got it** (or **No thanks**). The parent PIN unpins; on a device with a screen lock Android then asks for that too. Choose the album or **All Videos**, play the clip and swipe when more than one is available. Confirm playback in airplane mode. Child playback has no chat, external links, ads, purchases or Google sign-in.
 4. Tap the grown-up control. Enter a wrong PIN once and check access remains locked. Enter the PIN set during step 1 and confirm that the parent side opens. In adult settings open **Viewing time**, select a short limit, return to child mode and show that resuming after time runs out requires the adult gate.
 
 ### A parent phone and a separate child playback device
