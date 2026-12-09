@@ -32,7 +32,10 @@ const favicon = await getImage({ src: icon, width: 64, height: 64, format: "png"
 const touchIcon = await getImage({ src: icon, width: 180, height: 180, format: "png" });
 const canonical = absoluteUrl(pagePath(locale, page));
 const ogImage = absoluteUrl(`/og/${locale}/${page}.png`);
-const ogAlt = locale === "ar" ? "LittleLoop: فيديوهات لطفلك من اختيارك" : "LittleLoop: videos for your child, chosen by you";
+const ogAlt =
+  locale === "ar"
+    ? "LittleLoop: فيديوهات لطفلك من اختيارك"
+    : "LittleLoop: videos for your child, chosen by you";
 const fonts =
   locale === "ar"
     ? ["Rubik-Regular", "Rubik-Medium", "BalooBhaijaan2-Bold"]

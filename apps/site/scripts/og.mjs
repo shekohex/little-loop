@@ -72,7 +72,9 @@ const files = {
   badgeEn: join(here, "og/badges/google-play-en.png"),
 };
 const captureFiles = ["ar", "en"].flatMap((l) =>
-  [...new Set(Object.values(pages).flatMap((p) => p.screens))].map((n) => join(captures, l, `${n}.png`)),
+  [...new Set(Object.values(pages).flatMap((p) => p.screens))].map((n) =>
+    join(captures, l, `${n}.png`),
+  ),
 );
 
 async function inputHash() {
@@ -82,7 +84,9 @@ async function inputHash() {
   return hash.digest("hex");
 }
 
-const outputs = Object.keys(pages).flatMap((page) => ["ar", "en"].map((l) => join(outDir, l, `${page}.png`)));
+const outputs = Object.keys(pages).flatMap((page) =>
+  ["ar", "en"].map((l) => join(outDir, l, `${page}.png`)),
+);
 const digest = await inputHash();
 const previous = existsSync(lock) ? JSON.parse(await readFile(lock, "utf8")).inputs : "";
 if (!force && previous === digest && outputs.every(existsSync)) {
@@ -92,7 +96,9 @@ if (!force && previous === digest && outputs.every(existsSync)) {
 
 let chromium;
 try {
-  const require = createRequire(join(repository, "design-handoff/LittleLoop/store-art/package.json"));
+  const require = createRequire(
+    join(repository, "design-handoff/LittleLoop/store-art/package.json"),
+  );
   ({ chromium } = require("playwright"));
 } catch {
   throw new Error(
@@ -103,7 +109,8 @@ try {
 const dataUrl = (mime, data) => `data:${mime};base64,${data.toString("base64")}`;
 const font = async (family, file, weight) =>
   `@font-face { font-family: "${family}"; font-weight: ${weight}; src: url(${dataUrl("font/ttf", await readFile(file))}) format("truetype"); }`;
-const escape = (v) => v.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+const escapeHtml = (v) =>
+  v.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
 const css = await readFile(files.css, "utf8");
 const fontCss = (
@@ -129,7 +136,11 @@ const screen = async (locale, n) => {
   const image = sharp(join(captures, locale, `${n}.png`));
   const { width, height } = await image.metadata();
   const top = trimTop(n);
-  const png = await image.extract({ left: 0, top, width, height: height - top }).resize({ width: 520 }).png().toBuffer();
+  const png = await image
+    .extract({ left: 0, top, width, height: height - top })
+    .resize({ width: 520 })
+    .png()
+    .toBuffer();
   return dataUrl("image/png", png);
 };
 
@@ -145,10 +156,10 @@ async function html(page, locale) {
   <i class="spark" style="width:24px;height:24px;inset-block-start:90px;inset-inline-end:44px"></i>
   <section class="copy">
     <div class="brand"><img alt="" src="${art.icon}"><span>LittleLoop</span></div>
-    <h1>${escape(pages[page][locale])}</h1>
-    <p class="cta">${escape(c.cta)}</p>
+    <h1>${escapeHtml(pages[page][locale])}</h1>
+    <p class="cta">${escapeHtml(c.cta)}</p>
     <img class="badge" alt="" src="${art.badge[locale]}">
-    <p class="ios">${escape(c.ios)}</p>
+    <p class="ios">${escapeHtml(c.ios)}</p>
   </section>
   <section class="visual">
     <div class="phone back"><img alt="" src="${back}"></div>
@@ -161,7 +172,10 @@ async function html(page, locale) {
 
 const browser = await chromium.launch();
 try {
-  const context = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+  const context = await browser.newContext({
+    viewport: { width: 1200, height: 630 },
+    deviceScaleFactor: 1,
+  });
   for (const page of Object.keys(pages)) {
     for (const locale of ["ar", "en"]) {
       const tab = await context.newPage();
@@ -169,9 +183,15 @@ try {
       await tab.evaluate(() => document.fonts.ready);
       const target = join(outDir, locale, `${page}.png`);
       await mkdir(dirname(target), { recursive: true });
-      const png = await tab.screenshot({ type: "png", clip: { x: 0, y: 0, width: 1200, height: 630 } });
+      const png = await tab.screenshot({
+        type: "png",
+        clip: { x: 0, y: 0, width: 1200, height: 630 },
+      });
       // 8-bit palette keeps each image small without visible banding at this size.
-      await writeFile(target, await sharp(png).png({ palette: true, quality: 92, effort: 10 }).toBuffer());
+      await writeFile(
+        target,
+        await sharp(png).png({ palette: true, quality: 92, effort: 10 }).toBuffer(),
+      );
       await tab.close();
       console.log(`og: ${locale}/${page}.png`);
     }

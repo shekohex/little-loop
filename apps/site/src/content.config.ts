@@ -64,7 +64,11 @@ function formatDate(value: string, lang: "ar" | "en"): string {
 }
 
 const escapeHtml = (v: string) =>
-  v.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  v
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 
 /**
  * What each `**[FIELD]**` becomes. The owner's value goes in an isolated `<bdi>` so it
@@ -118,8 +122,12 @@ function fillPlaceholders(markdown: string, lang: "ar" | "en"): string {
     drop(/، وعنواننا \*\*\[POSTAL ADDRESS\]\*\*/);
   }
   if (!p.accountDeletionUrl) {
-    drop(/\s*See \*\*\[ACCOUNT DELETION URL IF APPLICABLE\]\*\* for the Self-hosted account deletion procedure\./);
-    drop(/\s*خطوات مسح حساب التطبيق على السيرفر الخاص موجودة على \*\*\[ACCOUNT DELETION URL IF APPLICABLE\]\*\*\./);
+    drop(
+      /\s*See \*\*\[ACCOUNT DELETION URL IF APPLICABLE\]\*\* for the Self-hosted account deletion procedure\./,
+    );
+    drop(
+      /\s*خطوات مسح حساب التطبيق على السيرفر الخاص موجودة على \*\*\[ACCOUNT DELETION URL IF APPLICABLE\]\*\*\./,
+    );
   }
   if (!p.orderRecordRetention) {
     text = text

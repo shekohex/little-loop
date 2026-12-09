@@ -62,7 +62,10 @@ export const config: SiteConfig = {
   repoUrl: env("SITE_REPO_URL"),
   // Launch price in Egypt, from docs/market-screening.md. Confirm in Play Console.
   price: { ar: env("SITE_PRICE_AR", "199.99 جنيه"), en: env("SITE_PRICE_EN", "EGP 199.99") },
-  priceValue: { amount: env("SITE_PRICE_AMOUNT", "199.99"), currency: env("SITE_PRICE_CURRENCY", "EGP") },
+  priceValue: {
+    amount: env("SITE_PRICE_AMOUNT", "199.99"),
+    currency: env("SITE_PRICE_CURRENCY", "EGP"),
+  },
   privacyUrl: env("SITE_PRIVACY_URL"),
   policy: {
     // Still the owner's to provide: SITE_LEGAL_ENTITY, SITE_POSTAL_ADDRESS.

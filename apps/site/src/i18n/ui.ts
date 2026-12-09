@@ -107,7 +107,8 @@ export const ui: Record<Locale, Ui> = {
         "الفيديوهات المحفوظة بتشتغل من غير نت",
         "مفيش إعلانات ولا فيديوهات مقترحة",
       ],
-      phoneAlt: "شاشة وضع الأطفال في LittleLoop: ألبومات بصور كبيرة، منها كل الفيديوهات والحيوانات والأرقام",
+      phoneAlt:
+        "شاشة وضع الأطفال في LittleLoop: ألبومات بصور كبيرة، منها كل الفيديوهات والحيوانات والأرقام",
       waysTitle: "كل عيلة وليها طريقتها",
       ways: [
         {
@@ -202,8 +203,7 @@ export const ui: Record<Locale, Ui> = {
       betaAccount: "انضم بحساب Google اللي بتستخدمه على تليفونك الأندرويد.",
       betaEmailLink: "أو ابعتلنا إيميل",
       betaSubject: "طلب تجربة LittleLoop",
-      betaBody:
-        "إيميل حساب Google على تليفون الأندرويد:\n\nموديل التليفون:\n",
+      betaBody: "إيميل حساب Google على تليفون الأندرويد:\n\nموديل التليفون:\n",
     },
     guide: {
       sourceCode: "الكود المفتوح للمشروع",
@@ -243,7 +243,11 @@ export const ui: Record<Locale, Ui> = {
     footerNote: "Videos for your child, chosen by you. No ads.",
     footerSource: "Source code",
     footerContact: "Contact",
-    mascots: { elephant: "Say hi to the elephant", chick: "Make the chick hop", sleepy: "The sleepy elephant" },
+    mascots: {
+      elephant: "Say hi to the elephant",
+      chick: "Make the chick hop",
+      sleepy: "The sleepy elephant",
+    },
     siteDescription:
       "A private video library for little kids in Egyptian Arabic and English. Choose what they watch, with offline playback and no ads.",
     home: {
@@ -262,7 +266,8 @@ export const ui: Record<Locale, Ui> = {
         "Saved videos play offline",
         "No ads or suggested videos",
       ],
-      phoneAlt: "LittleLoop’s child mode: large illustrated albums for all videos, animals and numbers",
+      phoneAlt:
+        "LittleLoop’s child mode: large illustrated albums for all videos, animals and numbers",
       waysTitle: "Three ways to use LittleLoop",
       ways: [
         {

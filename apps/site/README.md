@@ -35,19 +35,19 @@ pnpm --filter site typecheck  # astro check + tsc
 
 Everything the owner has to decide is in `src/config.ts`, with the decided public values as defaults. A value can be edited there or set as an environment variable at build time (in the root `.env` for a deploy). Empty means "not decided yet", and the page leaves that optional field out.
 
-| Variable | What it is |
-| -------- | ---------- |
-| `SITE_URL` | Public origin, for canonical links, hreflang and the sitemap. Defaults to `https://littleloop.page` |
-| `SITE_CONTACT_EMAIL`, `SITE_SUPPORT_EMAIL`, `SITE_BETA_EMAIL`, `SITE_FEEDBACK_EMAIL`, `SITE_PRIVACY_EMAIL` | `hello@`, `support@`, `beta@`, `feedback@` and `privacy@littleloop.page` |
-| `SITE_BETA_GROUP_URL` | Google Group testers join (the "Join the beta" button) |
-| `SITE_REPO_URL` | Public repository. Empty while it is private: nothing links to it. Set it and the links and the "open source" wording appear |
-| `SITE_PRICE_AR`, `SITE_PRICE_EN`, `SITE_PRICE_AMOUNT`, `SITE_PRICE_CURRENCY` | Unlock price as shown, and as structured data. Defaults to the Egypt launch price in `docs/market-screening.md` |
-| `SITE_PRIVACY_URL` | Public policy URL, if it lives elsewhere. Empty links to this site's policy page |
-| `SITE_LEGAL_ENTITY`, `SITE_POSTAL_ADDRESS` | **Still to be provided by the owner.** Empty: the "published by" sentence is left out |
-| `SITE_EFFECTIVE_DATE` | ISO date of the policy. Defaults to `2026-12-09` |
-| `SITE_ORDER_RETENTION`, `SITE_SUPPORT_RETENTION`, `SITE_ACCOUNT_DELETION_URL` | Empty: the retention sentences use general wording and the deletion-page sentence is left out |
-| `SITE_DOMAIN` | Custom domain for the deploy (below) |
-| `SITE_ZONE` | Cloudflare zone of that domain. Defaults to `littleloop.page` |
+| Variable                                                                                                   | What it is                                                                                                                   |
+| ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `SITE_URL`                                                                                                 | Public origin, for canonical links, hreflang and the sitemap. Defaults to `https://littleloop.page`                          |
+| `SITE_CONTACT_EMAIL`, `SITE_SUPPORT_EMAIL`, `SITE_BETA_EMAIL`, `SITE_FEEDBACK_EMAIL`, `SITE_PRIVACY_EMAIL` | `hello@`, `support@`, `beta@`, `feedback@` and `privacy@littleloop.page`                                                     |
+| `SITE_BETA_GROUP_URL`                                                                                      | Google Group testers join (the "Join the beta" button)                                                                       |
+| `SITE_REPO_URL`                                                                                            | Public repository. Empty while it is private: nothing links to it. Set it and the links and the "open source" wording appear |
+| `SITE_PRICE_AR`, `SITE_PRICE_EN`, `SITE_PRICE_AMOUNT`, `SITE_PRICE_CURRENCY`                               | Unlock price as shown, and as structured data. Defaults to the Egypt launch price in `docs/market-screening.md`              |
+| `SITE_PRIVACY_URL`                                                                                         | Public policy URL, if it lives elsewhere. Empty links to this site's policy page                                             |
+| `SITE_LEGAL_ENTITY`, `SITE_POSTAL_ADDRESS`                                                                 | **Still to be provided by the owner.** Empty: the "published by" sentence is left out                                        |
+| `SITE_EFFECTIVE_DATE`                                                                                      | ISO date of the policy. Defaults to `2026-12-09`                                                                             |
+| `SITE_ORDER_RETENTION`, `SITE_SUPPORT_RETENTION`, `SITE_ACCOUNT_DELETION_URL`                              | Empty: the retention sentences use general wording and the deletion-page sentence is left out                                |
+| `SITE_DOMAIN`                                                                                              | Custom domain for the deploy (below)                                                                                         |
+| `SITE_ZONE`                                                                                                | Cloudflare zone of that domain. Defaults to `littleloop.page`                                                                |
 
 ## Deploy
 

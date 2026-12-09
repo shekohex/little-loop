@@ -21,21 +21,27 @@
   src: url("/fonts/Rubik-Regular.woff2") format("woff2");
   font-weight: 400;
   font-display: optional;
-  unicode-range: U+0000-00FF, U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-2011, U+2013-2014, U+2018-201D, U+2022, U+2026, U+25CC, U+FB50-FDFF, U+FE70-FEFF;
+  unicode-range:
+    U+0000-00FF, U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-2011, U+2013-2014, U+2018-201D,
+    U+2022, U+2026, U+25CC, U+FB50-FDFF, U+FE70-FEFF;
 }
 @font-face {
   font-family: Rubik;
   src: url("/fonts/Rubik-Medium.woff2") format("woff2");
   font-weight: 500;
   font-display: optional;
-  unicode-range: U+0000-00FF, U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-2011, U+2013-2014, U+2018-201D, U+2022, U+2026, U+25CC, U+FB50-FDFF, U+FE70-FEFF;
+  unicode-range:
+    U+0000-00FF, U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-2011, U+2013-2014, U+2018-201D,
+    U+2022, U+2026, U+25CC, U+FB50-FDFF, U+FE70-FEFF;
 }
 @font-face {
   font-family: "Baloo Bhaijaan 2";
   src: url("/fonts/BalooBhaijaan2-Bold.woff2") format("woff2");
   font-weight: 700;
   font-display: optional;
-  unicode-range: U+0000-00FF, U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-2011, U+2013-2014, U+2018-201D, U+2022, U+2026, U+25CC, U+FB50-FDFF, U+FE70-FEFF;
+  unicode-range:
+    U+0000-00FF, U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-2011, U+2013-2014, U+2018-201D,
+    U+2022, U+2026, U+25CC, U+FB50-FDFF, U+FE70-FEFF;
 }
 
 :root {
