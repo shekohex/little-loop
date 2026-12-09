@@ -37,7 +37,7 @@ Prefer no script at all? Do it by hand:
    curl -fsSL  "$base/.env.example" -o .env
    ```
 
-2. Create a Google sign-in. In Google Cloud, make a project, then an OAuth client of type **Web application**. Add your address as an authorized JavaScript origin, and your address plus `/api/auth/callback/google` as the redirect URI. The guide has every click.
+2. Create a Google sign-in. In Google Cloud, make a project, then an OAuth client of type **Web application**. Add your address as an authorized JavaScript origin, and your address plus `/api/auth/callback/google` as the redirect URI. The guide has every click. That one client is all you need: for the Android app from Google Play you create nothing.
 3. Fill in the four lines at the top of `.env`:
    - `PUBLIC_ORIGIN`: your HTTPS address, with no trailing slash
    - `ADMIN_EMAILS`: comma-separated Google addresses of the server's administrators
@@ -64,7 +64,15 @@ Three containers run: the server, the media processor, and a decoder that opens 
 ![The app's "Where your videos live" screen, with Connect to my own server under Switch to](../../assets/guides/where-live.en.webp)
 ![The "Your own server" screen with an HTTPS address typed in and the Check connection button](../../assets/guides/connect-server.en.webp)
 
-Two limits to know about. The app's links and QR pairing codes are tied to the domain the app was built for, so with your own domain you type the child's pairing code by hand. Android's browser sign-in fallback can't return to the app on a domain it wasn't built for. So on Android, signing in uses Google's own account sheet, which also needs an Android OAuth client in your Google project that matches the app's package name and signing-certificate SHA-1. The guide lists them.
+Two limits to know about. The app's links and QR pairing codes are tied to the domain the app was built for, so with your own domain you type the child's pairing code by hand. Android's browser sign-in fallback can't return to the app on a domain it wasn't built for, so on Android, signing in uses Google's own account sheet, on a phone with Google Play services.
+
+### Signing in from the Android app
+
+**With the app from Google Play, there is nothing to set up.** It signs in with the publisher's Google client, and your server accepts that besides your own web client. Your list still decides who may come in. If the app says **This server needs an update**, update the server. To refuse sign-in from the app, set `GOOGLE_APP_AUDIENCES=none` in `.env`.
+
+**Don't create an Android OAuth client with the Play app's package name and fingerprints.** Google allows each pair in only one project in the world, and the publisher's project holds them, so you would get an "already exists" error.
+
+**With an app you built yourself**, create an Android OAuth client in your own project with the SHA-1 of your own signing key (never the debug key), and build without the publisher's client: the [full guide](https://github.com/shekohex/little-loop/blob/main/docs/self-hosting.md#3-the-android-app) has the steps.
 
 Switching modes never deletes anything: each mode keeps its own library, and switching back finds everything. To put a copy of an on-device library on the server, sign in and use **Copy my library** in Settings.
 

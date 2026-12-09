@@ -91,11 +91,10 @@ development and the project's own production. Guide: [self-hosting.md](self-host
 - **Sizes** (host architecture, uncompressed): server about 380 MB, media processor and
   decoder about 760 MB each (the same code and node modules, so they share layers in a registry).
 - **Sign-in on the phone is the hard part of self-hosting.** The store app signs in with
-  Android's account sheet, which needs an Android OAuth client in the self-hoster's own
-  Google project for the app's package name and signing SHA-1; the browser route cannot return
-  to the app on another domain (App Links belong to the publisher's). Whether Google
-  accepts the same package name and SHA-1 as a second project's client was not tried.
-  A sign-in that is not Google's for self-hosters would remove this.
+  Android's account sheet; the browser route cannot return to the app on another domain
+  (App Links belong to the publisher's). Google allows the app's package name and signing
+  SHA-1 in one project only, so self-hosters cannot register them: see
+  [The app's own Google client](#the-apps-own-google-client).
 
 ## Auth: Better Auth on a SQLite Durable Object
 
@@ -124,17 +123,19 @@ Credential Manager API for sponsors, and `react-native-credentials-manager` logs
 the account's address, so neither is used. The module keeps a copy of the token
 and profile, which the app clears right after signing in.
 
-1. The app asks `POST /api/auth/app/google/nonce` for a nonce and the server's
-   Google client id (the web one, which becomes the token's audience).
+1. The app asks `POST /api/auth/app/google/nonce` for a challenge and the server's
+   Google client id. The token's audience is the app's own client if the build has
+   one ([The app's own Google client](#the-apps-own-google-client)), else the
+   server's. The nonce handed to Google is tied to the server's address.
 2. Android shows its account sheet (`GetGoogleIdOption`), or Google's button flow
    (`GetSignInWithGoogleOption`) when it has no account to offer.
 3. The token goes to Better Auth's `/api/auth/sign-in/social`. The session comes
    back in that response: there is no redirect.
 
 The server (`src/auth/google-id-token.ts`) takes a token only if Google's key
-signed it, the issuer is Google, the audience is our client id, it has not
-expired and was issued within ten minutes, and its nonce is one handed out here,
-within five minutes, and never used. So a token signs in once. The account is
+signed it, the issuer is Google, the audience is our client id or an accepted app
+client, it has not expired and was issued within ten minutes, and its nonce comes
+from a challenge handed out here, within five minutes, and never used. So a token signs in once. The account is
 bound to Google's issuer and subject, and the allowlist applies as on web.
 
 **The browser is the fallback**, for a phone without Play services, or one where
@@ -1880,6 +1881,58 @@ Only the Better Auth routes the app calls are passed on
 provider-token and account-linking routes, is a 404. Google's tokens are not
 kept. After upgrading Better Auth or adding a sign-in feature, update that list.
 
+### The app's own Google client
+
+**The problem.** The app asked Google for a token for the _server's_ client, which Google
+gives only if the same project holds an Android client for the app's package name and
+signing SHA-1. Google allows that pair in
+[one project in the world](https://support.google.com/firebase/answer/6401008), so the
+Play app could sign in to one self-hoster at most.
+
+**The design.** The publisher's project holds the pairs and a Web client, "the app
+client" (setup: [release.md](release.md#110-the-apps-google-identity-self-hosted-sign-in)).
+The store build asks for tokens for it (`src/config/google.ts`; the full build keeps using
+the server's client unless it is given one). A server takes tokens for its own client or
+for `GOOGLE_APP_AUDIENCES`, which defaults to the published app's ID
+(`packages/shared/src/google.ts`); `none` turns it off, and empty means the default,
+because Compose and the installer pass unused settings as empty. `/api/server-info` says
+what is taken (`appSignIn`), so the app can tell the parent that a server is too old or
+has turned it off, rather than failing at Google. The web dashboard's sign-in, with the
+server's client and secret, is unchanged.
+
+**Who can get a token with that audience.** Google issues one to an Android app only if
+its package name and signing key are registered in the publisher's project, and the Web
+client has no origin or redirect URI for a web page to use. This holds only while the
+project has no debug key, and no other clients but the app's and the publisher's own
+server's.
+
+**A token for one server must not work on another.** With one audience shared by every
+server, the audience no longer tells them apart, and a server-issued nonce is not enough:
+a hostile server could fetch a challenge from yours, hand it to a parent's app as its own,
+receive the token and pass it on to you. So the app does not give Google the challenge. It
+gives `ll1.` + SHA-256 of the **address it is talking to** and the challenge, and the
+server compares that with the hash over its own `PUBLIC_ORIGIN`. The hostile server cannot
+choose the address the app hashes. The challenge is still single-use, within five minutes,
+and `iss`, `sub`, `exp`, the account binding and the allowlist apply as before (`sub` is
+the same for one person whichever client the token is for).
+
+**Older apps** send the challenge as the nonce. That is still taken, only for the server's
+own client, so an app someone built before this keeps working. Two limits follow:
+
+- A build from before this change signs whatever nonce a server gives it, for whatever
+  client that server names, including the app client. Someone with such a build who types
+  a hostile server's address could be passed on to another server where they are approved.
+  Only closed-beta testers have those builds: they should update.
+- The new app asks an old server (no `appSignIn`) for nothing when it has a client of its
+  own, and otherwise accepts only a 64-digit challenge, which can never look like a bound
+  nonce.
+
+**What a self-hoster now trusts.** The publisher already writes the app on the parent's
+phone. A server that accepts the app client also trusts the publisher's Google project:
+whoever controls it could add a web redirect to the client, and a parent who then signed
+in on that page would have handed over a token the server takes. `none` removes that
+trust, and the parent uses the web app or an app they built.
+
 ### An approval belongs to one Google account
 
 The first sign-in ties an approved address to Google's `iss` and `sub`. Accounts
@@ -2075,21 +2128,15 @@ On <https://little-loop.0iq.xyz/admin>, with your `ADMIN_EMAILS` account:
 
 ### Android app (M7)
 
-**First, once: create the Android OAuth client.** Do it before trying to sign in.
-Without it the button may open the browser instead, or seem to do nothing after
-you pick an account: neither could be seen without a Google account. If it still
-does nothing afterwards, check the package name and SHA-1, then
-`adb logcat | grep -i "credential manager cancellation"`.
-
-1. Open <https://console.cloud.google.com/apis/credentials> in the same project
-   as the web OAuth client the server uses.
-2. **Create credentials**, **OAuth client ID**, application type **Android**.
-3. Name `LittleLoop Android`, package name `me.shadykhalifa.littleloop`, SHA-1
-   `09:51:42:B8:6D:B6:E7:07:4C:20:38:6C:44:2B:55:5C:7A:96:E4:67` (release).
-4. Only to sign in from debug builds, make a second one the same way with SHA-1
-   `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25` (debug).
-5. Nothing changes in `.env`: the app keeps asking for tokens for the **web**
-   client id. Google may take a few minutes to apply it.
+**First, once: set up the app's Google identity**
+([release.md](release.md#110-the-apps-google-identity-self-hosted-sign-in)). Without it the
+button may open the browser instead, or seem to do nothing after you pick an account:
+neither could be seen without a Google account. If it still does nothing afterwards,
+check the package name and SHA-1, then
+`adb logcat | grep -i "credential manager cancellation"`. A debug build needs its debug
+key registered in a **separate** project and that project's Web client in
+`EXPO_PUBLIC_GOOGLE_APP_CLIENT_ID` (listed in the server's `GOOGLE_APP_AUDIENCES`), never
+in the publisher's.
 
 Then, with the APK installed on a real phone:
 

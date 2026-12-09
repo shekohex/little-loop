@@ -229,10 +229,10 @@ the server refuses an address that is not `https://`, so give your proxy's name 
 
 LittleLoop has no passwords: parents sign in with Google. Google only lets a server do
 that if you make a sign-in "client" in your own Google Cloud project. It is free, takes
-ten minutes, and nobody else sees who signs in to your server. You do this once.
+ten minutes, and you do it once.
 
-You will make **two** clients in one project: a **Web** one for the server and the
-browser, and an **Android** one so the Android app can show Google's own account sheet.
+You need **one** client, a **Web** one, for the server and the browser. The Android app
+from Google Play needs nothing from you ([below](#3-the-android-app)).
 
 ### 1. A project and the consent screen
 
@@ -271,23 +271,46 @@ browser, and an **Android** one so the Android app can show Google's own account
 
 Google can take a few minutes to start accepting a new client.
 
-### 3. The Android client, for the phone app
+### 3. The Android app
 
-Without this, the app on Android cannot open Google's account sheet, and its fallback of
-signing in through the browser cannot hand you back to the app on your own domain (see
-[Connect the app](#connect-the-app)).
+**The app from Google Play: create nothing.** It asks Google's account sheet for a sign-in
+with the publisher's own Google client, and your server accepts that besides your web
+client. Nothing to add in Google Cloud, nothing to add in `.env`.
 
-1. In the **same project**, **Create credentials → OAuth client ID**, application type
-   **Android**.
-2. Name `LittleLoop Android`, package name `me.shadykhalifa.littleloop`, and the SHA-1
-   fingerprint of the key the installed app is signed with:
+> **Do not create an Android client for the Play app.** Google allows a package name and
+> SHA-1 pair in only one project in the world, and the publisher's project holds the Play
+> app's. You would get "An OAuth2 client already exists for this package name and SHA-1".
+> If you made one by following an earlier version of this guide, you can delete it.
 
-   | App                       | SHA-1                                                                                                                                                    |
-   | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | The Google Play version   | Google re-signs Play apps with its own key. Its SHA-1 is under **App integrity → App signing** in Play Console, and is listed here once the app is live. |
-   | An app you built yourself | The SHA-1 of your own keystore: `keytool -list -v -keystore your.keystore`                                                                               |
+What your server then trusts: a Google sign-in made in the published app, only together
+with a one-time challenge your server handed out and only if the app was talking to your
+server's address at the time. Google still says who the person is, and your list still
+decides who comes in ([Who may sign in](#who-may-sign-in)). The publisher is not sent
+anything: the sign-in goes from Google to the phone and from the phone to your server. It
+does mean trusting the publisher's Google setup, as you already trust their app
+([why](decisions.md#the-apps-own-google-client)).
 
-3. **Create**. Nothing changes in `.env`: the app keeps using your **web** client id.
+- To refuse sign-in from the published app, set `GOOGLE_APP_AUDIENCES=none` in `.env` and
+  run `docker compose up -d`. The app then says that sign-in from it is turned off. The web
+  app keeps working.
+- If the app says **This server needs an update**, [update the server](#update): it is
+  older than the app.
+
+**An app you built yourself.** The publisher's client only works in the publisher's builds,
+so yours asks with your server's web client, and Google has to know your signing key:
+
+1. In the **same project** as your web client, **Create credentials → OAuth client ID**,
+   application type **Android**.
+2. Package name `me.shadykhalifa.littleloop`, and the SHA-1 of **your own** keystore:
+   `keytool -list -v -keystore your.keystore`. Never the debug key that React Native
+   projects ship with: everyone has it.
+3. Build the `full` flavor without `EXPO_PUBLIC_GOOGLE_APP_CLIENT_ID`. If you build the
+   `store` flavor, set `EXPO_PUBLIC_GOOGLE_APP_CLIENT_ID=none`. Nothing changes in `.env`.
+
+To use one build with several servers that each have their own project, do what the
+publisher does: make a second **Web** client (no redirect URI) in the project that holds
+your Android client, build with `EXPO_PUBLIC_GOOGLE_APP_CLIENT_ID` set to its ID, and put
+that ID in `GOOGLE_APP_AUDIENCES` on each server.
 
 ### Who may sign in
 
@@ -363,8 +386,8 @@ Things to know:
 - **The QR code for pairing a child's device opens the app only for the default server.**
   With your own domain, type the pairing code on the child's device by hand.
 - **Signing in through the browser** on Android cannot return to the app on your domain.
-  So sign-in on Android uses Google's own account sheet, which needs the Android client from
-  [Google sign-in](#google-sign-in) and a phone with Google Play services.
+  So sign-in on Android uses Google's own account sheet, which needs a phone with Google
+  Play services ([The Android app](#3-the-android-app)).
 - Switching servers signs the app out and clears what it kept for the old one, and nothing
   is copied across. Each mode keeps its own library, and going back finds everything. To
   put a library that lives on the phone onto the server, use **Copy my library** in Settings.
@@ -380,6 +403,7 @@ each line). The four at the top are required; everything else has a default.
 | --------------------------------------------------------------------------- | ------------------- | --------------------------------------------------------------------------------- |
 | `PUBLIC_ORIGIN`, `ADMIN_EMAILS`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | none, required      | See above                                                                         |
 | `COMPOSE_PROFILES`                                                          | empty               | `caddy` or `tunnel`                                                               |
+| `GOOGLE_APP_AUDIENCES`                                                      | the Play app        | [Sign-in from the app](#3-the-android-app); `none` turns it off                   |
 | `LITTLELOOP_VERSION`                                                        | `latest`            | Which release to run; pin a number such as `0.1.0` to update only when you choose |
 | `LITTLELOOP_BIND`, `LITTLELOOP_PORT`                                        | `127.0.0.1`, `8787` | Where the server listens on this computer                                         |
 | `HOUSEHOLD_QUOTA_BYTES`                                                     | 20 GiB              | The most one household may store (an administrator can change it per library)     |
@@ -484,6 +508,7 @@ First, always: `docker compose ps` (everything `healthy`?) and
 | Google says **Error 400: redirect_uri_mismatch**                                     | The redirect URI in Google must be exactly `PUBLIC_ORIGIN/api/auth/callback/google`, with the same `https` and name.                                                                          |
 | Google says **Access blocked** or the app is not verified                            | Add the address under **Audience → Test users** on the consent screen, or publish the app.                                                                                                    |
 | Google signs you in, then the server says the account isn't approved                 | Add the address to `ADMIN_EMAILS`, or approve it on `/admin → Users`.                                                                                                                         |
+| The Android app says **This server needs an update**                                 | [Update the server](#update). If it is current, `GOOGLE_APP_AUDIENCES` in `.env` should be empty.                                                                                             |
 | The page says it cannot reach the server, or the browser warns about the certificate | With Caddy: check the DNS record, that 80 and 443 are open, and `docker compose logs caddy`.                                                                                                  |
 | `address already in use` on port 80 or 443                                           | Something else on the computer uses it. Stop it, or set `HTTP_PORT`/`HTTPS_PORT` for Caddy.                                                                                                   |
 | Videos stay on **Processing** for a long time                                        | `docker compose ps`: are `media-processor` and `media-decoder` healthy? `docker compose logs media-decoder`. The first start prints "coordinator not answering" for a moment; that is normal. |

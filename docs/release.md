@@ -69,9 +69,9 @@ upload. [Create and set up your app](https://support.google.com/googleplay/andro
 
 A new app is enrolled in Play App Signing: Google makes and keeps the signing key, and the
 keystore in `~/littleloop-keys` becomes the **upload key** (the key every fastlane build is
-signed with). Nothing to generate. Do copy the **app signing key** certificate
-fingerprints (**Test and release → App integrity → App signing**) when you set up the
-Android OAuth client for the Self-hosted Google sign-in.
+signed with). Nothing to generate. The **app signing key** certificate fingerprints
+(**Test and release → App integrity → App signing**) are what section 1.10 registers for
+Self-hosted Google sign-in.
 [Use Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756).
 Back up `~/littleloop-keys` (the keystore and `signing.properties`) somewhere safe.
 
@@ -161,6 +161,62 @@ and [beta.md](beta.md) steps 2, 4 and 5. **License testers** (**Settings → Lic
   **at least 12 testers opted in for 14 days in a row**, then apply for production access on the
   dashboard. Console only. [App testing requirements for new personal developer accounts](https://support.google.com/googleplay/android-developer/answer/14151465),
   [beta.md](beta.md) section 6.
+
+### 1.10 The app's Google identity (Self-hosted sign-in)
+
+Google allows a package name and SHA-1 pair in **one** Cloud project in the world
+([Firebase help](https://support.google.com/firebase/answer/6401008)), so the publisher
+registers the app's fingerprints, once, and every self-hosted server accepts the
+publisher's client. Why that is safe, and what it asks self-hosters to trust:
+[decisions.md](decisions.md#the-apps-own-google-client).
+
+1. In [Google Cloud](https://console.cloud.google.com/) make a project **LittleLoop** that
+   holds nothing but the clients below.
+2. **Google Auth platform → Branding**: app name `LittleLoop`, support email, home page
+   `https://littleloop.page`, privacy policy `https://littleloop.page/privacy/`, authorised
+   domain `littleloop.page`. **Audience**: External, then **Publish app**: in Testing only
+   listed test users may sign in. Ask for no scopes beyond name, email and profile, so no
+   review is needed. Verifying the brand is optional, and is what shows the name and logo.
+3. **Clients → Create client → Web application**, name `LittleLoop app`. Give it **no**
+   JavaScript origin and **no** redirect URI, and use its secret nowhere. Its ID is the
+   **app client ID**.
+4. **Create client → Android**, four times, package name `me.shadykhalifa.littleloop`:
+
+   | Name             | SHA-1                                                         |
+   | ---------------- | ------------------------------------------------------------- |
+   | `Play signing 1` | `6E:1C:A4:CC:EE:5A:EC:E8:5B:BE:AF:33:ED:F6:CB:A9:5E:B0:A9:D3` |
+   | `Play signing 2` | `CE:95:39:58:D2:73:3D:03:A9:75:7F:CA:4E:10:11:C7:47:81:7F:0B` |
+   | `Play signing 3` | `FD:F4:F6:70:44:17:37:44:8D:AC:BC:20:22:E8:C8:B2:89:6E:6C:86` |
+   | `Upload key`     | `09:51:42:B8:6D:B6:E7:07:4C:20:38:6C:44:2B:55:5C:7A:96:E4:67` |
+
+   "Already exists" means another project holds that pair, most likely one you made for
+   your own server earlier: delete it there first.
+
+5. **Never** add the debug key (`5E:8F:16:06:…:F6:25`, which every React Native project
+   ships with: anyone could then get tokens every server accepts), and delete such a client
+   if you made one in this project. No iOS, desktop or TV clients either.
+6. Put the app client ID in `officialGoogleAppClientId` in
+   `packages/shared/src/google.ts`, commit and push. It is public. Both the server's
+   default and the store build read it from there.
+7. Release in this order: servers first (they still take older apps), then the app.
+   Publishing a GitHub release does both: new images and a Play draft. Have testers update
+   soon: builds from before this change are the weak spot until they are gone
+   (decisions.md).
+
+**Your own server** can take its web client from the same project: a **second** Web client,
+`LittleLoop server`, with your origin and `…/api/auth/callback/google`, in
+`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Never use the app client for it.
+
+**CI and local store builds need nothing more.** To build with another ID without
+editing the file, set `EXPO_PUBLIC_GOOGLE_APP_CLIENT_ID` (`none`: no client of the app's
+own). In CI that is the repository **variable**, not a secret, `GOOGLE_APP_CLIENT_ID`:
+
+```sh
+gh variable set GOOGLE_APP_CLIENT_ID --repo shekohex/little-loop --body '<id>.apps.googleusercontent.com'
+```
+
+An ID that servers do not accept shows parents **This server needs an update**, so leave
+the variable unset unless you mean it.
 
 ---
 

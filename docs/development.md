@@ -147,6 +147,11 @@ scripts/build-android.sh store aab                    # the Play upload bundle
 scripts/build-android.sh store apk                    # or full; apk, aab or both
 ```
 
+The store build signs in to servers with the publisher's Google client
+(`packages/shared/src/google.ts`), the full build with the server's. For your own key and
+client, see [self-hosting.md](self-hosting.md#3-the-android-app)
+(`EXPO_PUBLIC_GOOGLE_APP_CLIENT_ID`, `none` for no client of the app's own).
+
 Output: `apps/client/dist-android/<flavor>/littleloop-<flavor>-<name>-<code>.{apk,aab}`.
 Install an APK with `adb install -r`. `LITTLELOOP_ABIS=arm64-v8a` builds for current phones
 only, which is faster. The version name and code live in `app.json` and are changed with
