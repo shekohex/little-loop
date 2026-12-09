@@ -1,4 +1,4 @@
-# The self-hosting images: ghcr.io/shekohex/littleloop-{server,media-processor,media-decoder}.
+# The self-hosting images: ghcr.io/shekohex/littleloop-{server,media-processor,media-decoder,caddy}.
 #
 # - A published GitHub release (tag vX.Y.Z) pushes X.Y.Z, X.Y and the commit, and `latest`
 #   only for a full release: a pre-release (a Play internal-testing build) never moves `latest`.
@@ -62,7 +62,7 @@ jobs:
         run: |
           cd deploy/compose
           docker compose --env-file .env.example config -q
-          COMPOSE_PROFILES=caddy,tunnel,tools docker compose --env-file .env.example config -q
+          COMPOSE_PROFILES=caddy,tunnel,lan,tools docker compose --env-file .env.example config -q
 
   images:
     name: ${{ matrix.name }}
@@ -82,18 +82,28 @@ jobs:
             target: ""
             title: LittleLoop server
             description: "Self-hosted LittleLoop server: API, parent dashboard and private media for a family's own videos."
+            licenses: AGPL-3.0-or-later
           - name: media-processor
             context: apps/media-processor
             file: apps/media-processor/Dockerfile
             target: coordinator
             title: LittleLoop media processor
             description: "LittleLoop's link importer and video processor (coordinator): asks the LittleLoop server for work and hands files to the decoder."
+            licenses: AGPL-3.0-or-later
           - name: media-decoder
             context: apps/media-processor
             file: apps/media-processor/Dockerfile
             target: decoder
             title: LittleLoop media decoder
             description: "The sandboxed half of LittleLoop's media processor: opens untrusted video files. Run it with no network, as in deploy/compose."
+            licenses: AGPL-3.0-or-later
+          - name: caddy
+            context: deploy/caddy
+            file: deploy/caddy/Dockerfile
+            target: ""
+            title: LittleLoop Caddy
+            description: "Caddy with the Cloudflare DNS module, for LittleLoop's HTTPS on the home network (the lan profile in deploy/compose)."
+            licenses: Apache-2.0
     env:
       # Tags, pushes to main and manual runs publish. Pull requests only build.
       PUSH: ${{ github.event_name != 'pull_request' }}
@@ -125,7 +135,7 @@ jobs:
           labels: |
             org.opencontainers.image.title=${{ matrix.title }}
             org.opencontainers.image.description=${{ matrix.description }}
-            org.opencontainers.image.licenses=AGPL-3.0-or-later
+            org.opencontainers.image.licenses=${{ matrix.licenses }}
             org.opencontainers.image.documentation=https://github.com/${{ github.repository }}/blob/main/docs/self-hosting.md
 
       - name: Build, and push unless this is a pull request

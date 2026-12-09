@@ -51,6 +51,11 @@ The Compose stack in [deploy/compose](deploy/compose) pulls `caddy` (Apache-2.0)
 LittleLoop's images. The images are built on `node` and `debian` base images, whose
 packages carry their own licences under `/usr/share/doc`.
 
+The `littleloop-caddy` image, used only for HTTPS on the home network, is the official
+`caddy` image with the server rebuilt from [Caddy](https://github.com/caddyserver/caddy)
+(Apache-2.0) and its [Cloudflare DNS module](https://github.com/caddy-dns/cloudflare)
+(Apache-2.0, with `libdns/cloudflare`, MIT). See [deploy/caddy](deploy/caddy/Dockerfile).
+
 `fastlane` (MIT), used by the maintainer to publish to Google Play, is a development tool.
 It is not shipped.
 
