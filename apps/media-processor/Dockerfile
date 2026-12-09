@@ -11,6 +11,8 @@ COPY package.json package-lock.json ./
 # No install scripts: NodeAV's would download an `ffmpeg` command we never run.
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
 COPY src ./src
+# AGPL for LittleLoop, GPL for the FFmpeg build inside node-av; see FFMPEG-NOTICE.txt.
+COPY licenses /usr/share/licenses/littleloop
 # coordinator 10001 holds the credential; decoder 10002 opens strangers' files.
 # They share only /handoff, which the decoder's group may enter but not change.
 RUN groupadd --gid 10003 handoff \

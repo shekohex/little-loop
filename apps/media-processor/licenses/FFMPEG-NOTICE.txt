@@ -1,0 +1,38 @@
+FFmpeg and its libraries in the LittleLoop media images
+=======================================================
+
+LittleLoop's own code is licensed under the GNU Affero General Public License, version 3
+or later (AGPL-3.0.txt, next to this file; the repository's LICENSE is the same text).
+
+The media-processor and media-decoder images also contain FFmpeg's libraries (libavcodec,
+libavformat, libavfilter, libswscale, libswresample and others). They arrive inside the
+npm package `node-av` (https://github.com/seydx/node-av, MIT), which loads a prebuilt
+native module from `@seydx/node-av-linux-x64` or `@seydx/node-av-linux-arm64`. LittleLoop
+reaches it through `@mediabunny/server`.
+
+That prebuilt FFmpeg is NOT covered by LittleLoop's licence or by node-av's MIT licence.
+The build in the package identifies itself with `--extra-version=Jellyfin` and was
+configured with `--enable-gpl --enable-version3`, and it includes, among others, libx264,
+libx265, libvpx, libopus and libdav1d. Such a build is licensed under the GNU General Public
+License, version 3 or later (GPL-3.0.txt, next to this file). The individual libraries
+keep their own licences: FFmpeg itself is LGPL-2.1-or-later and GPL-2.0-or-later,
+and the codecs have theirs (for example, x264 and x265 are GPL).
+
+No `ffmpeg` or `ffprobe` command is installed in the image. Nothing here is a statement
+that FFmpeg or its codecs are free of patent claims; that is the operator's concern, as it
+is for any video software.
+
+Source code
+-----------
+- FFmpeg: https://ffmpeg.org/ and https://git.ffmpeg.org/ffmpeg.git
+- node-av and its build scripts: https://github.com/seydx/node-av
+- Each codec library has its own project (x264: https://www.videolan.org/developers/x264.html).
+- LittleLoop: https://github.com/shekohex/little-loop
+
+If you received one of these images and cannot find the source of a component you need,
+write to hello@littleloop.page and say which image and version you have.
+
+Other licences in the image
+---------------------------
+The licence of each npm package is in its own folder under /app/node_modules. The
+repository's THIRD_PARTY_NOTICES.md lists the main dependencies and their licences.

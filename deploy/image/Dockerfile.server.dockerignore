@@ -4,6 +4,9 @@
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
 !tsconfig.base.json
+!LICENSE
+!THIRD_PARTY_NOTICES.md
+!TRADEMARKS.md
 !patches
 !deploy/image
 !apps/*/package.json

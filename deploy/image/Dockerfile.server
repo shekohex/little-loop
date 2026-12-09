@@ -53,6 +53,8 @@ COPY --from=workerd /usr/local/bin/workerd /usr/local/bin/workerd
 # The certificate authorities workerd trusts (Google's keys are fetched over HTTPS).
 COPY --from=workerd /etc/ssl/certs/ /etc/ssl/certs/
 COPY --from=build /out /app
+# The licence, and what the image is built on.
+COPY LICENSE THIRD_PARTY_NOTICES.md TRADEMARKS.md /usr/share/licenses/littleloop/
 COPY deploy/image/server-entrypoint.sh /usr/local/bin/littleloop-server
 RUN useradd --uid 10001 --user-group --no-create-home littleloop \
     && install -d -o littleloop -g littleloop -m 0750 /secrets /vol /backups \
