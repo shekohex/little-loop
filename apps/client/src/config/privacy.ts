@@ -4,4 +4,4 @@
  * docs/beta.md); it is the only place the address is written. `.example` is
  * reserved, so nothing can be opened at this value by mistake.
  */
-export const privacyPolicyUrl = "https://littleloop.example/privacy";
+export const privacyPolicyUrl = "https://littleloop.page/privacy/";

@@ -42,7 +42,7 @@ Everything the owner has to decide is in `src/config.ts`. A value can be edited 
 | `SITE_PRIVACY_URL`                                                                                                                                                     | Public policy URL, if it lives elsewhere. Empty links to this site's policy page                              |
 | `SITE_LEGAL_ENTITY`, `SITE_POSTAL_ADDRESS`, `SITE_EFFECTIVE_DATE`, `SITE_PRIVACY_EMAIL`, `SITE_ORDER_RETENTION`, `SITE_SUPPORT_RETENTION`, `SITE_ACCOUNT_DELETION_URL` | Fill the highlighted fields in the privacy policy                                                             |
 | `SITE_DOMAIN`                                                                                                                                                          | Custom domain for the deploy (below)                                                                          |
-| `SITE_ZONE`                                                                                                                                                            | Cloudflare zone of that domain. Defaults to `0iq.xyz`, the zone the server uses                               |
+| `SITE_ZONE`                                                                                                                                                            | Cloudflare zone of that domain. Defaults to `littleloop.page`                               |
 
 ## Deploy
 
@@ -58,7 +58,7 @@ Use `pnpm --filter site run deploy`. pnpm's own `pnpm deploy` command takes `pnp
 A custom domain is a setting, not code. A suggested value is a subdomain of the existing zone:
 
 ```sh
-SITE_DOMAIN=littleloop.0iq.xyz pnpm --filter site run deploy   # or put it in .env
+SITE_DOMAIN=littleloop.page pnpm --filter site run deploy   # or put it in .env
 ```
 
 Without `SITE_DOMAIN` the site is served on the Worker's `workers.dev` address. The domain's zone has to be in the same Cloudflare account. Alchemy makes the DNS record and the certificate.

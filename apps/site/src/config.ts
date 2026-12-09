@@ -42,8 +42,8 @@ const env = (name: string, fallback = ""): string => process.env[name]?.trim() |
 
 export const config: SiteConfig = {
   // SITE_URL
-  siteUrl: env("SITE_URL", "https://littleloop.0iq.xyz"),
-  // SITE_DOMAIN: e.g. "littleloop.0iq.xyz", a subdomain of the zone the server already uses.
+  siteUrl: env("SITE_URL", "https://littleloop.page"),
+  // SITE_DOMAIN: "littleloop.page", the site's own zone.
   domain: env("SITE_DOMAIN"),
   contactEmail: env("SITE_CONTACT_EMAIL"),
   betaEmail: env("SITE_BETA_EMAIL"),

@@ -52,7 +52,7 @@ export default Alchemy.Stack(
   Effect.gen(function* () {
     const setting = (name: string) => Config.String(name).pipe(Config.withDefault(""));
     const domain = yield* setting("SITE_DOMAIN");
-    const zoneName = yield* Config.String("SITE_ZONE").pipe(Config.withDefault("0iq.xyz"));
+    const zoneName = yield* Config.String("SITE_ZONE").pipe(Config.withDefault("littleloop.page"));
 
     const env: Record<string, string> = {};
     for (const name of buildSettings) {
