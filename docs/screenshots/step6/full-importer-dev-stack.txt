@@ -1,0 +1,18 @@
+# Full flavor's server importer against the local dev stack (alchemy dev, stage dev, http://localhost:8788)
+# Signed in as the dev persona parent-a (POST /api/auth/dev/sign-in), then, with the session cookie:
+
+POST /api/households/<h>/imports {"url":"https://example.com/not-a-video"}
+  -> 200 {"state":"failed","failure":"unsupported-link", ...}
+
+POST /api/households/<h>/imports {"url":"https://www.youtube.com/watch?v=jNQXAC9IVRw"}
+  -> 200 {"source":"youtube","state":"probing", ...}
+GET  /api/households/<h>/imports/<id>        (polled)
+  -> state "ready", title "Me at the zoo", durationMs 19000
+POST /api/households/<h>/imports/<id>/start
+  -> 200 state "queued"
+GET  /api/households/<h>/imports/<id>        (polled)
+  -> state "draft"
+GET  /api/households/<h>/videos
+  -> includes {"title":"Me at the zoo","status":"draft"}
+
+# A POST without Origin equal to the server's public origin (http://localhost:8081 in dev) is refused with 403, as before.

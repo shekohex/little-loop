@@ -1,0 +1,2 @@
+# adb shell dumpsys servicediscovery (store build, release APK), the child device advertising
+2026-12-09T15:16:51.293873 - [MdnsAdvertiser] Adding service name: LittleLoop-cf97bd, type: _littleloop._tcp, subtypes: , hostAddresses: , hostname: null, port: 40759, network: null, expirationTime: null, txtRecord: {b=cf97bd31a839, v=1} with ID 2 and subtypes {} advertisingOptions MdnsAdvertisingOptions{mIsOnlyUpdate=false, mTtl=null}
