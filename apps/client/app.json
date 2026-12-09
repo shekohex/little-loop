@@ -49,6 +49,15 @@
       "expo-router",
       "expo-font",
       "expo-secure-store",
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": false,
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
       "./plugins/with-share-intent.js",
       "./plugins/with-release-signing.js"
     ]
