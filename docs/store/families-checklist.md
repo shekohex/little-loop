@@ -2,6 +2,19 @@
 
 9 December 2026 · Draft for one Android package with a child player and parent tools. Complete against the signed Play candidate.
 
+## Status after step 6
+
+Done in the store build, with the evidence in the step 6 section of [decisions.md](../decisions.md):
+
+- [x] ML Kit and the camera library are replaced by a no-telemetry scanner (ZXing); paste still works. The "Remove ML Kit reporting paths" item in section 2 is met.
+- [x] Android cloud backup is off, so no child nickname or library metadata leaves the device through backup.
+- [x] The NSD broadcast no longer carries the device id (random beacon).
+- [x] No publisher fallback server; Self-hosted needs a grown-up and an explicit HTTPS address. Google Identity is not on the Local or child paths.
+- [x] The package has no link importer, no `text/plain` share target and no App Links filter.
+- [x] An in-app privacy-policy link and a "Delete all my data on this device" control sit behind the PIN. The policy URL is a placeholder to fill in.
+- [x] Purchase, restore and the limit messages are behind the adult gate; children never see them, and child playback needs no purchase (free tier: one child, one album, ten videos, one child device).
+- [ ] Still open: the neutral-age-screen decision (section 2), the reviewer demo video and review server, the final policy URL and a re-audit of the Play-signed AAB.
+
 ## 1. Target audience and content
 
 - [ ] In **App content**, complete **Privacy policy**, **App access**, **Ads**, **Data safety**, **Content ratings** and **Target audience and content**. Choose **No ads** after checking the merged artifact. Select the Families audience even when the listing is written for parents. Google reviews the listing art, wording and actual experience as well as the answers. [Prepare your app for review](https://support.google.com/googleplay/android-developer/answer/9859455), [Target audience settings](https://support.google.com/googleplay/android-developer/answer/9867159), [Families policy](https://support.google.com/googleplay/android-developer/answer/9893335).

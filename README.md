@@ -105,20 +105,25 @@ To change the pack built into the app, replace the files in
 
 ## Android app
 
-Needs JDK 17 and the Android SDK (`JAVA_HOME`, `ANDROID_HOME`).
+Two builds from one codebase: **store** (the Google Play build, with the free tier and
+the one-time unlock, and no link importer) and **full** (the open-source build, no limits,
+with the importer). Needs JDK 17 and the Android SDK (`JAVA_HOME`, `ANDROID_HOME`).
 
 ```sh
 cd apps/client
-pnpm exec expo prebuild --platform android
-cd android
-./gradlew assembleRelease -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease
+pnpm --filter @littleloop/i18n run compile            # once, and after any translation change
+scripts/build-android.sh store aab                    # the Play upload bundle
+scripts/build-android.sh store apk                    # or full; apk, aab or both
 ```
 
-The APK is `app/build/outputs/apk/release/app-release.apk`; install it with
-`adb install -r`. Add `-PreactNativeArchitectures=arm64-v8a` for a faster build
-for current phones only. Raise `android.versionCode` in `app.json` for an update.
+Output: `apps/client/dist-android/<flavor>/littleloop-<flavor>-<name>-<code>.{apk,aab}`.
+Install an APK with `adb install -r`. `LITTLELOOP_ABIS=arm64-v8a` builds for current phones
+only, which is faster. The version name and code live in `app.json` and are changed with
+`pnpm app-version` (show), `pnpm app-version --code` (code + 1) or `pnpm app-version 0.2.0`;
+Play needs a higher code on every upload. Everything about publishing the store build is in
+[docs/beta.md](docs/beta.md).
 
-It is signed with the key in `~/littleloop-keys/`, described by
+Builds are signed with the upload key in `~/littleloop-keys/`, described by
 `signing.properties` there:
 
 ```properties
@@ -130,7 +135,7 @@ keyPassword=...
 
 **Back that folder up**, and never commit it. See
 [docs/decisions.md](docs/decisions.md#android-builds-and-signing) for signing and
-Google sign-in.
+Google sign-in, and the step 6 section for the flavors.
 
 ## Run the stack
 
