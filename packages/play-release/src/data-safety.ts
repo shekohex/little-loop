@@ -232,9 +232,9 @@ const main = async () => {
   }
 
   if (!flags.apply) {
-    const set = rows.slice(1).filter(
-      (r) => r[2] !== "" && !(r[2] === "FALSE" && r[3] === "MULTIPLE_CHOICE"),
-    );
+    const set = rows
+      .slice(1)
+      .filter((r) => r[2] !== "" && !(r[2] === "FALSE" && r[3] === "MULTIPLE_CHOICE"));
     console.log("DRY RUN: nothing is sent. Add --apply to upload.");
     console.log(
       `POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${packageName}/dataSafety`,
