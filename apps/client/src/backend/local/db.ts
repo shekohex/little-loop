@@ -115,6 +115,20 @@ const migrations: ReadonlyArray<string> = [
   );
   create index album_child_by_child on album_child (child_id);
   `,
+  // "Copy my library": what has been copied between this device and a server, so an
+  // interrupted copy carries on where it stopped and a second copy skips what is there.
+  `
+  create table copy_item (
+    job_id text not null,
+    kind text not null,
+    source_id text not null,
+    target_id text,
+    stage text not null,
+    note text,
+    updated_at integer not null,
+    primary key (job_id, kind, source_id)
+  );
+  `,
 ];
 
 const open = (): SQLiteDatabase => {

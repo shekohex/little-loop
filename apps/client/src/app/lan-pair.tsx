@@ -15,6 +15,7 @@ import { useBackend } from "../backend/BackendProvider.tsx";
 import { Requires } from "../backend/Requires.tsx";
 import type { PairingFailure } from "../backend/types.ts";
 import { Button } from "../components/Button.tsx";
+import { GrownUpGate } from "../components/GrownUpGate.tsx";
 import { Icon } from "../components/Icon.tsx";
 import { Illustrated } from "../components/Illustrated.tsx";
 import { Page } from "../components/Page.tsx";
@@ -199,9 +200,19 @@ function Pair() {
 }
 
 export default function LanPair() {
+  const router = useRouter();
+  const { account } = useAccount();
   return (
     <Requires capability="lanRemote">
-      <Pair />
+      {/* Adding another device is behind the PIN (Pair checks); the first one, before any
+          PIN exists, is behind the grown-up question. */}
+      {account.status === "member" ? (
+        <Pair />
+      ) : (
+        <GrownUpGate onBack={() => router.replace("/")}>
+          <Pair />
+        </GrownUpGate>
+      )}
     </Requires>
   );
 }

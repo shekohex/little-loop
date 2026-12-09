@@ -18,6 +18,7 @@ import { ApiError } from "../backend/errors.ts";
 import { Button } from "../components/Button.tsx";
 import { DefaultServer } from "../components/DefaultServer";
 import { Field } from "../components/Field.tsx";
+import { GrownUpGate } from "../components/GrownUpGate.tsx";
 import { GrownUpsBadge } from "../components/GrownUpsBadge.tsx";
 import { Illustrated } from "../components/Illustrated.tsx";
 import { LanguageToggle } from "../components/LanguageToggle.tsx";
@@ -173,11 +174,39 @@ function SignedIn() {
   );
 }
 
+/**
+ * A device that already is a child's is not paired again by a link or a typed
+ * address: that is done by a grown-up, from its settings, behind the PIN.
+ */
+function AlreadyPaired() {
+  const router = useRouter();
+  return (
+    <Page
+      title={<Trans>Pair this device</Trans>}
+      onBack={() => router.replace("/")}
+      footer={<Button label={<Trans>Go back</Trans>} onPress={() => router.replace("/")} />}
+    >
+      <Illustrated
+        picture="paired-devices"
+        title={<Trans>This is already a child's device</Trans>}
+        detail={<Trans>A grown-up can change that in Settings, with the PIN.</Trans>}
+      />
+    </Page>
+  );
+}
+
 export default function Pair() {
   const { account } = useAccount();
+  const router = useRouter();
   if (account.status === "loading") return <Loading />;
   if (account.status === "member") return <SignedIn />;
-  return <PairForm revoked={account.status === "revoked"} />;
+  if (account.status === "paired") return <AlreadyPaired />;
+  // No PIN exists to ask yet, so the grown-up question stands in for it.
+  return (
+    <GrownUpGate onBack={() => router.replace("/")}>
+      <PairForm revoked={account.status === "revoked"} />
+    </GrownUpGate>
+  );
 }
 
 const styles = StyleSheet.create({
