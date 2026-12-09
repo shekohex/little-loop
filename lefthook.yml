@@ -17,13 +17,14 @@ pre-commit:
       run: sh scripts/hooks/shellcheck.sh {staged_files}
 
 # What .github/workflows/checks.yml runs, on the files as they are in this checkout.
+# Biome gets only the tracked files, as CI does: someone's unadded work does not block.
 pre-push:
   parallel: true
   jobs:
     - name: typecheck
       run: pnpm typecheck
     - name: biome
-      run: pnpm lint
+      run: pnpm exec biome check --no-errors-on-unmatched --files-ignore-unknown=true {all_files}
     - name: shellcheck
       run: sh scripts/hooks/shellcheck.sh -s sh deploy/*.sh
     - name: store listing

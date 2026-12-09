@@ -51,7 +51,8 @@ the checkout and all its worktrees. If they are missing, run `pnpm exec lefthook
   partly staged file are set aside while it runs, then put back.
 - **pre-push**, what CI's Checks workflow runs: typecheck, Biome, ShellCheck of `deploy/*.sh`
   and the store listing check, in parallel. It checks the files as they are in your checkout,
-  not the commits being pushed, so uncommitted and untracked files count too.
+  not the commits being pushed, so uncommitted changes count. Biome skips untracked files;
+  typecheck still reads an untracked source file in a package.
 
 Typecheck is incremental (`node_modules/.cache/tsc/`); delete that folder if you ever doubt it.
 ShellCheck is optional: without it the hooks say so and carry on. A new worktree needs its own
