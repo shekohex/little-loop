@@ -124,5 +124,11 @@ The app talks to whichever one the mode selects. Features that need a server are
 4. A parent device as a remote over home Wi-Fi: discovery, QR pairing, an encrypted channel, an outbox, and sending videos.
 5. Onboarding mode choice (Local, Self-hosted, Cloud coming soon) and mode switching in settings.
 6. Play release: a build without the importer, the one-time unlock, the Families policy pass, the listing, and a static landing page with self-hosting guides.
+   - **A closed beta comes first (owner's request, 2026-12-09).** It runs on Play testing tracks, before any public release:
+     - **Internal testing** for the owner's family: fast, with no review.
+     - **Closed testing** for a small group of friends, using an email list or a Google Group.
+     - The unlock is tested with Play license testers, so nobody is charged.
+     - Feedback goes through a "Send feedback" option on the parent side (email or a form), plus Play's private tester feedback. Still no analytics.
+     - A new personal Play developer account has to run a closed test with at least 12 testers for 14 days in a row before it can publish to production. Plan the beta around that.
 7. Viewing stats, then iOS and the App Store if there is demand.
 8. Cloud tier, if there is demand.
