@@ -22,7 +22,7 @@ import { apiLayer } from "./api.ts";
 import { appLinkRoute } from "./app-links.ts";
 import { AuthStore } from "./auth/store.ts";
 import { authBasePath, isUsedAuthRoute } from "./auth/surface.ts";
-import { publicOrigin } from "./config.ts";
+import { appSignIn, publicOrigin } from "./config.ts";
 import { readDeviceToken } from "./devices/credential.ts";
 import { makeDeviceRoutes } from "./devices/routes.ts";
 import { makeImports } from "./importing/imports.ts";
@@ -99,6 +99,7 @@ export default class Server extends Workerd.Worker<Server>()(
     // The binding's own types ask for `RuntimeContext`, as in `client`.
     const bucket = (yield* Workerd.R2.ReadWriteBucket(Media)) as unknown as Bucket;
     const origin = yield* publicOrigin;
+    const appSignInSettings = yield* appSignIn;
     const token = yield* (yield* ProcessorToken).text;
     const settingsKey = yield* (yield* ImporterSettingsKey).text;
     // How old a stored file must be before it can be called an orphan.
@@ -200,6 +201,7 @@ export default class Server extends Workerd.Worker<Server>()(
 
     const api = yield* HttpRouter.toHttpEffect(
       apiLayer({
+        appSignIn: appSignInSettings,
         member,
         device,
         saveLocale: (email, locale) => call(auth().saveLocale(email, locale)),

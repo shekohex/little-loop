@@ -84,8 +84,8 @@ case "${1:-serve}" in
     # environment variable of this name; a setting left empty is left out, so the
     # Worker's own default applies.
     for name in ADMIN_EMAILS PUBLIC_ORIGIN GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET \
-      ORPHAN_GRACE_SECONDS UPLOAD_IDLE_SECONDS IMPORT_MAX_BYTES IMPORT_MAX_SECONDS \
-      IMPORT_WALL_SECONDS HOUSEHOLD_QUOTA_BYTES DISK_FLOOR_BYTES; do
+      GOOGLE_APP_AUDIENCES ORPHAN_GRACE_SECONDS UPLOAD_IDLE_SECONDS IMPORT_MAX_BYTES \
+      IMPORT_MAX_SECONDS IMPORT_WALL_SECONDS HOUSEHOLD_QUOTA_BYTES DISK_FLOOR_BYTES; do
       if [ -n "${!name:-}" ]; then export "WORKERD_SECRET_LITTLE_LOOP_$name=${!name}"; fi
     done
 

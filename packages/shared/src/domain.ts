@@ -337,6 +337,15 @@ export const ServerInfo = Schema.Struct({
   name: Schema.String,
   version: Schema.String,
   apiVersion: Schema.Number,
+  /** Google sign-in from the Android app. Absent on servers from before it. */
+  appSignIn: Schema.optional(
+    Schema.Struct({
+      /** `false` when whoever runs the server turned it off. */
+      enabled: Schema.Boolean,
+      /** The app clients whose ID tokens are taken besides the server's own. */
+      googleAudiences: Schema.Array(Schema.String),
+    }),
+  ),
 });
 export type ServerInfo = typeof ServerInfo.Type;
 

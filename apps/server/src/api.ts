@@ -14,6 +14,7 @@ import {
   type Member,
   NotFound,
   type PairingCode,
+  type ServerInfo,
   serverApiVersion,
   serverName,
   serverVersion,
@@ -31,6 +32,7 @@ import type { Uploads } from "./media/uploads.ts";
 
 /** What the API needs from the Durable Objects and the media features. */
 export interface ApiBackend {
+  readonly appSignIn: NonNullable<ServerInfo["appSignIn"]>;
   readonly member: Effect.Effect<Member | null, never, HttpServerRequest.HttpServerRequest>;
   readonly device: Effect.Effect<DeviceSession | null, never, HttpServerRequest.HttpServerRequest>;
   readonly saveLocale: (email: string, locale: Locale) => Effect.Effect<unknown>;
@@ -116,6 +118,7 @@ export const apiLayer = (backend: ApiBackend) => {
           name: serverName,
           version: serverVersion,
           apiVersion: serverApiVersion,
+          appSignIn: backend.appSignIn,
         }),
       ),
   );

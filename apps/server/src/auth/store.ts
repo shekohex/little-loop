@@ -11,7 +11,7 @@ import * as ManagedRuntime from "effect/ManagedRuntime";
 import * as Redacted from "effect/Redacted";
 import type { SqlClient } from "effect/sql";
 import { devAuth } from "#dev-auth";
-import { publicOrigin } from "../config.ts";
+import { appSignIn, publicOrigin } from "../config.ts";
 import * as Devices from "../devices/repository.ts";
 import * as Admin from "./admin.ts";
 import {
@@ -43,6 +43,7 @@ export class AuthStore extends Workerd.DurableObject<AuthStore>()(
     const origin = yield* publicOrigin;
     const googleClientId = yield* Config.String("GOOGLE_CLIENT_ID");
     const googleClientSecret = yield* Config.Redacted("GOOGLE_CLIENT_SECRET");
+    const { googleAudiences: appAudiences } = yield* appSignIn;
     const stage = yield* Alchemy.Stage;
     // Two locks: only a `dev` build contains the module, and only the `dev`
     // stage turns it on.
@@ -89,6 +90,8 @@ export class AuthStore extends Workerd.DurableObject<AuthStore>()(
       stage === "dev" ? yield* Config.String("DEV_GOOGLE_JWK").pipe(Config.withDefault("")) : "";
     const idToken = {
       clientId: googleClientId,
+      appAudiences,
+      publicOrigin: origin,
       keys: dev ? dev.idTokenKeys(devJwk, googleKeys) : googleKeys,
       keep: (hash: string, expiresAt: number) =>
         sql.runPromise(Effect.orDie(keepNonce(hash, expiresAt))),

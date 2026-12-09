@@ -1,3 +1,4 @@
+import { officialGoogleAppClientId } from "@littleloop/shared/google";
 import * as Alchemy from "alchemy";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
@@ -20,3 +21,24 @@ export const publicOrigin = Effect.gen(function* () {
   }
   return value;
 });
+
+/**
+ * Which app clients' Google ID tokens this server takes besides its own
+ * (`GOOGLE_APP_AUDIENCES`, comma separated). Unset or empty means the published
+ * app's; `none` turns sign-in from the app off. Empty cannot mean off: the
+ * Compose file and the installer's `.env` pass unused settings as empty.
+ */
+export const appSignIn = Config.String("GOOGLE_APP_AUDIENCES").pipe(
+  Config.withDefault(""),
+  Config.map((value) => {
+    const listed = value
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean);
+    if (listed.length === 1 && listed[0]?.toLowerCase() === "none") {
+      return { enabled: false, googleAudiences: [] };
+    }
+    const googleAudiences = listed.length > 0 ? listed : [officialGoogleAppClientId];
+    return { enabled: true, googleAudiences: googleAudiences.filter(Boolean) };
+  }),
+);

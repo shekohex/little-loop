@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./devices": "./src/devices.ts",
+    "./google": "./src/google.ts",
     "./household": "./src/household.ts",
     "./importing": "./src/importing.ts",
     "./lan": "./src/lan.ts",
