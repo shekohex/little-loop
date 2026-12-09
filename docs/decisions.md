@@ -894,7 +894,7 @@ Step 3 of the vision's order: one Android device is the child's and the parent's
 at once, with no server, no account and no connection. The first-run Welcome
 screen (Android only) offers **Keep everything on this device** (recommended) and
 **Connect to my own server** (the self-hosted flow with Google). "This is a child's
-device" still pairs with a server. The choice is stored with the mode
+device" asks how that device will be managed (below). The choice is stored with the mode
 (`mode.native.ts`) and the app restarts on it. The web build stays self-hosted.
 
 - **No account.** `session.me()` always answers one grown-up (`userId` `local`,
@@ -1191,9 +1191,21 @@ device** (Recommended), **Manage my child's device**, **Connect to my own server
 and **Cloud**, which is shown dashed and dimmed with **Coming soon** and has no
 behaviour. "Is this your child's own device?" and its button sit apart under
 them. Every grown-up path, and the child-device path too, starts with the
-grown-up question (`GrownUpGate`, remembered ten minutes). An install that was
+grown-up question (`GrownUpGate`, remembered ten minutes). The time of the pass is
+kept in the keystore, because several of these steps restart the app and one answer
+must cover the restart. It also covers choosing the first PIN, and is forgotten once
+that PIN exists. An install that was
 switched to a server from Settings opens on the Google screen with a Back, not on
 the choice again. The web build still has no choice: it is its server's.
+
+**A child's device.** With no server address yet (every fresh store install),
+"This is a child's device" opens `/child-device`, which asks how the device will be
+managed. **From a parent's phone on our home Wi-Fi** (recommended) makes it a
+Local-mode device: household, child and PIN set-up, then Parent's phone with the
+switch on and a pairing code showing. **From our family server** asks for the
+address and goes on to `/pair`. The answer is kept (`child/setupPath.ts`) until
+that last screen is reached, as both ways restart the app. A build with a server
+built in, and the web, go straight to `/pair` as before.
 
 **Mode switch.** Settings, Where your videos live (`(settings)/mode.tsx`), behind
 the PIN like every setting. It shows the mode in use and the others, and before
