@@ -5,11 +5,14 @@
 import { Image } from "expo-image";
 import type { Backend } from "../backend/types.ts";
 import { dropKeptFeed } from "../child/keptFeed.ts";
+import { entitlement } from "../entitlement/entitlement.ts";
 import { forgetMotion } from "../motion/kept.ts";
 import { forgetSprites } from "../sprites/store.ts";
 
 export const forgetHouseholdData = async (backend: Pick<Backend, "downloads">) => {
   dropKeptFeed();
+  // Another parent's word belongs to that household on that server, not to this phone.
+  entitlement.setHousehold(false);
   backend.downloads.removeAll();
   await Promise.allSettled([
     Image.clearMemoryCache(),
