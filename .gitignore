@@ -34,3 +34,16 @@ packages/i18n/src/locales/*.ts
 # Local workerd state
 .data/
 .wrangler/
+
+# fastlane (Ruby gems live in vendor/bundle; the service account key must never be in the repo)
+vendor/bundle/
+.bundle/*
+!.bundle/config
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/test_output/
+play-service-account*.json
+*service-account*.json
+*.keystore
+*.jks
+signing.properties

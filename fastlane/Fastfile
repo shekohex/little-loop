@@ -1,0 +1,239 @@
+# Google Play release lanes for LittleLoop. The runbook is docs/release.md.
+#
+#   bundle exec fastlane lanes            what there is
+#   bundle exec fastlane build            store AAB + full APK, from apps/client/scripts/build-android.sh
+#   bundle exec fastlane internal         build, upload the store AAB to Internal testing
+#   bundle exec fastlane beta             promote Internal to Closed testing
+#   bundle exec fastlane production rollout:10
+#   bundle exec fastlane metadata         push listing text, images and screenshots
+#
+# Nothing here holds a secret. Upload lanes need a Play service account:
+# SUPPLY_JSON_KEY=<path to its JSON key> or SUPPLY_JSON_KEY_DATA=<the JSON>.
+require "json"
+require "digest"
+require "open3"
+
+opt_out_usage
+skip_docs # no generated fastlane/README.md; docs/release.md is the documentation
+default_platform(:android)
+
+REPO = File.expand_path("..", __dir__)
+CLIENT = File.join(REPO, "apps/client")
+APP_JSON = File.join(CLIENT, "app.json")
+PLAY_PKG = "@littleloop/play-release"
+ALL_METADATA_LOCALES = %w[ar en-US].freeze
+
+# One variable names the closed-testing track. "alpha" is Play's default "Closed testing - Alpha".
+def closed_track
+  ENV.fetch("PLAY_CLOSED_TRACK", "alpha")
+end
+
+def app_version
+  expo = JSON.parse(File.read(APP_JSON))["expo"]
+  { name: expo["version"], code: expo["android"]["versionCode"] }
+end
+
+def artifact(flavor, kind)
+  v = app_version
+  File.join(CLIENT, "dist-android", flavor, "littleloop-#{flavor}-#{v[:name]}-#{v[:code]}.#{kind}")
+end
+
+# Fails now, in one clear sentence, when there is no usable service account. The upload
+# lanes call this before the (long) build, so a missing secret costs seconds.
+def require_service_account!
+  data = ENV["SUPPLY_JSON_KEY_DATA"].to_s.strip
+  path = ENV["SUPPLY_JSON_KEY"].to_s.strip
+  if data.empty? && path.empty?
+    UI.user_error!(<<~MSG)
+      No Google Play service account is configured.
+      Set SUPPLY_JSON_KEY to the path of the service account's JSON key, or SUPPLY_JSON_KEY_DATA
+      to its contents (a CI secret). Creating one is a one-time step: docs/release.md, section 1.
+    MSG
+  end
+  if data.empty? && !File.file?(path)
+    UI.user_error!("SUPPLY_JSON_KEY points at #{path}, which is not a file.")
+  end
+end
+
+def play_release(args)
+  Dir.chdir(REPO) { sh("pnpm --filter #{PLAY_PKG} run #{args}") }
+end
+
+def percent_to_fraction(value)
+  text = value.to_s.strip
+  UI.user_error!("Give the rollout as a whole percentage, for example rollout:10 (1 to 100).") unless text.match?(/\A\d{1,3}\z/)
+  percent = text.to_i
+  UI.user_error!("The rollout percentage is 1 to 100, not #{percent}.") unless percent.between?(1, 100)
+  percent == 100 ? 1.0 : percent / 100.0
+end
+
+platform :android do
+  desc "Show or change the app version. bump (code + 1), bump name:0.2.0, bump name:0.2.0 code:12"
+  lane :bump do |options|
+    args = if options[:name]
+      [options[:name], options[:code]].compact.join(" ")
+    elsif options[:code]
+      UI.user_error!("To set the code, give the name too: bump name:#{app_version[:name]} code:#{options[:code]}")
+    else
+      "--code"
+    end
+    Dir.chdir(CLIENT) { sh("node scripts/version.mjs #{args}") }
+    v = app_version
+    UI.success("versionName #{v[:name]}, versionCode #{v[:code]}. Commit app.json, then run a lane.")
+  end
+
+  desc "Build the store AAB (for Play) and the full APK (open source), signed with the upload key"
+  lane :build do |options|
+    flavors = (options[:only] || "store,full").split(",").map(&:strip)
+    unless (flavors - %w[store full]).empty?
+      UI.user_error!("only: is store, full or store,full")
+    end
+    v = app_version
+    UI.message("Building versionName #{v[:name]}, versionCode #{v[:code]}")
+
+    # The same commit gives the same timestamps inside the archives.
+    epoch, = Open3.capture2("git", "-C", REPO, "log", "-1", "--format=%ct")
+    env = { "SOURCE_DATE_EPOCH" => epoch.strip, "EXPO_NO_TELEMETRY" => "1" }
+
+    Dir.chdir(REPO) { sh("pnpm --filter @littleloop/i18n run compile") }
+    built = []
+    flavors.each do |flavor|
+      kind = flavor == "store" ? "aab" : "apk"
+      Dir.chdir(CLIENT) do
+        sh(env.map { |k, val| "#{k}=#{val}" }.join(" ") + " scripts/build-android.sh #{flavor} #{kind}")
+      end
+      built << artifact(flavor, kind)
+    end
+
+    built.each do |file|
+      UI.user_error!("The build did not produce #{file}") unless File.file?(file)
+      UI.success("#{file.sub("#{REPO}/", "")}  #{File.size(file)} bytes  sha256 #{Digest::SHA256.file(file).hexdigest}")
+    end
+    built
+  end
+
+  desc "Build the store AAB and upload it to Internal testing, with the ar and en release notes. First release of a new app: internal status:draft"
+  lane :internal do |options|
+    require_service_account!
+    v = app_version
+    build(only: "store") unless options[:skip_build]
+    aab = artifact("store", "aab")
+    UI.user_error!("No store AAB at #{aab}. Run the build lane, or drop skip_build.") unless File.file?(aab)
+    upload_to_play_store(
+      track: "internal",
+      aab: aab,
+      release_status: options[:status] || "completed",
+      release_name: "#{v[:name]} (#{v[:code]})",
+      metadata_path: File.join(__dir__, "metadata/android"),
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      skip_upload_changelogs: false
+    )
+  end
+
+  desc "Promote the current version from Internal testing to Closed testing (PLAY_CLOSED_TRACK, default alpha)"
+  lane :beta do |options|
+    require_service_account!
+    code = (options[:version_code] || app_version[:code]).to_s
+    upload_to_play_store(
+      track: "internal",
+      track_promote_to: closed_track,
+      track_promote_release_status: options[:status] || "completed",
+      version_code: code,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      skip_upload_changelogs: true
+    )
+  end
+
+  desc "Promote Closed testing to Production with a staged rollout. production rollout:10 (percent, required)"
+  lane :production do |options|
+    require_service_account!
+    fraction = percent_to_fraction(options[:rollout])
+    code = (options[:version_code] || app_version[:code]).to_s
+    upload_to_play_store(
+      track: options[:from] || closed_track,
+      track_promote_to: "production",
+      track_promote_release_status: fraction == 1.0 ? "completed" : "inProgress",
+      rollout: fraction.to_s,
+      version_code: code,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      skip_upload_changelogs: true
+    )
+  end
+
+  desc "Raise (or finish) the staged rollout already in progress on Production. rollout rollout:50"
+  lane :rollout do |options|
+    require_service_account!
+    fraction = percent_to_fraction(options[:rollout])
+    upload_to_play_store(
+      track: "production",
+      rollout: fraction.to_s,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      skip_upload_changelogs: true
+    )
+  end
+
+  desc "Regenerate fastlane/metadata from docs/store/listing.md and the house art (no upload)"
+  lane :listing do
+    play_release("listing")
+    play_release("art")
+  end
+
+  desc "Push the listing text, icon, feature graphic and screenshots from the repo to the store listing"
+  lane :metadata do |options|
+    require_service_account!
+    play_release("listing -- --check") # fails if listing.md and the generated files disagree
+    root = File.join(__dir__, "metadata/android")
+    ALL_METADATA_LOCALES.each do |locale|
+      shots = Dir[File.join(root, locale, "images/phoneScreenshots/*.png")]
+      UI.important("#{locale}: no phone screenshots yet; run the screenshots lane first.") if shots.empty?
+    end
+    upload_to_play_store(
+      metadata_path: root,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_changelogs: true,
+      skip_upload_metadata: false,
+      skip_upload_images: false,
+      skip_upload_screenshots: false,
+      sync_image_upload: true
+    )
+  end
+
+  desc "Capture the 8 store screenshots in ar and en from the running emulator (adb, no audio)"
+  lane :screenshots do |options|
+    play_release("screenshots -- #{options[:args]}".strip)
+  end
+
+  desc "Create or update the household_unlock in-app product. iap (dry run, prints the requests), iap apply:true"
+  lane :iap do |options|
+    require_service_account! if options[:apply]
+    play_release("iap -- #{options[:apply] ? "--apply" : ""}".strip)
+  end
+
+  desc "Upload the Data safety answers (packages/play-release/data/data-safety). data_safety (dry run), data_safety apply:true"
+  lane :data_safety do |options|
+    require_service_account! if options[:apply]
+    play_release("data-safety -- #{options[:apply] ? "--apply" : ""}".strip)
+  end
+
+  desc "Check that the service account works against Google Play (no changes)"
+  lane :doctor do
+    require_service_account!
+    validate_play_store_json_key
+    UI.success("The service account can reach Google Play.")
+  end
+end

@@ -1,0 +1,6 @@
+# The package name has one home, apps/client/app.json. The service account key is never
+# written here: supply reads SUPPLY_JSON_KEY (a path) or SUPPLY_JSON_KEY_DATA (the JSON)
+# from the environment. See docs/release.md.
+require "json"
+
+package_name(JSON.parse(File.read(File.expand_path("../apps/client/app.json", __dir__)))["expo"]["android"]["package"])
