@@ -1,3 +1,6 @@
+# A reference copy of the Caddy configuration that compose.yaml embeds (under `configs`),
+# for anyone running Caddy themselves. compose.yaml does not read this file.
+#
 # HTTPS for the `caddy` profile. The site is the address in PUBLIC_ORIGIN (compose.yaml
 # hands it in); Caddy gets and renews its certificate by itself.
 {$PUBLIC_ORIGIN} {

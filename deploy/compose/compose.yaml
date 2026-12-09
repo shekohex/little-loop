@@ -1,7 +1,20 @@
-# LittleLoop, self-hosted. Read docs/self-hosting.md, then:
+# LittleLoop, self-hosted. One file: copy it, or let the installer do it.
 #
-#   cp .env.example .env     # fill in the four lines at the top
+#   curl -fsSL https://littleloop.page/self-host.sh | sh        # asks, installs, starts
+#
+# Or by hand, in an empty folder next to this file, a `.env` with the four required values
+# (.env.example explains every setting, and docs/self-hosting.md walks through it):
+#
+#   PUBLIC_ORIGIN=https://loop.example.com
+#   ADMIN_EMAILS=you@gmail.com
+#   GOOGLE_CLIENT_ID=...
+#   GOOGLE_CLIENT_SECRET=...
+#   COMPOSE_PROFILES=caddy          # or: tunnel (with TUNNEL_TOKEN=...), or leave it empty
+#
 #   docker compose up -d
+#
+# Everything else below has a safe default; nothing needs changing in this file. Needs
+# Docker Compose 2.23.1 or newer (the Caddy config is written inline, under `configs`).
 #
 # Four containers run: the server, the media processor (which fetches links and moves
 # files) and the decoder (which opens untrusted video files, and has no network at all),
@@ -136,8 +149,10 @@ services:
       - "${HTTP_PORT:-80}:80"
       - "${HTTPS_PORT:-443}:443"
       - "${HTTPS_PORT:-443}:443/udp"
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
 
@@ -169,6 +184,30 @@ services:
       - media:/vol/media
       - secrets:/vol/secrets
       - ./backups:/backups
+
+configs:
+  # Caddy's configuration, written here so that this file is all there is to copy. The
+  # site is PUBLIC_ORIGIN, which the `caddy` service hands in as an environment variable
+  # (`$$` keeps Compose from filling it in, so Caddy does).
+  caddyfile:
+    content: |
+      {$$PUBLIC_ORIGIN} {
+      	# Only the media processor, over the compose network, talks to these. They need a
+      	# token as well, but nothing outside has a reason to ask.
+      	@internal path /api/internal/*
+      	respond @internal 404
+
+      	encode zstd gzip
+      	reverse_proxy server:8787 {
+      		# Videos are streamed in ranges and uploads are 8 MiB parts: no buffering of either.
+      		flush_interval -1
+      		# The server finds the visitor's address in this header (Cloudflare's name for
+      		# it) for its sign-in and pairing-code rate limits. Set it here, replacing
+      		# whatever the visitor sent, or they could pick their own address, or all share
+      		# one limit.
+      		header_up Cf-Connecting-Ip {remote_host}
+      	}
+      }
 
 volumes:
   # The database (every object's SQLite file) and caches.
