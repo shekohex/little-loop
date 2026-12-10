@@ -37,7 +37,7 @@ LittleLoop مكتبة فيديوهات خاصة لطفلك. اختار الفي�
 ### ملاحظات الإصدار
 
 ```text
-جديد: خلّي طفلك جوّه LittleLoop. لما تدّيه التليفون، وضع الطفل بيثبّت التطبيق فزرار الرئيسية والرجوع مبيخرجوش منه، والرقم السري بتاعك بيفكّه. الفيديوهات بقت بتشتغل على الشاشة كلها. وتسجيل الدخول بـ Google لسيرفر عيلتك بقى شغال على أندرويد. قولنا رأيك من الإعدادات.
+تجهيز جهاز طفلك بقى أوضح: بعد سؤال واحد للكبار، اختار هتدير الجهاز منين: من تليفون الأهل على واي فاي البيت، أو من سيرفر عيلتك. والتطبيق هيمشّيك في باقي الخطوات. ومبقيناش بنسألك سؤال الكبار مرتين. قولنا رأيك من الإعدادات.
 ```
 
 ### أفكار لنقط المزايا
@@ -79,7 +79,7 @@ Use LittleLoop in Egyptian Arabic or English.
 ### Release notes
 
 ```text
-New: keep your child inside LittleLoop. When you hand over the phone, child mode pins the app so Home and Back stay inside it, and your parent PIN unlocks it. Videos now play full screen. Signing in to your own family server with Google works on Android. Tell us what you think from Settings.
+Setting up your child's device is clearer. After one grown-up question, choose how it's managed: from a parent's phone on your home Wi-Fi, or from your family server. The app then walks you through the rest. You're no longer asked the grown-up question twice. Tell us what you think from Settings.
 ```
 
 ### Feature bullet ideas

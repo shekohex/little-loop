@@ -2,7 +2,7 @@
   "expo": {
     "name": "LittleLoop",
     "slug": "little-loop",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "scheme": "littleloop",
     "userInterfaceStyle": "light",
     "icon": "./assets/images/app-icon.png",
@@ -19,7 +19,7 @@
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.VIBRATE"
       ],
-      "versionCode": 4,
+      "versionCode": 5,
       "intentFilters": [
         {
           "action": "VIEW",
