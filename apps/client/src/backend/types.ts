@@ -47,6 +47,7 @@ import type { DevicePlatform } from "@littleloop/shared/devices";
 import type { Locale } from "@littleloop/shared/locale";
 import type { MotionSettings, SpriteManifest } from "@littleloop/shared/sprites";
 import type { Allowance } from "../viewing/allowance.ts";
+import type { VideoEnd } from "../viewing/videoEnd.ts";
 import type { Downloads } from "./downloads.ts";
 
 export type { DownloadState, Downloads } from "./downloads.ts";
@@ -367,6 +368,13 @@ export interface SettingsApi {
     limitMinutes: number | null,
     childId?: string | null,
   ) => Promise<Allowance>;
+  /** What the device that plays does when a video ends, per child like the viewing limit. */
+  readonly videoEnd: (householdId: string, childId?: string | null) => Promise<VideoEnd>;
+  readonly saveVideoEnd: (
+    householdId: string,
+    value: VideoEnd,
+    childId?: string | null,
+  ) => Promise<VideoEnd>;
 }
 
 /** Whether the grown-up's phone can see a child device, and what is waiting for it. */

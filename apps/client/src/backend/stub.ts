@@ -118,6 +118,8 @@ export const createStubBackend = (mode: BackendMode): Backend => ({
     childMotion: not("settings.childMotion"),
     viewing: not("settings.viewing"),
     startViewing: not("settings.startViewing"),
+    videoEnd: not("settings.videoEnd"),
+    saveVideoEnd: not("settings.saveVideoEnd"),
   },
   sprites: { manifest: not("sprites.manifest") },
   server: {

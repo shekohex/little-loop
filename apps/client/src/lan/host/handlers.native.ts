@@ -300,6 +300,21 @@ const routes: ReadonlyArray<readonly [string, RegExp, Handler]> = [
       return ok(await deviceViewing.startViewing(householdId, limitMinutes, childId));
     },
   ],
+  [
+    "GET",
+    /^\/v1\/settings\/video-end$/,
+    async ({ householdId, query }) =>
+      ok(await deviceViewing.videoEnd(householdId, query.get("child"))),
+  ],
+  [
+    "PUT",
+    /^\/v1\/settings\/video-end$/,
+    async ({ householdId, body }) => {
+      const { value, childId } = body as { value: unknown; childId?: string | null };
+      const choice = value === "again" ? "again" : "next";
+      return ok(await deviceViewing.saveVideoEnd(householdId, choice, childId));
+    },
+  ],
 
   ["POST", /^\/v1\/uploads$/, ({ body }) => ok(lanUploads.start(body as LanUploadStart))],
   ["GET", /^\/v1\/uploads\/([^/]+)$/, ({ params }) => ok(lanUploads.get(params[0] ?? ""))],

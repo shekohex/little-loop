@@ -8,6 +8,7 @@
  * the browser's storage.
  */
 import { deviceStore } from "../device/store";
+import { dropVideoEnd, readVideoEnd, type VideoEnd, writeVideoEnd } from "./videoEnd.ts";
 
 /**
  * The device's own record, or one child's when a household has several. A child's
@@ -88,9 +89,12 @@ export const adoptLegacyViewing = (childId: string) =>
     await deviceStore.remove(viewingKey()).catch(() => {});
   });
 
-/** Forgets one child's record, when their profile is removed. */
+/** Forgets what this device keeps about one child's watching, when their profile is removed. */
 export const dropAllowance = (childId: string) =>
-  inTurn(() => deviceStore.remove(viewingKey(childId)).catch(() => {}));
+  inTurn(async () => {
+    await deviceStore.remove(viewingKey(childId)).catch(() => {});
+    await dropVideoEnd(childId);
+  });
 
 /** Adds watched time to what is stored, never ending up below what was `seen`. */
 export const spend = (seen: Allowance, milliseconds: number, childId?: string | null) =>
@@ -115,8 +119,11 @@ export const startSession = (limitMinutes: number | null, childId?: string | nul
     ),
   );
 
-/** The viewing limit of the device that is playing, for the backends where that is this device. */
+/** How the device that is playing watches, for the backends where that is this device. */
 export const deviceViewing = {
+  videoEnd: async (_householdId: string, childId?: string | null) => readVideoEnd(childId),
+  saveVideoEnd: async (_householdId: string, value: VideoEnd, childId?: string | null) =>
+    writeVideoEnd(value, childId),
   viewing: async (_householdId: string, childId?: string | null) => readAllowance(childId),
   startViewing: async (
     _householdId: string,

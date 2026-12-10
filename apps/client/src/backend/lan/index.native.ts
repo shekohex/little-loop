@@ -23,6 +23,7 @@ import { reloadAppAsync } from "expo";
 import { Directory, File, Paths } from "expo-file-system";
 import { lanLink } from "../../lan/link.native.ts";
 import type { Allowance } from "../../viewing/allowance.ts";
+import type { VideoEnd } from "../../viewing/videoEnd.ts";
 import { ApiError, NotImplementedError } from "../errors.ts";
 import type {
   Backend,
@@ -245,6 +246,20 @@ const settings: SettingsApi = {
         : { limitMinutes, sessionId: "pending", usedMs: 0 };
       cache.set(id, key, next);
       return next;
+    });
+  },
+  videoEnd: async (_h, childId) => {
+    const id = requireDevice();
+    const query = childId ? `?child=${encodeURIComponent(childId)}` : "";
+    return read<VideoEnd>(id, `videoEnd${query}`, `/v1/settings/video-end${query}`);
+  },
+  saveVideoEnd: async (_h, value, childId) => {
+    const id = requireDevice();
+    const body = { value, ...(childId ? { childId } : {}) };
+    const key = `videoEnd${childId ? `?child=${encodeURIComponent(childId)}` : ""}`;
+    return mutate(id, { method: "PUT", path: "/v1/settings/video-end", body }, () => {
+      cache.set(id, key, value);
+      return value;
     });
   },
 };
