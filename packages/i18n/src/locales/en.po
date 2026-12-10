@@ -450,6 +450,10 @@ msgstr "Adults: {0} active, {1} invited, {2} suspended"
 msgid "Advanced"
 msgstr "Advanced"
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Again"
+msgstr "Again"
+
 #: ../../apps/client/src/importing/words.ts
 msgid "Age-restricted video"
 msgstr "Age-restricted video"
@@ -495,6 +499,10 @@ msgstr "All albums"
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "All households"
 msgstr "All households"
+
+#: ../../apps/client/src/feed/Feed.tsx
+msgid "All the videos"
+msgstr "All the videos"
 
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/components/DownloadsManager.tsx
@@ -615,6 +623,10 @@ msgstr "Back to library"
 #: ../../apps/client/src/components/admin/AdminShell.tsx
 msgid "Back to the app"
 msgstr "Back to the app"
+
+#: ../../apps/client/src/feed/Gallery.tsx
+msgid "Back to the video"
+msgstr "Back to the video"
 
 #: ../../apps/client/src/components/NeedsNewCode.tsx
 msgid "Back to videos"
@@ -1930,6 +1942,10 @@ msgstr "Move {title} down"
 msgid "Move {title} up"
 msgstr "Move {title} up"
 
+#: ../../apps/client/src/app/(settings)/video-end.tsx
+msgid "Moves on by itself, and stops after the last one."
+msgstr "Moves on by itself, and stops after the last one."
+
 #: ../../apps/client/src/app/(settings)/mode.tsx
 msgid "My own server"
 msgstr "My own server"
@@ -1966,6 +1982,7 @@ msgstr "Newest"
 msgid "Next artwork"
 msgstr "Next artwork"
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "Next video"
 msgstr "Next video"
@@ -2496,9 +2513,22 @@ msgstr "Pin the app in child mode"
 msgid "Play"
 msgstr "Play"
 
+#: ../../apps/client/src/app/(settings)/video-end.tsx
+msgid "Play it again"
+msgstr "Play it again"
+
 #: ../../apps/client/src/components/Player.tsx
 msgid "Play preview"
 msgstr "Play preview"
+
+#: ../../apps/client/src/app/(settings)/video-end.tsx
+msgid "Play the next video"
+msgstr "Play the next video"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+#: ../../apps/client/src/app/(settings)/video-end.tsx
+msgid "Playback"
+msgstr "Playback"
 
 #: ../../apps/client/src/app/lan-pair.tsx
 msgid "Point the camera at the code on your child's device."
@@ -2859,6 +2889,10 @@ msgstr "Saved as a draft"
 #: ../../apps/client/src/importing/words.ts
 msgid "Saved as draft"
 msgstr "Saved as draft"
+
+#: ../../apps/client/src/app/(settings)/video-end.tsx
+msgid "Saved."
+msgstr "Saved."
 
 #: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Saved. A new session starts now."
@@ -3390,6 +3424,10 @@ msgstr "The processor has not reported the disk yet."
 msgid "The purchase didn't go through, and you weren't charged. Please try again."
 msgstr "The purchase didn't go through, and you weren't charged. Please try again."
 
+#: ../../apps/client/src/app/(settings)/video-end.tsx
+msgid "The same video repeats until your child swipes on."
+msgstr "The same video repeats until your child swipes on."
+
 #: ../../apps/client/src/app/(settings)/feedback.tsx
 msgid "The screen you were just on"
 msgstr "The screen you were just on"
@@ -3567,6 +3605,10 @@ msgstr "This is a child's device. Import links from a parent's phone."
 #: ../../apps/client/src/app/pair.tsx
 msgid "This is already a child's device"
 msgstr "This is already a child's device"
+
+#: ../../apps/client/src/app/(settings)/video-end.tsx
+msgid "This is for this device. The session limit still ends the watching."
+msgstr "This is for this device. The session limit still ends the watching."
 
 #: ../../apps/client/src/app/child-device.tsx
 msgid "This is where your child will watch. Choose where you'll add videos from."
@@ -4102,6 +4144,7 @@ msgstr "We couldn't save that. Try again."
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 #: ../../apps/client/src/app/(settings)/motion.tsx
+#: ../../apps/client/src/app/(settings)/video-end.tsx
 #: ../../apps/client/src/components/AlbumForm.tsx
 msgid "We couldn't save the changes. Try again."
 msgstr "We couldn't save the changes. Try again."
@@ -4115,6 +4158,10 @@ msgstr "We couldn't turn it on. Check the Wi-Fi and try again."
 msgid "We would keep it for you. Not available yet."
 msgstr "We would keep it for you. Not available yet."
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "What happens on this device when a video ends."
+msgstr "What happens on this device when a video ends."
+
 #: ../../apps/client/src/privacy/PrivacyCard.tsx
 msgid "What LittleLoop keeps, and how to remove it."
 msgstr "What LittleLoop keeps, and how to remove it."
@@ -4126,6 +4173,11 @@ msgstr "What shall we watch?"
 #: ../../apps/client/src/app/(admin)/admin/sprites.tsx
 msgid "What the app shows now"
 msgstr "What the app shows now"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+#: ../../apps/client/src/app/(settings)/video-end.tsx
+msgid "When a video ends"
+msgstr "When a video ends"
 
 #: ../../apps/client/src/app/index.tsx
 msgid "Where should your videos live?"

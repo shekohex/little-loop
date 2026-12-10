@@ -450,6 +450,10 @@ msgstr "الكبار: {0} نشط، {1} مدعو، {2} موقوف"
 msgid "Advanced"
 msgstr "إعدادات متقدمة"
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "Again"
+msgstr "يتعاد"
+
 #: ../../apps/client/src/importing/words.ts
 msgid "Age-restricted video"
 msgstr "فيديو للكبار بس"
@@ -495,6 +499,10 @@ msgstr "كل الألبومات"
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "All households"
 msgstr "كل العائلات"
+
+#: ../../apps/client/src/feed/Feed.tsx
+msgid "All the videos"
+msgstr "كل الفيديوهات"
 
 #: ../../apps/client/src/app/(child)/albums.tsx
 #: ../../apps/client/src/components/DownloadsManager.tsx
@@ -615,6 +623,10 @@ msgstr "ارجع للمكتبة"
 #: ../../apps/client/src/components/admin/AdminShell.tsx
 msgid "Back to the app"
 msgstr "ارجع للتطبيق"
+
+#: ../../apps/client/src/feed/Gallery.tsx
+msgid "Back to the video"
+msgstr "ارجع للفيديو"
 
 #: ../../apps/client/src/components/NeedsNewCode.tsx
 msgid "Back to videos"
@@ -1930,6 +1942,10 @@ msgstr "نزّل {title} لتحت"
 msgid "Move {title} up"
 msgstr "طلّع {title} لفوق"
 
+#: ../../apps/client/src/app/(settings)/video-end.tsx
+msgid "Moves on by itself, and stops after the last one."
+msgstr "بيعدّي لوحده، وبيقف بعد آخر فيديو."
+
 #: ../../apps/client/src/app/(settings)/mode.tsx
 msgid "My own server"
 msgstr "سيرفري الخاص"
@@ -1966,6 +1982,7 @@ msgstr "الأحدث"
 msgid "Next artwork"
 msgstr "الرسمة اللي بعدها"
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "Next video"
 msgstr "الفيديو اللي بعده"
@@ -2496,9 +2513,22 @@ msgstr "ثبّت التطبيق في وضع الطفل"
 msgid "Play"
 msgstr "شغّل"
 
+#: ../../apps/client/src/app/(settings)/video-end.tsx
+msgid "Play it again"
+msgstr "شغّله تاني"
+
 #: ../../apps/client/src/components/Player.tsx
 msgid "Play preview"
 msgstr "شغّل المعاينة"
+
+#: ../../apps/client/src/app/(settings)/video-end.tsx
+msgid "Play the next video"
+msgstr "شغّل الفيديو اللي بعده"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+#: ../../apps/client/src/app/(settings)/video-end.tsx
+msgid "Playback"
+msgstr "التشغيل"
 
 #: ../../apps/client/src/app/lan-pair.tsx
 msgid "Point the camera at the code on your child's device."
@@ -2859,6 +2889,10 @@ msgstr "هيتحفظ كمسودة"
 #: ../../apps/client/src/importing/words.ts
 msgid "Saved as draft"
 msgstr "اتحفظ كمسودة"
+
+#: ../../apps/client/src/app/(settings)/video-end.tsx
+msgid "Saved."
+msgstr "اتحفظ."
 
 #: ../../apps/client/src/app/(settings)/viewing-time.tsx
 msgid "Saved. A new session starts now."
@@ -3390,6 +3424,10 @@ msgstr "المعالج لسه ما بلّغش بحالة القرص."
 msgid "The purchase didn't go through, and you weren't charged. Please try again."
 msgstr "الشراء ماتمّش ومافيش فلوس اتخصمت منك. جرّب تاني."
 
+#: ../../apps/client/src/app/(settings)/video-end.tsx
+msgid "The same video repeats until your child swipes on."
+msgstr "نفس الفيديو بيتعاد لحد ما طفلك يسحب للي بعده."
+
 #: ../../apps/client/src/app/(settings)/feedback.tsx
 msgid "The screen you were just on"
 msgstr "الشاشة اللي كنت عليها دلوقتي"
@@ -3567,6 +3605,10 @@ msgstr "ده جهاز طفل. استورد اللينكات من موبايل و
 #: ../../apps/client/src/app/pair.tsx
 msgid "This is already a child's device"
 msgstr "ده جهاز طفل بالفعل"
+
+#: ../../apps/client/src/app/(settings)/video-end.tsx
+msgid "This is for this device. The session limit still ends the watching."
+msgstr "ده للجهاز ده بس. وقت الجلسة برضه بيوقف المشاهدة."
 
 #: ../../apps/client/src/app/child-device.tsx
 msgid "This is where your child will watch. Choose where you'll add videos from."
@@ -4102,6 +4144,7 @@ msgstr "معرفناش نحفظ ده. جرّب تاني."
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 #: ../../apps/client/src/app/(settings)/motion.tsx
+#: ../../apps/client/src/app/(settings)/video-end.tsx
 #: ../../apps/client/src/components/AlbumForm.tsx
 msgid "We couldn't save the changes. Try again."
 msgstr "ما قدرناش نحفظ التغييرات. جرّب تاني."
@@ -4115,6 +4158,10 @@ msgstr "معرفناش نشغّله. اتأكد من الواي فاي وجرّ�
 msgid "We would keep it for you. Not available yet."
 msgstr "هنحتفظ بيها لك. لسه مش متاحة."
 
+#: ../../apps/client/src/app/(settings)/settings.tsx
+msgid "What happens on this device when a video ends."
+msgstr "إيه اللي يحصل على الجهاز ده لما الفيديو يخلص."
+
 #: ../../apps/client/src/privacy/PrivacyCard.tsx
 msgid "What LittleLoop keeps, and how to remove it."
 msgstr "إيه اللي لِتل لوب بيحتفظ بيه، وإزاي تمسحه."
@@ -4126,6 +4173,11 @@ msgstr "نتفرّج على إيه؟"
 #: ../../apps/client/src/app/(admin)/admin/sprites.tsx
 msgid "What the app shows now"
 msgstr "اللي التطبيق بيعرضه دلوقتي"
+
+#: ../../apps/client/src/app/(settings)/settings.tsx
+#: ../../apps/client/src/app/(settings)/video-end.tsx
+msgid "When a video ends"
+msgstr "لما الفيديو يخلص"
 
 #: ../../apps/client/src/app/index.tsx
 msgid "Where should your videos live?"

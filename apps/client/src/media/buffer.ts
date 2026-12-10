@@ -11,6 +11,8 @@
  *
  * Applied wherever a player is made: the feed (`feed/stage.native.tsx`), the
  * preview (`components/Player.tsx`) and the picture frames (`frames/frames.native.ts`).
+ * The feed also holds the two neighbouring videos ready, with far less each: only
+ * their start is wanted until the child swipes to one.
  */
 import type { BufferOptions } from "expo-video";
 import { Platform } from "react-native";
@@ -19,6 +21,14 @@ const cap: BufferOptions = {
   maxBufferBytes: 16 * 1024 * 1024,
   preferredForwardBufferDuration: 10,
 };
+
+const waitingCap: BufferOptions = {
+  maxBufferBytes: 4 * 1024 * 1024,
+  preferredForwardBufferDuration: 3,
+};
+
+/** For a player that is only waiting its turn. */
+export const preloadBuffer: BufferOptions | null = Platform.OS === "android" ? waitingCap : null;
 
 /** Assign to `player.bufferOptions` (Android; the web's player has no such buffer). */
 export const cappedBuffer: BufferOptions | null = Platform.OS === "android" ? cap : null;

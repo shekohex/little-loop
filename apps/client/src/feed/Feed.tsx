@@ -1,18 +1,20 @@
 /**
- * Screen 06: one video per page. Nothing advances by itself, the list ends
- * where it ends, and there is nothing here but watching and going back.
+ * Screen 06: one video per page. A finished video moves on to the next, or
+ * plays again if a parent chose that; the list ends where it ends, and there is
+ * nothing here but watching, picking from the same videos, and going back.
  */
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { ChildVideo } from "@littleloop/shared";
 import { colors, spacing } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
-import { useIsFocused, useRouter } from "expo-router";
+import { useFocusEffect, useIsFocused, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBackend } from "../backend/BackendProvider.tsx";
 import { useForeground, useOnline } from "../child/device.ts";
+import { useChildren } from "../children/ChildrenProvider.tsx";
 import { Button } from "../components/Button.tsx";
 import { ChildNotice } from "../components/ChildNotice.tsx";
 import { Icon } from "../components/Icon.tsx";
@@ -23,6 +25,8 @@ import { useMotion } from "../motion/MotionProvider.tsx";
 import { setImmersive } from "../pinning/native";
 import { Sprite } from "../sprites/Sprite.tsx";
 import { useCountViewing } from "../viewing/ViewingTime.tsx";
+import { readVideoEnd, type VideoEnd } from "../viewing/videoEnd.ts";
+import { Gallery } from "./Gallery.tsx";
 import { Pager, type PagerHandle } from "./Pager.tsx";
 import { useStage } from "./stage";
 import type { Stage } from "./types.ts";
@@ -41,8 +45,30 @@ const useLingering = (value: boolean, milliseconds = 500) => {
   return value && lingering;
 };
 
+/** What the parent chose for the end of a video, read again each time the feed is shown. */
+function useVideoEnd() {
+  const { watching, scopeOf } = useChildren();
+  const scope = scopeOf(watching);
+  const [videoEnd, setVideoEnd] = useState<VideoEnd>("next");
+  useFocusEffect(
+    useCallback(() => {
+      void readVideoEnd(scope).then(setVideoEnd);
+    }, [scope]),
+  );
+  return videoEnd;
+}
+
 /** What lies over the current clip: nothing while it simply plays. */
-function ClipState({ stage, online }: { stage: Stage; online: boolean }) {
+function ClipState({
+  stage,
+  online,
+  away,
+}: {
+  stage: Stage;
+  online: boolean;
+  /** Dragged mostly out of sight, which pauses it: not something to offer a button for. */
+  away: boolean;
+}) {
   const { t } = useLingui();
   const stuck = useLingering(!stage.showing && stage.status !== "failed");
   const buffering = useLingering(stage.status === "loading");
@@ -75,7 +101,7 @@ function ClipState({ stage, online }: { stage: Stage; online: boolean }) {
           <Sprite slot="mascot.wave" size={180} />
           <RoundButton icon="replay" label={t`Watch again`} size={104} onPress={stage.replay} />
         </>
-      ) : stage.status === "paused" ? (
+      ) : stage.status === "paused" && !away ? (
         <RoundButton icon="play" label={t`Play`} size={104} onPress={stage.toggle} />
       ) : (
         buffering && <Sprite slot="loading" size={120} label={t`Loading`} />
@@ -100,7 +126,7 @@ export function Feed({
   const focused = useIsFocused();
   const foreground = useForeground();
   const online = useOnline();
-  const { still, transitions } = useMotion();
+  const { still, transitions, haptic } = useMotion();
   const pager = useRef<PagerHandle>(null);
   /** The last gesture turned the sound back on, so it should do nothing else. */
   const unmuted = useRef(false);
@@ -112,13 +138,14 @@ export function Feed({
     at.id === null ? videos.length : found >= 0 ? found : Math.min(at.index, videos.length);
   const clip = videos[index] ?? null;
   const active = focused && foreground;
+  const loop = useVideoEnd() === "again";
+  /** The gallery of this album's videos is over the feed. */
+  const [browsing, setBrowsing] = useState(false);
+  const [away, setAway] = useState(false);
 
-  const stage = useStage({
-    clip,
-    next: videos[index + 1] ?? null,
-    previous: videos[index - 1] ?? null,
-    active,
-  });
+  const onEnded = useCallback(() => pager.current?.advance(), []);
+  const stage = useStage({ videos, index, active, loop, onEnded });
+  const { turn, hold } = stage;
   useCountViewing(active);
   // Full screen while watching: the system bars come back with a swipe.
   useEffect(() => {
@@ -148,8 +175,25 @@ export function Feed({
 
   const leave = useCallback(() => router.dismissTo("/albums"), [router]);
 
+  const browse = () => {
+    hold(true);
+    haptic("tap");
+    setBrowsing(true);
+  };
+  const close = useCallback(() => {
+    hold(false);
+    setBrowsing(false);
+  }, [hold]);
+  const pick = (page: number) => {
+    haptic("tap");
+    // From the tap itself, so it may start with sound.
+    turn(page);
+    setAt({ id: videos[page]?.id ?? null, index: page });
+    setBrowsing(false);
+  };
+
   useEffect(() => {
-    if (Platform.OS !== "web" || !focused) return;
+    if (Platform.OS !== "web" || !focused || browsing) return;
     const onKey = (event: KeyboardEvent) => {
       // A focused button handles its own Space.
       const onButton = (event.target as HTMLElement | null)?.getAttribute("role") === "button";
@@ -161,7 +205,7 @@ export function Feed({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [focused, leave, toggle, setSilent, silent]);
+  }, [focused, browsing, leave, toggle, setSilent, silent]);
 
   // The controls are light over a video, dark over a cream notice.
   const noticed = status === "failed" || (!online && !stage.showing);
@@ -195,95 +239,105 @@ export function Feed({
 
   return (
     <View style={styles.screen}>
-      {/* Dark icons would vanish into the video. */}
-      <StatusBar style={noticed || !clip ? "dark" : "light"} />
-      <Pager
-        ref={pager}
-        count={videos.length + 1}
-        index={index}
-        onIndex={(page) => setAt({ id: videos[page]?.id ?? null, index: page })}
-        onTap={() => {
-          if (clip && status !== "failed" && !unmuted.current) toggle();
-        }}
-        onGesture={() => {
-          unmuted.current = gesture();
-        }}
-        active={focused}
-        slide={still ? "none" : transitions ? "spring" : "ease"}
-        renderPage={renderPage}
-        current={
-          <>
-            <View style={styles.surface}>{stage.surface}</View>
-            {clip && <ClipState stage={stage} online={online} />}
-          </>
-        }
-      />
-
-      <View style={[styles.top, { paddingTop: insets.top + spacing.m }]}>
-        <RoundButton
-          icon={isRtl ? "chevronRight" : "chevronLeft"}
-          label={t`Back to albums`}
-          onPress={leave}
+      {/* Dark icons would vanish into the video, and into the gallery's banner. */}
+      <StatusBar style={!browsing && (noticed || !clip) ? "dark" : "light"} />
+      <View
+        style={styles.feed}
+        aria-hidden={browsing}
+        importantForAccessibility={browsing ? "no-hide-descendants" : "auto"}
+      >
+        <Pager
+          ref={pager}
+          count={videos.length + 1}
+          index={index}
+          onIndex={(page) => {
+            turn(page);
+            setAt({ id: videos[page]?.id ?? null, index: page });
+          }}
+          onDrag={(gone) => {
+            hold(gone);
+            setAway(gone);
+          }}
+          onTap={() => {
+            if (clip && status !== "failed" && !unmuted.current) toggle();
+          }}
+          onGesture={() => {
+            unmuted.current = gesture();
+          }}
+          active={focused && !browsing}
+          slide={still ? "none" : transitions ? "spring" : "ease"}
+          renderPage={renderPage}
+          layers={stage.surfaces}
+          overlay={clip && <ClipState stage={stage} online={online} away={away} />}
         />
-        {clip && (
+
+        <View style={[styles.top, { paddingTop: insets.top + spacing.m }]}>
           <RoundButton
-            icon={silent ? "soundOff" : "soundOn"}
-            label={silent ? t`Turn sound on` : t`Turn sound off`}
-            onPress={() => setSilent(!silent)}
+            icon={isRtl ? "chevronRight" : "chevronLeft"}
+            label={t`Back to albums`}
+            onPress={leave}
           />
-        )}
-      </View>
+          {videos.length > 1 && (
+            <RoundButton icon="grid" label={t`All the videos`} size={72} onPress={browse} />
+          )}
+          {clip ? (
+            <RoundButton
+              icon={silent ? "soundOff" : "soundOn"}
+              label={silent ? t`Turn sound on` : t`Turn sound off`}
+              onPress={() => setSilent(!silent)}
+            />
+          ) : (
+            // Keeps the gallery's button in the middle.
+            <View style={styles.spare} />
+          )}
+        </View>
 
-      {/* For keyboards and screen readers; a swipe down does the same. */}
-      {index > 0 && (
-        <Pressable
-          role="button"
-          aria-label={t`Previous video`}
-          onPress={() => pager.current?.step(-1)}
-          style={styles.hidden}
-        />
-      )}
-
-      {clip && (
-        <View style={[styles.bottom, { paddingBottom: insets.bottom + spacing.s }]}>
+        {/* For keyboards and screen readers; a swipe down does the same. */}
+        {index > 0 && (
           <Pressable
             role="button"
-            aria-label={t`Next video`}
-            onPress={() => {
-              gesture();
-              pager.current?.step(1);
-            }}
-            style={[styles.next, !noticed && styles.shadowed]}
-          >
-            <Icon
-              name="chevronsUp"
-              size={44}
-              color={noticed ? colors.brandPlum : colors.surfaceCream}
-            />
-          </Pressable>
-          {/* A media timeline runs left to right in every language. */}
-          <View style={styles.track}>
-            <View
-              style={[styles.played, { width: `${Math.round(stage.progress * 1000) / 10}%` }]}
-            />
+            aria-label={t`Previous video`}
+            onPress={() => pager.current?.step(-1)}
+            style={styles.hidden}
+          />
+        )}
+
+        {clip && (
+          <View style={[styles.bottom, { paddingBottom: insets.bottom + spacing.s }]}>
+            <Pressable
+              role="button"
+              aria-label={t`Next video`}
+              onPress={() => {
+                gesture();
+                pager.current?.step(1);
+              }}
+              style={[styles.next, !noticed && styles.shadowed]}
+            >
+              <Icon
+                name="chevronsUp"
+                size={44}
+                color={noticed ? colors.brandPlum : colors.surfaceCream}
+              />
+            </Pressable>
+            {/* A media timeline runs left to right in every language. */}
+            <View style={styles.track}>
+              <View
+                style={[styles.played, { width: `${Math.round(stage.progress * 1000) / 10}%` }]}
+              />
+            </View>
           </View>
-        </View>
-      )}
+        )}
+      </View>
+      {browsing && <Gallery videos={videos} index={index} onPick={pick} onClose={close} />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.brandPlum },
+  feed: { flex: 1 },
   poster: { width: "100%", height: "100%", pointerEvents: "none" },
-  surface: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    pointerEvents: "none",
-  },
+  spare: { width: 60 },
   middle: {
     flex: 1,
     alignItems: "center",
