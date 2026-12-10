@@ -3629,6 +3629,10 @@ msgstr "الملف أكبر من 20 ميجا."
 msgid "Their profile and their time limit are removed. Videos and albums stay. An album made only for this child stays hidden from your other children until you choose who can watch it."
 msgstr "ملفه وحدّ الوقت بتاعه بيتمسحوا. الفيديوهات والألبومات بتفضل. أي ألبوم كان للطفل ده بس بيفضل مخفي عن باقي أطفالك لحد ما تختار مين يقدر يتفرّج عليه."
 
+#: ../../apps/client/src/app/(settings)/video-end.tsx
+msgid "Then you can choose here what happens when a video ends."
+msgstr "وبعدها تقدر تختار من هنا إيه اللي يحصل لما الفيديو يخلص."
+
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "There are no published videos to download yet."
 msgstr "لسه مفيش فيديوهات منشورة تتنزّل."
@@ -3989,6 +3993,10 @@ msgstr "لغى نشر فيديو"
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Unused media"
 msgstr "ملفات زيادة"
+
+#: ../../apps/client/src/app/(settings)/video-end.tsx
+msgid "Update LittleLoop on your child's device"
+msgstr "حدّث تطبيق LittleLoop على جهاز طفلك"
 
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 msgid "Upload a file instead"

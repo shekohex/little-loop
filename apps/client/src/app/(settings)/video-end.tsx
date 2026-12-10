@@ -6,9 +6,11 @@ import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useAccount } from "../../account/AccountProvider.tsx";
 import { useBackend } from "../../backend/BackendProvider.tsx";
+import { isDeviceOutdated } from "../../backend/errors.ts";
 import { useChildren } from "../../children/ChildrenProvider.tsx";
 import { ChildSwitcher } from "../../components/ChildSwitcher.tsx";
 import { Icon, type IconName } from "../../components/Icon.tsx";
+import { Illustrated } from "../../components/Illustrated.tsx";
 import { Page } from "../../components/Page.tsx";
 import { Loading, Problem, Unreachable } from "../../components/Status.tsx";
 import { Txt } from "../../components/Txt.tsx";
@@ -68,6 +70,8 @@ export default function WhenAVideoEnds() {
   const [saved, setSaved] = useState(0);
   const [failed, setFailed] = useState(false);
   const [unreachable, setUnreachable] = useState(false);
+  /** The child's device runs an app from before this could be chosen. */
+  const [outdated, setOutdated] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useFocusEffect(
@@ -80,10 +84,25 @@ export default function WhenAVideoEnds() {
         .then((value) => {
           setChosen(value);
           setUnreachable(false);
+          setOutdated(false);
         })
-        .catch(() => setUnreachable(true));
+        .catch((error: unknown) =>
+          isDeviceOutdated(error) ? setOutdated(true) : setUnreachable(true),
+        );
     }, [backend, householdId, scope, loaded, attempt]),
   );
+
+  if (outdated) {
+    return (
+      <Page title={<Trans>Playback</Trans>} onBack={back}>
+        <Illustrated
+          picture="empty-child-mode"
+          title={<Trans>Update LittleLoop on your child's device</Trans>}
+          detail={<Trans>Then you can choose here what happens when a video ends.</Trans>}
+        />
+      </Page>
+    );
+  }
 
   if (!chosen)
     return unreachable ? <Unreachable onRetry={() => setAttempt((n) => n + 1)} /> : <Loading />;
@@ -93,8 +112,9 @@ export default function WhenAVideoEnds() {
     try {
       setChosen(await backend.settings.saveVideoEnd(householdId, value, scope));
       setSaved((n) => n + 1);
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      if (isDeviceOutdated(error)) setOutdated(true);
+      else setFailed(true);
     }
   };
 

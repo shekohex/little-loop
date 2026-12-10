@@ -3629,6 +3629,10 @@ msgstr "The zip is larger than 20 MB."
 msgid "Their profile and their time limit are removed. Videos and albums stay. An album made only for this child stays hidden from your other children until you choose who can watch it."
 msgstr "Their profile and their time limit are removed. Videos and albums stay. An album made only for this child stays hidden from your other children until you choose who can watch it."
 
+#: ../../apps/client/src/app/(settings)/video-end.tsx
+msgid "Then you can choose here what happens when a video ends."
+msgstr "Then you can choose here what happens when a video ends."
+
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "There are no published videos to download yet."
 msgstr "There are no published videos to download yet."
@@ -3989,6 +3993,10 @@ msgstr "Unpublished a video"
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Unused media"
 msgstr "Unused media"
+
+#: ../../apps/client/src/app/(settings)/video-end.tsx
+msgid "Update LittleLoop on your child's device"
+msgstr "Update LittleLoop on your child's device"
 
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 msgid "Upload a file instead"

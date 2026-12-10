@@ -22,6 +22,12 @@ export const alreadyAdded = "already-added";
 export const isAlreadyAdded = (error: unknown) =>
   error instanceof ApiError && error.refusal.reason === alreadyAdded;
 
+/** A child's device runs an older app that has no such thing yet (LAN only). */
+export const deviceOutdated = "device-outdated";
+
+export const isDeviceOutdated = (error: unknown) =>
+  error instanceof ApiError && error.refusal.reason === deviceOutdated;
+
 /** The active backend cannot do this yet. Screens should have hidden it by capability. */
 export class NotImplementedError extends Error {
   readonly backend: string;

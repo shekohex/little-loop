@@ -24,7 +24,7 @@ import { Directory, File, Paths } from "expo-file-system";
 import { lanLink } from "../../lan/link.native.ts";
 import type { Allowance } from "../../viewing/allowance.ts";
 import type { VideoEnd } from "../../viewing/videoEnd.ts";
-import { ApiError, NotImplementedError } from "../errors.ts";
+import { ApiError, deviceOutdated, NotImplementedError } from "../errors.ts";
 import type {
   Backend,
   BackendCapabilities,
@@ -210,6 +210,14 @@ const household: Backend["household"] = {
   },
 };
 
+/** A route added to the child's app after its first release: an older one has none. */
+const sinceUpdate = (error: unknown): never => {
+  if (error instanceof ApiError && error.status === 404 && error.refusal.reason === "not-found") {
+    throw new ApiError(404, { reason: deviceOutdated });
+  }
+  throw error;
+};
+
 const motionOf = (value: Partial<MotionSettings> | null): MotionSettings => ({
   ...defaultMotion,
   ...value,
@@ -251,7 +259,9 @@ const settings: SettingsApi = {
   videoEnd: async (_h, childId) => {
     const id = requireDevice();
     const query = childId ? `?child=${encodeURIComponent(childId)}` : "";
-    return read<VideoEnd>(id, `videoEnd${query}`, `/v1/settings/video-end${query}`);
+    return read<VideoEnd>(id, `videoEnd${query}`, `/v1/settings/video-end${query}`).catch(
+      sinceUpdate,
+    );
   },
   saveVideoEnd: async (_h, value, childId) => {
     const id = requireDevice();
@@ -260,7 +270,7 @@ const settings: SettingsApi = {
     return mutate(id, { method: "PUT", path: "/v1/settings/video-end", body }, () => {
       cache.set(id, key, value);
       return value;
-    });
+    }).catch(sinceUpdate);
   },
 };
 
