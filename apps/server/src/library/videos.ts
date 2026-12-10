@@ -42,6 +42,7 @@ export interface VideoRow {
   readonly created_at: number;
   readonly updated_at: number;
   readonly published_at: number | null;
+  readonly publish_when_ready: number;
 }
 
 /** What the media processor learned about a finished video. */
@@ -129,14 +130,15 @@ export const createVideo = Effect.fn("videos.create")(function* (input: {
   readonly sourceBytes: number;
   readonly uploadId: string;
   readonly albumKeys: ReadonlyArray<string>;
+  readonly publish: boolean;
 }) {
   const sql = yield* SqlClient.SqlClient;
   const now = Date.now();
   yield* sql`
     insert into video (id, file_name, title, content_language, status, source_bytes,
-      stored_bytes, upload_id, created_at, updated_at)
+      stored_bytes, upload_id, publish_when_ready, created_at, updated_at)
     values (${input.id}, ${input.fileName}, ${input.title}, ${input.contentLanguage}, 'uploading',
-      ${input.sourceBytes}, 0, ${input.uploadId}, ${now}, ${now})`;
+      ${input.sourceBytes}, 0, ${input.uploadId}, ${input.publish ? 1 : 0}, ${now}, ${now})`;
   yield* setVideoAlbums(input.id, input.albumKeys);
 });
 
@@ -211,8 +213,9 @@ export const startProcessing = Effect.fn("videos.startProcessing")(function* (id
 });
 
 /**
- * Makes a processed video a private draft. `false` if the library no longer
- * wants it, so its bytes have to go.
+ * Makes a processed video a private draft, or publishes it if that was asked for
+ * when it was sent. `false` if the library no longer wants it, so its bytes have
+ * to go.
  */
 export const finishProcessing = Effect.fn("videos.finishProcessing")(function* (
   id: string,
@@ -222,8 +225,10 @@ export const finishProcessing = Effect.fn("videos.finishProcessing")(function* (
   const row = yield* findRow(id);
   if (!row) return false;
   if (row.status === "processing" || row.status === "uploading") {
+    const publish = row.publish_when_ready === 1;
     yield* sql`
-      update video set status = 'draft', failure = null, upload_id = null,
+      update video set status = ${publish ? "published" : "draft"}, failure = null,
+        published_at = ${publish ? Date.now() : null}, upload_id = null,
         stored_bytes = ${media.storedBytes}, duration_ms = ${media.durationMs},
         width = ${media.width}, height = ${media.height}, video_codec = ${media.videoCodec},
         audio_codec = ${media.audioCodec}, updated_at = ${Date.now()}

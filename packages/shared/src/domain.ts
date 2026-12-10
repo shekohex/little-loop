@@ -105,6 +105,8 @@ export const NewUpload = Schema.Struct({
   title: Schema.optional(text(titleMaxLength)),
   contentLanguage: ContentLanguage,
   albumKeys: Schema.Array(Schema.String),
+  /** Publish it as soon as it is ready, instead of leaving it a draft. */
+  publish: Schema.optional(Schema.Boolean),
 });
 export type NewUpload = typeof NewUpload.Type;
 

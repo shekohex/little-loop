@@ -120,6 +120,7 @@ export const makeUploads = (backend: MediaBackend, abandonAfterMs: number) => {
         sourceBytes: input.size,
         uploadId: upload.uploadId,
         albumKeys: input.albumKeys,
+        publish: input.publish === true,
       });
     }).pipe(Effect.onError(() => jobs.forgetVideo(householdId, videoId)));
     return describe(videoId, input.size, []);
