@@ -66,12 +66,21 @@ export const useStage = ({ videos, index, active, loop, onEnded }: StageOptions)
   const used = useRef(slots.map(() => false));
   const left = useRef(slots.map(() => false));
   const failed = useRef(slots.map(() => false));
+  /** Counts the loads of each player, so a late answer to an earlier one is ignored. */
+  const loads = useRef(slots.map(() => 0));
+  /** Whether the player has the video of its latest load, and not still the one before. */
+  const holds = useRef(slots.map(() => false));
   const onScreen = useRef<string | null>(null);
 
   const isCurrent = useCallback((slot: Slot) => {
     const { videos, page } = intent.current;
     const clip = videos[page];
-    return clip !== undefined && slot === slotOf(page) && loaded.current[slot] === clip.id;
+    return (
+      clip !== undefined &&
+      slot === slotOf(page) &&
+      loaded.current[slot] === clip.id &&
+      holds.current[slot] === true
+    );
   }, []);
 
   const rewind = useCallback(
@@ -125,17 +134,26 @@ export const useStage = ({ videos, index, active, loop, onEnded }: StageOptions)
       used.current[slot] = false;
       left.current[slot] = false;
       failed.current[slot] = false;
+      holds.current[slot] = false;
+      loads.current[slot] = (loads.current[slot] ?? 0) + 1;
+      const turn = loads.current[slot];
+      const failure = () => {
+        failed.current[slot] = true;
+        update(slot, { status: "failed" });
+      };
       update(slot, waiting(id));
       if (preloadBuffer) player.bufferOptions = preloadBuffer;
       void player
         .replaceAsync(path ? media.source(path) : null)
         .then(() => {
-          if (loaded.current[slot] === id) apply();
+          if (loads.current[slot] !== turn) return;
+          // Only now: asked to play before, the player would play what it had.
+          holds.current[slot] = true;
+          if (player.status === "error") failure();
+          apply();
         })
         .catch(() => {
-          if (loaded.current[slot] !== id) return;
-          failed.current[slot] = true;
-          update(slot, { status: "failed" });
+          if (loads.current[slot] === turn) failure();
         });
     },
     [players, media, update, apply],
@@ -176,6 +194,8 @@ export const useStage = ({ videos, index, active, loop, onEnded }: StageOptions)
   ended.current = onEnded;
   const events: Events = {
     onStatus: (slot, status) => {
+      // What the player says until then is about the video before.
+      if (!holds.current[slot]) return;
       if (status === "error") {
         failed.current[slot] = true;
         update(slot, { status: "failed" });
@@ -292,7 +312,9 @@ export const useStage = ({ videos, index, active, loop, onEnded }: StageOptions)
               style={[StyleSheet.absoluteFill, { opacity: showing ? 1 : 0.01 }]}
               contentFit="contain"
               nativeControls={false}
-              onFirstFrameRender={() => update(slot, { showing: true })}
+              onFirstFrameRender={() => {
+                if (holds.current[slot]) update(slot, { showing: true });
+              }}
             />
           ),
         },

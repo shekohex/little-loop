@@ -64,6 +64,8 @@ const empty = (video: HTMLVideoElement) => {
 
 export const useStage = ({ videos, index, active, loop, onEnded }: StageOptions): Stage => {
   const [playbacks, update] = usePlaybacks();
+  /** Counts the loads of each element, so every load gets its own patience. */
+  const [loads, setLoads] = useState(() => slots.map(() => 0));
   const [silent, setSilentState] = useState(wantsSilence);
 
   /** What should be playing, as it is now: `turn` and `hold` change it at once. */
@@ -148,6 +150,7 @@ export const useStage = ({ videos, index, active, loop, onEnded }: StageOptions)
       if (!video) return;
       listeners.current[slot]?.abort();
       video.pause();
+      setLoads((all) => all.map((count, at) => (at === slot ? count + 1 : count)));
       loaded.current[slot] = id;
       used.current[slot] = false;
       left.current[slot] = false;
@@ -243,6 +246,8 @@ export const useStage = ({ videos, index, active, loop, onEnded }: StageOptions)
 
   // Only the clip on screen runs out of patience: a neighbour may load slowly.
   const stuck = clip !== null && !current.showing && current.status !== "failed";
+  const attempt = loads[slot];
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each load starts the wait again
   useEffect(() => {
     if (!stuck) return;
     const timer = setTimeout(() => {
@@ -253,7 +258,7 @@ export const useStage = ({ videos, index, active, loop, onEnded }: StageOptions)
       update(slot, { status: "failed", showing: false });
     }, patienceMs);
     return () => clearTimeout(timer);
-  }, [stuck, slot, update]);
+  }, [stuck, slot, attempt, update]);
 
   const setSilent = useCallback((value: boolean) => {
     wantsSilence = value;
