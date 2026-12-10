@@ -9,7 +9,11 @@ import { canPin, isPinned, pin, unpin } from "./native";
 import { readKeepInApp } from "./setting.ts";
 import { noteUnpin } from "./unpins.ts";
 
-/** An unpin that locks the phone has sent the app away by then. */
+/**
+ * How long before asking again. An unpin that locks the phone has sent the app
+ * away by then, and a request made while the lock screen is still leaving is
+ * dropped without a word.
+ */
 const settleMs = 1000;
 
 let held = false;
@@ -39,6 +43,14 @@ const look = () => {
   return lost;
 };
 
+/** Asks once the screen has settled, if the app is still in front by then. */
+const askSoon = () => {
+  clearTimeout(again);
+  again = setTimeout(() => {
+    if (AppState.currentState === "active") void ask();
+  }, settleMs);
+};
+
 /** Child mode has opened. */
 export const holdChild = () => {
   if (!canPin || held) return;
@@ -47,16 +59,13 @@ export const holdChild = () => {
   // Android tells an app nothing about pinning, so it has to look.
   watching = setInterval(() => {
     // Unpinned and still on screen: ask again, with no return to wait for.
-    if (!look()) return;
-    again = setTimeout(() => {
-      if (AppState.currentState === "active") void ask();
-    }, settleMs);
+    if (look()) askSoon();
   }, 1000);
   subscription = AppState.addEventListener("change", (state) => {
     if (state === "background") look();
     else if (state === "active") {
       look();
-      void ask();
+      askSoon();
     }
   });
   void ask();
