@@ -555,6 +555,11 @@ msgstr "All Videos"
 msgid "Allow the parent's phone to manage this device"
 msgstr "Allow the parent's phone to manage this device"
 
+#: ../../apps/client/src/app/(parent)/adding.tsx
+#: ../../apps/client/src/components/Arriving.tsx
+msgid "Already added to your child's device"
+msgstr "Already added to your child's device"
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Android only"
 msgstr "Android only"

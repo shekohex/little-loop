@@ -20,12 +20,13 @@ import type {
 import { albumTitleMaxLength, maxThumbnailBytes, titleMaxLength } from "@littleloop/shared/library";
 import { randomUUID } from "expo-crypto";
 import { File } from "expo-file-system";
+import { takeFile } from "../../media/takeFile.ts";
 import { ApiError } from "../errors.ts";
 import type { Bytes, DeviceFile, LibraryApi } from "../types.ts";
 import { toBytes } from "./bytes.ts";
 import { database } from "./db.ts";
 import { schedule } from "./prepare.ts";
-import { requireRoom } from "./room.ts";
+import { holdVideoSlot, requireRoom } from "./room.ts";
 import {
   autoThumbnailFile,
   ensureDirectories,
@@ -305,7 +306,7 @@ const overview = (): Overview => {
   };
 };
 
-/** Copies a picked file in, then has the device read it. The copy is a move when it can be. */
+/** Takes a picked file in, then has the device read it. Its row is written once it is all there. */
 const addFromDevice = async (
   file: DeviceFile,
   details: {
@@ -319,22 +320,14 @@ const addFromDevice = async (
   ensureDirectories();
   const id = videoId ?? randomUUID();
   // A phone's send that is finishing again already holds its slot.
-  if (!(videoId && database().getFirstSync("select 1 from video where id = ?", id))) {
-    requireRoom("videos");
-  }
+  const again = videoId && database().getFirstSync("select 1 from video where id = ?", id);
+  const release = again ? () => {} : holdVideoSlot(id);
   const extension = safeExtension(file.name);
-  const from = new File(file.uri);
   const to = videoFile(id, extension);
   try {
-    try {
-      from.move(to);
-    } catch {
-      // Another volume, or a document the app may read but not remove.
-      from.copy(to);
-      removeFile(from);
-    }
+    await takeFile(new File(file.uri), to);
   } catch {
-    removeFile(to);
+    release();
     throw new ApiError(422, { reason: "storage" });
   }
   const now = Date.now();
@@ -343,6 +336,8 @@ const addFromDevice = async (
     titleMaxLength,
   );
   const db = database();
+  // In the same turn as the row, so the video is never counted twice or not at all.
+  release();
   db.withTransactionSync(() => {
     db.runSync(
       `insert into video (id, file_name, file_ext, title, content_language, status, source_bytes,
@@ -372,14 +367,15 @@ const pictureProblem = (picture: Bytes) => {
 };
 
 /** Another picture for the video, in a new file so no loader keeps showing the old one. */
-const replaceThumbnail = (row: VideoRow, bytes: Uint8Array | null) => {
+const replaceThumbnail = async (row: VideoRow, bytes: Uint8Array | null) => {
   const version = row.thumbnail_version + 1;
   const next = thumbnailFile(row.id, version);
   if (bytes) {
     next.write(bytes);
   } else {
     const auto = autoThumbnailFile(row.id);
-    if (auto.exists) auto.copy(next);
+    // Whole before anything is told to show it.
+    if (auto.exists) await auto.copy(next, { overwrite: true });
   }
   removeFile(thumbnailFile(row.id, row.thumbnail_version));
   database().runSync(
@@ -473,13 +469,13 @@ export const library: LibraryApi = {
     if (!ready.includes(row.status)) throw conflict("not-ready");
     const problem = pictureProblem(picture);
     if (problem) throw new ApiError(422, { reason: problem });
-    replaceThumbnail(row, await toBytes(picture));
+    await replaceThumbnail(row, await toBytes(picture));
     return mustFind(id);
   },
   resetThumbnail: async (_household, id) => {
     const row = findRow(id);
     if (!row) throw notFound();
-    replaceThumbnail(row, null);
+    await replaceThumbnail(row, null);
     return mustFind(id);
   },
 

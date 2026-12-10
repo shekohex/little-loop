@@ -4,8 +4,10 @@ import type { Video } from "@littleloop/shared";
 import { useState } from "react";
 import { StyleSheet } from "react-native";
 import { useBackend } from "../backend/BackendProvider.tsx";
+import { isAlreadyAdded } from "../backend/errors.ts";
 import { bytes } from "../media/format.ts";
 import { ProgressBar } from "../motion/ProgressBar.tsx";
+import { useToast } from "../motion/Toast.tsx";
 import { cancelUpload, resumeUpload, useTransfer } from "../upload/uploader.ts";
 import { Button } from "./Button.tsx";
 import { Illustrated } from "./Illustrated.tsx";
@@ -23,6 +25,8 @@ function Cancel({
   onGone: () => void;
 }) {
   const backend = useBackend();
+  const { t } = useLingui();
+  const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const cancel = async () => {
@@ -31,7 +35,12 @@ function Cancel({
     try {
       await cancelUpload(backend, householdId, videoId);
       onGone();
-    } catch {
+    } catch (error) {
+      if (isAlreadyAdded(error)) {
+        toast(t`Already added to your child's device`);
+        onGone();
+        return;
+      }
       setFailed(true);
       setBusy(false);
     }
@@ -63,7 +72,8 @@ export function Uploading({
   const sent = transfer?.sent ?? video.storedBytes;
   const percent = Math.floor((sent / Math.max(video.sourceBytes, 1)) * 100);
   // All sent: the page is only waiting to hear that the server has it.
-  const sending = transfer?.state === "sending" || (!transfer && percent >= 100);
+  const sending =
+    transfer?.state === "sending" || transfer?.state === "done" || (!transfer && percent >= 100);
   const waiting = transfer?.state === "waiting";
   const done = bytes(sent);
   const total = bytes(video.sourceBytes);

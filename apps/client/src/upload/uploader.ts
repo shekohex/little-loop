@@ -201,7 +201,8 @@ export const settled = (videoId: string) =>
 
 /** Stops sending and has the server throw away what arrived. */
 export const cancelUpload = async (backend: Backend, householdId: string, videoId: string) => {
-  if (backend.library.queue?.snapshot().has(videoId)) {
+  // The queue says so itself if it is too late to cancel.
+  if (backend.library.queue) {
     await backend.library.queue.cancel(videoId);
     return;
   }

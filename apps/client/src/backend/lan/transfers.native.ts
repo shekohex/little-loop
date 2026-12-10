@@ -17,7 +17,8 @@ import type { LanUpload } from "@littleloop/shared/lan";
 import { randomUUID } from "expo-crypto";
 import { Directory, File, Paths } from "expo-file-system";
 import { lanLink } from "../../lan/link.native.ts";
-import { ApiError } from "../errors.ts";
+import { takeFile } from "../../media/takeFile.ts";
+import { ApiError, alreadyAdded } from "../errors.ts";
 import type { DeviceFile, QueuedTransfer, TransferQueue } from "../types.ts";
 import { lanDb } from "./db.native.ts";
 import {
@@ -62,6 +63,10 @@ const rows = (deviceId?: string) =>
 const find = (id: string) => lanDb().getFirstSync<Row>("select * from transfer where id = ?", id);
 
 const running = new Set<string>();
+/** Completion requests on their way: the device may make the video any moment. */
+const completing = new Map<string, Promise<unknown>>();
+/** Sends the device has made into videos. Too late to cancel those. */
+const accepted = new Set<string>();
 /** Bytes of the request in flight, added to what the device already holds. */
 const inFlight = new Map<string, number>();
 let version = 0;
@@ -151,17 +156,15 @@ const announce = async (row: Row): Promise<LanUpload> => {
 
 const transmit = async (row: Row) => {
   const file = new File(row.file_uri);
-  // A copy that has only just been made can take a moment to show up.
-  for (let attempt = 0; attempt < 10 && !(file.exists && file.size === row.size); attempt += 1) {
-    await new Promise((resolve) => setTimeout(resolve, 300));
-  }
   if (!file.exists || file.size !== row.size) {
     update(row.id, { state: "refused", reason: "damaged" });
     return;
   }
+  /** The parent can cancel between any two of these steps. */
+  const cancelled = () => !find(row.id);
   let state = await announce(row);
   let reannounced = false;
-  while (!state.complete && state.received < row.size) {
+  while (!cancelled() && !state.complete && state.received < row.size) {
     const length = Math.min(chunkBytes, row.size - state.received);
     inFlight.set(row.id, 0);
     const reply = await send(row.device_id, {
@@ -175,6 +178,8 @@ const transmit = async (row: Row) => {
       timeoutMs: 120_000,
     });
     inFlight.delete(row.id);
+    // Announcing it again would bring back what was just cancelled.
+    if (cancelled()) return;
     const body = (reply.json ?? {}) as { received?: number };
     if (reply.status === 200 || reply.status === 409) {
       state = { ...state, received: body.received ?? state.received };
@@ -187,16 +192,46 @@ const transmit = async (row: Row) => {
       throw new ApiError(reply.status, reply.json as { reason?: string });
     }
   }
-  const done = await send(row.device_id, {
-    method: "POST",
-    path: `/v1/uploads/${row.id}/complete`,
-  });
-  if (done.status >= 300) throw new ApiError(done.status, (done.json ?? {}) as { reason?: string });
+  if (cancelled()) return;
+  const request = send(row.device_id, { method: "POST", path: `/v1/uploads/${row.id}/complete` })
+    .then((done) => {
+      if (done.status >= 300) {
+        throw new ApiError(done.status, (done.json ?? {}) as { reason?: string });
+      }
+      accepted.add(row.id);
+      touch();
+    })
+    .finally(() => completing.delete(row.id));
+  completing.set(
+    row.id,
+    request.catch(() => {}),
+  );
+  await request;
+  await delivered(row);
+};
+
+/** The device has the video: the stand-in and this phone's copy go. */
+const delivered = async (row: Row) => {
   // The real draft is in the list before the stand-in leaves it.
   await refreshCaches(row.device_id);
   dropFile(row);
   lanDb().runSync("delete from transfer where id = ?", row.id);
   touch();
+};
+
+/**
+ * Whether the device already made this send into a video, asked when an answer to
+ * `complete` may have been lost on the way back.
+ */
+const arrived = async (row: Row) => {
+  if (row.sent < row.size) return false;
+  const reply = await send(row.device_id, {
+    method: "GET",
+    path: `/v1/uploads/${row.id}`,
+    connectMs: 2000,
+    timeoutMs: 5000,
+  }).catch(() => null);
+  return reply?.status === 200 && (reply.json as LanUpload).complete;
 };
 
 /** Sends what is waiting for one device, one video at a time. */
@@ -268,24 +303,12 @@ export const transferQueue: TransferQueue = {
             .replace(/[^a-z0-9]/g, "")
             .slice(0, 5) || "mp4";
     const target = new File(outgoing, `${id}.${extension}`);
-    const source = new File(file.uri);
+    if (!(file.size > 0)) throw new ApiError(422, { reason: "damaged" });
     try {
-      try {
-        source.move(target);
-      } catch {
-        source.copy(target);
-        try {
-          source.delete();
-        } catch {
-          // A document the app may read but not remove.
-        }
-      }
+      await takeFile(new File(file.uri), target);
     } catch {
       throw new ApiError(422, { reason: "storage" });
     }
-    // The picker's size is the file's size; the copy above may still be settling, so the check
-    // that the stored copy is whole happens when it is sent, with a short wait for it.
-    if (!(file.size > 0)) throw new ApiError(422, { reason: "damaged" });
     lanDb().runSync(
       `insert into transfer (id, device_id, file_uri, file_name, size, details, state, created_at)
        values (?, ?, ?, ?, ?, ?, 'pending', ?)`,
@@ -317,7 +340,7 @@ export const transferQueue: TransferQueue = {
         state:
           row.state === "refused"
             ? "refused"
-            : row.state === "done"
+            : row.state === "done" || accepted.has(row.id)
               ? "done"
               : running.has(row.device_id)
                 ? "sending"
@@ -335,7 +358,14 @@ export const transferQueue: TransferQueue = {
     kick(row.device_id);
   },
   cancel: async (videoId) => {
+    // A completion already on its way settles it first.
+    await completing.get(videoId);
     const row = find(videoId);
+    if (row && !accepted.has(videoId) && (await arrived(row))) {
+      accepted.add(videoId);
+      await delivered(row);
+    }
+    if (accepted.has(videoId)) throw new ApiError(409, { reason: alreadyAdded });
     if (!row) return;
     dropFile(row);
     lanDb().runSync("delete from transfer where id = ?", videoId);

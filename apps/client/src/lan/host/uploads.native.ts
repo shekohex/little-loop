@@ -12,7 +12,7 @@ import { Directory, File, Paths } from "expo-file-system";
 import { ApiError } from "../../backend/errors.ts";
 import { database } from "../../backend/local/db.ts";
 import { addVideoFile, videoById } from "../../backend/local/library.ts";
-import { requireRoom } from "../../backend/local/room.ts";
+import { isArriving, requireRoom } from "../../backend/local/room.ts";
 
 const directory = new Directory(Paths.document, "library", "uploads");
 
@@ -33,6 +33,12 @@ interface Row {
   readonly publish: number;
   readonly completed_at: number | null;
 }
+
+/**
+ * Uploads being made into videos. Taking the file in is asynchronous, so a second
+ * `complete` waits for the first, and a `cancel` that comes now is too late.
+ */
+const completing = new Map<string, Promise<Video>>();
 
 const find = (key: string) =>
   database().getFirstSync<Row>("select * from lan_upload where id = ?", key);
@@ -57,6 +63,27 @@ const remove = (key: string) => {
   }
 };
 
+const take = async (key: string): Promise<Video> => {
+  const row = find(key);
+  if (!row) throw new ApiError(404);
+  if (row.completed_at) return videoById(key);
+  const file = part(key);
+  if (!file.exists || file.size !== row.size) throw new ApiError(409, { reason: "incomplete" });
+  const video = await addVideoFile(
+    { uri: file.uri, name: row.file_name, size: row.size },
+    {
+      title: row.title ?? undefined,
+      contentLanguage: row.content_language,
+      albumKeys: JSON.parse(row.album_keys) as string[],
+      publish: row.publish === 1,
+    },
+    key,
+  );
+  database().runSync("update lan_upload set completed_at = ? where id = ?", Date.now(), key);
+  remove(key);
+  return video;
+};
+
 export const lanUploads = {
   start: (input: LanUploadStart): LanUpload => {
     if (!id.test(input.id)) throw new ApiError(422, { reason: "invalid" });
@@ -69,9 +96,13 @@ export const lanUploads = {
     // Sends that were announced and are still arriving hold their slots too.
     requireRoom(
       "videos",
-      database().getFirstSync<{ n: number }>(
-        "select count(*) as n from lan_upload where completed_at is null",
-      )?.n ?? 0,
+      database()
+        .getAllSync<{ id: string }>(
+          `select id from lan_upload
+           where completed_at is null and id not in (select id from video)`,
+        )
+        // One being made into a video is counted with the videos already.
+        .filter((upload) => !isArriving(upload.id)).length,
     );
     directory.create({ intermediates: true, idempotent: true });
     database().runSync(
@@ -104,30 +135,18 @@ export const lanUploads = {
     return state(row);
   },
 
-  complete: async (key: string): Promise<Video> => {
-    const row = find(key);
-    if (!row) throw new ApiError(404);
-    if (row.completed_at) return videoById(key);
-    const file = part(key);
-    if (!file.exists || file.size !== row.size) throw new ApiError(409, { reason: "incomplete" });
-    const video = await addVideoFile(
-      { uri: file.uri, name: row.file_name, size: row.size },
-      {
-        title: row.title ?? undefined,
-        contentLanguage: row.content_language,
-        albumKeys: JSON.parse(row.album_keys) as string[],
-        publish: row.publish === 1,
-      },
-      key,
-    );
-    database().runSync("update lan_upload set completed_at = ? where id = ?", Date.now(), key);
-    remove(key);
-    return video;
+  complete: (key: string): Promise<Video> => {
+    const running = completing.get(key);
+    if (running) return running;
+    const run = take(key).finally(() => completing.delete(key));
+    completing.set(key, run);
+    return run;
   },
 
   cancel: (key: string) => {
     const row = find(key);
-    if (!row) return;
+    // Becoming a video: the phone hears that from `complete`, and the file is left alone.
+    if (!row || completing.has(key)) return;
     // A finished upload is a video now; deleting that is the library's to do.
     if (!row.completed_at) database().runSync("delete from lan_upload where id = ?", key);
     remove(key);

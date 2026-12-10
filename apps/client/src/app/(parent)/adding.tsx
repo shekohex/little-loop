@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useMember } from "../../account/Guard.tsx";
 import { useBackend } from "../../backend/BackendProvider.tsx";
+import { alreadyAdded } from "../../backend/errors.ts";
 import { Button } from "../../components/Button.tsx";
 import { Icon } from "../../components/Icon.tsx";
 import { Illustrated } from "../../components/Illustrated.tsx";
@@ -91,7 +92,9 @@ function Row({ item, holding }: { item: BatchItem; holding: boolean }) {
     ) : state === "preparing" ? (
       <Trans>Getting the video ready…</Trans>
     ) : state === "done" ? (
-      item.publish ? (
+      item.reason === alreadyAdded ? (
+        <Trans>Already added to your child's device</Trans>
+      ) : item.publish ? (
         <Trans>Published</Trans>
       ) : (
         <Trans>Saved as draft</Trans>

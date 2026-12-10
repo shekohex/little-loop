@@ -218,7 +218,10 @@ export interface TransferQueue {
   readonly snapshot: () => ReadonlyMap<string, QueuedTransfer>;
   /** Try again now, instead of waiting for the next time the device is seen. */
   readonly retry: (videoId: string) => void;
-  /** Throws the copy away, and asks the device to throw away what arrived. */
+  /**
+   * Throws the copy away, and asks the device to throw away what arrived. Rejects as
+   * `isAlreadyAdded` if the device already made it into a video.
+   */
   readonly cancel: (videoId: string) => Promise<void>;
 }
 

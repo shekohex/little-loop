@@ -11,7 +11,7 @@ import type { ContentLanguage, MediaFailure, Video } from "@littleloop/shared";
 import { isVideoFileName, maxUploadBytes, titleMaxLength } from "@littleloop/shared/library";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { useSyncExternalStore } from "react";
-import { ApiError } from "../backend/errors.ts";
+import { ApiError, alreadyAdded, isAlreadyAdded } from "../backend/errors.ts";
 import type { Backend } from "../backend/types.ts";
 import { videoRoom } from "../entitlement/freeTier";
 import { inspect } from "./inspect";
@@ -43,7 +43,7 @@ export interface BatchItem {
   readonly size: number;
   readonly state: BatchState;
   readonly sent: number;
-  /** A media failure, a server's reason, `offline` or `publish`. */
+  /** A media failure, a server's reason, `offline` or `publish`; `already-added` when done. */
   readonly reason: string | null;
   readonly retryable: boolean;
   readonly videoId: string | null;
@@ -312,8 +312,8 @@ const followQueue = (item: BatchItem, job: Job) => {
   const queue = job.backend.library.queue;
   if (!queue || !item.videoId) return;
   const transfer = queue.snapshot().get(item.videoId);
-  // Gone from the queue: delivered.
-  if (!transfer) {
+  // Gone from the queue, or about to go: delivered.
+  if (!transfer || transfer.state === "done") {
     change(item.key, { state: "preparing", sent: item.size, awaitingDevice: false });
   } else if (transfer.state === "refused") {
     // The queue keeps the copy, so trying again (after making room there) is possible.
@@ -421,7 +421,7 @@ export const addBatch = (
 /** Throws away a video that was started here and is not wanted any more. */
 const discardVideo = async (backend: Backend, householdId: string, videoId: string) => {
   try {
-    if (backend.library.queue?.snapshot().has(videoId) || transferOf(videoId)) {
+    if (backend.library.queue || transferOf(videoId)) {
       await cancelUpload(backend, householdId, videoId);
     } else {
       await backend.library.deleteVideo(householdId, videoId, true);
@@ -480,6 +480,26 @@ export const removeItem = async (key: string) => {
   const item = find(key);
   if (!job || !item) return;
   const finished = item.state === "done" || item.state === "preparing";
+  const queue = job.backend.library.queue;
+  if (!finished && queue && item.videoId) {
+    // The row stays until the queue has answered: the video may have got there first.
+    try {
+      await queue.cancel(item.videoId);
+    } catch (error) {
+      if (isAlreadyAdded(error)) {
+        discardCopy(job.file);
+        change(key, {
+          state: "done",
+          reason: alreadyAdded,
+          sent: item.size,
+          awaitingDevice: false,
+        });
+        return;
+      }
+    }
+    drop(key);
+    return;
+  }
   drop(key);
   if (!finished && item.videoId) {
     await discardVideo(job.backend, job.householdId, item.videoId);

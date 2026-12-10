@@ -20,7 +20,7 @@ import type {
 } from "@littleloop/shared";
 import { randomUUID } from "expo-crypto";
 import { File, Paths } from "expo-file-system";
-import { ApiError } from "../errors.ts";
+import { ApiError, isAlreadyAdded } from "../errors.ts";
 import type { LibraryApi } from "../types.ts";
 import { cache } from "./db.native.ts";
 import {
@@ -313,8 +313,13 @@ export const lanLibrary: LibraryApi = {
     const id = requireDevice();
     // Still on its way: nothing exists on the device to delete, only the send to drop.
     if (transferQueue.snapshot().has(videoId)) {
-      await transferQueue.cancel(videoId);
-      return;
+      try {
+        await transferQueue.cancel(videoId);
+        return;
+      } catch (error) {
+        // It got there first: deleting goes to the device after all.
+        if (!isAlreadyAdded(error)) throw error;
+      }
     }
     const reply = await send(id, {
       method: "DELETE",

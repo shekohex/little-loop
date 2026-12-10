@@ -16,6 +16,12 @@ export class ApiError extends Error {
   }
 }
 
+/** The send had already become a video when it was cancelled. */
+export const alreadyAdded = "already-added";
+
+export const isAlreadyAdded = (error: unknown) =>
+  error instanceof ApiError && error.refusal.reason === alreadyAdded;
+
 /** The active backend cannot do this yet. Screens should have hidden it by capability. */
 export class NotImplementedError extends Error {
   readonly backend: string;
