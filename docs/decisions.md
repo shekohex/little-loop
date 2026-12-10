@@ -1871,10 +1871,41 @@ are out (a factory reset, and Play policy).
   and clearable, in the card), and asks to be pinned again: on the spot if it is
   still in front, else on the next return. An unpin is only noted if the app saw
   it, and a grown-up's own gesture counts too.
-- **Not yet verified at runtime** (checks stopped at a successful release build
-  and launch): the warning and protected states, whether Android 14 and 16 let
-  the app read the setting, the ask-again behaviour, the note, and the Arabic
-  layout. Samsung One UI has not been tried.
+- **Checked on an Android 16 (API 36) emulator** with gesture navigation. The
+  app reads `lock_to_app_exit_locked` without a `SecurityException`. It is absent
+  until Android's pinning settings are used, and Android writes it a moment after
+  "Use app pinning" is turned on, even with no screen lock. The switch under it is
+  named "Lock device when unpinning" then, and "Ask for PIN before unpinning"
+  once there is a PIN.
+- **The ask waits a second after every return.** With the lock on, the gesture
+  locks the phone, and a pin requested while the lock screen is still leaving is
+  dropped without a word.
+- **Not checked:** Android 14, Samsung One UI, and Android's own Arabic names for
+  the settings the app's text points to.
+
+### Home app mode (2026-12-10)
+
+Optional and off by default: LittleLoop as Android's Home app, so Home and the
+swipe up lead back to the child's screen even after an unpin. The parent turns it
+on in the **Keep my child in LittleLoop** card and then picks LittleLoop in
+Android's own list. It is used with pinning, not instead of it: the notification
+shade stays reachable.
+
+- **`HomeActivity` ships disabled** and the switch enables the component, so a
+  parent who never asks is never offered LittleLoop as a launcher. No new
+  permission; a `<queries>` entry lists the other Home apps.
+- **It shows nothing.** In child mode it opens the app. Otherwise it opens the
+  Home app the phone had before (or the first other one), by package so Android
+  still treats it as Home. With none to open, it opens the app, or Android would
+  ask for Home again and again.
+- **What it needs is stored natively** (child mode on or off, the previous Home
+  app), because Home has to work with no JavaScript running.
+- **Android opens a new Home app as soon as it is picked.** The first Home within
+  five minutes of opening the list therefore returns to LittleLoop, so the parent
+  who picked it is not dropped on their old Home screen.
+- **Checked on the same emulator:** Home and swipe up in child mode, the unpin
+  gesture, Home after a force-stop, Home after the parent PIN, a deep link, and
+  the LAN service staying up. Not tried on Samsung.
 
 ## Security
 

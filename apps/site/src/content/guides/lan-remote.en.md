@@ -37,6 +37,16 @@ In child mode on Android, LittleLoop asks to pin itself to the screen, so the Ho
 
 Unpinning then locks the device. LittleLoop's **Settings** tells you whether this is set, and how often it was unpinned during child mode. A child who knows the device's PIN, or whose face or fingerprint is saved on it, can still get through.
 
+### Make LittleLoop the Home screen (optional)
+
+In LittleLoop, open **Settings** and turn on **Make LittleLoop the Home screen in child mode**, then pick LittleLoop on the page Android opens (on Samsung: **Apps**, **Choose default apps**, **Home app**). Use it together with pinning:
+
+- In child mode, pressing Home or swiping up brings your child back to LittleLoop, even after an unpin.
+- Outside child mode, after your parent PIN, Home opens the Home screen you used before.
+- It does not block the notification shade, so keep pinning on.
+
+To stop, turn the switch off, then check that your usual Home app is selected.
+
 For a tablet that is only your child's, there are stronger options outside LittleLoop:
 
 - **Samsung Kids**, on Galaxy phones and tablets: add LittleLoop to it. Leaving Samsung Kids asks for your PIN.
