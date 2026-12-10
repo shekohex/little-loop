@@ -1,7 +1,7 @@
 /**
  * Puts LittleLoop in Android's share sheet for text, which is how apps share
  * links, and for video files, one or several. A shared text is turned into
- * `littleloop://share?text=<base64>` as it arrives. Videos go into the app's
+ * `littleloop://share?shared=<base64>` as it arrives. Videos go into the app's
  * `ShareInbox` (`modules/share-intake`), and the address only says that something
  * is waiting there (`src/app/share.tsx`): an address anyone can make must never
  * name a file. Nothing is copied here.
@@ -40,7 +40,7 @@ const textBranch = `
       text.take(4096).toByteArray(),
       Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING,
     )
-    return shareLink("text", encoded)`;
+    return shareLink("shared", encoded)`;
 
 const methods = (withText) => `
   private fun shareLink(key: String, value: String): Intent {

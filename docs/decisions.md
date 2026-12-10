@@ -563,9 +563,11 @@ fetch a file from, to try the guards and limits with real servers.
 ### Sharing into the Android app
 
 `apps/client/plugins/with-share-intent.js` adds LittleLoop to the share sheet for
-text and turns what is shared into `littleloop://share?text=…`. The link waits 15
-minutes behind the PIN and fills in the import screen; nothing is fetched until a
-grown-up presses **Check link**. The web app has the same `/share` route.
+text and turns what is shared into `littleloop://share?shared=<base64>`. Base64,
+because the router percent-decodes an address more than once and a link has to keep
+its own `%` escapes. The link waits 15 minutes behind the PIN and fills in the
+import screen; nothing is fetched until a grown-up presses **Check link**. The web
+app has the same `/share` route, with the text as it is (`?text=…`).
 Tried on the emulator with `android.intent.action.SEND`, with the app closed and
 open. A child's device says it is a child's device and offers only **Cancel**.
 
@@ -956,10 +958,14 @@ device" asks how that device will be managed (below). The choice is stored with 
   becomes `failed` (`unsupported-format`), its bytes are deleted, and the existing
   "couldn't be added" screen explains it.
 - **Share a video file.** The share sheet lists LittleLoop for `video/*` as well
-  as text. `with-share-intent.js` turns it into `littleloop://share?file=<content
-  address>&name=...`. `/share` copies the clip into the cache at once (the grant
-  lasts only while the app runs), waits for the PIN, and `/add-video` picks it up
-  like a file from the picker. Link sharing stays behind `importer`.
+  as text. The activity keeps the shared `content://` addresses in memory
+  (`modules/share-intake`) and opens `littleloop://share?videos=<n>`, which only
+  says that something is waiting: an address anyone can make never names a file.
+  Nothing is read until `/add-video`, behind the PIN, asks. Then only readable,
+  granted video addresses from other apps are copied into the cache, at most 100,
+  none over the upload limit, and never into the last 256 MB of free space. A
+  newer share replaces the one before; a child's device lets go of them at once.
+  Link sharing stays behind `importer`.
 - **Backup (full build; the store build has none, see Step 6).** Android Auto Backup (`plugins/with-backup-rules.js`) includes
   `SQLite/littleloop.db` and nothing else, for cloud backup and for device
   transfer. **Videos and thumbnails are not backed up**: they are too large. A
@@ -980,7 +986,7 @@ device" asks how that device will be managed (below). The choice is stored with 
 - **Not in Local yet.** Viewing stats (the free-tier limits and the unlock
   arrived in step 6, store build only); iOS; exporting the library to a file or a new phone (uninstalling keeps
   only the database through Auto Backup, never the videos; copying to a server is
-  Copy my library, step 5); a share of several clips at once; recovering a
+  Copy my library, step 5); recovering a
   forgotten PIN with proof of identity. Mode switching, several children and the
   copy are step 5, below.
 

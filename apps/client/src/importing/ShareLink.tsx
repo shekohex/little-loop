@@ -1,5 +1,6 @@
 /**
- * A link shared to the app (`littleloop://share?text=<base64>`). It is only put aside
+ * A link shared to the app: `/share?text=…` on the web, `?shared=<base64>` from the Android
+ * share sheet. It is only put aside
  * here: a parent has to be signed in and enter the PIN before anything is asked
  * of the server. The store build has no importer and no text in its share sheet,
  * so it swaps this file for one that goes back to the start.
@@ -31,13 +32,14 @@ const decoded = (text: string) => {
 function Share() {
   const { account, unlocked, refresh } = useAccount();
   const router = useRouter();
-  const { text } = useLocalSearchParams<{ text?: string }>();
+  const { text, shared } = useLocalSearchParams<{ text?: string; shared?: string }>();
   const [found, setFound] = useState<boolean | null>(null);
 
   useEffect(() => {
     setFound(null);
-    void stagedLink.keep(decoded(text ?? "")).then((url) => setFound(url !== null));
-  }, [text]);
+    const sharedText = shared ? decoded(shared) : (text ?? "");
+    void stagedLink.keep(sharedText).then((url) => setFound(url !== null));
+  }, [text, shared]);
 
   if (found === null || account.status === "loading") return <Loading />;
   if (account.status === "unreachable") return <Unreachable onRetry={refresh} />;
