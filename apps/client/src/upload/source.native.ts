@@ -1,7 +1,7 @@
 /** Native: the picker copies the file into the app, which then reads it in parts. */
 import { thumbnailTypes } from "@littleloop/shared/library";
 import * as DocumentPicker from "expo-document-picker";
-import { File } from "expo-file-system";
+import { File, Paths } from "expo-file-system";
 import * as ImagePicker from "expo-image-picker";
 
 export interface PickedFile {
@@ -13,15 +13,12 @@ export interface PickedFile {
   readonly read: (start: number, end: number) => Promise<Blob | Uint8Array<ArrayBuffer>>;
 }
 
-const pick = async (type: string[]): Promise<PickedFile | null> => {
-  const result = await DocumentPicker.getDocumentAsync({ type, copyToCacheDirectory: true });
-  const asset = result.assets?.[0];
-  if (!asset) return null;
-  const file = new File(asset.uri);
+const fileAt = (uri: string, name: string): PickedFile => {
+  const file = new File(uri);
   return {
-    name: asset.name,
+    name,
     size: file.size,
-    uri: asset.uri,
+    uri,
     blob: null,
     read: async (start, end) => {
       const handle = file.open();
@@ -36,6 +33,15 @@ const pick = async (type: string[]): Promise<PickedFile | null> => {
   };
 };
 
+const pick = async (type: string[], multiple = false): Promise<PickedFile[]> => {
+  const result = await DocumentPicker.getDocumentAsync({
+    type,
+    multiple,
+    copyToCacheDirectory: true,
+  });
+  return (result.assets ?? []).map((asset) => fileAt(asset.uri, asset.name));
+};
+
 const extensions: Record<string, string> = {
   "video/mp4": "mp4",
   "video/quicktime": "mov",
@@ -46,59 +52,39 @@ const extensions: Record<string, string> = {
 
 /**
  * Android's photo picker: the system's own screen, which hands over only the
- * clip that was chosen. The app asks for no access to the gallery.
+ * clips that were chosen. The app asks for no access to the gallery.
  */
-export const pickVideoFromPhotos = async (): Promise<PickedFile | null> => {
+export const pickVideosFromPhotos = async (): Promise<PickedFile[]> => {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ["videos"],
-    allowsMultipleSelection: false,
+    allowsMultipleSelection: true,
   });
-  const asset = result.assets?.[0];
-  if (result.canceled || !asset) return null;
-  const file = new File(asset.uri);
-  const fromUri = decodeURIComponent(asset.uri.slice(asset.uri.lastIndexOf("/") + 1));
-  const given = asset.fileName || fromUri;
-  const extension = asset.mimeType ? extensions[asset.mimeType] : undefined;
-  const name = /\.[A-Za-z0-9]{1,5}$/.test(given) || !extension ? given : `${given}.${extension}`;
-  return {
-    name,
-    size: file.size,
-    uri: asset.uri,
-    blob: null,
-    read: async (start, end) => {
-      const handle = file.open();
-      try {
-        handle.offset = start;
-        return await handle.readBytes(end - start);
-      } finally {
-        handle.close();
-      }
-    },
-  };
+  if (result.canceled) return [];
+  return (result.assets ?? []).map((asset) => {
+    const fromUri = decodeURIComponent(asset.uri.slice(asset.uri.lastIndexOf("/") + 1));
+    const given = asset.fileName || fromUri;
+    const extension = asset.mimeType ? extensions[asset.mimeType] : undefined;
+    const name = /\.[A-Za-z0-9]{1,5}$/.test(given) || !extension ? given : `${given}.${extension}`;
+    return fileAt(asset.uri, name);
+  });
 };
 
 export const photoPickerAvailable = true;
 
 /** A file the app copied into its own cache, as if it had been picked. */
-export const cachedFile = (uri: string, name: string): PickedFile => {
-  const file = new File(uri);
-  return {
-    name,
-    size: file.size,
-    uri,
-    blob: null,
-    read: async (start, end) => {
-      const handle = file.open();
-      try {
-        handle.offset = start;
-        return await handle.readBytes(end - start);
-      } finally {
-        handle.close();
-      }
-    },
-  };
+export const cachedFile = (uri: string, name: string): PickedFile => fileAt(uri, name);
+
+/** Frees the app's own copy of a picked file. Nothing outside the cache is touched. */
+export const discardCopy = (file: PickedFile) => {
+  if (!file.uri?.startsWith(Paths.cache.uri)) return;
+  try {
+    const copy = new File(file.uri);
+    if (copy.exists) copy.delete();
+  } catch {
+    // The cache is the system's to clear anyway.
+  }
 };
 
-export const pickVideo = () => pick(["video/*"]);
-export const pickPicture = () => pick([...thumbnailTypes]);
-export const pickZip = () => pick(["application/zip"]);
+export const pickVideos = () => pick(["video/*"], true);
+export const pickPicture = async () => (await pick([...thumbnailTypes]))[0] ?? null;
+export const pickZip = async () => (await pick(["application/zip"]))[0] ?? null;

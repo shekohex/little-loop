@@ -8,9 +8,11 @@ import { dropKeptFeed } from "../child/keptFeed.ts";
 import { entitlement } from "../entitlement/entitlement.ts";
 import { forgetMotion } from "../motion/kept.ts";
 import { forgetSprites } from "../sprites/store.ts";
+import { forgetBatch } from "../upload/batch.ts";
 
 export const forgetHouseholdData = async (backend: Pick<Backend, "downloads">) => {
   dropKeptFeed();
+  forgetBatch();
   // Another parent's word belongs to that household on that server, not to this phone.
   entitlement.setHousehold(false);
   backend.downloads.removeAll();

@@ -184,6 +184,21 @@ export const startUpload = async (
 
 export const resumeUpload = (videoId: string) => void run(videoId);
 
+export const transferOf = (videoId: string) => transfers.get(videoId) ?? null;
+
+/** Once an upload stops sending: done, stopped or refused. `null` if it was cancelled. */
+export const settled = (videoId: string) =>
+  new Promise<Transfer | null>((resolve) => {
+    const check = () => {
+      const transfer = transferOf(videoId);
+      if (transfer?.state === "sending") return;
+      listeners.delete(check);
+      resolve(transfer);
+    };
+    listeners.add(check);
+    check();
+  });
+
 /** Stops sending and has the server throw away what arrived. */
 export const cancelUpload = async (backend: Backend, householdId: string, videoId: string) => {
   if (backend.library.queue?.snapshot().has(videoId)) {

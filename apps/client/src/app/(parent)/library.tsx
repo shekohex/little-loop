@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useMember } from "../../account/Guard.tsx";
 import { useBackend } from "../../backend/BackendProvider.tsx";
+import { AddingNotice } from "../../components/AddingNotice.tsx";
 import { Button } from "../../components/Button.tsx";
 import { Icon } from "../../components/Icon.tsx";
 import { Illustrated } from "../../components/Illustrated.tsx";
@@ -110,6 +111,7 @@ export default function Library() {
           <Trans>Library</Trans>
         </Txt>
         <LanSyncNote />
+        <AddingNotice />
         <View style={styles.filters}>
           <Select
             compact

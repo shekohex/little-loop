@@ -37,6 +37,42 @@ const guard = async (
   throw overLimit(kind);
 };
 
+/** Videos a household has, counting the ones still on their way. */
+const videosHeld = async (library: LibraryApi, householdId: string) => {
+  const held = (await library.videos(householdId)).filter((video) => video.status !== "failed");
+  const queued = [...(library.queue?.snapshot().values() ?? [])].filter(
+    (transfer) =>
+      transfer.householdId === householdId &&
+      transfer.state !== "done" &&
+      !held.some((video) => video.id === transfer.videoId),
+  );
+  return held.length + queued.length;
+};
+
+/**
+ * How many more videos fit, for adding several at once. `Infinity` when unlocked,
+ * and when they cannot be counted: whoever keeps the library decides then.
+ */
+export const videoRoom = async (
+  backend: Backend,
+  householdId: string,
+  wanted = 1,
+): Promise<number> => {
+  if (entitlement.unlocked()) return Number.POSITIVE_INFINITY;
+  let held: number;
+  try {
+    held = await videosHeld(backend.library, householdId);
+  } catch {
+    return Number.POSITIVE_INFINITY;
+  }
+  const room = Math.max(freeLimits.videos - held, 0);
+  // Self-hosted: another parent may have unlocked the household since this phone last looked.
+  if (room < wanted && backend.household.unlock) {
+    if (await unlockedByHousehold(backend, householdId)) return Number.POSITIVE_INFINITY;
+  }
+  return room;
+};
+
 export const withFreeTier = (backend: Backend): Backend => {
   if (backend.mode !== "self-hosted" && backend.mode !== "lan") return backend;
   const { library, household, devices, lan } = backend;
@@ -45,16 +81,7 @@ export const withFreeTier = (backend: Backend): Backend => {
   const again = (householdId: string) =>
     household.unlock ? () => unlockedByHousehold(backend, householdId) : undefined;
 
-  const videos = async (householdId: string) => {
-    const held = (await library.videos(householdId)).filter((video) => video.status !== "failed");
-    const queued = [...(library.queue?.snapshot().values() ?? [])].filter(
-      (transfer) =>
-        transfer.householdId === householdId &&
-        transfer.state !== "done" &&
-        !held.some((video) => video.id === transfer.videoId),
-    );
-    return held.length + queued.length;
-  };
+  const videos = (householdId: string) => videosHeld(library, householdId);
 
   const wrapped: LibraryApi = {
     ...library,

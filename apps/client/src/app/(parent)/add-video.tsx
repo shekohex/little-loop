@@ -1,4 +1,4 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import type { ContentLanguage } from "@littleloop/shared";
 import {
   contentLanguages,
@@ -8,7 +8,7 @@ import {
 } from "@littleloop/shared/library";
 import { colors, radii, spacing, touchTarget } from "@littleloop/ui-tokens";
 import { useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useMember } from "../../account/Guard.tsx";
 import { useBackend } from "../../backend/BackendProvider.tsx";
@@ -21,18 +21,24 @@ import { Page } from "../../components/Page.tsx";
 import { Select } from "../../components/Select.tsx";
 import { Problem } from "../../components/Status.tsx";
 import { Txt } from "../../components/Txt.tsx";
+import { canDropFiles, useDroppedFiles } from "../../components/useDroppedFiles";
 import { useFailureText, useLanguageName, useRoomText } from "../../components/words.ts";
+import { isUnlocked, useEntitlement } from "../../entitlement/entitlement.ts";
+import { videoRoom } from "../../entitlement/freeTier";
+import { freeLimits } from "../../entitlement/limits.ts";
 import { ImportLinkButton } from "../../importing/ImportEntry.tsx";
 import { useLocale } from "../../locale/LocaleProvider.tsx";
 import { bytes, duration } from "../../media/format.ts";
 import { useBack, useLoad } from "../../media/useLoad.ts";
+import { addBatch, useBatch } from "../../upload/batch.ts";
 import { type Inspection, inspect } from "../../upload/inspect";
-import { takeSharedFile } from "../../upload/sharedFile";
+import { takeSharedFiles } from "../../upload/sharedFile";
 import {
+  discardCopy,
   type PickedFile,
   photoPickerAvailable,
-  pickVideo,
-  pickVideoFromPhotos,
+  pickVideos,
+  pickVideosFromPhotos,
 } from "../../upload/source";
 import { startUpload } from "../../upload/uploader.ts";
 
@@ -40,6 +46,11 @@ interface Chosen {
   readonly file: PickedFile;
   readonly inspection: Inspection | null;
 }
+
+const sameFile = (a: PickedFile, b: PickedFile) => a.name === b.name && a.size === b.size;
+
+/** Chosen rows shown before "Show all". */
+const shownAtFirst = 4;
 
 /** What can already be seen to be wrong, before anything is sent. */
 const refusal = ({ file, inspection }: Chosen) => {
@@ -64,7 +75,107 @@ function ChosenDetails({
   );
 }
 
-/** Screen 19. The video arrives as a private draft. */
+/** Several at once: what was chosen, with a way to take one out. */
+function ChosenList({
+  files,
+  onRemove,
+}: {
+  files: ReadonlyArray<PickedFile>;
+  onRemove: (file: PickedFile) => void;
+}) {
+  const { t } = useLingui();
+  const failureText = useFailureText();
+  const [all, setAll] = useState(false);
+  const total = files.length;
+  const size = bytes(files.reduce((sum, file) => sum + file.size, 0));
+  const shown = all ? files : files.slice(0, shownAtFirst);
+  return (
+    <View style={styles.list}>
+      <Txt weight="heading">
+        <Plural value={total} one="# video chosen" other="# videos chosen" /> · {size}
+      </Txt>
+      {shown.map((file) => {
+        const { name } = file;
+        const wrong = refusal({ file, inspection: null });
+        return (
+          <View key={`${name}:${file.size}`} style={styles.item}>
+            <Icon name={wrong ? "alert" : "film"} />
+            <View style={styles.grow}>
+              <Txt weight="label" numberOfLines={1}>
+                {name}
+              </Txt>
+              <Txt size="supporting">{wrong ? failureText(wrong) : bytes(file.size)}</Txt>
+            </View>
+            <Pressable
+              role="button"
+              aria-label={t`Remove ${name}`}
+              onPress={() => onRemove(file)}
+              style={styles.remove}
+            >
+              <Icon name="close" />
+            </Pressable>
+          </View>
+        );
+      })}
+      {!all && total > shownAtFirst && (
+        <Button look="quiet" label={<Trans>Show all {total}</Trans>} onPress={() => setAll(true)} />
+      )}
+    </View>
+  );
+}
+
+/** Whether a child sees them at once, or a grown-up looks first. */
+function PublishChoice({
+  value,
+  onChange,
+}: {
+  value: boolean;
+  onChange: (publish: boolean) => void;
+}) {
+  const { t } = useLingui();
+  const choices = [
+    {
+      publish: false,
+      label: t`Keep as drafts`,
+      detail: t`Only parents see them until you publish each one.`,
+    },
+    {
+      publish: true,
+      label: t`Publish now`,
+      detail: t`Your child can watch each one as soon as it's ready.`,
+    },
+  ];
+  return (
+    <View role="radiogroup" aria-label={t`Who can watch them`} style={styles.group}>
+      <Txt weight="label">
+        <Trans>Who can watch them</Trans>
+      </Txt>
+      {choices.map((choice) => {
+        const chosen = choice.publish === value;
+        return (
+          <Pressable
+            key={String(choice.publish)}
+            role="radio"
+            aria-checked={chosen}
+            onPress={() => onChange(choice.publish)}
+            style={[styles.choice, chosen && styles.picked]}
+          >
+            <View style={styles.dot}>{chosen && <View style={styles.dotOn} />}</View>
+            <View style={styles.grow}>
+              <Txt weight="label">{choice.label}</Txt>
+              <Txt size="supporting">{choice.detail}</Txt>
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/**
+ * Screen 19. One video arrives as a private draft; several are given albums and a
+ * language together, and go through the queue (`/adding`).
+ */
 export default function AddVideo() {
   const backend = useBackend();
   const { household } = useMember();
@@ -77,34 +188,103 @@ export default function AddVideo() {
   const failureText = useFailureText();
   const roomText = useRoomText();
   const albums = useLoad(() => backend.library.albums(householdId));
-  const [chosen, setChosen] = useState<Chosen | null>(null);
+  const [files, setFiles] = useState<ReadonlyArray<PickedFile>>([]);
+  const [inspection, setInspection] = useState<Inspection | null>(null);
   const [title, setTitle] = useState("");
   const [albumKeys, setAlbumKeys] = useState<string[]>([]);
   const [language, setLanguage] = useState<ContentLanguage>(locale);
-  const [busy, setBusy] = useState<"looking" | "starting" | null>(null);
+  const [publish, setPublish] = useState(false);
+  const [busy, setBusy] = useState<"picking" | "looking" | "starting" | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [room, setRoom] = useState(Number.POSITIVE_INFINITY);
+  const unlocked = isUnlocked(useEntitlement());
+  const queued = useBatch().items.filter(
+    (item) =>
+      item.householdId === householdId && (item.state === "waiting" || item.state === "starting"),
+  ).length;
+  /** What is chosen now, for a picker that answers later. */
+  const current = useRef(files);
 
-  const use = useCallback(async (file: PickedFile) => {
-    setBusy("looking");
-    setChosen({ file, inspection: await inspect(file).catch(() => null) });
-    setTitle(file.name.replace(/\.[^.]*$/, "").slice(0, titleMaxLength));
-    setBusy(null);
+  const several = files.length > 1;
+  const single = files.length === 1 ? files[0] : undefined;
+  const chosen: Chosen | null = single ? { file: single, inspection } : null;
+
+  const choose = useCallback((next: ReadonlyArray<PickedFile>) => {
+    current.current = next;
+    setFiles(next);
+    setInspection(null);
+    setProblem(null);
   }, []);
 
-  const choose = async (pick: () => Promise<PickedFile | null>) => {
+  /** More videos add to a list of several; one on its own is replaced. */
+  const use = useCallback(
+    async (picked: ReadonlyArray<PickedFile>) => {
+      if (picked.length === 0) return;
+      const before = current.current;
+      const next = before.length > 1 ? [...before] : [];
+      for (const file of picked) {
+        if (next.some((other) => sameFile(other, file))) discardCopy(file);
+        else next.push(file);
+      }
+      if (before.length === 1) for (const file of before) discardCopy(file);
+      choose(next);
+      const [only] = next;
+      if (next.length !== 1 || !only) return;
+      setTitle(only.name.replace(/\.[^.]*$/, "").slice(0, titleMaxLength));
+      setBusy("looking");
+      const looked = await inspect(only).catch(() => null);
+      if (current.current === next) setInspection(looked);
+      setBusy(null);
+    },
+    [choose],
+  );
+
+  const pick = async (from: () => Promise<PickedFile[]>) => {
     setProblem(null);
-    const file = await pick();
-    if (file) await use(file);
+    // The system copies what was picked before it answers, which takes a moment.
+    setBusy("picking");
+    try {
+      const picked = await from();
+      setBusy(null);
+      await use(picked);
+    } catch {
+      setBusy(null);
+      setProblem(t`We couldn't add the video. Check the free space on this device and try again.`);
+    }
   };
 
-  // A video shared from another app waits here until the PIN has been entered.
+  const dropping = useDroppedFiles((dropped) => void use(dropped));
+
+  // Videos shared from another app wait here until the PIN has been entered.
   useEffect(() => {
-    const shared = takeSharedFile();
-    if (shared) void use(shared);
+    const shared = takeSharedFiles();
+    if (shared.length > 0) void use(shared);
   }, [use]);
 
+  // How many of these the free tier has room for, said before they are sent.
+  useEffect(() => {
+    if (!several || unlocked) return;
+    let gone = false;
+    void videoRoom(backend, householdId, files.length + queued).then((free) => {
+      if (!gone) setRoom(Math.max(free - queued, 0));
+    });
+    return () => {
+      gone = true;
+    };
+  }, [backend, householdId, several, files.length, queued, unlocked]);
+
   const refused = chosen ? refusal(chosen) : null;
-  const about = chosen?.inspection?.ok ? chosen.inspection : null;
+  const about = inspection?.ok ? inspection : null;
+  const total = files.length;
+  const over = several && !unlocked ? Math.max(total - room, 0) : 0;
+  const now = total - over;
+  const videos = freeLimits.videos;
+
+  const addAll = () => {
+    addBatch(backend, householdId, files, { contentLanguage: language, albumKeys, publish });
+    choose([]);
+    router.replace("/adding");
+  };
 
   const save = async () => {
     if (!chosen) return;
@@ -131,30 +311,40 @@ export default function AddVideo() {
 
   return (
     <Page
-      title={<Trans>Add a video</Trans>}
+      title={several ? <Trans>Add videos</Trans> : <Trans>Add a video</Trans>}
       onBack={back}
       footer={
         <>
           {problem && <Problem>{problem}</Problem>}
-          <Button
-            label={<Trans>Save as draft</Trans>}
-            icon={(color) => <Icon name="upload" color={color} />}
-            busy={busy === "starting"}
-            disabled={!chosen || refused !== null || busy !== null}
-            onPress={save}
-          />
+          {several ? (
+            <Button
+              label={<Plural value={total} one="Add # video" other="Add # videos" />}
+              icon={(color) => <Icon name="upload" color={color} />}
+              disabled={busy !== null}
+              onPress={addAll}
+            />
+          ) : (
+            <Button
+              label={<Trans>Save as draft</Trans>}
+              icon={(color) => <Icon name="upload" color={color} />}
+              busy={busy === "starting"}
+              disabled={!chosen || refused !== null || busy !== null}
+              onPress={save}
+            />
+          )}
         </>
       }
     >
-      <View style={styles.group}>
+      <View style={[styles.group, dropping && styles.dropping]}>
         <Txt weight="label">
-          <Trans>Choose a video</Trans>
+          {several ? <Trans>Add more videos</Trans> : <Trans>Choose videos</Trans>}
         </Txt>
         {photoPickerAvailable && (
           <Pressable
             role="button"
             aria-label={t`From photos`}
-            onPress={() => choose(pickVideoFromPhotos)}
+            onPress={() => pick(pickVideosFromPhotos)}
+            disabled={busy !== null}
             style={styles.pick}
           >
             <Icon name="image" />
@@ -168,8 +358,9 @@ export default function AddVideo() {
         )}
         <Pressable
           role="button"
-          aria-label={photoPickerAvailable ? t`From files` : t`Choose a video`}
-          onPress={() => choose(pickVideo)}
+          aria-label={photoPickerAvailable ? t`From files` : t`Choose videos`}
+          onPress={() => pick(pickVideos)}
+          disabled={busy !== null}
           style={styles.pick}
         >
           <Icon name="film" />
@@ -187,6 +378,15 @@ export default function AddVideo() {
           </View>
           <Icon name="chevronRight" />
         </Pressable>
+        {canDropFiles && (
+          <Txt size="supporting">
+            {dropping ? (
+              <Trans>Let go to add them</Trans>
+            ) : (
+              <Trans>You can also drag videos onto this page.</Trans>
+            )}
+          </Txt>
+        )}
         {photoPickerAvailable && chosen && (
           <View style={styles.chosen}>
             <Icon name="check" />
@@ -198,6 +398,11 @@ export default function AddVideo() {
             </View>
           </View>
         )}
+        {busy === "picking" && photoPickerAvailable && (
+          <Txt size="supporting" role="status">
+            <Trans>Getting your videos…</Trans>
+          </Txt>
+        )}
         {busy === "looking" && (
           <Txt size="supporting">
             <Trans>Checking the file…</Trans>
@@ -207,7 +412,52 @@ export default function AddVideo() {
         <ImportLinkButton look="quiet" />
       </View>
 
-      <Field label={t`Video name`} value={title} onChange={setTitle} maxLength={titleMaxLength} />
+      {several ? (
+        <>
+          <ChosenList
+            files={files}
+            onRemove={(file) => {
+              discardCopy(file);
+              const rest = files.filter((other) => other !== file);
+              choose(rest);
+              const [only] = rest;
+              if (rest.length === 1 && only) {
+                setTitle(only.name.replace(/\.[^.]*$/, "").slice(0, titleMaxLength));
+              }
+            }}
+          />
+          {over > 0 && (
+            <View style={styles.limit}>
+              <Txt weight="label">
+                {now > 0 ? (
+                  <Trans>
+                    The free version holds {videos} videos at a time: {now} of these can be added
+                    now, and {over} will wait.
+                  </Trans>
+                ) : (
+                  <Trans>
+                    The free version holds {videos} videos at a time, and your library is full.
+                  </Trans>
+                )}
+              </Txt>
+              <Button
+                look="outline"
+                label={<Trans>Unlock everything</Trans>}
+                icon={(color) => <Icon name="lockKeyhole" color={color} />}
+                onPress={() =>
+                  router.push({ pathname: "/unlock-everything", params: { why: "videos" } })
+                }
+              />
+            </View>
+          )}
+          <PublishChoice value={publish} onChange={setPublish} />
+          <Txt size="supporting">
+            <Trans>Each video is named after its file. You can change the names later.</Trans>
+          </Txt>
+        </>
+      ) : (
+        <Field label={t`Video name`} value={title} onChange={setTitle} maxLength={titleMaxLength} />
+      )}
 
       <View style={styles.group}>
         <Txt weight="label">
@@ -241,6 +491,48 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.m,
   },
   grow: { flex: 1 },
+  dropping: {
+    padding: spacing.s,
+    borderWidth: 2,
+    borderStyle: "dashed",
+    borderColor: colors.brandPlum,
+    borderRadius: radii.card,
+    backgroundColor: colors.surfaceLavender,
+  },
+  list: { gap: spacing.s },
+  item: { flexDirection: "row", alignItems: "center", gap: spacing.m },
+  remove: {
+    width: touchTarget.minimum,
+    height: touchTarget.minimum,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  limit: {
+    gap: spacing.s,
+    padding: spacing.m,
+    borderRadius: radii.card,
+    backgroundColor: colors.surfaceSand,
+  },
+  choice: {
+    minHeight: touchTarget.child,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.m,
+    padding: spacing.m,
+    borderRadius: radii.control,
+    backgroundColor: colors.surfaceSand,
+  },
+  picked: { backgroundColor: colors.brandMint },
+  dot: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: colors.brandPlum,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  dotOn: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.brandPlum },
   pick: {
     minHeight: touchTarget.child,
     flexDirection: "row",

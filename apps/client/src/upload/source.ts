@@ -12,25 +12,28 @@ export interface PickedFile {
   readonly read: (start: number, end: number) => Promise<Blob | Uint8Array<ArrayBuffer>>;
 }
 
-const pick = async (type: string[]): Promise<PickedFile | null> => {
+export const fileFrom = (file: File): PickedFile => ({
+  name: file.name,
+  size: file.size,
+  uri: null,
+  blob: file,
+  read: async (start, end) => file.slice(start, end),
+});
+
+const pick = async (type: string[], multiple = false): Promise<PickedFile[]> => {
   // `base64` would copy a whole video into a string before we saw it.
-  const result = await DocumentPicker.getDocumentAsync({ type, base64: false });
-  const file = result.assets?.[0]?.file;
-  if (!file) return null;
-  return {
-    name: file.name,
-    size: file.size,
-    uri: null,
-    blob: file,
-    read: async (start, end) => file.slice(start, end),
-  };
+  const result = await DocumentPicker.getDocumentAsync({ type, multiple, base64: false });
+  return (result.assets ?? []).flatMap((asset) => (asset.file ? [fileFrom(asset.file)] : []));
 };
 
 /** The browser has its own file chooser; there is no separate photo picker. */
-export const pickVideoFromPhotos = async (): Promise<PickedFile | null> => null;
+export const pickVideosFromPhotos = async (): Promise<PickedFile[]> => [];
 
 export const photoPickerAvailable = false;
 
-export const pickVideo = () => pick(["video/*", ".mkv"]);
-export const pickPicture = () => pick([...thumbnailTypes]);
-export const pickZip = () => pick(["application/zip", ".zip"]);
+/** The browser's own handle: there is no copy to free. */
+export const discardCopy = (_file: PickedFile) => {};
+
+export const pickVideos = () => pick(["video/*", ".mkv"], true);
+export const pickPicture = async () => (await pick([...thumbnailTypes]))[0] ?? null;
+export const pickZip = async () => (await pick(["application/zip", ".zip"]))[0] ?? null;

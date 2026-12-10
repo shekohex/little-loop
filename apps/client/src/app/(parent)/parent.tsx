@@ -9,6 +9,7 @@ import { useMember } from "../../account/Guard.tsx";
 import { useBackend } from "../../backend/BackendProvider.tsx";
 import { setupPath } from "../../child/setupPath.ts";
 import { useChildren } from "../../children/ChildrenProvider.tsx";
+import { AddingNotice } from "../../components/AddingNotice.tsx";
 import { Avatar, useAvatarName } from "../../components/Avatar.tsx";
 import { Button } from "../../components/Button.tsx";
 import { ChildSwitcher } from "../../components/ChildSwitcher.tsx";
@@ -143,6 +144,8 @@ export default function ParentHome() {
             </View>
           </Pressable>
         )}
+
+        <AddingNotice />
 
         <ImportsNotice notice={styles.notice} />
 

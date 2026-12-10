@@ -1,10 +1,10 @@
 /**
  * Puts LittleLoop in Android's share sheet for text, which is how apps share
- * links, and for video files. A shared text is turned into
- * `littleloop://share?text=…` as it arrives, and a shared video into
- * `littleloop://share?file=<content address>&name=…`, so the app handles both like
- * any other address (`src/app/share.tsx`). The video's bytes are read later, by
- * the app, from the address Android granted it; nothing is copied here.
+ * links, and for video files, one or several. A shared text is turned into
+ * `littleloop://share?text=…` as it arrives, and videos into
+ * `littleloop://share?files=<base64 of [{"uri":…,"name":…}]>`, so the app handles them like
+ * any other address (`src/app/share.tsx`). The videos' bytes are read later, by
+ * the app, from the addresses Android granted it; nothing is copied here.
  *
  * Option `text` (default true): the store build passes `false`, so it is offered
  * video files only and the code that turns shared text into an address is not
@@ -13,9 +13,10 @@
 const { withAndroidManifest, withMainActivity, AndroidConfig } = require("expo/config-plugins");
 
 const send = "android.intent.action.SEND";
+const sendMultiple = "android.intent.action.SEND_MULTIPLE";
 
-const filterFor = (mimeType) => ({
-  action: [{ $: { "android:name": send } }],
+const filterFor = ([action, mimeType]) => ({
+  action: [{ $: { "android:name": action } }],
   category: [{ $: { "android:name": "android.intent.category.DEFAULT" } }],
   data: [{ $: { "android:mimeType": mimeType } }],
 });
@@ -27,6 +28,9 @@ const imports = [
   "android.net.Uri",
   "android.os.Bundle",
   "android.provider.OpenableColumns",
+  "android.util.Base64",
+  "org.json.JSONArray",
+  "org.json.JSONObject",
 ];
 
 const textBranch = `
@@ -38,23 +42,46 @@ const textBranch = `
     return Intent(Intent.ACTION_VIEW, address, this, MainActivity::class.java)`;
 
 const methods = (withText) => `
-  /** A shared text becomes an address the app already knows how to open. */
+  private fun displayName(stream: Uri): String = try {
+    contentResolver.query(stream, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+      ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: ""
+  } catch (e: Exception) {
+    ""
+  }
+
+  /**
+   * The videos as \`littleloop://share?files=…\`. Base64, because the router percent-decodes an
+   * address more than once, and a content address only means what was granted with its own
+   * percent signs left alone.
+   */
+  private fun videosLink(streams: List<Uri>): Intent {
+    val files = JSONArray()
+    // Bounded, as the address is held in memory.
+    for (stream in streams.take(100)) {
+      files.put(JSONObject().put("uri", stream.toString()).put("name", displayName(stream).take(255)))
+    }
+    val encoded = Base64.encodeToString(
+      files.toString().toByteArray(),
+      Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING,
+    )
+    val address = Uri.Builder().scheme("littleloop").authority("share")
+      .appendQueryParameter("files", encoded)
+      .build()
+    return Intent(Intent.ACTION_VIEW, address, this, MainActivity::class.java)
+  }
+
+  /** Something shared becomes an address the app already knows how to open. */
   @Suppress("DEPRECATION")
   private fun asLink(intent: Intent): Intent {
+    if (intent.action == Intent.ACTION_SEND_MULTIPLE) {
+      if (intent.type?.startsWith("video/") != true) return intent
+      val streams = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM) ?: return intent
+      return videosLink(streams)
+    }
     if (intent.action != Intent.ACTION_SEND) return intent
     if (intent.type?.startsWith("video/") == true) {
       val stream = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM) ?: return intent
-      val name = try {
-        contentResolver.query(stream, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-          ?.use { if (it.moveToFirst()) it.getString(0) else null }
-      } catch (e: Exception) {
-        null
-      }
-      val file = Uri.Builder().scheme("littleloop").authority("share")
-        .appendQueryParameter("file", stream.toString())
-        .appendQueryParameter("name", (name ?: "").take(255))
-        .build()
-      return Intent(Intent.ACTION_VIEW, file, this, MainActivity::class.java)
+      return videosLink(listOf(stream))
     }
 ${withText ? textBranch : "    return intent"}
   }
@@ -66,19 +93,19 @@ ${withText ? textBranch : "    return intent"}
   }
 `;
 
-const withIntentFilter = (config, mimeTypes) =>
+const withIntentFilter = (config, wanted) =>
   withAndroidManifest(config, (manifest) => {
     const activity = AndroidConfig.Manifest.getMainActivityOrThrow(manifest.modResults);
     const filters = activity["intent-filter"] ?? [];
-    const present = (mimeType) =>
+    const present = ([name, mimeType]) =>
       filters.some(
         (entry) =>
-          entry.action?.some((action) => action.$["android:name"] === send) &&
+          entry.action?.some((action) => action.$["android:name"] === name) &&
           entry.data?.some((data) => data.$["android:mimeType"] === mimeType),
       );
     activity["intent-filter"] = [
       ...filters,
-      ...mimeTypes.filter((mimeType) => !present(mimeType)).map(filterFor),
+      ...wanted.filter((entry) => !present(entry)).map(filterFor),
     ];
     return manifest;
   });
@@ -108,8 +135,12 @@ const withShareHandling = (config, withText) =>
 
 module.exports = (config, options = {}) => {
   const withText = options.text !== false;
+  const videos = [
+    [send, "video/*"],
+    [sendMultiple, "video/*"],
+  ];
   return withShareHandling(
-    withIntentFilter(config, withText ? ["text/plain", "video/*"] : ["video/*"]),
+    withIntentFilter(config, withText ? [[send, "text/plain"], ...videos] : videos),
     withText,
   );
 };
