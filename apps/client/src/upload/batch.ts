@@ -444,9 +444,17 @@ export const retryItem = async (key: string) => {
     follow();
     return;
   }
-  if (videoId && backend.library.queue?.snapshot().has(videoId)) {
+  const queue = backend.library.queue;
+  if (videoId && queue?.snapshot().has(videoId)) {
     change(key, { state: "sending", reason: null });
-    backend.library.queue.retry(videoId);
+    try {
+      // One at a time with the others, as this takes a place in the library again.
+      await admit(() => queue.retry(videoId));
+    } catch (error) {
+      // No room: it stays listed, to try again once there is some.
+      fail(key, (error instanceof ApiError && error.refusal.reason) || "internal", true);
+      return;
+    }
     follow();
     return;
   }

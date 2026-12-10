@@ -351,7 +351,7 @@ export const transferQueue: TransferQueue = {
     snapshot = { at: version, value };
     return value;
   },
-  retry: (videoId) => {
+  retry: async (videoId) => {
     const row = find(videoId);
     if (!row) return;
     if (row.state === "refused") update(videoId, { state: "pending", reason: null });

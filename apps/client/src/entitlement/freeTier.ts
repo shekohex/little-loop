@@ -40,10 +40,11 @@ const guard = async (
 /** Videos a household has, counting the ones still on their way. */
 const videosHeld = async (library: LibraryApi, householdId: string) => {
   const held = (await library.videos(householdId)).filter((video) => video.status !== "failed");
+  // One the device refused holds no slot until it is sent again.
   const queued = [...(library.queue?.snapshot().values() ?? [])].filter(
     (transfer) =>
       transfer.householdId === householdId &&
-      transfer.state !== "done" &&
+      (transfer.state === "sending" || transfer.state === "waiting") &&
       !held.some((video) => video.id === transfer.videoId),
   );
   return held.length + queued.length;
@@ -108,6 +109,15 @@ export const withFreeTier = (backend: Backend): Backend => {
       add: async (householdId, file, details) => {
         await guard("videos", () => videos(householdId), again(householdId));
         return queue.add(householdId, file, details);
+      },
+      retry: async (videoId) => {
+        const transfer = queue.snapshot().get(videoId);
+        // Sending a refused one again takes a slot again.
+        if (transfer?.state === "refused") {
+          const { householdId } = transfer;
+          await guard("videos", () => videos(householdId), again(householdId));
+        }
+        await queue.retry(videoId);
       },
     },
   };
