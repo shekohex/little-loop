@@ -738,6 +738,10 @@ msgstr "Check link"
 msgid "Check that this is the language spoken in the video."
 msgstr "Check that this is the language spoken in the video."
 
+#: ../../apps/client/src/components/PinProtection.tsx
+msgid "Check that unpinning is locked"
+msgstr "Check that unpinning is locked"
+
 #: ../../apps/client/src/importing/words.ts
 msgid "Check the server's free space, then try again."
 msgstr "Check the server's free space, then try again."
@@ -745,6 +749,10 @@ msgstr "Check the server's free space, then try again."
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "Check your connection, then continue where it left off."
 msgstr "Check your connection, then continue where it left off."
+
+#: ../../apps/client/src/components/HomeAppSetting.tsx
+msgid "Check your Home screen"
+msgstr "Check your Home screen"
 
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "Checking the file…"
@@ -825,9 +833,17 @@ msgstr "Choose how long your child can watch in one session on this device. When
 msgid "Choose its PIN on that device, then hand it over."
 msgstr "Choose its PIN on that device, then hand it over."
 
+#: ../../apps/client/src/components/HomeAppSetting.tsx
+msgid "Choose LittleLoop as the Home app"
+msgstr "Choose LittleLoop as the Home app"
+
 #: ../../apps/client/src/app/(settings)/language.tsx
 msgid "Choose the app language"
 msgstr "Choose the app language"
+
+#: ../../apps/client/src/components/HomeAppSetting.tsx
+msgid "Choose the Home app"
+msgstr "Choose the Home app"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Chosen by you"
@@ -1126,6 +1142,7 @@ msgid "Dismiss"
 msgstr "Dismiss"
 
 #: ../../apps/client/src/app/(parent)/devices/pair.tsx
+#: ../../apps/client/src/components/HomeAppSetting.tsx
 #: ../../apps/client/src/entitlement/UnlockEverything.tsx
 msgid "Done"
 msgstr "Done"
@@ -1767,9 +1784,21 @@ msgstr "LittleLoop imports one video at a time from YouTube, Instagram or Facebo
 msgid "LittleLoop is free for one child, one album and a few videos, with no ads and no expiry. Pay once to remove those limits."
 msgstr "LittleLoop is free for one child, one album and a few videos, with no ads and no expiry. Pay once to remove those limits."
 
+#: ../../apps/client/src/components/HomeAppSetting.tsx
+msgid "LittleLoop is no longer the Home app. If Android did not go back to the one you use, pick it there."
+msgstr "LittleLoop is no longer the Home app. If Android did not go back to the one you use, pick it there."
+
 #: ../../apps/client/src/lan/host/Provider.tsx
 msgid "LittleLoop is open to a parent's phone"
 msgstr "LittleLoop is open to a parent's phone"
+
+#: ../../apps/client/src/components/HomeAppSetting.tsx
+msgid "LittleLoop is the Home app"
+msgstr "LittleLoop is the Home app"
+
+#: ../../apps/client/src/components/HomeAppSetting.tsx
+msgid "LittleLoop isn't the Home app yet"
+msgstr "LittleLoop isn't the Home app yet"
 
 #: ../../apps/client/src/app/(admin)/admin/audit.tsx
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
@@ -1808,6 +1837,10 @@ msgstr "Make a server admin?"
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "Make admin"
 msgstr "Make admin"
+
+#: ../../apps/client/src/components/HomeAppSetting.tsx
+msgid "Make LittleLoop the Home screen in child mode"
+msgstr "Make LittleLoop the Home screen in child mode"
 
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "Make server admin"
@@ -2081,6 +2114,7 @@ msgstr "Not imported"
 msgid "Not in an album"
 msgstr "Not in an album"
 
+#: ../../apps/client/src/components/HomeAppSetting.tsx
 #: ../../apps/client/src/entitlement/UnlockEverything.tsx
 msgid "Not now"
 msgstr "Not now"
@@ -2164,6 +2198,10 @@ msgstr "On an iPhone or iPad, use Guided Access: turn it on in Settings › Acce
 #: ../../apps/client/src/app/(settings)/downloads.tsx
 msgid "On iPhone and in the browser, videos play while there is an internet connection."
 msgstr "On iPhone and in the browser, videos play while there is an internet connection."
+
+#: ../../apps/client/src/components/HomeAppSetting.tsx
+msgid "On the next screen, pick LittleLoop. On Samsung you will find it under Apps › Choose default apps › Home app."
+msgstr "On the next screen, pick LittleLoop. On Samsung you will find it under Apps › Choose default apps › Home app."
 
 #: ../../apps/client/src/app/(settings)/lan-host.tsx
 msgid "On the parent's phone choose \"Manage my child's device\" and scan this code. The two phones must be on the same Wi-Fi."
@@ -2258,6 +2296,10 @@ msgstr "Only the copies on this device are removed. The videos stay in your libr
 #: ../../apps/client/src/components/KeepInAppCard.tsx
 msgid "Open Android settings"
 msgstr "Open Android settings"
+
+#: ../../apps/client/src/components/HomeAppSetting.tsx
+msgid "Open Home settings"
+msgstr "Open Home settings"
 
 #: ../../apps/client/src/components/PinProtection.tsx
 msgid "Open Settings › Security & privacy › More security & privacy › App pinning. On Samsung: Security and privacy › More security settings (or Other security settings) › Pin app."
@@ -4121,6 +4163,10 @@ msgstr "Who may sign in, which household they belong to, and who is an admin."
 #: ../../apps/client/src/components/SignInRefused.tsx
 msgid "Whoever runs this server has turned off Google sign-in from this app."
 msgstr "Whoever runs this server has turned off Google sign-in from this app."
+
+#: ../../apps/client/src/components/HomeAppSetting.tsx
+msgid "With this on, pressing Home in child mode brings LittleLoop back, even after an unpin. Outside child mode, Home opens your usual Home screen."
+msgstr "With this on, pressing Home in child mode brings LittleLoop back, even after an unpin. Outside child mode, Home opens your usual Home screen."
 
 #: ../../apps/client/src/app/(admin)/admin/index.tsx
 msgid "Work queue"

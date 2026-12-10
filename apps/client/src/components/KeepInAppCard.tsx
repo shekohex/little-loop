@@ -14,6 +14,7 @@ import { canPin, openPinningSettings } from "../pinning/native";
 import { readKeepInApp, saveKeepInApp } from "../pinning/setting.ts";
 import { clearUnpins, readUnpins, type Unpins } from "../pinning/unpins.ts";
 import { Toggle } from "./admin/parts.tsx";
+import { HomeAppSetting } from "./HomeAppSetting.tsx";
 import { PinProtection, useProtection } from "./PinProtection.tsx";
 import { SettingRow, SettingsCard } from "./Settings.tsx";
 import { Txt } from "./Txt.tsx";
@@ -128,6 +129,7 @@ function AppPinning() {
         </>
       )}
       <UnpinNote />
+      <HomeAppSetting />
     </SettingsCard>
   );
 }

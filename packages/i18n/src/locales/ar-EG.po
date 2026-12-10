@@ -738,6 +738,10 @@ msgstr "افحص اللينك"
 msgid "Check that this is the language spoken in the video."
 msgstr "اتأكد إن دي اللغة اللي بتتقال في الفيديو."
 
+#: ../../apps/client/src/components/PinProtection.tsx
+msgid "Check that unpinning is locked"
+msgstr "اتأكد إن فك التثبيت مقفول"
+
 #: ../../apps/client/src/importing/words.ts
 msgid "Check the server's free space, then try again."
 msgstr "اتأكد إن فيه مساحة فاضية على السيرفر وجرّب تاني."
@@ -745,6 +749,10 @@ msgstr "اتأكد إن فيه مساحة فاضية على السيرفر وج�
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "Check your connection, then continue where it left off."
 msgstr "اتأكد من الإنترنت وكمّل من مكان ما وقف."
+
+#: ../../apps/client/src/components/HomeAppSetting.tsx
+msgid "Check your Home screen"
+msgstr "اتأكد من شاشتك الرئيسية"
 
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "Checking the file…"
@@ -825,9 +833,17 @@ msgstr "اختار طفلك يقدر يتفرّج قد إيه في الجلسة 
 msgid "Choose its PIN on that device, then hand it over."
 msgstr "اختار الرقم السري على الجهاز ده، وبعدين اديه لطفلك."
 
+#: ../../apps/client/src/components/HomeAppSetting.tsx
+msgid "Choose LittleLoop as the Home app"
+msgstr "اختار LittleLoop للشاشة الرئيسية"
+
 #: ../../apps/client/src/app/(settings)/language.tsx
 msgid "Choose the app language"
 msgstr "اختار لغة التطبيق"
+
+#: ../../apps/client/src/components/HomeAppSetting.tsx
+msgid "Choose the Home app"
+msgstr "اختار تطبيق الشاشة الرئيسية"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Chosen by you"
@@ -1126,6 +1142,7 @@ msgid "Dismiss"
 msgstr "إخفاء"
 
 #: ../../apps/client/src/app/(parent)/devices/pair.tsx
+#: ../../apps/client/src/components/HomeAppSetting.tsx
 #: ../../apps/client/src/entitlement/UnlockEverything.tsx
 msgid "Done"
 msgstr "تمام"
@@ -1753,7 +1770,7 @@ msgstr "أسد"
 
 #: ../../apps/client/src/components/PinProtection.tsx
 msgid "LittleLoop can't tell whether this phone asks for your PIN when it's unpinned. Please check."
-msgstr "LittleLoop مش قادر يعرف لو التليفون ده بيطلب رقمك السري لما التثبيت يتفك. من فضلك اتأكد."
+msgstr "معرفناش نتأكد إن التليفون ده بيطلب رقمك السري لما التثبيت يتفك. من فضلك اتأكد."
 
 #: ../../apps/client/src/components/ServerAddressGate.tsx
 msgid "LittleLoop has no server of its own to use. Nothing is sent until you do this."
@@ -1767,9 +1784,21 @@ msgstr "تطبيق LittleLoop بيستورد فيديو واحد في المرة
 msgid "LittleLoop is free for one child, one album and a few videos, with no ads and no expiry. Pay once to remove those limits."
 msgstr "لِتل لوب مجاني لطفل واحد وألبوم واحد وكام فيديو، من غير إعلانات ومن غير انتهاء. ادفع مرة واحدة وشيل الحدود دي."
 
+#: ../../apps/client/src/components/HomeAppSetting.tsx
+msgid "LittleLoop is no longer the Home app. If Android did not go back to the one you use, pick it there."
+msgstr "كده LittleLoop ما بقاش تطبيق الشاشة الرئيسية. لو أندرويد ما رجّعش اللي إنت بتستخدمه، اختاره من هناك."
+
 #: ../../apps/client/src/lan/host/Provider.tsx
 msgid "LittleLoop is open to a parent's phone"
 msgstr "LittleLoop مفتوح لتليفون الأهل"
+
+#: ../../apps/client/src/components/HomeAppSetting.tsx
+msgid "LittleLoop is the Home app"
+msgstr "تطبيق الشاشة الرئيسية دلوقتي هو LittleLoop"
+
+#: ../../apps/client/src/components/HomeAppSetting.tsx
+msgid "LittleLoop isn't the Home app yet"
+msgstr "لسه LittleLoop مش تطبيق الشاشة الرئيسية"
 
 #: ../../apps/client/src/app/(admin)/admin/audit.tsx
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
@@ -1808,6 +1837,10 @@ msgstr "تخليه مدير للسيرفر؟"
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "Make admin"
 msgstr "خليه مدير"
+
+#: ../../apps/client/src/components/HomeAppSetting.tsx
+msgid "Make LittleLoop the Home screen in child mode"
+msgstr "خلّي LittleLoop هو الشاشة الرئيسية في وضع الطفل"
 
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "Make server admin"
@@ -2081,6 +2114,7 @@ msgstr "ما اتستوردش"
 msgid "Not in an album"
 msgstr "مش في ألبوم"
 
+#: ../../apps/client/src/components/HomeAppSetting.tsx
 #: ../../apps/client/src/entitlement/UnlockEverything.tsx
 msgid "Not now"
 msgstr "مش دلوقتي"
@@ -2164,6 +2198,10 @@ msgstr "على الآيفون أو الآيباد استخدم «الوصول ا
 #: ../../apps/client/src/app/(settings)/downloads.tsx
 msgid "On iPhone and in the browser, videos play while there is an internet connection."
 msgstr "على الآيفون وفي المتصفح، الفيديوهات بتشتغل وانت متصل بالنت."
+
+#: ../../apps/client/src/components/HomeAppSetting.tsx
+msgid "On the next screen, pick LittleLoop. On Samsung you will find it under Apps › Choose default apps › Home app."
+msgstr "في الشاشة الجاية اختار LittleLoop. على سامسونج هتلاقيها في التطبيقات ‹ اختيار التطبيقات الافتراضية ‹ تطبيق الشاشة الرئيسية."
 
 #: ../../apps/client/src/app/(settings)/lan-host.tsx
 msgid "On the parent's phone choose \"Manage my child's device\" and scan this code. The two phones must be on the same Wi-Fi."
@@ -2258,6 +2296,10 @@ msgstr "هيتمسح بس النسخ اللي على الجهاز ده. الفي
 #: ../../apps/client/src/components/KeepInAppCard.tsx
 msgid "Open Android settings"
 msgstr "افتح إعدادات أندرويد"
+
+#: ../../apps/client/src/components/HomeAppSetting.tsx
+msgid "Open Home settings"
+msgstr "افتح إعدادات الشاشة الرئيسية"
 
 #: ../../apps/client/src/components/PinProtection.tsx
 msgid "Open Settings › Security & privacy › More security & privacy › App pinning. On Samsung: Security and privacy › More security settings (or Other security settings) › Pin app."
@@ -4121,6 +4163,10 @@ msgstr "مين يقدر يدخل، وتبع أنهي عيلة، ومين مدي�
 #: ../../apps/client/src/components/SignInRefused.tsx
 msgid "Whoever runs this server has turned off Google sign-in from this app."
 msgstr "اللي بيدير السيرفر ده قافل تسجيل الدخول بـ Google من التطبيق ده."
+
+#: ../../apps/client/src/components/HomeAppSetting.tsx
+msgid "With this on, pressing Home in child mode brings LittleLoop back, even after an unpin. Outside child mode, Home opens your usual Home screen."
+msgstr "وهو شغّال، لما تدوس على زرار الشاشة الرئيسية في وضع الطفل هيرجّع LittleLoop، حتى لو التثبيت اتفك. وبرّه وضع الطفل هيفتح شاشتك الرئيسية العادية."
 
 #: ../../apps/client/src/app/(admin)/admin/index.tsx
 msgid "Work queue"

@@ -4,28 +4,15 @@
  */
 import { Trans } from "@lingui/react/macro";
 import { colors, radii, spacing } from "@littleloop/ui-tokens";
-import { useFocusEffect } from "expo-router";
-import { type ReactNode, useCallback, useState } from "react";
-import { AppState, StyleSheet, View } from "react-native";
+import type { ReactNode } from "react";
+import { StyleSheet, View } from "react-native";
 import { protection } from "../pinning/native";
 import { isProtected, type Protection } from "../pinning/protection.ts";
+import { useOnReturn } from "../pinning/useOnReturn.ts";
 import { Icon } from "./Icon.tsx";
 import { Txt } from "./Txt.tsx";
 
-/** Read again on every return: the answer changes in Android's settings. */
-export const useProtection = () => {
-  const [state, setState] = useState(protection);
-  useFocusEffect(
-    useCallback(() => {
-      setState(protection());
-      const subscription = AppState.addEventListener("change", (next) => {
-        if (next === "active") setState(protection());
-      });
-      return () => subscription.remove();
-    }, []),
-  );
-  return state;
-};
+export const useProtection = () => useOnReturn(protection)[0];
 
 function Step({ number, children }: { number: number; children: ReactNode }) {
   return (
@@ -81,7 +68,11 @@ export function PinProtection({ state }: { state: Protection }) {
       <View style={styles.row}>
         <Icon name="alert" size={20} color={colors.onMintAndButter} />
         <Txt weight="label" color={colors.onMintAndButter} style={styles.grow}>
-          <Trans>A swipe can get out of LittleLoop</Trans>
+          {state.screenLock && state.lockOnUnpin === "unknown" ? (
+            <Trans>Check that unpinning is locked</Trans>
+          ) : (
+            <Trans>A swipe can get out of LittleLoop</Trans>
+          )}
         </Txt>
       </View>
       <Txt size="supporting">
