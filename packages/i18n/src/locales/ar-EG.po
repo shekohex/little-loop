@@ -3917,10 +3917,6 @@ msgstr "جرّب تاني"
 msgid "Try all again"
 msgstr "جرّب الكل تاني"
 
-#: ../../apps/client/src/app/share.tsx
-msgid "Try sharing it again, or choose it from \"Add a video\"."
-msgstr "جرّب تشاركه تاني، أو اختاره من \"ضيف فيديو\"."
-
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Turn it off everywhere first."
 msgstr "اقفلها من كل الأماكن الأول."
@@ -4275,7 +4271,7 @@ msgstr "معرفناش نوصل لجهاز طفلك. اتأكد إنكم على 
 msgid "We couldn't reach your child's device. Make sure both phones are on the same Wi-Fi and that the setting is on."
 msgstr "معرفناش نوصل لجهاز طفلك. اتأكد إن التليفونين على نفس الواي فاي وإن الإعداد شغّال."
 
-#: ../../apps/client/src/app/share.tsx
+#: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "We couldn't read that video"
 msgstr "معرفناش نقرا الفيديو ده"
 

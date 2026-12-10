@@ -1,5 +1,5 @@
 /**
- * A link shared to the app (`littleloop://share?text=…`). It is only put aside
+ * A link shared to the app (`littleloop://share?text=<base64>`). It is only put aside
  * here: a parent has to be signed in and enter the PIN before anything is asked
  * of the server. The store build has no importer and no text in its share sheet,
  * so it swaps this file for one that goes back to the start.
@@ -16,6 +16,18 @@ import { Page } from "../components/Page.tsx";
 import { Loading, Unreachable } from "../components/Status.tsx";
 import { stagedLink } from "./staged.ts";
 
+/** The activity writes the shared text as base64, so its percent signs arrive as they were. */
+const decoded = (text: string) => {
+  try {
+    const binary = atob(text.replaceAll("-", "+").replaceAll("_", "/"));
+    return new TextDecoder().decode(
+      Uint8Array.from(binary, (character) => character.charCodeAt(0)),
+    );
+  } catch {
+    return "";
+  }
+};
+
 function Share() {
   const { account, unlocked, refresh } = useAccount();
   const router = useRouter();
@@ -24,7 +36,7 @@ function Share() {
 
   useEffect(() => {
     setFound(null);
-    void stagedLink.keep(text ?? "").then((url) => setFound(url !== null));
+    void stagedLink.keep(decoded(text ?? "")).then((url) => setFound(url !== null));
   }, [text]);
 
   if (found === null || account.status === "loading") return <Loading />;

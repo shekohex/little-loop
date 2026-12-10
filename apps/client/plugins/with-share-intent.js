@@ -1,10 +1,10 @@
 /**
  * Puts LittleLoop in Android's share sheet for text, which is how apps share
  * links, and for video files, one or several. A shared text is turned into
- * `littleloop://share?text=…` as it arrives, and videos into
- * `littleloop://share?files=<base64 of [{"uri":…,"name":…}]>`, so the app handles them like
- * any other address (`src/app/share.tsx`). The videos' bytes are read later, by
- * the app, from the addresses Android granted it; nothing is copied here.
+ * `littleloop://share?text=<base64>` as it arrives. Videos go into the app's
+ * `ShareInbox` (`modules/share-intake`), and the address only says that something
+ * is waiting there (`src/app/share.tsx`): an address anyone can make must never
+ * name a file. Nothing is copied here.
  *
  * Option `text` (default true): the store build passes `false`, so it is offered
  * video files only and the code that turns shared text into an address is not
@@ -27,45 +27,25 @@ const imports = [
   "android.content.Intent",
   "android.net.Uri",
   "android.os.Bundle",
-  "android.provider.OpenableColumns",
   "android.util.Base64",
-  "org.json.JSONArray",
-  "org.json.JSONObject",
+  "me.shadykhalifa.littleloop.shareintake.ShareInbox",
 ];
 
 const textBranch = `
     if (intent.type != "text/plain") return intent
     val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return intent
-    val address = Uri.Builder().scheme("littleloop").authority("share")
-      .appendQueryParameter("text", text.take(4096))
-      .build()
-    return Intent(Intent.ACTION_VIEW, address, this, MainActivity::class.java)`;
-
-const methods = (withText) => `
-  private fun displayName(stream: Uri): String = try {
-    contentResolver.query(stream, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-      ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: ""
-  } catch (e: Exception) {
-    ""
-  }
-
-  /**
-   * The videos as \`littleloop://share?files=…\`. Base64, because the router percent-decodes an
-   * address more than once, and a content address only means what was granted with its own
-   * percent signs left alone.
-   */
-  private fun videosLink(streams: List<Uri>): Intent {
-    val files = JSONArray()
-    // Bounded, as the address is held in memory.
-    for (stream in streams.take(100)) {
-      files.put(JSONObject().put("uri", stream.toString()).put("name", displayName(stream).take(255)))
-    }
+    // Base64, because the router percent-decodes an address more than once, and a
+    // shared link has to arrive with its own percent signs left alone.
     val encoded = Base64.encodeToString(
-      files.toString().toByteArray(),
+      text.take(4096).toByteArray(),
       Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING,
     )
+    return shareLink("text", encoded)`;
+
+const methods = (withText) => `
+  private fun shareLink(key: String, value: String): Intent {
     val address = Uri.Builder().scheme("littleloop").authority("share")
-      .appendQueryParameter("files", encoded)
+      .appendQueryParameter(key, value)
       .build()
     return Intent(Intent.ACTION_VIEW, address, this, MainActivity::class.java)
   }
@@ -73,15 +53,17 @@ const methods = (withText) => `
   /** Something shared becomes an address the app already knows how to open. */
   @Suppress("DEPRECATION")
   private fun asLink(intent: Intent): Intent {
+    // Reopened from the list of recent apps: that was dealt with when it was shared.
+    if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return intent
     if (intent.action == Intent.ACTION_SEND_MULTIPLE) {
       if (intent.type?.startsWith("video/") != true) return intent
       val streams = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM) ?: return intent
-      return videosLink(streams)
+      return shareLink("videos", ShareInbox.offer(streams).toString())
     }
     if (intent.action != Intent.ACTION_SEND) return intent
     if (intent.type?.startsWith("video/") == true) {
       val stream = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM) ?: return intent
-      return videosLink(listOf(stream))
+      return shareLink("videos", ShareInbox.offer(listOf(stream)).toString())
     }
 ${withText ? textBranch : "    return intent"}
   }

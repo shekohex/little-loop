@@ -1,63 +1,48 @@
 /**
- * Videos shared to the app from another app's share sheet. Android hands over
- * `content://` addresses the app may read for as long as it runs, so each clip is
- * copied into the app's cache at once. They then wait, in memory only, until a
- * parent has entered the PIN and `add-video` takes them, like picked files.
+ * Videos shared to the app from another app's share sheet. The activity keeps the
+ * addresses Android granted (`modules/share-intake`); nothing is read until a
+ * parent has entered the PIN and `add-video` asks for them, and then each clip is
+ * copied into the app's cache, within the same limits as a picked one.
  */
-import { randomUUID } from "expo-crypto";
-import { Directory, File, Paths } from "expo-file-system";
-import { cachedFile, discardCopy, type PickedFile } from "./source.native";
+import { maxUploadBytes } from "@littleloop/shared/library";
+import { requireNativeModule } from "expo";
+import { cachedFile, type PickedFile, unreadFile } from "./source.native";
 
-export interface SharedItem {
-  readonly uri: string;
-  readonly name: string | undefined;
+interface Entry {
+  readonly name: string;
+  readonly size: number;
+  readonly uri: string | null;
+  readonly problem: "unreadable" | "too-large" | "storage" | null;
 }
 
-let waiting: PickedFile[] = [];
+const native = requireNativeModule<{
+  count(): number;
+  clear(): void;
+  copy(maxBytes: number): Promise<Entry[]>;
+}>("ShareIntake");
 
-const copy = async ({ uri, name }: SharedItem) => {
-  const folder = new Directory(Paths.cache, "shared");
-  folder.create({ intermediates: true, idempotent: true });
-  const given = name?.trim() || "video.mp4";
-  const dot = given.lastIndexOf(".");
-  const extension =
-    dot < 0
-      ? "mp4"
-      : given
-          .slice(dot + 1)
-          .toLowerCase()
-          .replace(/[^a-z0-9]/g, "");
-  const target = new File(folder, `${randomUUID()}.${extension || "mp4"}`);
-  await new File(uri).copy(target);
-  return cachedFile(target.uri, given);
-};
+export interface Shared {
+  /** Ready to be added. One that is too large is listed, so the screen can say so. */
+  readonly files: PickedFile[];
+  /** Why some could not be copied, if any could not. */
+  readonly problem: "unreadable" | "storage" | null;
+}
 
-export const dropSharedFiles = () => {
-  for (const file of waiting) discardCopy(file);
-  waiting = [];
-};
+export const dropSharedFiles = () => native.clear();
 
-/**
- * One at a time, so a long share does not hold every clip open at once. A clip that
- * cannot be read is left out; `false` if none of them could be.
- */
-export const stageSharedFiles = async (items: ReadonlyArray<SharedItem>) => {
-  dropSharedFiles();
-  const staged: PickedFile[] = [];
-  for (const item of items) {
-    try {
-      staged.push(await copy(item));
-    } catch {
-      // The others may still be readable.
-    }
-  }
-  waiting = staged;
-  return staged.length > 0;
-};
+export const sharedFilesWaiting = () => native.count() > 0;
 
-/** What was shared, once: whoever takes them owns the files. */
-export const takeSharedFiles = () => {
-  const files = waiting;
-  waiting = [];
-  return files;
+/** What was shared, once: whoever takes them owns the copies. `null` if nothing is waiting. */
+export const takeSharedFiles = async (): Promise<Shared | null> => {
+  if (!sharedFilesWaiting()) return null;
+  const entries = await native.copy(maxUploadBytes);
+  const files = entries.flatMap((entry) => {
+    if (entry.uri) return [cachedFile(entry.uri, entry.name)];
+    return entry.problem === "too-large" ? [unreadFile(entry.name, entry.size)] : [];
+  });
+  const has = (problem: Entry["problem"]) => entries.some((entry) => entry.problem === problem);
+  return {
+    files,
+    problem: has("storage") ? "storage" : has("unreadable") ? "unreadable" : null,
+  };
 };

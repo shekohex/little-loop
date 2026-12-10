@@ -1,11 +1,11 @@
 /** Web: nothing is shared to the page, so there is never a file waiting. */
 import type { PickedFile } from "./source";
 
-export interface SharedItem {
-  readonly uri: string;
-  readonly name: string | undefined;
+export interface Shared {
+  readonly files: PickedFile[];
+  readonly problem: "unreadable" | "storage" | null;
 }
 
-export const stageSharedFiles = async (_items: ReadonlyArray<SharedItem>) => false;
-export const takeSharedFiles = (): PickedFile[] => [];
+export const sharedFilesWaiting = () => false;
+export const takeSharedFiles = async (): Promise<Shared | null> => null;
 export const dropSharedFiles = () => {};

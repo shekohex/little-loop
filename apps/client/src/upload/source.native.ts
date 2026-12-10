@@ -74,6 +74,17 @@ export const photoPickerAvailable = true;
 /** A file the app copied into its own cache, as if it had been picked. */
 export const cachedFile = (uri: string, name: string): PickedFile => fileAt(uri, name);
 
+/** One that was refused before it was copied: there is only its name and size to show. */
+export const unreadFile = (name: string, size: number): PickedFile => ({
+  name,
+  size,
+  uri: null,
+  blob: null,
+  read: async () => {
+    throw new Error("not copied");
+  },
+});
+
 /** Frees the app's own copy of a picked file. Nothing outside the cache is touched. */
 export const discardCopy = (file: PickedFile) => {
   if (!file.uri?.startsWith(Paths.cache.uri)) return;

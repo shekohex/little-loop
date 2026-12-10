@@ -32,7 +32,7 @@ import { bytes, duration } from "../../media/format.ts";
 import { useBack, useLoad } from "../../media/useLoad.ts";
 import { addBatch, useBatch } from "../../upload/batch.ts";
 import { type Inspection, inspect } from "../../upload/inspect";
-import { takeSharedFiles } from "../../upload/sharedFile";
+import { sharedFilesWaiting, takeSharedFiles } from "../../upload/sharedFile";
 import {
   discardCopy,
   type PickedFile,
@@ -255,11 +255,36 @@ export default function AddVideo() {
 
   const dropping = useDroppedFiles((dropped) => void use(dropped));
 
-  // Videos shared from another app wait here until the PIN has been entered.
+  const alive = useRef(true);
   useEffect(() => {
-    const shared = takeSharedFiles();
-    if (shared.length > 0) void use(shared);
-  }, [use]);
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+
+  // Videos shared from another app are copied in now that the PIN has been entered.
+  useEffect(() => {
+    if (!sharedFilesWaiting()) return;
+    setBusy("picking");
+    void takeSharedFiles().then((shared) => {
+      if (!shared) return;
+      if (!alive.current) {
+        for (const file of shared.files) discardCopy(file);
+        return;
+      }
+      setBusy(null);
+      void use(shared.files);
+      // After `use`, which clears what was said before.
+      if (shared.problem === "storage") {
+        setProblem(
+          t`We couldn't add the video. Check the free space on this device and try again.`,
+        );
+      } else if (shared.problem && shared.files.length === 0) {
+        setProblem(t`We couldn't read that video`);
+      }
+    });
+  }, [use, t]);
 
   // How many of these the free tier has room for, said before they are sent.
   useEffect(() => {

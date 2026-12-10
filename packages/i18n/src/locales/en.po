@@ -3917,10 +3917,6 @@ msgstr "Try again"
 msgid "Try all again"
 msgstr "Try all again"
 
-#: ../../apps/client/src/app/share.tsx
-msgid "Try sharing it again, or choose it from \"Add a video\"."
-msgstr "Try sharing it again, or choose it from \"Add a video\"."
-
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Turn it off everywhere first."
 msgstr "Turn it off everywhere first."
@@ -4275,7 +4271,7 @@ msgstr "We couldn't reach your child's device. Check that you're on the same Wi-
 msgid "We couldn't reach your child's device. Make sure both phones are on the same Wi-Fi and that the setting is on."
 msgstr "We couldn't reach your child's device. Make sure both phones are on the same Wi-Fi and that the setting is on."
 
-#: ../../apps/client/src/app/share.tsx
+#: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "We couldn't read that video"
 msgstr "We couldn't read that video"
 
