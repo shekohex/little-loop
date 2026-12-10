@@ -2273,3 +2273,37 @@ Owner decision, replacing "nothing advances by itself" (PRD section 2).
   watch, nothing to choose first. A big grid button at the top of the feed shows
   every video of that album as pictures; tapping one jumps there. A grid in front
   of every album would have added a choice a young child has to make each time.
+
+## Adding several videos at once (2026-12-11)
+
+Owner request: importing one video at a time is not good enough.
+
+- **One step for the batch.** With more than one video chosen, `add-video` asks
+  for albums, video language and "Keep as drafts" or "Publish now" once. Titles
+  come from the file names and are editable later. One video on its own keeps
+  the old screen (name, then review and publish).
+- **Where several come from:** the Android photo picker and file picker, the
+  web file input and drag-and-drop on the add page, and the share sheet
+  (`SEND_MULTIPLE video/*`, at most 100). The photo picker hides real file
+  names, so those videos are named by number; the file picker and sharing from
+  Files keep names.
+- **The queue** (`upload/batch.ts`) is app-level, not a screen: two at a time,
+  each read in parts as before. A failure stays in the list with its reason,
+  to be tried again or removed; the others go on. While bytes still depend on
+  this app, the screen stays awake and a browser tab asks before closing. The
+  list itself is in memory: closing the app forgets what had not been handed to
+  the backend (a LAN phone's own transfer queue and the server's jobs carry on).
+- **Publish now** travels with the upload (`publish`, remembered by the server,
+  the Local library and the LAN child), so it holds even if the sender is gone
+  when preparing ends. For an older server or child the app publishes the draft
+  itself.
+- **Free tier:** room is checked and taken one video at a time. What fits is
+  added; the rest wait in the list with the unlock offer, and go in by
+  themselves once unlocked. Nothing is dropped silently.
+- **Server limits** are unchanged. "Too many on their way" (429) makes the
+  queue wait 15 seconds and go on. A 5xx without a reason (a proxy answering
+  for a server that is not there) reads as unreachable.
+- **Shared addresses are base64.** The router percent-decodes an incoming
+  address more than once, which turned a Files app `video%3A23` into `video:23`,
+  an address Android had not granted. Sharing one video from the Files app was
+  broken by this before.
