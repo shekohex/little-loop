@@ -15,7 +15,8 @@ LittleLoop is a private, parent-curated short-video app for young children. A pa
 - The parent can upload videos, preview them before publishing them to child mode, create and name albums, order videos within albums, and remove or hide videos. Use one library; a video can appear in multiple albums without another upload.
 - Child mode opens to large, illustrated choices for **All Videos** and approved albums. **All Videos** shows the entire approved library; an album shows only its approved videos. Use a predictable order, not recommendations.
 - Show one video per page. Swipe up to the next item or down to the previous item, snapping to one video at a time. Only the visible video plays; leaving the feed pauses playback and stops its audio. Keep the original aspect ratio and never stretch the video.
-- The active clip can replay while it is visible. Finishing a clip does not advance to a different one. At the end of the selected feed, do not wrap or load anything outside it.
+- When a clip ends, the feed moves on to the next one by itself. A parent can instead choose, behind the PIN, that the same clip plays again until the child swipes (**When a video ends**: *Play the next video*, the default, or *Play it again*; kept per device, and per child when a household has several). At the end of the selected feed, including after the last clip finishes, show the end state: do not wrap or load anything outside it. The viewing limit always wins over moving on or repeating.
+- A child can open a grid of big video pictures for the open album or **All Videos**, in the same order as the feed, and tap one to watch from there. It needs no reading, and holds nothing the feed does not.
 - Show simple loading, unavailable, and end states. A slow or unavailable video must not prevent swiping to the next one. Do not show comments, likes, shares, ads, public profiles, search, or suggested videos in child mode.
 
 ### Learning modules and localization
@@ -43,7 +44,7 @@ LittleLoop is a private, parent-curated short-video app for young children. A pa
 ## 4. Private storage, streaming and offline
 
 - The operator can self-host the server and media library. Keep uploaded and imported media on the server independently of device cache; keep media bytes outside the Durable Object metadata store. Protect videos, thumbnails and library APIs from unauthenticated access; no public gallery or permanent public media links.
-- Start online video playback without waiting for the full download. Keep at most one active player; buffer only enough upcoming media for smooth swipes and bound temporary storage. Use thumbnails for non-playing choices.
+- Start online video playback without waiting for the full download. Keep at most one playing video. The previous and next ones may be loaded and waiting, paused, so a swipe shows them at once: never more than those three players, with little buffered for the two that wait, and bounded temporary storage. Use thumbnails for non-playing choices.
 - On Android, the parent can download a video or album for offline viewing, see device storage usage, and clear downloaded items or temporary cache independently. A locally removed copy remains on the server and can stream or be downloaded again. Confirm separately before any library deletion.
 - With no connection, downloaded content remains playable and other items are clearly unavailable or skipped, without a blocking error. On reconnect, refresh which videos the device is allowed to show and stop showing removed content. Remote changes cannot reach a device while it is offline.
 - The iPhone PWA supports signed-in parent management and online playback. Full offline media parity with Android is not an MVP requirement.
@@ -93,7 +94,7 @@ Use Dark Ink on Mint and Butter, light text on Plum, and verify actual text/cont
 ## Acceptance checklist
 
 - Fresh install → parent sets PIN and adds a video → child can watch only the published video. A wrong PIN cannot open parent settings; signed-out media requests are denied.
-- Set up two albums and verify that All Videos and each album contain exactly what the parent approved, in order. Swipe both ways, leave and reenter, and verify there is no overlapping audio or automatic next video.
+- Set up two albums and verify that All Videos and each album contain exactly what the parent approved, in order. Swipe both ways, slowly and fast, leave and reenter, and verify there is no overlapping audio. Let a video finish with each choice of **When a video ends**, including the last one of an album.
 - Download an album on Android, enable airplane mode, and play it. Expire the session offline, relaunch and verify the limit still holds. Remove one local copy as a parent, reconnect and play the same item from the server.
 - Test the same library on Android phone, Android tablet in both orientations, and on an iPhone Home Screen installation. Pair and revoke an Android child device, then confirm revoked online access fails.
 

@@ -571,6 +571,8 @@ open. A child's device says it is a child's device and offers only **Cancel**.
 
 ## Child feed: one player
 
+Superseded on 2026-12-10 by "Child feed: three players, auto-advance and a gallery".
+
 The whole app has one `<video>` element on web, and one `expo-video` player on
 native, re-pointed at each clip. Two clips cannot be heard at once, swiping never
 piles up players, and an iPhone keeps allowing sound on an element a tap has
@@ -2239,3 +2241,35 @@ Emulators and desktop WebKit cannot show how it feels. On real devices:
 ### Installer and single-file Compose (2026-12-09)
 
 `compose.yaml` embeds the Caddy config through `configs: content:`, so self-hosters copy one file; `deploy/compose/Caddyfile` is gone and the installer moves an old one to `config-backups/`. `deploy/install.sh` is the one-line installer, served as `https://littleloop.page/self-host.sh` by a 302 to `raw.githubusercontent.com/.../main/deploy/install.sh`. It is POSIX `sh` (shellcheck in CI), re-runnable and doubles as the upgrade path. Without `--version` it fetches files from the newest release, or `main` while there is none.
+
+## Child feed: three players, auto-advance and a gallery (2026-12-10)
+
+Owner decision, replacing "nothing advances by itself" (PRD section 2).
+
+- **Why the previous video's sound kept playing.** The pager reported a new page
+  only when its slide animation finished, so the old video played through the
+  whole swipe, and a second swipe before the end cancelled that report: flicking
+  quickly kept the first video playing over pages that only showed pictures. The
+  page now counts as turned when the gesture decides it, and the player is told
+  in the same call, without waiting for React. A video dragged more than half
+  off the screen is paused too.
+- **Gestures.** A touch that moved is never a tap, even if it ends where it
+  began, and a flick back toward the start cancels the turn. The pager's pages
+  and layers are `collapsable={false}`: Android crashed (`addViewAt: failed to
+  insert view`) within a few fast swipes when they could be flattened away.
+- **Three players** (`feed/slots.ts`), on web and Android: previous, current and
+  next, page `p` always on player `p % 3`, so a swipe keeps two and reuses one.
+  The neighbours sit paused on their first frame. On Android a waiting player
+  may buffer 4 MiB and the current one 16 MiB (`media/buffer.ts`), and the views
+  are texture views, which move with the page. On web the three `<video>`
+  elements are reused for the life of the app, so an iPhone's tap unlocks all
+  of them; the in-memory fetch-ahead (`feed/ahead.ts`) is gone.
+- **When a video ends** is a setting of the device that plays, per child like the
+  viewing limit: next (default) or again. After the last video comes the end
+  page; nothing wraps. A video that ends under a finger moves on when the finger
+  lifts. Over LAN the phone reads and writes it at `/v1/settings/video-end`; a
+  child device on an older app answers 404 and keeps moving on.
+- **Gallery.** An album still opens straight into its first video: one tap to
+  watch, nothing to choose first. A big grid button at the top of the feed shows
+  every video of that album as pictures; tapping one jumps there. A grid in front
+  of every album would have added a choice a young child has to make each time.
