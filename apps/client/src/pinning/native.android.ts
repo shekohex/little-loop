@@ -1,11 +1,13 @@
 /** Android's app pinning (`modules/screen-pin`). */
 import { requireNativeModule } from "expo";
+import type { Protection } from "./protection.ts";
 
 const native = requireNativeModule<{
   isPinned(): boolean;
   pin(): Promise<boolean>;
   unpin(): Promise<void>;
   openSettings(): Promise<boolean>;
+  protection(): Protection;
   setImmersive(immersive: boolean): Promise<void>;
 }>("ScreenPin");
 
@@ -16,6 +18,8 @@ export const isPinned = () => native.isPinned();
 export const pin = () => native.pin();
 
 export const unpin = () => native.unpin();
+
+export const protection = () => native.protection();
 
 export const openPinningSettings = () => native.openSettings();
 

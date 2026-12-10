@@ -7,6 +7,10 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#: ../../apps/client/src/components/PinProtection.tsx
+msgid "“Ask for PIN before unpinning” is off, so anyone who swipes up and holds can unpin LittleLoop and use the phone."
+msgstr "“Ask for PIN before unpinning” is off, so anyone who swipes up and holds can unpin LittleLoop and use the phone."
+
 #. placeholder {0}: device.pending
 #: ../../apps/client/src/app/(settings)/lan-devices.tsx
 #: ../../apps/client/src/components/LanSyncNote.tsx
@@ -75,6 +79,11 @@ msgstr "{0, plural, one {Free: # video at a time} other {Free: # videos at a tim
 #: ../../apps/client/src/app/(admin)/admin/index.tsx
 msgid "{0, plural, one {Last # day} other {Last # days}}"
 msgstr "{0, plural, one {Last # day} other {Last # days}}"
+
+#. placeholder {0}: unpins.count
+#: ../../apps/client/src/components/KeepInAppCard.tsx
+msgid "{0, plural, one {LittleLoop was unpinned # time in child mode.} other {LittleLoop was unpinned # times in child mode.}}"
+msgstr "{0, plural, one {LittleLoop was unpinned # time in child mode.} other {LittleLoop was unpinned # times in child mode.}}"
 
 #. placeholder {0}: removed.removed
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
@@ -299,6 +308,10 @@ msgstr "A single payment lifts the free limits for your whole household."
 #: ../../apps/client/src/app/(settings)/motion.tsx
 msgid "A small tap on phones and tablets."
 msgstr "A small tap on phones and tablets."
+
+#: ../../apps/client/src/components/PinProtection.tsx
+msgid "A swipe can get out of LittleLoop"
+msgstr "A swipe can get out of LittleLoop"
 
 #: ../../apps/client/src/importing/words.ts
 msgid "a web address"
@@ -607,6 +620,10 @@ msgstr "Back to the app"
 msgid "Back to videos"
 msgstr "Back to videos"
 
+#: ../../apps/client/src/components/EnterChildModeButton.tsx
+msgid "Before you hand over the phone"
+msgstr "Before you hand over the phone"
+
 #. placeholder {0}: ltr(actor)
 #: ../../apps/client/src/app/(admin)/admin/audit.tsx
 msgid "By {0}"
@@ -647,6 +664,7 @@ msgstr "Can't open the videos"
 #: ../../apps/client/src/components/admin/parts.tsx
 #: ../../apps/client/src/components/ChildForm.tsx
 #: ../../apps/client/src/components/DownloadsManager.tsx
+#: ../../apps/client/src/components/EnterChildModeButton.tsx
 #: ../../apps/client/src/importing/ShareLink.tsx
 msgid "Cancel"
 msgstr "Cancel"
@@ -822,6 +840,10 @@ msgstr "Clear"
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Clear temporary cache"
 msgstr "Clear temporary cache"
+
+#: ../../apps/client/src/components/KeepInAppCard.tsx
+msgid "Clear this note"
+msgstr "Clear this note"
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Clear this value?"
@@ -1211,9 +1233,7 @@ msgstr "English"
 msgid "Enter a pairing code"
 msgstr "Enter a pairing code"
 
-#: ../../apps/client/src/app/(parent)/parent.tsx
-#: ../../apps/client/src/app/(settings)/settings.tsx
-#: ../../apps/client/src/app/(settings)/viewing-time.tsx
+#: ../../apps/client/src/components/EnterChildModeButton.tsx
 msgid "Enter child mode"
 msgstr "Enter child mode"
 
@@ -1532,9 +1552,9 @@ msgstr "Imports failed"
 msgid "Imports succeeded"
 msgstr "Imports succeeded"
 
-#: ../../apps/client/src/components/KeepInAppCard.tsx
-msgid "In Android's settings, turn on “App pinning” and “Ask for PIN before unpinning”, so unpinning with Android's own gesture or buttons locks the phone."
-msgstr "In Android's settings, turn on “App pinning” and “Ask for PIN before unpinning”, so unpinning with Android's own gesture or buttons locks the phone."
+#: ../../apps/client/src/components/PinProtection.tsx
+msgid "In Android's settings, set a screen lock: a PIN, pattern or password."
+msgstr "In Android's settings, set a screen lock: a PIN, pattern or password."
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "In progress"
@@ -1677,6 +1697,10 @@ msgstr "Largest"
 msgid "Last active"
 msgstr "Last active"
 
+#: ../../apps/client/src/components/KeepInAppCard.tsx
+msgid "Last time: {when}"
+msgstr "Last time: {when}"
+
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Last used {seen}"
 msgstr "Last used {seen}"
@@ -1726,6 +1750,10 @@ msgstr "Link not supported"
 #: ../../apps/client/src/components/Avatar.tsx
 msgid "Lion"
 msgstr "Lion"
+
+#: ../../apps/client/src/components/PinProtection.tsx
+msgid "LittleLoop can't tell whether this phone asks for your PIN when it's unpinned. Please check."
+msgstr "LittleLoop can't tell whether this phone asks for your PIN when it's unpinned. Please check."
 
 #: ../../apps/client/src/components/ServerAddressGate.tsx
 msgid "LittleLoop has no server of its own to use. Nothing is sent until you do this."
@@ -2226,9 +2254,14 @@ msgstr "Only the album goes. Its videos stay in your library."
 msgid "Only the copies on this device are removed. The videos stay in your library."
 msgstr "Only the copies on this device are removed. The videos stay in your library."
 
+#: ../../apps/client/src/components/EnterChildModeButton.tsx
 #: ../../apps/client/src/components/KeepInAppCard.tsx
 msgid "Open Android settings"
 msgstr "Open Android settings"
+
+#: ../../apps/client/src/components/PinProtection.tsx
+msgid "Open Settings › Security & privacy › More security & privacy › App pinning. On Samsung: Security and privacy › More security settings (or Other security settings) › Pin app."
+msgstr "Open Settings › Security & privacy › More security & privacy › App pinning. On Samsung: Security and privacy › More security settings (or Other security settings) › Pin app."
 
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Open the library"
@@ -2993,6 +3026,14 @@ msgstr "Sprite packs"
 msgid "Start a new session"
 msgstr "Start a new session"
 
+#: ../../apps/client/src/components/EnterChildModeButton.tsx
+msgid "Start child mode"
+msgstr "Start child mode"
+
+#: ../../apps/client/src/components/EnterChildModeButton.tsx
+msgid "Start child mode anyway"
+msgstr "Start child mode anyway"
+
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Status"
@@ -3513,6 +3554,10 @@ msgstr "This kind of file isn't supported. Choose an MP4, MOV or WebM video."
 msgid "This phone adds videos and sets limits on a child's device over Wi-Fi."
 msgstr "This phone adds videos and sets limits on a child's device over Wi-Fi."
 
+#: ../../apps/client/src/components/PinProtection.tsx
+msgid "This phone has no screen lock, so anyone who swipes up and holds can unpin LittleLoop and use the phone."
+msgstr "This phone has no screen lock, so anyone who swipes up and holds can unpin LittleLoop and use the phone."
+
 #: ../../apps/client/src/app/reset-pin.tsx
 msgid "This phone has no screen lock, so only a question for grown-ups protects the PIN. Set a screen lock in the phone's settings to protect it better."
 msgstr "This phone has no screen lock, so only a question for grown-ups protects the PIN. Set a screen lock in the phone's settings to protect it better."
@@ -3662,6 +3707,10 @@ msgstr "Try sharing it again, or choose it from \"Add a video\"."
 msgid "Turn it off everywhere first."
 msgstr "Turn it off everywhere first."
 
+#: ../../apps/client/src/components/PinProtection.tsx
+msgid "Turn it on, then turn on “Ask for PIN before unpinning”."
+msgstr "Turn it on, then turn on “Ask for PIN before unpinning”."
+
 #: ../../apps/client/src/app/(admin)/admin/sprites.tsx
 msgid "Turn on for all its slots"
 msgstr "Turn on for all its slots"
@@ -3704,6 +3753,10 @@ msgstr "Unlock everything for {0}"
 #: ../../apps/client/src/entitlement/UnlockCard.tsx
 msgid "Unlocked"
 msgstr "Unlocked"
+
+#: ../../apps/client/src/components/PinProtection.tsx
+msgid "Unpinning asks for the phone's screen lock"
+msgstr "Unpinning asks for the phone's screen lock"
 
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "Unpublish"
@@ -3827,8 +3880,8 @@ msgid "Users"
 msgstr "Users"
 
 #: ../../apps/client/src/components/KeepInAppCard.tsx
-msgid "Uses Android's app pinning, so the Home and recent apps buttons don't leave LittleLoop in child mode. Android asks you to confirm each time. Your parent PIN unpins; if the phone has a screen lock, Android may ask for that too."
-msgstr "Uses Android's app pinning, so the Home and recent apps buttons don't leave LittleLoop in child mode. Android asks you to confirm each time. Your parent PIN unpins; if the phone has a screen lock, Android may ask for that too."
+msgid "Uses Android's app pinning, so the Home and recent apps buttons don't leave LittleLoop in child mode. Android asks you to confirm each time, and your parent PIN unpins. Android also has its own way to unpin, a swipe up and hold or Back with Recents, and no app can block it."
+msgstr "Uses Android's app pinning, so the Home and recent apps buttons don't leave LittleLoop in child mode. Android asks you to confirm each time, and your parent PIN unpins. Android also has its own way to unpin, a swipe up and hold or Back with Recents, and no app can block it."
 
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Using another server"

@@ -7,6 +7,10 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: ar-EG\n"
 
+#: ../../apps/client/src/components/PinProtection.tsx
+msgid "“Ask for PIN before unpinning” is off, so anyone who swipes up and holds can unpin LittleLoop and use the phone."
+msgstr "«طلب رقم PIN قبل إزالة التثبيت» مقفول، فأي حد يسحب لفوق ويثبّت صباعه يقدر يفك تثبيت LittleLoop ويستخدم التليفون."
+
 #. placeholder {0}: device.pending
 #: ../../apps/client/src/app/(settings)/lan-devices.tsx
 #: ../../apps/client/src/components/LanSyncNote.tsx
@@ -75,6 +79,11 @@ msgstr "{0, plural, zero {} one {مجاناً: فيديو واحد في المر
 #: ../../apps/client/src/app/(admin)/admin/index.tsx
 msgid "{0, plural, one {Last # day} other {Last # days}}"
 msgstr "{0, plural, zero {النهارده} one {آخر يوم} two {آخر يومين} few {آخر # أيام} many {آخر # يوم} other {آخر # يوم}}"
+
+#. placeholder {0}: unpins.count
+#: ../../apps/client/src/components/KeepInAppCard.tsx
+msgid "{0, plural, one {LittleLoop was unpinned # time in child mode.} other {LittleLoop was unpinned # times in child mode.}}"
+msgstr "{0, plural, zero {تثبيت LittleLoop ما اتفكش في وضع الطفل.} one {تثبيت LittleLoop اتفك مرة واحدة في وضع الطفل.} two {تثبيت LittleLoop اتفك مرتين في وضع الطفل.} few {تثبيت LittleLoop اتفك # مرات في وضع الطفل.} many {تثبيت LittleLoop اتفك # مرة في وضع الطفل.} other {تثبيت LittleLoop اتفك # مرة في وضع الطفل.}}"
 
 #. placeholder {0}: removed.removed
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
@@ -299,6 +308,10 @@ msgstr "دفعة واحدة بتشيل حدود النسخة المجانية ع
 #: ../../apps/client/src/app/(settings)/motion.tsx
 msgid "A small tap on phones and tablets."
 msgstr "هزة خفيفة على الموبايل والتابلت."
+
+#: ../../apps/client/src/components/PinProtection.tsx
+msgid "A swipe can get out of LittleLoop"
+msgstr "سحبة واحدة ممكن تخرّج من LittleLoop"
 
 #: ../../apps/client/src/importing/words.ts
 msgid "a web address"
@@ -607,6 +620,10 @@ msgstr "ارجع للتطبيق"
 msgid "Back to videos"
 msgstr "ارجع للفيديوهات"
 
+#: ../../apps/client/src/components/EnterChildModeButton.tsx
+msgid "Before you hand over the phone"
+msgstr "قبل ما تدّي التليفون لطفلك"
+
 #. placeholder {0}: ltr(actor)
 #: ../../apps/client/src/app/(admin)/admin/audit.tsx
 msgid "By {0}"
@@ -647,6 +664,7 @@ msgstr "مش عارفين نفتح الفيديوهات"
 #: ../../apps/client/src/components/admin/parts.tsx
 #: ../../apps/client/src/components/ChildForm.tsx
 #: ../../apps/client/src/components/DownloadsManager.tsx
+#: ../../apps/client/src/components/EnterChildModeButton.tsx
 #: ../../apps/client/src/importing/ShareLink.tsx
 msgid "Cancel"
 msgstr "إلغاء"
@@ -822,6 +840,10 @@ msgstr "امسح"
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Clear temporary cache"
 msgstr "امسح الملفات المؤقتة"
+
+#: ../../apps/client/src/components/KeepInAppCard.tsx
+msgid "Clear this note"
+msgstr "امسح الملاحظة"
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "Clear this value?"
@@ -1211,9 +1233,7 @@ msgstr "الإنجليزي"
 msgid "Enter a pairing code"
 msgstr "اكتب كود ربط"
 
-#: ../../apps/client/src/app/(parent)/parent.tsx
-#: ../../apps/client/src/app/(settings)/settings.tsx
-#: ../../apps/client/src/app/(settings)/viewing-time.tsx
+#: ../../apps/client/src/components/EnterChildModeButton.tsx
 msgid "Enter child mode"
 msgstr "ادخل وضع الأطفال"
 
@@ -1532,9 +1552,9 @@ msgstr "استيرادات فشلت"
 msgid "Imports succeeded"
 msgstr "استيرادات نجحت"
 
-#: ../../apps/client/src/components/KeepInAppCard.tsx
-msgid "In Android's settings, turn on “App pinning” and “Ask for PIN before unpinning”, so unpinning with Android's own gesture or buttons locks the phone."
-msgstr "ومن إعدادات أندرويد شغّل «تثبيت الشاشة على تطبيق معيّن» و«طلب إدخال رقم التعريف الشخصي قبل إزالة التثبيت»، علشان لو التثبيت اتفك بحركة أو أزرار أندرويد التليفون يتقفل."
+#: ../../apps/client/src/components/PinProtection.tsx
+msgid "In Android's settings, set a screen lock: a PIN, pattern or password."
+msgstr "من إعدادات أندرويد اعمل قفل للشاشة: رقم سري أو نقش أو كلمة مرور."
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "In progress"
@@ -1677,6 +1697,10 @@ msgstr "الأكبر حجمًا"
 msgid "Last active"
 msgstr "آخر نشاط"
 
+#: ../../apps/client/src/components/KeepInAppCard.tsx
+msgid "Last time: {when}"
+msgstr "آخر مرة: {when}"
+
 #: ../../apps/client/src/app/(parent)/devices/index.tsx
 msgid "Last used {seen}"
 msgstr "آخر استخدام {seen}"
@@ -1726,6 +1750,10 @@ msgstr "اللينك ده مش مدعوم"
 #: ../../apps/client/src/components/Avatar.tsx
 msgid "Lion"
 msgstr "أسد"
+
+#: ../../apps/client/src/components/PinProtection.tsx
+msgid "LittleLoop can't tell whether this phone asks for your PIN when it's unpinned. Please check."
+msgstr "LittleLoop مش قادر يعرف لو التليفون ده بيطلب رقمك السري لما التثبيت يتفك. من فضلك اتأكد."
 
 #: ../../apps/client/src/components/ServerAddressGate.tsx
 msgid "LittleLoop has no server of its own to use. Nothing is sent until you do this."
@@ -2226,9 +2254,14 @@ msgstr "الألبوم بس هو اللي بيتمسح. الفيديوهات ا�
 msgid "Only the copies on this device are removed. The videos stay in your library."
 msgstr "هيتمسح بس النسخ اللي على الجهاز ده. الفيديوهات هتفضل في مكتبتك."
 
+#: ../../apps/client/src/components/EnterChildModeButton.tsx
 #: ../../apps/client/src/components/KeepInAppCard.tsx
 msgid "Open Android settings"
 msgstr "افتح إعدادات أندرويد"
+
+#: ../../apps/client/src/components/PinProtection.tsx
+msgid "Open Settings › Security & privacy › More security & privacy › App pinning. On Samsung: Security and privacy › More security settings (or Other security settings) › Pin app."
+msgstr "افتح الإعدادات ‹ الأمان والخصوصية ‹ المزيد من إعدادات الأمان والخصوصية ‹ تثبيت التطبيق. على سامسونج: الأمان والخصوصية ‹ المزيد من إعدادات الأمان (أو إعدادات أمان أخرى) ‹ تثبيت التطبيق."
 
 #: ../../apps/client/src/app/(parent)/collections/[key]/index.tsx
 msgid "Open the library"
@@ -2993,6 +3026,14 @@ msgstr "حزم الرسوم المتحركة"
 msgid "Start a new session"
 msgstr "ابدأ جلسة جديدة"
 
+#: ../../apps/client/src/components/EnterChildModeButton.tsx
+msgid "Start child mode"
+msgstr "ابدأ وضع الطفل"
+
+#: ../../apps/client/src/components/EnterChildModeButton.tsx
+msgid "Start child mode anyway"
+msgstr "ابدأ وضع الطفل برضه"
+
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Status"
@@ -3513,6 +3554,10 @@ msgstr "نوع الملف ده مش مدعوم. اختار فيديو MP4 أو M
 msgid "This phone adds videos and sets limits on a child's device over Wi-Fi."
 msgstr "التليفون ده بيضيف فيديوهات وبيظبط الحدود على جهاز الطفل عن طريق الواي فاي."
 
+#: ../../apps/client/src/components/PinProtection.tsx
+msgid "This phone has no screen lock, so anyone who swipes up and holds can unpin LittleLoop and use the phone."
+msgstr "التليفون ده مفيهوش قفل شاشة، فأي حد يسحب لفوق ويثبّت صباعه يقدر يفك تثبيت LittleLoop ويستخدم التليفون."
+
 #: ../../apps/client/src/app/reset-pin.tsx
 msgid "This phone has no screen lock, so only a question for grown-ups protects the PIN. Set a screen lock in the phone's settings to protect it better."
 msgstr "التليفون ده مفيهوش قفل شاشة، فالرقم السري محمي بسؤال الكبار بس. فعّل قفل الشاشة من إعدادات التليفون عشان يتحمي أحسن."
@@ -3662,6 +3707,10 @@ msgstr "جرّب تشاركه تاني، أو اختاره من \"ضيف فيد�
 msgid "Turn it off everywhere first."
 msgstr "اقفلها من كل الأماكن الأول."
 
+#: ../../apps/client/src/components/PinProtection.tsx
+msgid "Turn it on, then turn on “Ask for PIN before unpinning”."
+msgstr "شغّله، وبعدين شغّل «طلب رقم PIN قبل إزالة التثبيت»."
+
 #: ../../apps/client/src/app/(admin)/admin/sprites.tsx
 msgid "Turn on for all its slots"
 msgstr "شغّلها في كل أماكنها"
@@ -3704,6 +3753,10 @@ msgstr "افتح كل حاجة بـ {0}"
 #: ../../apps/client/src/entitlement/UnlockCard.tsx
 msgid "Unlocked"
 msgstr "مفتوح"
+
+#: ../../apps/client/src/components/PinProtection.tsx
+msgid "Unpinning asks for the phone's screen lock"
+msgstr "فك التثبيت بيطلب قفل شاشة التليفون"
 
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "Unpublish"
@@ -3827,8 +3880,8 @@ msgid "Users"
 msgstr "المستخدمين"
 
 #: ../../apps/client/src/components/KeepInAppCard.tsx
-msgid "Uses Android's app pinning, so the Home and recent apps buttons don't leave LittleLoop in child mode. Android asks you to confirm each time. Your parent PIN unpins; if the phone has a screen lock, Android may ask for that too."
-msgstr "بيستخدم تثبيت الشاشة في أندرويد، فزرار الشاشة الرئيسية والتطبيقات الأخيرة ما يخرّجوش من LittleLoop في وضع الطفل. أندرويد هيطلب منك تأكيد كل مرة. رقم ولي الأمر السري بيفك التثبيت، ولو التليفون عليه قفل شاشة ممكن أندرويد يطلبه كمان."
+msgid "Uses Android's app pinning, so the Home and recent apps buttons don't leave LittleLoop in child mode. Android asks you to confirm each time, and your parent PIN unpins. Android also has its own way to unpin, a swipe up and hold or Back with Recents, and no app can block it."
+msgstr "بيستخدم تثبيت الشاشة في أندرويد، فزرار الشاشة الرئيسية والتطبيقات الأخيرة ما يخرّجوش من LittleLoop في وضع الطفل. أندرويد هيطلب منك تأكيد كل مرة، ورقم ولي الأمر السري بيفك التثبيت. وأندرويد عنده طريقته الخاصة لفك التثبيت، إنك تسحب لفوق وتثبّت صباعك أو تدوس على الرجوع والتطبيقات الأخيرة مع بعض، ومفيش تطبيق يقدر يمنعها."
 
 #: ../../apps/client/src/app/(settings)/server.tsx
 msgid "Using another server"

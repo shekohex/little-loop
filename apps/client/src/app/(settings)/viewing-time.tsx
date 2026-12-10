@@ -5,7 +5,7 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { colors, radii, spacing, touchTarget } from "@littleloop/ui-tokens";
 import { Image } from "expo-image";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useAccount } from "../../account/AccountProvider.tsx";
@@ -13,6 +13,7 @@ import { useBackend } from "../../backend/BackendProvider.tsx";
 import { useChildren } from "../../children/ChildrenProvider.tsx";
 import { Button } from "../../components/Button.tsx";
 import { ChildSwitcher } from "../../components/ChildSwitcher.tsx";
+import { EnterChildModeButton } from "../../components/EnterChildModeButton.tsx";
 import { Icon } from "../../components/Icon.tsx";
 import { Page } from "../../components/Page.tsx";
 import { Loading, Unreachable } from "../../components/Status.tsx";
@@ -87,7 +88,6 @@ export default function ViewingTime() {
   const scope = scopeOf(managed);
   // A child device has no household of its own to name: it only ever sets its own limit.
   const householdId = account.status === "member" ? (account.member.householdId ?? "") : "";
-  const router = useRouter();
   const back = useBack("/settings");
   const [allowance, setAllowance] = useState<Allowance | null>(null);
   const [choice, setChoice] = useState<number | null>(null);
@@ -141,14 +141,7 @@ export default function ViewingTime() {
             disabled={!changed}
             onPress={() => apply(choice, "saved")}
           />
-          {backend.capabilities.childMode && (
-            <Button
-              look="mint"
-              label={<Trans>Enter child mode</Trans>}
-              icon={(color) => <Icon name="play" color={color} />}
-              onPress={() => router.replace("/albums")}
-            />
-          )}
+          {backend.capabilities.childMode && <EnterChildModeButton />}
         </>
       }
     >

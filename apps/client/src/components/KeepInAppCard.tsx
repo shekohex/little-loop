@@ -2,14 +2,19 @@
  * Settings: keeping the child inside the app. Android can pin it; on an iPhone
  * or iPad only the system's Guided Access can, so there it says how.
  */
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { formattingLocale } from "@littleloop/i18n";
 import { spacing } from "@littleloop/ui-tokens";
-import { useEffect, useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { devicePlatform } from "../device/platform";
+import { useLocale } from "../locale/LocaleProvider.tsx";
 import { canPin, openPinningSettings } from "../pinning/native";
 import { readKeepInApp, saveKeepInApp } from "../pinning/setting.ts";
+import { clearUnpins, readUnpins, type Unpins } from "../pinning/unpins.ts";
 import { Toggle } from "./admin/parts.tsx";
+import { PinProtection, useProtection } from "./PinProtection.tsx";
 import { SettingRow, SettingsCard } from "./Settings.tsx";
 import { Txt } from "./Txt.tsx";
 
@@ -37,7 +42,47 @@ function SystemHelp() {
   );
 }
 
+/** What was seen while the phone was the child's. */
+function UnpinNote() {
+  const { locale } = useLocale();
+  const [unpins, setUnpins] = useState<Unpins | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      void readUnpins().then(setUnpins);
+    }, []),
+  );
+  if (!unpins) return null;
+  const when = new Date(unpins.last).toLocaleString(formattingLocale[locale], {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  return (
+    <>
+      <Txt weight="label">
+        <Plural
+          value={unpins.count}
+          one="LittleLoop was unpinned # time in child mode."
+          other="LittleLoop was unpinned # times in child mode."
+        />
+      </Txt>
+      <Txt size="supporting">
+        <Trans>Last time: {when}</Trans>
+      </Txt>
+      <SettingRow
+        label={<Trans>Clear this note</Trans>}
+        onPress={() => {
+          setUnpins(null);
+          void clearUnpins();
+        }}
+      />
+    </>
+  );
+}
+
 function AppPinning() {
+  const state = useProtection();
   const { t } = useLingui();
   const [on, setOn] = useState<boolean | null>(null);
   useEffect(() => {
@@ -56,8 +101,9 @@ function AppPinning() {
       detail={
         <Trans>
           Uses Android's app pinning, so the Home and recent apps buttons don't leave LittleLoop in
-          child mode. Android asks you to confirm each time. Your parent PIN unpins; if the phone
-          has a screen lock, Android may ask for that too.
+          child mode. Android asks you to confirm each time, and your parent PIN unpins. Android
+          also has its own way to unpin, a swipe up and hold or Back with Recents, and no app can
+          block it.
         </Trans>
       }
     >
@@ -72,16 +118,16 @@ function AppPinning() {
           onChange={change}
         />
       </View>
-      <Txt size="supporting">
-        <Trans>
-          In Android's settings, turn on “App pinning” and “Ask for PIN before unpinning”, so
-          unpinning with Android's own gesture or buttons locks the phone.
-        </Trans>
-      </Txt>
-      <SettingRow
-        label={<Trans>Open Android settings</Trans>}
-        onPress={() => void openPinningSettings()}
-      />
+      {on && (
+        <>
+          <PinProtection state={state} />
+          <SettingRow
+            label={<Trans>Open Android settings</Trans>}
+            onPress={() => void openPinningSettings()}
+          />
+        </>
+      )}
+      <UnpinNote />
     </SettingsCard>
   );
 }

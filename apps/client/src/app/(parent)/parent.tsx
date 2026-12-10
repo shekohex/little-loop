@@ -12,6 +12,7 @@ import { useChildren } from "../../children/ChildrenProvider.tsx";
 import { Avatar, useAvatarName } from "../../components/Avatar.tsx";
 import { Button } from "../../components/Button.tsx";
 import { ChildSwitcher } from "../../components/ChildSwitcher.tsx";
+import { EnterChildModeButton } from "../../components/EnterChildModeButton.tsx";
 import { Icon, type IconName } from "../../components/Icon.tsx";
 import { Illustrated } from "../../components/Illustrated.tsx";
 import { LanSyncNote } from "../../components/LanSyncNote.tsx";
@@ -157,15 +158,7 @@ export default function ParentHome() {
           icon={(color) => <Icon name="folderOpen" color={color} />}
           onPress={() => router.push("/create-album")}
         />
-        {backend.capabilities.childMode && (
-          <Button
-            look="mint"
-            label={<Trans>Enter child mode</Trans>}
-            icon={(color) => <Icon name="play" color={color} />}
-            // Child mode locks parent controls as it opens.
-            onPress={() => router.replace("/albums")}
-          />
-        )}
+        {backend.capabilities.childMode && <EnterChildModeButton />}
 
         {child && (
           <View style={styles.child}>

@@ -16,7 +16,7 @@ import { useChildren } from "../../children/ChildrenProvider.tsx";
 import { Button } from "../../components/Button.tsx";
 import { ChildName } from "../../components/ChildName.tsx";
 import { Dialog } from "../../components/Dialog.tsx";
-import { Icon } from "../../components/Icon.tsx";
+import { EnterChildModeButton } from "../../components/EnterChildModeButton.tsx";
 import { KeepInAppCard } from "../../components/KeepInAppCard.tsx";
 import { ParentTabs } from "../../components/ParentTabs.tsx";
 import { Screen } from "../../components/Screen.tsx";
@@ -378,15 +378,7 @@ export default function Settings() {
           </SettingsCard>
         )}
 
-        {capabilities.childMode && (
-          <Button
-            look="mint"
-            label={<Trans>Enter child mode</Trans>}
-            icon={(color) => <Icon name="play" color={color} />}
-            // Child mode locks these controls as it opens.
-            onPress={() => router.replace("/albums")}
-          />
-        )}
+        {capabilities.childMode && <EnterChildModeButton />}
       </ScrollView>
       {member && <ParentTabs current="settings" />}
 

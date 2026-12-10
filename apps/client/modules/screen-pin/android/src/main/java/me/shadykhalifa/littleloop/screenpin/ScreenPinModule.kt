@@ -1,6 +1,7 @@
 package me.shadykhalifa.littleloop.screenpin
 
 import android.app.ActivityManager
+import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
@@ -24,6 +25,28 @@ class ScreenPinModule : Module() {
     Function("isPinned") {
       val manager = appContext.reactContext?.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
       manager != null && manager.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
+    }
+
+    /**
+     * Whether unpinning with the system's gesture would stop at the screen lock.
+     * `lock_to_app_exit_locked` is the system's "Ask for PIN before unpinning".
+     * It is a hidden key: a version of Android may refuse to read it, and it is
+     * absent until the pinning settings have been used. Both are "unknown".
+     */
+    Function("protection") {
+      val context = appContext.reactContext
+      val keyguard = context?.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+      val lockOnUnpin = try {
+        when (context?.let { Settings.Secure.getString(it.contentResolver, LOCK_ON_UNPIN) }) {
+          null -> "unknown"
+          "0" -> "off"
+          else -> "on"
+        }
+      } catch (error: SecurityException) {
+        Log.w(TAG, "Not allowed to read $LOCK_ON_UNPIN", error)
+        "unknown"
+      }
+      mapOf("screenLock" to (keyguard?.isDeviceSecure == true), "lockOnUnpin" to lockOnUnpin)
     }
 
     /** Resolves once the request is made, not once the person has answered it. */
@@ -86,5 +109,6 @@ class ScreenPinModule : Module() {
 
   private companion object {
     const val TAG = "ScreenPin"
+    const val LOCK_ON_UNPIN = "lock_to_app_exit_locked"
   }
 }
