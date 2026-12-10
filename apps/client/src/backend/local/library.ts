@@ -62,6 +62,7 @@ interface VideoRow {
   readonly created_at: number;
   readonly updated_at: number;
   readonly published_at: number | null;
+  readonly publish_when_ready: number;
 }
 
 interface AlbumRow {
@@ -98,6 +99,7 @@ const toVideo = (row: VideoRow, albumKeys: ReadonlyArray<string>): Video => ({
   createdAt: row.created_at,
   updatedAt: row.updated_at,
   publishedAt: row.published_at,
+  publishWhenReady: row.publish_when_ready === 1,
 });
 
 const toSummary = (row: AlbumRow): AlbumSummary => ({

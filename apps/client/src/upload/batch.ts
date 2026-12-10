@@ -349,8 +349,9 @@ const followPreparing = async () => {
       const kept = !job.backend.capabilities.deviceLibrary && !job.backend.library.queue;
       const reason = video.failure ?? "internal";
       fail(item.key, reason, kept && !hopeless.includes(reason));
-    } else if (video.status === "draft" && item.publish) {
-      // Already published by a backend that knows to; this is for an older one.
+    } else if (video.status === "draft" && item.publish && video.publishWhenReady === undefined) {
+      // A backend that predates publishing by itself: the request is still unfinished.
+      // One that knows of it has published already, so a draft here was a parent's choice.
       try {
         finish(
           item.key,

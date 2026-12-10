@@ -86,6 +86,12 @@ export const Video = Schema.Struct({
   createdAt: Schema.Number,
   updatedAt: Schema.Number,
   publishedAt: Schema.NullOr(Schema.Number),
+  /**
+   * Whether it was sent to be published as soon as it is ready. Present means the
+   * backend does that itself, so a draft has been dealt with and is nobody's to
+   * publish for it. Absent from a backend that predates it.
+   */
+  publishWhenReady: Schema.optional(Schema.Boolean),
 });
 export type Video = typeof Video.Type;
 

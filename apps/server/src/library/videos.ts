@@ -86,6 +86,7 @@ export const toVideo = (row: VideoRow, albumKeys: ReadonlyArray<string>): Video 
   createdAt: row.created_at,
   updatedAt: row.updated_at,
   publishedAt: row.published_at,
+  publishWhenReady: row.publish_when_ready === 1,
 });
 
 const albumKeysByVideo = Effect.fn("videos.albumKeys")(function* () {
