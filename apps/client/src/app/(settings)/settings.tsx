@@ -32,6 +32,7 @@ import { art } from "../../media/artwork.ts";
 import { bytes } from "../../media/format.ts";
 import { useMotion } from "../../motion/MotionProvider.tsx";
 import { PrivacyCard } from "../../privacy/PrivacyCard.tsx";
+import type { VideoEnd } from "../../viewing/videoEnd.ts";
 
 function ViewingTimeCard() {
   const router = useRouter();
@@ -68,6 +69,46 @@ function ViewingTimeCard() {
           )
         }
         onPress={() => router.push("/viewing-time")}
+      />
+    </SettingsCard>
+  );
+}
+
+function PlaybackCard() {
+  const router = useRouter();
+  const { settings } = useBackend();
+  const { account } = useAccount();
+  const { managed, scopeOf, loaded } = useChildren();
+  const householdId = account.status === "member" ? (account.member.householdId ?? "") : "";
+  const scope = scopeOf(managed);
+  const [videoEnd, setVideoEnd] = useState<VideoEnd | undefined>(undefined);
+  useFocusEffect(
+    useCallback(() => {
+      if (!loaded) return;
+      void settings
+        .videoEnd(householdId, scope)
+        .then(setVideoEnd)
+        .catch(() => setVideoEnd(undefined));
+    }, [settings, householdId, scope, loaded]),
+  );
+  return (
+    <SettingsCard
+      icon="film"
+      title={<Trans>Playback</Trans>}
+      detail={<Trans>What happens on this device when a video ends.</Trans>}
+    >
+      <SettingRow
+        label={<Trans>When a video ends</Trans>}
+        value={
+          videoEnd === undefined ? (
+            ""
+          ) : videoEnd === "next" ? (
+            <Trans>Next video</Trans>
+          ) : (
+            <Trans>Again</Trans>
+          )
+        }
+        onPress={() => router.push("/video-end")}
       />
     </SettingsCard>
   );
@@ -203,6 +244,7 @@ export default function Settings() {
 
         {member && capabilities.multiChild && <ChildrenCard />}
         <ViewingTimeCard />
+        <PlaybackCard />
         {capabilities.childMode && <KeepInAppCard />}
         {capabilities.offlineCopies && <DownloadsCard />}
 
