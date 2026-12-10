@@ -1875,7 +1875,7 @@ msgstr "كده LittleLoop ما بقاش تطبيق الشاشة الرئيسية
 
 #: ../../apps/client/src/lan/host/Provider.tsx
 msgid "LittleLoop is open to a parent's phone"
-msgstr "LittleLoop مفتوح لتليفون الأهل"
+msgstr "تطبيق LittleLoop مفتوح لتليفون الأهل"
 
 #: ../../apps/client/src/components/HomeAppSetting.tsx
 msgid "LittleLoop is the Home app"
