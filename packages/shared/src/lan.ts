@@ -76,6 +76,8 @@ export interface LanUploadStart {
   readonly title?: string;
   readonly contentLanguage: ContentLanguage;
   readonly albumKeys: ReadonlyArray<string>;
+  /** Publish it once it is ready. A device from before this keeps it a draft. */
+  readonly publish?: boolean;
 }
 
 export interface LanUpload {

@@ -139,6 +139,7 @@ const announce = async (row: Row): Promise<LanUpload> => {
       ...(details.title ? { title: details.title } : {}),
       contentLanguage: details.contentLanguage,
       albumKeys: details.albumKeys,
+      ...(details.publish ? { publish: true } : {}),
     }),
   });
   if (reply.status >= 300) {

@@ -30,6 +30,7 @@ interface Row {
   readonly title: string | null;
   readonly content_language: ContentLanguage;
   readonly album_keys: string;
+  readonly publish: number;
   readonly completed_at: number | null;
 }
 
@@ -74,14 +75,16 @@ export const lanUploads = {
     );
     directory.create({ intermediates: true, idempotent: true });
     database().runSync(
-      `insert into lan_upload (id, file_name, size, title, content_language, album_keys, created_at)
-       values (?, ?, ?, ?, ?, ?, ?)`,
+      `insert into lan_upload (id, file_name, size, title, content_language, album_keys, publish,
+         created_at)
+       values (?, ?, ?, ?, ?, ?, ?, ?)`,
       input.id,
       input.fileName.slice(0, 255),
       input.size,
       input.title ?? null,
       input.contentLanguage,
       JSON.stringify(input.albumKeys),
+      input.publish === true ? 1 : 0,
       Date.now(),
     );
     try {
@@ -113,6 +116,7 @@ export const lanUploads = {
         title: row.title ?? undefined,
         contentLanguage: row.content_language,
         albumKeys: JSON.parse(row.album_keys) as string[],
+        publish: row.publish === 1,
       },
       key,
     );

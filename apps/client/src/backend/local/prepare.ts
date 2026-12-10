@@ -19,11 +19,12 @@ interface Row {
   readonly file_ext: string;
   readonly status: string;
   readonly source_bytes: number;
+  readonly publish_when_ready: number;
 }
 
 const find = (id: string) =>
   database().getFirstSync<Row>(
-    "select id, file_ext, status, source_bytes from video where id = ?",
+    "select id, file_ext, status, source_bytes, publish_when_ready from video where id = ?",
     id,
   );
 
@@ -59,10 +60,13 @@ const prepare = async (id: string) => {
     const picture = await toBytes(still.picture);
     autoThumbnailFile(id).write(picture);
     thumbnailFile(id, 1).write(picture);
+    const publish = row.publish_when_ready === 1;
     database().runSync(
-      `update video set status = 'draft', failure = null, stored_bytes = ?, duration_ms = ?,
-         width = ?, height = ?, updated_at = ?
+      `update video set status = ?, published_at = ?, failure = null, stored_bytes = ?,
+         duration_ms = ?, width = ?, height = ?, updated_at = ?
        where id = ? and status = 'processing'`,
+      publish ? "published" : "draft",
+      publish ? Date.now() : null,
       file.size,
       Math.round(frames.seconds * 1000),
       still.width,

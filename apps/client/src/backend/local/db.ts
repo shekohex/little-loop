@@ -129,6 +129,11 @@ const migrations: ReadonlyArray<string> = [
     primary key (job_id, kind, source_id)
   );
   `,
+  // Bulk adding: publish a video as soon as it is ready, if that was asked for.
+  `
+  alter table video add column publish_when_ready integer not null default 0;
+  alter table lan_upload add column publish integer not null default 0;
+  `,
 ];
 
 const open = (): SQLiteDatabase => {

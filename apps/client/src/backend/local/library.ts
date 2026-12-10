@@ -308,7 +308,12 @@ const overview = (): Overview => {
 /** Copies a picked file in, then has the device read it. The copy is a move when it can be. */
 const addFromDevice = async (
   file: DeviceFile,
-  details: { title?: string; contentLanguage: ContentLanguage; albumKeys: ReadonlyArray<string> },
+  details: {
+    title?: string;
+    contentLanguage: ContentLanguage;
+    albumKeys: ReadonlyArray<string>;
+    publish?: boolean;
+  },
   videoId?: string,
 ): Promise<Video> => {
   ensureDirectories();
@@ -341,8 +346,8 @@ const addFromDevice = async (
   db.withTransactionSync(() => {
     db.runSync(
       `insert into video (id, file_name, file_ext, title, content_language, status, source_bytes,
-         stored_bytes, created_at, updated_at)
-       values (?, ?, ?, ?, ?, 'processing', ?, ?, ?, ?)`,
+         stored_bytes, publish_when_ready, created_at, updated_at)
+       values (?, ?, ?, ?, ?, 'processing', ?, ?, ?, ?, ?)`,
       id,
       file.name.slice(0, 255),
       extension,
@@ -350,6 +355,7 @@ const addFromDevice = async (
       details.contentLanguage,
       to.size,
       to.size,
+      details.publish ? 1 : 0,
       now,
       now,
     );
