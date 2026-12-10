@@ -383,18 +383,27 @@ check_version() {
 
 # ------------------------------------------------------------------ questions
 
-# ask PROMPT DEFAULT CHECK [secret]: sets ANSWER. Reads the terminal, even when piped.
+# Turns echo off for a secret, or stops rather than show it on the screen.
+hide_input() { # ENVIRONMENT_VARIABLE
+  stty -echo <"$TTY" 2>/dev/null ||
+    die "this terminal cannot hide what you type. Put the value in $1 in the environment and run this again."
+  ECHO_OFF=1
+}
+
+# ask PROMPT DEFAULT CHECK [VARIABLE]: sets ANSWER. Reads the terminal, even when piped.
+# VARIABLE marks a secret, and names the environment variable that carries it instead.
 ask() {
-  ask_prompt=$1; ask_default=$2; ask_check=$3; ask_secret=${4:-0}
+  ask_prompt=$1; ask_default=$2; ask_check=$3; ask_secret=${4:-}
   while :; do
-    if [ -n "$ask_default" ] && [ "$ask_secret" = 1 ]; then
+    # Before the prompt: nothing may be typed or pasted while the terminal still echoes.
+    if [ -n "$ask_secret" ]; then hide_input "$ask_secret"; fi
+    if [ -n "$ask_default" ] && [ -n "$ask_secret" ]; then
       printf '%s [Enter keeps the current one]: ' "$ask_prompt" >&2
     elif [ -n "$ask_default" ]; then
       printf '%s [%s]: ' "$ask_prompt" "$ask_default" >&2
     else
       printf '%s: ' "$ask_prompt" >&2
     fi
-    if [ "$ask_secret" = 1 ]; then stty -echo <"$TTY" 2>/dev/null && ECHO_OFF=1; fi
     if ! IFS= read -r ANSWER <"$TTY"; then
       printf '\n' >&2
       die "no answer (the input ended)"
@@ -407,16 +416,17 @@ ask() {
 
 # Like ask, but an empty answer is allowed and means "later".
 ask_optional() {
-  ao_prompt=$1; ao_default=$2; ao_check=$3; ao_secret=${4:-0}
+  ao_prompt=$1; ao_default=$2; ao_check=$3; ao_secret=${4:-}
   while :; do
-    if [ -n "$ao_default" ] && [ "$ao_secret" = 1 ]; then
+    # Before the prompt: nothing may be typed or pasted while the terminal still echoes.
+    if [ -n "$ao_secret" ]; then hide_input "$ao_secret"; fi
+    if [ -n "$ao_default" ] && [ -n "$ao_secret" ]; then
       printf '%s [Enter keeps the current one]: ' "$ao_prompt" >&2
     elif [ -n "$ao_default" ]; then
       printf '%s [%s]: ' "$ao_prompt" "$ao_default" >&2
     else
       printf '%s (Enter to skip): ' "$ao_prompt" >&2
     fi
-    if [ "$ao_secret" = 1 ]; then stty -echo <"$TTY" 2>/dev/null && ECHO_OFF=1; fi
     if ! IFS= read -r ANSWER <"$TTY"; then
       printf '\n' >&2
       die "no answer (the input ended)"
@@ -705,7 +715,7 @@ cf_token_help() {
 
 ask_cf_token() {
   cf_token_help
-  ask "Cloudflare API token (hidden as you type)" "$CFG_CFTOKEN" check_cf_token 1
+  ask "Cloudflare API token (hidden as you type)" "$CFG_CFTOKEN" check_cf_token LITTLELOOP_CF_DNS_TOKEN
   CFG_CFTOKEN=$ANSWER
 }
 
@@ -788,7 +798,7 @@ gather_config() {
     say ""
     say "Cloudflare Zero Trust > Networks > Tunnels > your tunnel: copy the token (the long text"
     say "after --token). Its public hostname must be $CFG_DOMAIN, service http://server:8787."
-    ask "Tunnel token (hidden as you type)" "$CFG_TOKEN" check_token 1
+    ask "Tunnel token (hidden as you type)" "$CFG_TOKEN" check_token LITTLELOOP_TUNNEL_TOKEN
     CFG_TOKEN=$ANSWER
   fi
   if [ "$CFG_MODE" != caddy ]; then
@@ -816,7 +826,7 @@ gather_config() {
       CFG_GID=$ANSWER
     fi
     if [ -z "$GSECRET_IN" ] && [ -n "$CFG_GID" ]; then
-      ask_optional "Google client secret (hidden as you type)" "$CFG_GSECRET" check_gsecret 1
+      ask_optional "Google client secret (hidden as you type)" "$CFG_GSECRET" check_gsecret GOOGLE_CLIENT_SECRET
       CFG_GSECRET=$ANSWER
     fi
     if [ -z "$CFG_GID" ] || [ -z "$CFG_GSECRET" ]; then START=0; fi
