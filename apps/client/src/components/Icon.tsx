@@ -4,6 +4,14 @@ import Svg, { Circle, Line, Path, Rect } from "react-native-svg";
 // Lucide 0.544.0 (ISC, see LICENSE-Lucide.txt).
 const shapes = {
   check: <Path d="M20 6 9 17l-5-5" />,
+  grid: (
+    <>
+      <Rect width="7" height="7" x="3" y="3" rx="1" />
+      <Rect width="7" height="7" x="14" y="3" rx="1" />
+      <Rect width="7" height="7" x="14" y="14" rx="1" />
+      <Rect width="7" height="7" x="3" y="14" rx="1" />
+    </>
+  ),
   sparkles: (
     <>
       <Path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />
