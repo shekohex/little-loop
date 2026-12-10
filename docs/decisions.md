@@ -1840,9 +1840,8 @@ Android, child mode now asks for pinning itself (`modules/screen-pin`:
   (it needs no setup), and kept on the device, not on the household.
 - Child mode asks once per stay. It lets go when the parent gate is passed (PIN,
   or a new PIN), and when the device stops being anyone's.
-- If Android unpins, child mode stays as it is and nothing is asked on the spot.
-  It asks again after the app has been left and opened again. While pinned or
-  waiting, the app looks at the state once a second.
+- If Android unpins, child mode stays as it is, and the app asks to be pinned
+  again (see "Unpinning" below). It looks at the state once a second.
 - Pinning or not, Back goes from the player to the albums and no further. Back
   on the PIN screen goes to the child's screen.
 - The player hides the system bars (a swipe shows them for a moment). Android
@@ -1854,6 +1853,28 @@ Android, child mode now asks for pinning itself (`modules/screen-pin`:
 gestures differ), three-button navigation (Back + Overview), Android 14 and 15,
 and a Self-hosted parent resetting the PIN with Google while pinned (the phone
 screen lock prompt does work while pinned).
+
+### Unpinning (2026-12-10)
+
+A child escaped on a Galaxy M52 with a long swipe up. A normal app cannot block
+the system's unpin gesture. Device owner and accessibility-service workarounds
+are out (a factory reset, and Play policy).
+
+- **Protection is read, not assumed.** `isDeviceSecure` and the hidden setting
+  `lock_to_app_exit_locked` ("Ask for PIN before unpinning"). A refused read or
+  an absent value is "unknown". Only a screen lock with the value on counts as
+  protected.
+- **The grown-up is told** in the Settings card, and in a dialog when **Enter
+  child mode** is pressed without protection (they may start anyway). The child
+  is never shown it.
+- **After an unpin** the app notes the count and last time on the device (shown,
+  and clearable, in the card), and asks to be pinned again: on the spot if it is
+  still in front, else on the next return. An unpin is only noted if the app saw
+  it, and a grown-up's own gesture counts too.
+- **Not yet verified at runtime** (checks stopped at a successful release build
+  and launch): the warning and protected states, whether Android 14 and 16 let
+  the app read the setting, the ask-again behaviour, the note, and the Arabic
+  layout. Samsung One UI has not been tried.
 
 ## Security
 

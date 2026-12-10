@@ -27,6 +27,22 @@ The switch is off until a grown-up turns it on. While it's on, LittleLoop shows 
 
 A pairing code works once and expires after ten minutes. After pairing, the phones find each other again on their own, so you don't scan every time.
 
+## Keeping your child inside LittleLoop
+
+In child mode on Android, LittleLoop asks to pin itself to the screen, so the Home and recent apps buttons don't leave it. Android always has its own way to unpin: swipe up and hold, or with three navigation buttons, hold Back and Recents together. No app can block that. What you can do is make it stop at your screen lock:
+
+1. Set a screen lock (PIN, pattern or password) on your child's device.
+2. In Android's settings, open **Security & privacy**, then **More security & privacy**, then **App pinning**. On Samsung it is **Security and privacy**, then **More security settings** (or **Other security settings**), then **Pin app**. Names vary a little between phones.
+3. Turn it on, then turn on **Ask for PIN before unpinning**.
+
+Unpinning then locks the device. LittleLoop's **Settings** tells you whether this is set, and how often it was unpinned during child mode. A child who knows the device's PIN, or whose face or fingerprint is saved on it, can still get through.
+
+For a tablet that is only your child's, there are stronger options outside LittleLoop:
+
+- **Samsung Kids**, on Galaxy phones and tablets: add LittleLoop to it. Leaving Samsung Kids asks for your PIN.
+- **Google Family Link**, for a device signed in with your child's supervised account: block the other apps, so there is little to get out to.
+- **A kiosk app set up as device owner**: management software that locks a tablet to one app, usually set up after a factory reset. LittleLoop does not do this itself.
+
 ## If the devices can't connect
 
 - **Check the Wi-Fi.** Both devices must be on the same network. Guest networks, and router settings called client isolation or AP isolation, stop devices from reaching each other even when both show as connected. Switch both to the main network, or turn isolation off in the router's settings.
