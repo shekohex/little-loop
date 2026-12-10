@@ -1,5 +1,6 @@
 package me.shadykhalifa.littleloop.screenpin
 
+import android.app.Activity
 import android.app.ActivityManager
 import android.app.KeyguardManager
 import android.content.Context
@@ -76,20 +77,38 @@ class ScreenPinModule : Module() {
      */
     AsyncFunction("openSettings") {
       val activity = appContext.currentActivity ?: return@AsyncFunction false
-      val intents = listOf(
+      open(
+        activity,
         Intent("com.android.settings.MORE_SECURITY_PRIVACY_SETTINGS")
           .putExtra(":settings:fragment_args_key", "screen_pinning_settings"),
         Intent(Settings.ACTION_SECURITY_SETTINGS),
         Intent(Settings.ACTION_SETTINGS),
       )
-      intents.any { intent ->
-        try {
-          activity.startActivity(intent)
-          true
-        } catch (error: RuntimeException) {
-          false
-        }
-      }
+    }.runOnQueue(Queues.MAIN)
+
+    /** Whether the parent has asked for the Home app, and whether Android has it. */
+    Function("homeApp") {
+      val context = appContext.reactContext
+      if (context != null) HomeApp.rememberLauncher(context)
+      mapOf(
+        "on" to (context != null && HomeApp.isOn(context)),
+        "isDefault" to (context != null && HomeApp.isDefault(context)),
+      )
+    }
+
+    Function("setHomeApp") { on: Boolean ->
+      appContext.reactContext?.let { HomeApp.set(it, on) }
+    }
+
+    Function("setChildAtHome") { child: Boolean ->
+      appContext.reactContext?.let { HomeApp.setChildMode(it, child) }
+    }
+
+    /** Android's own page for choosing the Home app. */
+    AsyncFunction("openHomeSettings") {
+      val activity = appContext.currentActivity ?: return@AsyncFunction false
+      if (HomeApp.isOn(activity) && !HomeApp.isDefault(activity)) HomeApp.startChoosing(activity)
+      open(activity, Intent(Settings.ACTION_HOME_SETTINGS), Intent(Settings.ACTION_SETTINGS))
     }.runOnQueue(Queues.MAIN)
 
     /** Hides the status and navigation bars; a swipe shows them for a moment. */
@@ -105,6 +124,16 @@ class ScreenPinModule : Module() {
         }
       }
     }.runOnQueue(Queues.MAIN)
+  }
+
+  /** The first of these pages this phone has. */
+  private fun open(activity: Activity, vararg pages: Intent) = pages.any { page ->
+    try {
+      activity.startActivity(page)
+      true
+    } catch (error: RuntimeException) {
+      false
+    }
   }
 
   private companion object {

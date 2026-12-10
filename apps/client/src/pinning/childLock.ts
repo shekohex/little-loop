@@ -5,7 +5,7 @@
  * grown-up, and the app asks to be pinned again as soon as it is in front.
  */
 import { AppState, type NativeEventSubscription } from "react-native";
-import { canPin, isPinned, pin, unpin } from "./native";
+import { canPin, isPinned, pin, setChildAtHome, unpin } from "./native";
 import { readKeepInApp } from "./setting.ts";
 import { noteUnpin } from "./unpins.ts";
 
@@ -55,6 +55,8 @@ const askSoon = () => {
 export const holdChild = () => {
   if (!canPin || held) return;
   held = true;
+  // For the Home app: from here on, Home comes back to the child's screen.
+  setChildAtHome(true);
   pinned = isPinned();
   // Android tells an app nothing about pinning, so it has to look.
   watching = setInterval(() => {
@@ -75,6 +77,7 @@ export const holdChild = () => {
 export const releaseChild = () => {
   if (!canPin) return;
   held = false;
+  setChildAtHome(false);
   pinned = false;
   clearInterval(watching);
   clearTimeout(again);

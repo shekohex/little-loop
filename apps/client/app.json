@@ -47,6 +47,7 @@
     },
     "plugins": [
       "./plugins/with-lan-link.js",
+      "./plugins/with-home-screen.js",
       "expo-router",
       "expo-font",
       [
