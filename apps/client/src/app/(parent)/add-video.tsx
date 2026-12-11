@@ -286,23 +286,26 @@ export default function AddVideo() {
     });
   }, [use, t]);
 
+  // One that can already be seen to fail takes no room.
+  const usable = files.filter((file) => !refusal({ file, inspection: null })).length;
+
   // How many of these the free tier has room for, said before they are sent.
   useEffect(() => {
     if (!several || unlocked) return;
     let gone = false;
-    void videoRoom(backend, householdId, files.length + queued).then((free) => {
+    void videoRoom(backend, householdId, usable + queued).then((free) => {
       if (!gone) setRoom(Math.max(free - queued, 0));
     });
     return () => {
       gone = true;
     };
-  }, [backend, householdId, several, files.length, queued, unlocked]);
+  }, [backend, householdId, several, usable, queued, unlocked]);
 
   const refused = chosen ? refusal(chosen) : null;
   const about = inspection?.ok ? inspection : null;
   const total = files.length;
-  const over = several && !unlocked ? Math.max(total - room, 0) : 0;
-  const now = total - over;
+  const over = several && !unlocked ? Math.max(usable - room, 0) : 0;
+  const now = usable - over;
   const videos = freeLimits.videos;
 
   const addAll = () => {
