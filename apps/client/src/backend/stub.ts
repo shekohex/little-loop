@@ -57,6 +57,7 @@ export const createStubBackend = (mode: BackendMode): Backend => ({
   },
   library: {
     videos: not("library.videos"),
+    known: not("library.known"),
     video: not("library.video"),
     updateVideo: not("library.updateVideo"),
     publish: not("library.publish"),

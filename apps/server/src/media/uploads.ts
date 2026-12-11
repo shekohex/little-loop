@@ -121,6 +121,7 @@ export const makeUploads = (backend: MediaBackend, abandonAfterMs: number) => {
         uploadId: upload.uploadId,
         albumKeys: input.albumKeys,
         publish: input.publish === true,
+        fingerprint: input.fingerprint ?? null,
       });
     }).pipe(Effect.onError(() => jobs.forgetVideo(householdId, videoId)));
     return describe(videoId, input.size, []);

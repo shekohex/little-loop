@@ -18,7 +18,8 @@ export function AddingNotice() {
   const { isRtl } = useLocale();
   const items = useBatch().items.filter((item) => item.householdId === household?.id);
   const stuck = items.filter((item) => item.state === "failed" || item.state === "locked").length;
-  const going = items.filter((item) => item.state !== "done").length - stuck;
+  const going =
+    items.filter((item) => item.state !== "done" && item.state !== "skipped").length - stuck;
   if (going === 0 && stuck === 0) return null;
 
   return (

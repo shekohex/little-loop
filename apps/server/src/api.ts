@@ -231,6 +231,9 @@ export const apiLayer = (backend: ApiBackend) => {
       .handle("list", ({ params }) =>
         Effect.flatMap(library(params.householdId), (own) => own.videos()),
       )
+      .handle("known", ({ params, payload }) =>
+        Effect.flatMap(library(params.householdId), (own) => own.known(payload.fingerprints)),
+      )
       .handle("read", ({ params }) =>
         library(params.householdId).pipe(
           Effect.flatMap((own) => own.video(params.videoId)),

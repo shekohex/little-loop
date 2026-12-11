@@ -105,6 +105,16 @@ export const VideoDetails = Schema.Struct({
 });
 export type VideoDetails = typeof VideoDetails.Type;
 
+/**
+ * What a file is recognized by: its size and a SHA-256 over three fixed slices
+ * of it (the client's `upload/fingerprint.ts`), so a multi-GB video is never
+ * read whole just to be told apart.
+ */
+export const Fingerprint = Schema.String.check(Schema.isPattern(/^v1-\d{1,12}-[0-9a-f]{64}$/));
+
+/** At most this many are asked about at once. */
+export const fingerprintsMax = 50;
+
 export const NewUpload = Schema.Struct({
   fileName: Schema.String.check(Schema.isMaxLength(255)),
   size: Schema.Number.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(0)),
@@ -113,6 +123,8 @@ export const NewUpload = Schema.Struct({
   albumKeys: Schema.Array(Schema.String),
   /** Publish it as soon as it is ready, instead of leaving it a draft. */
   publish: Schema.optional(Schema.Boolean),
+  /** Kept with the video, to recognize the same file later. */
+  fingerprint: Schema.optional(Fingerprint),
 });
 export type NewUpload = typeof NewUpload.Type;
 

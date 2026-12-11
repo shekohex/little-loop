@@ -227,6 +227,8 @@ export interface TransferQueue {
 
 export interface LibraryApi {
   readonly videos: (householdId: string) => Promise<Video[]>;
+  /** Which of these fingerprints (`upload/fingerprint.ts`) the library already has. */
+  readonly known: (householdId: string, fingerprints: ReadonlyArray<string>) => Promise<string[]>;
   readonly video: (householdId: string, id: string) => Promise<Video>;
   readonly updateVideo: (householdId: string, id: string, details: VideoDetails) => Promise<Video>;
   readonly publish: (

@@ -22,6 +22,7 @@
  *   PUT    /v1/albums/:key/order        {videoIds}
  *   DELETE /v1/albums/:key/videos/:id
  *   GET    /v1/child-feed
+ *   POST   /v1/videos/known             {fingerprints} -> the ones the library has
  *   GET|PUT /v1/settings/motion, GET|PUT /v1/settings/viewing
  *   POST   /v1/uploads                  LanUploadStart -> LanUpload
  *   GET|DELETE /v1/uploads/:id
@@ -78,6 +79,8 @@ export interface LanUploadStart {
   readonly albumKeys: ReadonlyArray<string>;
   /** Publish it once it is ready. A device from before this keeps it a draft. */
   readonly publish?: boolean;
+  /** Kept with the video, to recognize the same file later. */
+  readonly fingerprint?: string;
 }
 
 export interface LanUpload {

@@ -316,6 +316,7 @@ const addFromDevice = async (
     contentLanguage: ContentLanguage;
     albumKeys: ReadonlyArray<string>;
     publish?: boolean;
+    fingerprint?: string;
   },
   videoId?: string,
 ): Promise<Video> => {
@@ -343,8 +344,8 @@ const addFromDevice = async (
   db.withTransactionSync(() => {
     db.runSync(
       `insert into video (id, file_name, file_ext, title, content_language, status, source_bytes,
-         stored_bytes, publish_when_ready, created_at, updated_at)
-       values (?, ?, ?, ?, ?, 'processing', ?, ?, ?, ?, ?)`,
+         stored_bytes, publish_when_ready, fingerprint, created_at, updated_at)
+       values (?, ?, ?, ?, ?, 'processing', ?, ?, ?, ?, ?, ?)`,
       id,
       file.name.slice(0, 255),
       extension,
@@ -353,6 +354,7 @@ const addFromDevice = async (
       to.size,
       to.size,
       details.publish ? 1 : 0,
+      details.fingerprint ?? null,
       now,
       now,
     );
@@ -361,6 +363,14 @@ const addFromDevice = async (
   schedule(id);
   return mustFind(id);
 };
+
+export const knownFingerprints = (fingerprints: ReadonlyArray<string>) =>
+  fingerprints.filter((fingerprint) =>
+    database().getFirstSync(
+      "select 1 from video where fingerprint = ? and status != 'failed'",
+      fingerprint,
+    ),
+  );
 
 const pictureProblem = (picture: Bytes) => {
   const size = picture instanceof Uint8Array ? picture.byteLength : picture.size;
@@ -391,6 +401,7 @@ const replaceThumbnail = async (row: VideoRow, bytes: Uint8Array | null) => {
 };
 
 export const library: LibraryApi = {
+  known: async (_household, fingerprints) => knownFingerprints(fingerprints),
   videos: async () => {
     const rows = database().getAllSync<VideoRow>(
       "select * from video order by created_at desc, id",

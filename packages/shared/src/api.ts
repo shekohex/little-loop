@@ -25,6 +25,8 @@ import {
   Device,
   DeviceName,
   type DeviceSession,
+  Fingerprint,
+  fingerprintsMax,
   Health,
   Household,
   HouseholdEntitlement,
@@ -188,6 +190,15 @@ export class VideoGroup extends HttpApiGroup.make("videos")
       error: NotFound,
     }),
     HttpApiEndpoint.get("read", video, { params: videoParams, success: Video, error: NotFound }),
+    // Which of these files the library already has.
+    HttpApiEndpoint.post("known", "/api/households/:householdId/videos/known", {
+      params: householdParams,
+      payload: Schema.Struct({
+        fingerprints: Schema.Array(Fingerprint).check(Schema.isMaxLength(fingerprintsMax)),
+      }),
+      success: Schema.Array(Fingerprint),
+      error: NotFound,
+    }),
     HttpApiEndpoint.patch("update", video, {
       params: videoParams,
       payload: VideoDetails,

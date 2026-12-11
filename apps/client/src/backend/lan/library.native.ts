@@ -34,7 +34,7 @@ import {
   refuse,
   send,
 } from "./engine.native.ts";
-import { pendingVideos, transferQueue } from "./transfers.native.ts";
+import { pendingVideos, sendingFingerprints, transferQueue } from "./transfers.native.ts";
 
 const keys = {
   videos: "videos",
@@ -467,6 +467,19 @@ export const lanLibrary: LibraryApi = {
         return albumDetail(id, key);
       },
     );
+  },
+
+  // What is queued here counts too. A device out of reach, or from before this, says nothing.
+  known: async (_h, fingerprints) => {
+    const id = requireDevice();
+    const there = await send(id, {
+      method: "POST",
+      path: "/v1/videos/known",
+      bodyText: JSON.stringify({ fingerprints }),
+    })
+      .then((reply) => (reply.status === 200 ? (reply.json as string[]) : []))
+      .catch(() => []);
+    return [...new Set([...there, ...sendingFingerprints(id, fingerprints)])];
   },
 
   // A video goes through the queue (`queue`), which keeps the file and resumes.

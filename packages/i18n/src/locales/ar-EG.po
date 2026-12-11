@@ -219,6 +219,14 @@ msgstr "{publishedCount, plural, zero {ولا واحد منشور} one {واحد
 msgid "{reserved} more on the way"
 msgstr "{reserved} كمان في الطريق"
 
+#: ../../apps/client/src/app/(parent)/adding.tsx
+msgid "{skipped, plural, one {# already in your library} other {# already in your library}}"
+msgstr "{skipped, plural, one {# موجود في مكتبتك} two {# موجودين في مكتبتك} few {# موجودين في مكتبتك} other {# موجودين في مكتبتك}}"
+
+#: ../../apps/client/src/app/(parent)/adding.tsx
+msgid "{skipped, plural, one {# video is already in your library} other {# videos are already in your library}}"
+msgstr "{skipped, plural, one {فيديو واحد موجود في مكتبتك بالفعل} two {الفيديوهين موجودين في مكتبتك بالفعل} few {# فيديوهات موجودين في مكتبتك بالفعل} other {# فيديو موجودين في مكتبتك بالفعل}}"
+
 #: ../../apps/client/src/importing/words.ts
 msgid "{source} doesn't show this video where your server is."
 msgstr "الفيديو ده {source} مش بيعرضه في البلد اللي السيرفر فيها."
@@ -379,6 +387,10 @@ msgstr "نشط ({active})"
 msgid "Add"
 msgstr "ضيف"
 
+#: ../../apps/client/src/app/(parent)/adding.tsx
+msgid "Add {name} anyway"
+msgstr "ضيف {name} برضه"
+
 #: ../../apps/client/src/app/(settings)/children.tsx
 msgid "Add a child"
 msgstr "ضيف طفل"
@@ -401,6 +413,11 @@ msgstr "ضيف فيديو"
 #: ../../apps/client/src/app/(settings)/lan-devices.tsx
 msgid "Add another device"
 msgstr "ضيف جهاز تاني"
+
+#: ../../apps/client/src/app/(parent)/add-video.tsx
+#: ../../apps/client/src/app/(parent)/adding.tsx
+msgid "Add anyway"
+msgstr "ضيفه برضه"
 
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "Add library"
@@ -559,6 +576,11 @@ msgstr "اسمح لتليفون الأهل يدير الجهاز ده"
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "Already added to your child's device"
 msgstr "اتضاف خلاص على جهاز طفلك"
+
+#: ../../apps/client/src/app/(parent)/add-video.tsx
+#: ../../apps/client/src/app/(parent)/adding.tsx
+msgid "Already in your library"
+msgstr "موجود في مكتبتك بالفعل"
 
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Also removes videos kept after watching. What you downloaded stays."
@@ -3860,6 +3882,10 @@ msgstr "الفيديو ده لسه ما جهزش"
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "This video needs the internet."
 msgstr "الفيديو ده محتاج إنترنت."
+
+#: ../../apps/client/src/app/(parent)/add-video.tsx
+msgid "This video was added before, so it wasn't added again."
+msgstr "الفيديو ده اتضاف قبل كده، فمضفناهوش تاني."
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Thumbnail"

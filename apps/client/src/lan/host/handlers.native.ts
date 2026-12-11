@@ -12,11 +12,12 @@ import type {
   ContentLanguage,
   VideoDetails,
 } from "@littleloop/shared";
+import { fingerprintsMax } from "@littleloop/shared";
 import { type LanHello, type LanUploadStart, lanApiVersion } from "@littleloop/shared/lan";
 import type { MotionSettings } from "@littleloop/shared/sprites";
 import { ApiError } from "../../backend/errors.ts";
 import { household, session, settings } from "../../backend/local/household.ts";
-import { library } from "../../backend/local/library.ts";
+import { knownFingerprints, library } from "../../backend/local/library.ts";
 import { resolve } from "../../backend/local/storage.ts";
 import { entitlement } from "../../entitlement/entitlement.ts";
 import { deviceViewing } from "../../viewing/allowance.ts";
@@ -316,6 +317,15 @@ const routes: ReadonlyArray<readonly [string, RegExp, Handler]> = [
     },
   ],
 
+  [
+    "POST",
+    /^\/v1\/videos\/known$/,
+    ({ body }) => {
+      const { fingerprints } = body as { fingerprints?: unknown };
+      const asked = Array.isArray(fingerprints) ? fingerprints.slice(0, fingerprintsMax) : [];
+      return ok(knownFingerprints(asked.filter((one) => typeof one === "string")));
+    },
+  ],
   ["POST", /^\/v1\/uploads$/, ({ body }) => ok(lanUploads.start(body as LanUploadStart))],
   ["GET", /^\/v1\/uploads\/([^/]+)$/, ({ params }) => ok(lanUploads.get(params[0] ?? ""))],
   [

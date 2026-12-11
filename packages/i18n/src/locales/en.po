@@ -219,6 +219,14 @@ msgstr "{publishedCount, plural, one {# published} other {# published}}"
 msgid "{reserved} more on the way"
 msgstr "{reserved} more on the way"
 
+#: ../../apps/client/src/app/(parent)/adding.tsx
+msgid "{skipped, plural, one {# already in your library} other {# already in your library}}"
+msgstr "{skipped, plural, one {# already in your library} other {# already in your library}}"
+
+#: ../../apps/client/src/app/(parent)/adding.tsx
+msgid "{skipped, plural, one {# video is already in your library} other {# videos are already in your library}}"
+msgstr "{skipped, plural, one {# video is already in your library} other {# videos are already in your library}}"
+
 #: ../../apps/client/src/importing/words.ts
 msgid "{source} doesn't show this video where your server is."
 msgstr "{source} doesn't show this video where your server is."
@@ -379,6 +387,10 @@ msgstr "Active ({active})"
 msgid "Add"
 msgstr "Add"
 
+#: ../../apps/client/src/app/(parent)/adding.tsx
+msgid "Add {name} anyway"
+msgstr "Add {name} anyway"
+
 #: ../../apps/client/src/app/(settings)/children.tsx
 msgid "Add a child"
 msgstr "Add a child"
@@ -401,6 +413,11 @@ msgstr "Add a video"
 #: ../../apps/client/src/app/(settings)/lan-devices.tsx
 msgid "Add another device"
 msgstr "Add another device"
+
+#: ../../apps/client/src/app/(parent)/add-video.tsx
+#: ../../apps/client/src/app/(parent)/adding.tsx
+msgid "Add anyway"
+msgstr "Add anyway"
 
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
 msgid "Add library"
@@ -559,6 +576,11 @@ msgstr "Allow the parent's phone to manage this device"
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "Already added to your child's device"
 msgstr "Already added to your child's device"
+
+#: ../../apps/client/src/app/(parent)/add-video.tsx
+#: ../../apps/client/src/app/(parent)/adding.tsx
+msgid "Already in your library"
+msgstr "Already in your library"
 
 #: ../../apps/client/src/components/DownloadsManager.tsx
 msgid "Also removes videos kept after watching. What you downloaded stays."
@@ -3860,6 +3882,10 @@ msgstr "This video isn't ready yet"
 #: ../../apps/client/src/feed/Feed.tsx
 msgid "This video needs the internet."
 msgstr "This video needs the internet."
+
+#: ../../apps/client/src/app/(parent)/add-video.tsx
+msgid "This video was added before, so it wasn't added again."
+msgstr "This video was added before, so it wasn't added again."
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/thumbnail.tsx
 msgid "Thumbnail"

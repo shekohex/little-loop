@@ -49,6 +49,7 @@ export class HouseholdLibrary extends Workerd.DurableObject<HouseholdLibrary>()(
           run(Repository.saveMotion(householdId, settings)),
 
         videos: () => run(Videos.listVideos()),
+        known: (fingerprints: ReadonlyArray<string>) => run(Videos.knownFingerprints(fingerprints)),
         video: (id: string) => run(Videos.findVideo(id)),
         createVideo: (input: Parameters<typeof Videos.createVideo>[0]) =>
           run(Videos.createVideo(input)),

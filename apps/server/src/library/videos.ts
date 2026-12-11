@@ -123,6 +123,24 @@ export const findVideo = Effect.fn("videos.find")(function* (id: string) {
   return toVideo(row, keys.get(id) ?? []);
 });
 
+/**
+ * An upload that stopped half way is not in the library, and neither is a video
+ * that failed. One still arriving counts while parts keep coming.
+ */
+const arrivingMs = 2 * 60_000;
+
+export const knownFingerprints = Effect.fn("videos.knownFingerprints")(function* (
+  fingerprints: ReadonlyArray<string>,
+) {
+  if (fingerprints.length === 0) return [];
+  const sql = yield* SqlClient.SqlClient;
+  const rows = yield* sql<{ fingerprint: string }>`
+    select distinct fingerprint from video
+    where ${sql.in("fingerprint", fingerprints)} and status != 'failed'
+      and (status != 'uploading' or updated_at > ${Date.now() - arrivingMs})`;
+  return rows.map((row) => row.fingerprint);
+});
+
 export const createVideo = Effect.fn("videos.create")(function* (input: {
   readonly id: string;
   readonly fileName: string;
@@ -132,14 +150,16 @@ export const createVideo = Effect.fn("videos.create")(function* (input: {
   readonly uploadId: string;
   readonly albumKeys: ReadonlyArray<string>;
   readonly publish: boolean;
+  readonly fingerprint: string | null;
 }) {
   const sql = yield* SqlClient.SqlClient;
   const now = Date.now();
   yield* sql`
     insert into video (id, file_name, title, content_language, status, source_bytes,
-      stored_bytes, upload_id, publish_when_ready, created_at, updated_at)
+      stored_bytes, upload_id, publish_when_ready, fingerprint, created_at, updated_at)
     values (${input.id}, ${input.fileName}, ${input.title}, ${input.contentLanguage}, 'uploading',
-      ${input.sourceBytes}, 0, ${input.uploadId}, ${input.publish ? 1 : 0}, ${now}, ${now})`;
+      ${input.sourceBytes}, 0, ${input.uploadId}, ${input.publish ? 1 : 0}, ${input.fingerprint},
+      ${now}, ${now})`;
   yield* setVideoAlbums(input.id, input.albumKeys);
 });
 

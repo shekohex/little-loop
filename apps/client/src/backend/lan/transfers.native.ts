@@ -62,6 +62,16 @@ const rows = (deviceId?: string) =>
 
 const find = (id: string) => lanDb().getFirstSync<Row>("select * from transfer where id = ?", id);
 
+/** Of these, the ones already on their way to that device, from this phone. */
+export const sendingFingerprints = (deviceId: string, fingerprints: ReadonlyArray<string>) => {
+  const sending = new Set(
+    rows(deviceId)
+      .filter((row) => row.state !== "refused")
+      .map((row) => detailsOf(row).fingerprint),
+  );
+  return fingerprints.filter((fingerprint) => sending.has(fingerprint));
+};
+
 const running = new Set<string>();
 /** Completion requests on their way: the device may make the video any moment. */
 const completing = new Map<string, Promise<unknown>>();
@@ -145,6 +155,7 @@ const announce = async (row: Row): Promise<LanUpload> => {
       contentLanguage: details.contentLanguage,
       albumKeys: details.albumKeys,
       ...(details.publish ? { publish: true } : {}),
+      ...(details.fingerprint ? { fingerprint: details.fingerprint } : {}),
     }),
   });
   if (reply.status >= 300) {

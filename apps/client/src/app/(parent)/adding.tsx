@@ -21,6 +21,7 @@ import { useBack } from "../../media/useLoad.ts";
 import { ProgressBar } from "../../motion/ProgressBar.tsx";
 import { Tick } from "../../motion/Tick.tsx";
 import {
+  addAnyway,
   addLocked,
   type BatchItem,
   cancelRest,
@@ -99,6 +100,8 @@ function Row({ item, holding }: { item: BatchItem; holding: boolean }) {
       ) : (
         <Trans>Saved as draft</Trans>
       )
+    ) : state === "skipped" ? (
+      <Trans>Already in your library</Trans>
     ) : state === "locked" ? (
       <Trans>Not added yet: the free version is full</Trans>
     ) : (
@@ -112,7 +115,7 @@ function Row({ item, holding }: { item: BatchItem; holding: boolean }) {
         styles.row,
         state === "done" && styles.done,
         state === "failed" && styles.failed,
-        state === "locked" && styles.locked,
+        (state === "locked" || state === "skipped") && styles.locked,
       ]}
     >
       <View style={styles.mark}>
@@ -140,6 +143,18 @@ function Row({ item, holding }: { item: BatchItem; holding: boolean }) {
         </Txt>
         {state === "sending" && <ProgressBar percent={percent} label={t`Upload progress`} />}
       </Pressable>
+      {state === "skipped" && (
+        <Pressable
+          role="button"
+          aria-label={t`Add ${name} anyway`}
+          onPress={() => addAnyway(item.key)}
+          style={styles.anyway}
+        >
+          <Txt weight="label">
+            <Trans>Add anyway</Trans>
+          </Txt>
+        </Pressable>
+      )}
       {state === "failed" && item.retryable && (
         <RowButton icon="replay" label={t`Try ${name} again`} onPress={() => retryItem(item.key)} />
       )}
@@ -162,7 +177,9 @@ export default function Adding() {
 
   const count = (...states: BatchItem["state"][]) =>
     items.filter((item) => states.includes(item.state)).length;
-  const total = items.length;
+  const skipped = count("skipped");
+  // What the library has already is not something left to add.
+  const total = items.length - skipped;
   const added = count("done");
   const failed = count("failed");
   const locked = count("locked");
@@ -170,7 +187,9 @@ export default function Adding() {
   const pending = count("waiting", "starting", "sending");
   const retryable = items.filter((item) => item.state === "failed" && item.retryable).length;
   const sending = items.some(needsApp);
-  const size = bytes(items.reduce((sum, item) => sum + item.size, 0));
+  const size = bytes(
+    items.reduce((sum, item) => sum + (item.state === "skipped" ? 0 : item.size), 0),
+  );
   const videos = freeLimits.videos;
 
   // Bought while some were waiting: they go in without being asked again.
@@ -183,7 +202,7 @@ export default function Adding() {
     router.replace("/library");
   };
 
-  if (total === 0) {
+  if (items.length === 0) {
     return (
       <Page title={<Trans>Adding videos</Trans>} onBack={back}>
         <Illustrated picture="empty-library" title={<Trans>Nothing is being added</Trans>}>
@@ -226,18 +245,38 @@ export default function Adding() {
       <LanSyncNote />
       <View style={styles.summary} role="status">
         <Txt size="screenHeading" weight="heading" role="heading">
-          <Trans>
-            {added} of {total} added
-          </Trans>
-        </Txt>
-        <ProgressBar percent={Math.round((added / total) * 100)} label={t`Videos added`} />
-        <Txt size="supporting">
-          {size}
-          {failed > 0 && " · "}
-          {failed > 0 && (
-            <Plural value={failed} one="# video wasn't added" other="# videos weren't added" />
+          {total === 0 ? (
+            <Plural
+              value={skipped}
+              one="# video is already in your library"
+              other="# videos are already in your library"
+            />
+          ) : (
+            <Trans>
+              {added} of {total} added
+            </Trans>
           )}
         </Txt>
+        {total > 0 && (
+          <ProgressBar percent={Math.round((added / total) * 100)} label={t`Videos added`} />
+        )}
+        {total > 0 && (
+          <Txt size="supporting">
+            {size}
+            {failed > 0 && " · "}
+            {failed > 0 && (
+              <Plural value={failed} one="# video wasn't added" other="# videos weren't added" />
+            )}
+            {skipped > 0 && " · "}
+            {skipped > 0 && (
+              <Plural
+                value={skipped}
+                one="# already in your library"
+                other="# already in your library"
+              />
+            )}
+          </Txt>
+        )}
         {sending ? (
           <Txt size="supporting" weight="label">
             <Trans>Keep LittleLoop open until they're all sent.</Trans>
@@ -311,6 +350,11 @@ const styles = StyleSheet.create({
   locked: { backgroundColor: colors.surfaceSand },
   mark: { width: 32, alignItems: "center" },
   about: { flex: 1, minHeight: touchTarget.minimum, justifyContent: "center", gap: spacing.xs },
+  anyway: {
+    minHeight: touchTarget.minimum,
+    justifyContent: "center",
+    paddingHorizontal: spacing.s,
+  },
   act: {
     width: touchTarget.minimum,
     height: touchTarget.minimum,

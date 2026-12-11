@@ -31,6 +31,7 @@ interface Row {
   readonly content_language: ContentLanguage;
   readonly album_keys: string;
   readonly publish: number;
+  readonly fingerprint: string | null;
   readonly completed_at: number | null;
 }
 
@@ -76,6 +77,7 @@ const take = async (key: string): Promise<Video> => {
       contentLanguage: row.content_language,
       albumKeys: JSON.parse(row.album_keys) as string[],
       publish: row.publish === 1,
+      fingerprint: row.fingerprint ?? undefined,
     },
     key,
   );
@@ -107,8 +109,8 @@ export const lanUploads = {
     directory.create({ intermediates: true, idempotent: true });
     database().runSync(
       `insert into lan_upload (id, file_name, size, title, content_language, album_keys, publish,
-         created_at)
-       values (?, ?, ?, ?, ?, ?, ?, ?)`,
+         fingerprint, created_at)
+       values (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       input.id,
       input.fileName.slice(0, 255),
       input.size,
@@ -116,6 +118,7 @@ export const lanUploads = {
       input.contentLanguage,
       JSON.stringify(input.albumKeys),
       input.publish === true ? 1 : 0,
+      input.fingerprint ?? null,
       Date.now(),
     );
     try {

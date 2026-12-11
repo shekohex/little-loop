@@ -2326,3 +2326,19 @@ Owner request: importing one video at a time is not good enough.
   address more than once, which turned a Files app `video%3A23` into `video:23`,
   an address Android had not granted. Sharing one video from the Files app was
   broken by this before.
+
+## The same file added twice (2026-12-11)
+
+- **Fingerprint** (`upload/fingerprint.ts`): `v1-<size>-<sha256>`, the hash over
+  the first, middle and last 1 MiB (the whole file up to 3 MiB). Cheap on a
+  multi-GB video. It recognizes the same bytes only: a re-encoded or trimmed
+  copy, or a phone picker that converts on the way out, is a new video.
+- **Skipped by default.** The batch asks `videos/known` before each file and
+  leaves a known one in the list with "Add anyway"; the single-video screen says
+  so and offers the same. It is advice, not a constraint: the server accepts a
+  repeat, and a failed or unreadable check lets the file through.
+- **What counts as there:** any video that did not fail, except an upload that
+  has been silent for two minutes, so a dead one can be sent again.
+- **Not covered:** videos added before this (no fingerprint), videos from link
+  import, library copy and zip import, and a plain-HTTP web page, which cannot
+  hash.

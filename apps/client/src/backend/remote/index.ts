@@ -73,6 +73,7 @@ const household: HouseholdApi = {
 
 const library: LibraryApi = {
   videos: api.videos,
+  known: api.knownVideos,
   video: api.video,
   updateVideo: api.updateVideo,
   publish: api.publish,

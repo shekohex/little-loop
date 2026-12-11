@@ -32,6 +32,7 @@ import { useLocale } from "../../locale/LocaleProvider.tsx";
 import { bytes, duration } from "../../media/format.ts";
 import { useBack, useLoad } from "../../media/useLoad.ts";
 import { addBatch, useBatch } from "../../upload/batch.ts";
+import { alreadyThere, fingerprintOf } from "../../upload/fingerprint.ts";
 import { type Inspection, inspect } from "../../upload/inspect";
 import { claimSharedFiles, copySharedFiles } from "../../upload/sharedFile";
 import {
@@ -197,6 +198,8 @@ export default function AddVideo() {
   const [publish, setPublish] = useState(false);
   const [busy, setBusy] = useState<"picking" | "looking" | "starting" | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  /** The file that was not added because the library has it. */
+  const [held, setHeld] = useState<PickedFile | null>(null);
   const [room, setRoom] = useState(Number.POSITIVE_INFINITY);
   const unlocked = isUnlocked(useEntitlement());
   const queued = useBatch().items.filter(
@@ -296,6 +299,7 @@ export default function AddVideo() {
     };
   }, [backend, householdId, several, usable, queued, unlocked]);
 
+  const duplicate = !several && chosen !== null && held === chosen.file;
   const refused = chosen ? refusal(chosen) : null;
   const about = inspection?.ok ? inspection : null;
   const total = files.length;
@@ -309,15 +313,23 @@ export default function AddVideo() {
     router.replace("/adding");
   };
 
-  const save = async () => {
+  /** Skipped if the library has this file already, until the parent says `anyway`. */
+  const save = async (anyway: boolean) => {
     if (!chosen) return;
     setBusy("starting");
     setProblem(null);
     try {
+      const fingerprint = await fingerprintOf(chosen.file);
+      if (fingerprint && !anyway && (await alreadyThere(backend, householdId, fingerprint))) {
+        setBusy(null);
+        setHeld(chosen.file);
+        return;
+      }
       const id = await startUpload(backend, householdId, chosen.file, {
         title: title.trim(),
         contentLanguage: language,
         albumKeys,
+        ...(fingerprint ? { fingerprint } : {}),
       });
       router.replace({ pathname: "/videos/[id]", params: { id } });
     } catch (error) {
@@ -339,6 +351,16 @@ export default function AddVideo() {
       footer={
         <>
           {problem && <Problem>{problem}</Problem>}
+          {duplicate && (
+            <View role="alert" style={styles.duplicate}>
+              <Txt weight="label">
+                <Trans>Already in your library</Trans>
+              </Txt>
+              <Txt size="supporting">
+                <Trans>This video was added before, so it wasn't added again.</Trans>
+              </Txt>
+            </View>
+          )}
           {several ? (
             <Button
               label={<Plural value={total} one="Add # video" other="Add # videos" />}
@@ -348,11 +370,12 @@ export default function AddVideo() {
             />
           ) : (
             <Button
-              label={<Trans>Save as draft</Trans>}
+              look={duplicate ? "outline" : "primary"}
+              label={duplicate ? <Trans>Add anyway</Trans> : <Trans>Save as draft</Trans>}
               icon={(color) => <Icon name="upload" color={color} />}
               busy={busy === "starting"}
               disabled={!chosen || refused !== null || busy !== null}
-              onPress={save}
+              onPress={() => save(duplicate)}
             />
           )}
         </>
@@ -507,6 +530,12 @@ export default function AddVideo() {
 }
 
 const styles = StyleSheet.create({
+  duplicate: {
+    gap: spacing.xs,
+    padding: spacing.m,
+    borderRadius: radii.card,
+    backgroundColor: colors.surfaceSand,
+  },
   group: { gap: spacing.s },
   chosen: {
     flexDirection: "row",

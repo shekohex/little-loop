@@ -63,6 +63,8 @@ export const api = {
   overview: async (h: string) => read<Overview>(await request(`${household(h)}/overview`)),
 
   videos: async (h: string) => read<Video[]>(await request(`${household(h)}/videos`)),
+  knownVideos: async (h: string, fingerprints: ReadonlyArray<string>) =>
+    read<string[]>(await send("POST", `${household(h)}/videos/known`, { fingerprints })),
   video: async (h: string, id: string) => read<Video>(await request(video(h, id))),
   updateVideo: async (h: string, id: string, details: VideoDetails) =>
     read<Video>(await send("PATCH", video(h, id), details)),

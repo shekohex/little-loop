@@ -14,6 +14,7 @@ import { useSyncExternalStore } from "react";
 import { ApiError, alreadyAdded, isAlreadyAdded } from "../backend/errors.ts";
 import type { Backend } from "../backend/types.ts";
 import { videoRoom } from "../entitlement/freeTier";
+import { alreadyThere, fingerprintOf } from "./fingerprint.ts";
 import { inspect } from "./inspect";
 import { discardCopy, type PickedFile } from "./source";
 import { cancelUpload, resumeUpload, settled, startUpload, transferOf } from "./uploader.ts";
@@ -26,6 +27,7 @@ import { cancelUpload, resumeUpload, settled, startUpload, transferOf } from "./
  * - `done`: a draft, or published
  * - `failed`: `reason` says why; `retryable` whether trying again could help
  * - `locked`: over the free tier's limit; kept until the household is unlocked
+ * - `skipped`: the library has this file already; kept in case it is wanted twice
  */
 export type BatchState =
   | "waiting"
@@ -34,7 +36,8 @@ export type BatchState =
   | "preparing"
   | "done"
   | "failed"
-  | "locked";
+  | "locked"
+  | "skipped";
 
 export interface BatchItem {
   readonly key: string;
@@ -70,6 +73,8 @@ interface Job {
   readonly choice: BatchChoice;
   readonly householdId: string;
   readonly backend: Backend;
+  /** Add it even if the library has this file already. */
+  anyway?: boolean;
 }
 
 const concurrency = 2;
@@ -247,15 +252,28 @@ const send = async (key: string) => {
     if (removed()) return;
     if (problem) return fail(key, problem);
 
+    const fingerprint = await fingerprintOf(file);
+    if (removed()) return;
+
+    // Asked in turn too, so the second of two identical files finds the first.
     const videoId = await admit(async () => {
-      if (removed() || (await videoRoom(backend, householdId)) < 1) return null;
+      if (removed()) return null;
+      if (fingerprint && !job.anyway && (await alreadyThere(backend, householdId, fingerprint))) {
+        return "skip" as const;
+      }
+      if ((await videoRoom(backend, householdId)) < 1) return null;
       return startUpload(backend, householdId, file, {
         title: titleOf(file.name),
         contentLanguage: choice.contentLanguage,
         albumKeys: [...choice.albumKeys],
         ...(choice.publish ? { publish: true } : {}),
+        ...(fingerprint ? { fingerprint } : {}),
       });
     });
+    if (videoId === "skip") {
+      change(key, { state: "skipped" });
+      return;
+    }
     if (videoId === null) {
       if (!removed()) lock(key);
       return;
@@ -483,6 +501,15 @@ export const addLocked = () => {
   pump();
 };
 
+/** A file the library already has, wanted a second time. */
+export const addAnyway = (key: string) => {
+  const job = jobs.get(key);
+  if (!job || find(key)?.state !== "skipped") return;
+  job.anyway = true;
+  change(key, { state: "waiting" });
+  pump();
+};
+
 /** Takes one off the list, and out of the backend if it had not finished arriving. */
 export const removeItem = async (key: string) => {
   const job = jobs.get(key);
@@ -517,8 +544,8 @@ export const removeItem = async (key: string) => {
 
 /** Everything not yet with the backend. Videos that arrived stay. */
 export const cancelRest = () => {
-  const rest = batch.items.filter(
-    (item) => item.state !== "done" && item.state !== "preparing" && item.state !== "failed",
+  const rest = batch.items.filter((item) =>
+    ["waiting", "starting", "sending", "locked"].includes(item.state),
   );
   // Waiting ones first, so a slot that frees takes none of them up again.
   rest.sort((a, b) => Number(a.state !== "waiting") - Number(b.state !== "waiting"));
@@ -527,7 +554,7 @@ export const cancelRest = () => {
 
 export const clearFinished = () => {
   for (const item of batch.items) {
-    if (item.state === "done") drop(item.key);
+    if (item.state === "done" || item.state === "skipped") drop(item.key);
   }
 };
 
