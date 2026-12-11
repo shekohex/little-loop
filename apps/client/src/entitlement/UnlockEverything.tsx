@@ -1,7 +1,8 @@
 /**
  * "Unlock everything", the one purchase (store build). It lives behind the adult
- * gate: the route is in the parent group, so it needs the PIN, and it is only
- * reached from the parent side (a limit being hit, or Settings). A child never
+ * gate: the route is in the settings group, so it needs the PIN, and it is only
+ * reached from a grown-up's screens (a limit being hit, the child-device notice,
+ * or Settings), on a parent's phone or on a paired child's device. A child never
  * sees it, and nothing here connects to Google Play until a grown-up is on it.
  */
 import { Plural, Trans } from "@lingui/react/macro";

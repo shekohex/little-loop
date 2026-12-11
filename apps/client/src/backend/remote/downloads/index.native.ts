@@ -319,12 +319,18 @@ export const downloads: Downloads = {
     changed();
   },
   removeAll,
-  reconcile: (householdId, feed, child) => {
+  reconcile: (householdId, feed, child, hidden) => {
     if (index.householdId !== null && index.householdId !== householdId) removeAll();
     // What may stay is what the household still offers to anyone.
     const whole = child?.everything ?? feed;
     const allowed = new Map(whole.allVideos.map((video) => [video.id, video]));
-    const gone = [...Object.keys(index.videos), ...waiting].filter((id) => !allowed.has(id));
+    // Of the hidden ones, a parent's finished download stays: only what is kept for
+    // having been watched, or still on its way, goes.
+    const dropped = (id: string) =>
+      hidden?.has(id) && (waiting.has(id) || index.videos[id]?.watchedAt !== undefined);
+    const gone = [...Object.keys(index.videos), ...waiting].filter(
+      (id) => !allowed.has(id) || dropped(id),
+    );
     forget(gone);
     save({
       ...index,
@@ -346,6 +352,7 @@ export const downloads: Downloads = {
       });
     }
   },
+  heard: (householdId) => (index.householdId === householdId ? index.feed : null),
   offlineFeed: (householdId, childId = null) => {
     if (offline?.householdId !== householdId || offline.childId !== childId) {
       // A child with no feed of their own kept sees what they last saw: nothing.

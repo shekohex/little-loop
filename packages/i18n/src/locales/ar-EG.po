@@ -2445,6 +2445,10 @@ msgstr "الألبوم بس هو اللي بيتمسح. الفيديوهات ا�
 msgid "Only the copies on this device are removed. The videos stay in your library."
 msgstr "هيتمسح بس النسخ اللي على الجهاز ده. الفيديوهات هتفضل في مكتبتك."
 
+#: ../../apps/client/src/entitlement/FreeNotice.tsx
+msgid "Only your first album shows on the child's device. Unlock to show them all."
+msgstr "أول ألبوم عملته بس هو اللي ظاهر على جهاز الطفل. افتح كل حاجة عشان يظهروا كلهم."
+
 #: ../../apps/client/src/components/EnterChildModeButton.tsx
 #: ../../apps/client/src/components/KeepInAppCard.tsx
 msgid "Open Android settings"
@@ -3180,6 +3184,10 @@ msgstr "اعرض كود ربط"
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "Show all {total}"
 msgstr "اعرض الكل ({total})"
+
+#: ../../apps/client/src/entitlement/FreeNotice.tsx
+msgid "Showing {shown} of {total} videos on the child's device. Unlock to show them all."
+msgstr "ظاهر {shown} من {total} فيديو على جهاز الطفل. افتح كل حاجة عشان يظهروا كلهم."
 
 #: ../../apps/client/src/importing/ShareLink.tsx
 msgid "Sign in first, then open \"Import a link\" to continue."
@@ -4014,6 +4022,7 @@ msgstr "اكتب عنوان سيرفر لِتل لوب انت أو عيلتك م
 
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 #: ../../apps/client/src/app/(parent)/adding.tsx
+#: ../../apps/client/src/entitlement/FreeNotice.tsx
 #: ../../apps/client/src/entitlement/UnlockCard.tsx
 #: ../../apps/client/src/entitlement/UnlockEverything.tsx
 msgid "Unlock everything"

@@ -2445,6 +2445,10 @@ msgstr "Only the album goes. Its videos stay in your library."
 msgid "Only the copies on this device are removed. The videos stay in your library."
 msgstr "Only the copies on this device are removed. The videos stay in your library."
 
+#: ../../apps/client/src/entitlement/FreeNotice.tsx
+msgid "Only your first album shows on the child's device. Unlock to show them all."
+msgstr "Only your first album shows on the child's device. Unlock to show them all."
+
 #: ../../apps/client/src/components/EnterChildModeButton.tsx
 #: ../../apps/client/src/components/KeepInAppCard.tsx
 msgid "Open Android settings"
@@ -3180,6 +3184,10 @@ msgstr "Show a pairing code"
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "Show all {total}"
 msgstr "Show all {total}"
+
+#: ../../apps/client/src/entitlement/FreeNotice.tsx
+msgid "Showing {shown} of {total} videos on the child's device. Unlock to show them all."
+msgstr "Showing {shown} of {total} videos on the child's device. Unlock to show them all."
 
 #: ../../apps/client/src/importing/ShareLink.tsx
 msgid "Sign in first, then open \"Import a link\" to continue."
@@ -4014,6 +4022,7 @@ msgstr "Type the address of a LittleLoop server that you or your family run. You
 
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 #: ../../apps/client/src/app/(parent)/adding.tsx
+#: ../../apps/client/src/entitlement/FreeNotice.tsx
 #: ../../apps/client/src/entitlement/UnlockCard.tsx
 #: ../../apps/client/src/entitlement/UnlockEverything.tsx
 msgid "Unlock everything"

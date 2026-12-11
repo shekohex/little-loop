@@ -74,6 +74,7 @@ const feedPaths = (feed: ChildFeed): ChildFeed => {
     thumbnailUrl: item.thumbnailUrl.replace("/local/thumbnails/", "/v1/media/thumbnails/"),
   });
   return {
+    ...feed,
     allVideos: feed.allVideos.map(video),
     albums: feed.albums.map((album) => ({ ...album, videos: album.videos.map(video) })),
   };

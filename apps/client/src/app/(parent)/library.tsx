@@ -20,6 +20,7 @@ import { StatusChip } from "../../components/StatusChip.tsx";
 import { Txt } from "../../components/Txt.tsx";
 import { VideoThumb } from "../../components/VideoThumb.tsx";
 import { useLanguageName, useStatusName } from "../../components/words.ts";
+import { FreeNotice } from "../../entitlement/FreeNotice.tsx";
 import { ImportStatusButton } from "../../importing/ImportEntry.tsx";
 import { useLocale } from "../../locale/LocaleProvider.tsx";
 import { albumLabel, bytes, date, videoTitle } from "../../media/format.ts";
@@ -112,6 +113,7 @@ export default function Library() {
         </Txt>
         <LanSyncNote />
         <AddingNotice />
+        <FreeNotice />
         <View style={styles.filters}>
           <Select
             compact

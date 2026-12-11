@@ -274,11 +274,12 @@ const childFeed = (childId?: string | null): ChildFeed => {
     members.filter((member) => visible(member.album_id)).map((member) => member.video_id),
   );
   const videos = new Map(rows.map((row) => [row.id, toChildVideo(row)]));
+  const albums = listAlbums();
   return {
     allVideos: [...videos.values()].filter(
       (video) => !childId || allowed.has(video.id) || !inSomeAlbum.has(video.id),
     ),
-    albums: listAlbums().flatMap(({ key, labels, artwork }) => {
+    albums: albums.flatMap(({ key, labels, artwork }) => {
       if (!visible(key)) return [];
       const inAlbum = members.flatMap((member) => {
         const video = member.album_id === key ? videos.get(member.video_id) : undefined;
@@ -286,6 +287,7 @@ const childFeed = (childId?: string | null): ChildFeed => {
       });
       return inAlbum.length > 0 ? [{ key, labels, artwork, videos: inAlbum }] : [];
     }),
+    albumKeys: albums.map((album) => album.key),
   };
 };
 

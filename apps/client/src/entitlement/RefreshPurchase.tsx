@@ -1,8 +1,8 @@
 /**
- * On the parent side, once a grown-up has entered the PIN: ask Google Play what
- * this account owns, at most every six hours, so a refund or a restore on
- * another phone is noticed. Offline it does nothing and the cached answer
- * stands. A child's device never mounts this.
+ * Behind the PIN (the parent side, and Settings on a child's device, where an
+ * iPhone-only family buys): ask Google Play what this account owns, at most every
+ * six hours, so a refund or a restore on another phone is noticed. Offline it
+ * does nothing and the cached answer stands. Child mode never mounts this.
  *
  * In Self-hosted it also keeps the server household's unlock in step with this
  * phone, whenever the parent side opens and whenever this phone's own purchase
@@ -22,7 +22,12 @@ export function RefreshPurchase() {
   const backend = useBackend();
   const { account } = useAccount();
   const { purchased } = useEntitlement();
-  const householdId = account.status === "member" ? account.member.householdId : null;
+  const householdId =
+    account.status === "member"
+      ? account.member.householdId
+      : account.status === "paired"
+        ? account.device.householdId
+        : null;
 
   useEffect(() => {
     const last = entitlement.snapshot().checkedAt;

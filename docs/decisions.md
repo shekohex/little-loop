@@ -2356,3 +2356,22 @@ Owner request: importing one video at a time is not good enough.
   running: the service worker takes over at once, so there is no waiting worker,
   and it also changes under a page that already has the new build. Looked at when
   the screen is opened or the app comes back to the front. Nothing more is cached.
+
+## The free tier on child devices (2026-12-11)
+
+Owner decision, written up in [product-vision.md](product-vision.md). How it works:
+
+- **One filter** (`entitlement/freeFeed.ts`, a no-op in the full build), applied
+  where `child/useChildFeed.ts` hands out the feed. The offline feed goes through
+  it too, and the Android download cleanup is told what is hidden. A copy a
+  grown-up downloaded stays on disk; a copy kept for having been watched does not.
+- **Oldest means oldest published**: a child's feed holds nothing else. Publishing
+  an old draft can therefore take the place of the tenth video.
+- **`albumKeys`** in the child feed lists every album in creation order, so an
+  empty first album is still the first.
+- **A paired device reads and marks the household's unlock** on a Self-hosted
+  server (`GET`/`PUT /api/households/:id/entitlement`, with its device token, as
+  `device:<id>`), so buying on the child's tablet unlocks the household.
+- **Server before app.** A server older than this refuses the device, so a paying
+  household's paired tablet would be held to the free tier until the server is
+  upgraded (or the purchase is restored on the tablet).

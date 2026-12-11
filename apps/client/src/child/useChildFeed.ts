@@ -4,13 +4,19 @@
  * connection drops. It is asked for again whenever a screen is shown, the app
  * comes back to the front or the connection returns, so removed videos stop
  * being offered. Without a connection, Android offers what it has downloaded.
+ *
+ * Whatever the source, a store build whose household is not unlocked passes it
+ * through the free tier (`entitlement/freeFeed.ts`) here and nowhere else.
  */
 import { useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useAccount } from "../account/AccountProvider.tsx";
 import { useBackend } from "../backend/BackendProvider.tsx";
 import { ApiError } from "../backend/errors.ts";
 import { useChildren } from "../children/ChildrenProvider.tsx";
+import { entitlement, isUnlocked, useEntitlement } from "../entitlement/entitlement.ts";
+import { hiddenVideos, limitFeed } from "../entitlement/freeFeed.ts";
+import { syncHouseholdUnlock } from "../entitlement/household.ts";
 import { useForeground, useOnline } from "./device.ts";
 import { dropKeptFeed, keepFeed, keptFeed } from "./keptFeed.ts";
 
@@ -25,7 +31,8 @@ export const useChildFeed = () => {
   const { watching, scopeOf, several } = useChildren();
   const childId = scopeOf(watching);
   const keptAs = childId ? `${householdId}#${childId}` : householdId;
-  const [feed, setFeed] = useState(() => keptFeed(keptAs));
+  const [heard, setHeard] = useState(() => keptFeed(keptAs));
+  const unlocked = isUnlocked(useEntitlement());
   const [failed, setFailed] = useState(false);
   const online = useOnline();
   const foreground = useForeground();
@@ -36,21 +43,32 @@ export const useChildFeed = () => {
   const refresh = useCallback(async () => {
     try {
       if (signedInAt !== null) await backend.devices.ensureOwn({ householdId, signedInAt });
-      const next = await backend.library.childFeed(childId);
-      keepFeed(keptAs, next);
+      const [next] = await Promise.all([
+        backend.library.childFeed(childId),
+        // Self-hosted: has a parent unlocked the household? A child's device asks too.
+        syncHouseholdUnlock(backend, householdId),
+      ]);
       // With several children a child's feed holds only what their albums allow, so what
-      // may stay on the device is judged against the whole household's (Android keeps copies).
-      const everything =
-        childId && several && downloads.supported ? await backend.library.childFeed(null) : next;
-      downloads.reconcile(householdId, next, childId ? { childId, everything } : undefined);
-      setFeed(next);
+      // may stay on the device, and what the free tier chooses from, is the household's.
+      const whole =
+        childId && several && (downloads.supported || !entitlement.unlocked())
+          ? await backend.library.childFeed(null)
+          : next;
+      keepFeed(keptAs, { feed: next, whole });
+      downloads.reconcile(
+        householdId,
+        next,
+        childId ? { childId, everything: whole } : undefined,
+        hiddenVideos(whole, entitlement.unlocked()),
+      );
+      setHeard({ feed: next, whole });
       setFailed(false);
     } catch (error) {
       setFailed(true);
       // Access was withdrawn, which is not a bad connection: keep nothing.
       if (error instanceof ApiError && [401, 403, 404].includes(error.status)) {
         dropKeptFeed();
-        setFeed(null);
+        setHeard(null);
         void refreshAccount();
       }
     }
@@ -72,9 +90,17 @@ export const useChildFeed = () => {
   }, [online, foreground, refresh]);
 
   const saved = !online || failed ? downloads.offlineFeed(householdId, childId) : null;
+  // The choice is made from everything last heard of, not only what was downloaded.
+  const savedFrom = saved ? (downloads.heard(householdId) ?? saved) : null;
+  // The same object until something changes: the player starts over on a new list.
+  const feed = useMemo(() => {
+    if (saved) return limitFeed(saved, savedFrom ?? saved, unlocked);
+    return heard && limitFeed(heard.feed, heard.whole, unlocked);
+  }, [saved, savedFrom, heard, unlocked]);
+
   return {
     householdId,
-    feed: saved ?? feed,
+    feed,
     /** Only downloaded videos are being offered. */
     downloadedOnly: saved !== null,
     failed,

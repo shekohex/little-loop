@@ -41,7 +41,11 @@ export interface Downloads {
     householdId: string,
     feed: ChildFeed,
     child?: { readonly childId: string; readonly everything: ChildFeed },
+    /** Videos this device may not play, so nothing keeps them unasked. */
+    hidden?: ReadonlySet<string>,
   ) => void;
+  /** The household's whole feed as last heard, downloaded or not. */
+  readonly heard: (householdId: string) => ChildFeed | null;
   /** What can be watched with no connection, or `null` if nothing can. */
   readonly offlineFeed: (householdId: string, childId?: string | null) => ChildFeed | null;
   readonly freeBytes: () => number;
@@ -67,6 +71,7 @@ export const noDownloads: Downloads = {
   remove: () => {},
   removeAll: () => {},
   reconcile: () => {},
+  heard: () => null,
   offlineFeed: () => null,
   freeBytes: () => 0,
   clearCache: async () => {},

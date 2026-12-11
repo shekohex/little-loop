@@ -22,6 +22,7 @@ import { Screen } from "../../components/Screen.tsx";
 import { Loading, Unreachable } from "../../components/Status.tsx";
 import { Txt } from "../../components/Txt.tsx";
 import { UpdateNotice } from "../../components/UpdateNotice.tsx";
+import { FreeNotice } from "../../entitlement/FreeNotice.tsx";
 import { ImportLinkButton, ImportsNotice } from "../../importing/ImportEntry.tsx";
 import { art } from "../../media/artwork.ts";
 import { bytes } from "../../media/format.ts";
@@ -91,6 +92,7 @@ export default function ParentHome() {
         </View>
 
         <UpdateNotice />
+        <FreeNotice />
         <LanSyncNote />
         <ChildSwitcher />
 

@@ -48,7 +48,11 @@ The MVP milestones (M0–M8, POLISH, SEC) come first. Only M8 is left.
     - 10 stored videos at a time, drafts included. Deleting a video frees its slot.
   - No expiry and no ads. PIN, time limits, adding videos and offline playback are all included.
   - The one-time unlock removes the limits.
-  - It's enforced on the parent side, since that's where content is added. Child devices just play what they have.
+  - **Enforced on both sides (owner decision, 2026-12-11).** The parent side refuses to add past the limits, and a Play-installed child device of a household that isn't unlocked also plays only what the free tier allows, in every mode. The parent side alone isn't enough: the web app is always the full build, so what is added from a browser has no limits.
+    - It plays the three starter collections and the parent's first-created album;
+    - of the parent's videos, the 10 oldest by creation time, so a newer one never swaps out what the child already has;
+    - the rest is not downloaded or kept automatically;
+    - the child never sees a paywall. A grown-up behind the PIN is told how much is left out, and can unlock there with that device's Google account (Play Billing only, no web payments). That is how a family with an iPhone parent pays.
 - Open source means anyone can build an unlocked copy themselves. That's accepted: the people who would do that were never going to pay.
 
 ## Three modes, chosen during parent onboarding and changeable in settings

@@ -24,6 +24,7 @@ import { SettingRow, SettingsCard } from "../../components/Settings.tsx";
 import { Problem } from "../../components/Status.tsx";
 import { Txt } from "../../components/Txt.tsx";
 import { UpdateNotice } from "../../components/UpdateNotice.tsx";
+import { FreeNotice } from "../../entitlement/FreeNotice.tsx";
 import { UnlockCard } from "../../entitlement/UnlockCard.tsx";
 import { captureThisScreen } from "../../feedback/attachments";
 import { holdLastScreen } from "../../feedback/lastScreen.ts";
@@ -244,6 +245,7 @@ export default function Settings() {
         </View>
 
         <UpdateNotice />
+        <FreeNotice />
         {member && capabilities.multiChild && <ChildrenCard />}
         <ViewingTimeCard />
         <PlaybackCard />
@@ -332,7 +334,7 @@ export default function Settings() {
 
         {member && capabilities.lanRemote && <LanDevicesCard />}
 
-        {member && <UnlockCard />}
+        {(member || device) && <UnlockCard />}
 
         {member && (
           <SettingsCard
