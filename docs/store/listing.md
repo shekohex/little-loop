@@ -37,7 +37,7 @@ LittleLoop مكتبة فيديوهات خاصة لطفلك. اختار الفي�
 ### ملاحظات الإصدار
 
 ```text
-تجهيز جهاز طفلك بقى أوضح: بعد سؤال واحد للكبار، اختار هتدير الجهاز منين: من تليفون الأهل على واي فاي البيت، أو من سيرفر عيلتك. والتطبيق هيمشّيك في باقي الخطوات. ومبقيناش بنسألك سؤال الكبار مرتين. قولنا رأيك من الإعدادات.
+ضيف فيديوهات كتير مرة واحدة، أو شاركهم من أي تطبيق تاني. الأطفال بقى عندهم معرض يختاروا منه أي فيديو، والفيديو اللي بعده بيشتغل لوحده، أو بيتعاد لو اخترت كده من الإعدادات. ولما الطفل يسحب، صوت الفيديو القديم بيقف على طول. ووضع الطفل بقى أصعب في الخروج منه: التطبيق بينبّهك لو سحبة واحدة ممكن تفك التثبيت، وممكن يبقى هو الشاشة الرئيسية في وضع الطفل. قولنا رأيك من الإعدادات.
 ```
 
 ### أفكار لنقط المزايا
@@ -79,7 +79,7 @@ Use LittleLoop in Egyptian Arabic or English.
 ### Release notes
 
 ```text
-Setting up your child's device is clearer. After one grown-up question, choose how it's managed: from a parent's phone on your home Wi-Fi, or from your family server. The app then walks you through the rest. You're no longer asked the grown-up question twice. Tell us what you think from Settings.
+Add many videos at once, or share several from another app. Kids get a gallery to jump to any video, and the next video now plays by itself, or repeats if you choose that in Settings. Swiping stops the old video's sound right away. Child mode is harder to leave: the app warns you when one swipe could unpin it, and it can be the Home screen in child mode. Tell us what you think from Settings.
 ```
 
 ### Feature bullet ideas
