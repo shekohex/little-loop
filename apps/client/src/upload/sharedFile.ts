@@ -7,5 +7,6 @@ export interface Shared {
 }
 
 export const sharedFilesWaiting = () => false;
-export const takeSharedFiles = async (): Promise<Shared | null> => null;
+export const copySharedFiles = (): Promise<Shared> | null => null;
+export const claimSharedFiles = (_taken: Promise<Shared>) => false;
 export const dropSharedFiles = () => {};

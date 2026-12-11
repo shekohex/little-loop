@@ -32,7 +32,7 @@ import { bytes, duration } from "../../media/format.ts";
 import { useBack, useLoad } from "../../media/useLoad.ts";
 import { addBatch, useBatch } from "../../upload/batch.ts";
 import { type Inspection, inspect } from "../../upload/inspect";
-import { sharedFilesWaiting, takeSharedFiles } from "../../upload/sharedFile";
+import { claimSharedFiles, copySharedFiles } from "../../upload/sharedFile";
 import {
   discardCopy,
   type PickedFile,
@@ -255,24 +255,15 @@ export default function AddVideo() {
 
   const dropping = useDroppedFiles((dropped) => void use(dropped));
 
-  const alive = useRef(true);
-  useEffect(() => {
-    alive.current = true;
-    return () => {
-      alive.current = false;
-    };
-  }, []);
-
   // Videos shared from another app are copied in now that the PIN has been entered.
   useEffect(() => {
-    if (!sharedFilesWaiting()) return;
+    const taken = copySharedFiles();
+    if (!taken) return;
+    let gone = false;
     setBusy("picking");
-    void takeSharedFiles().then((shared) => {
-      if (!shared) return;
-      if (!alive.current) {
-        for (const file of shared.files) discardCopy(file);
-        return;
-      }
+    void taken.then((shared) => {
+      // A screen that has been replaced leaves them for the one that replaced it.
+      if (gone || !claimSharedFiles(taken)) return;
       setBusy(null);
       void use(shared.files);
       // After `use`, which clears what was said before.
@@ -284,6 +275,9 @@ export default function AddVideo() {
         setProblem(t`We couldn't read that video`);
       }
     });
+    return () => {
+      gone = true;
+    };
   }, [use, t]);
 
   // One that can already be seen to fail takes no room.
