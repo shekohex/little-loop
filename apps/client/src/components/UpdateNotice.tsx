@@ -4,7 +4,7 @@
  */
 import { Trans } from "@lingui/react/macro";
 import { colors, radii, spacing, touchTarget } from "@littleloop/ui-tokens";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { useNewVersion } from "../update/useNewVersion";
 import { useSending } from "../upload/sending.ts";
 import { Icon } from "./Icon.tsx";
@@ -14,21 +14,26 @@ export function UpdateNotice() {
   const { ready, apply } = useNewVersion();
   const sending = useSending();
   if (!ready) return null;
+  const web = Platform.OS === "web";
 
   return (
     <Pressable role="button" style={styles.notice} disabled={sending} onPress={apply}>
       <Icon name="replay" />
       <View style={styles.text}>
         <Txt weight="label">
-          <Trans>Restart to update</Trans>
+          {web ? <Trans>New version — tap to reload</Trans> : <Trans>Restart to update</Trans>}
         </Txt>
-        <Txt size="supporting">
-          {sending ? (
+        {sending ? (
+          <Txt size="supporting">
             <Trans>You can do this once your videos are sent.</Trans>
-          ) : (
-            <Trans>A new version has been downloaded.</Trans>
-          )}
-        </Txt>
+          </Txt>
+        ) : (
+          !web && (
+            <Txt size="supporting">
+              <Trans>A new version has been downloaded.</Trans>
+            </Txt>
+          )
+        )}
       </View>
     </Pressable>
   );

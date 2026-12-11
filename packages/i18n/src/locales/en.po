@@ -2094,6 +2094,10 @@ msgstr "New code"
 msgid "New uploads and imports stop when the library reaches this. Nothing already saved is removed."
 msgstr "New uploads and imports stop when the library reaches this. Nothing already saved is removed."
 
+#: ../../apps/client/src/components/UpdateNotice.tsx
+msgid "New version — tap to reload"
+msgstr "New version — tap to reload"
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Newest"
 msgstr "Newest"

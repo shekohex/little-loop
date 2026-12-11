@@ -2351,3 +2351,8 @@ Owner request: importing one video at a time is not good enough.
   is what keeps it out of child mode; it also waits while the app is pinned.
   Flexible by default, immediate from priority 4, never while something is being
   sent. Steps to test it are in [release.md](release.md).
+- **Web and Home Screen app:** a notice on the same two screens, "New version —
+  tap to reload". It compares the scripts the served page names with the ones
+  running: the service worker takes over at once, so there is no waiting worker,
+  and it also changes under a page that already has the new build. Looked at when
+  the screen is opened or the app comes back to the front. Nothing more is cached.

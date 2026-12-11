@@ -2094,6 +2094,10 @@ msgstr "كود جديد"
 msgid "New uploads and imports stop when the library reaches this. Nothing already saved is removed."
 msgstr "الرفع والاستيراد الجديد بيقفوا لما المكتبة توصل للحد ده. مفيش حاجة محفوظة بتتمسح."
 
+#: ../../apps/client/src/components/UpdateNotice.tsx
+msgid "New version — tap to reload"
+msgstr "فيه إصدار جديد — دوس عشان تحدّث"
+
 #: ../../apps/client/src/app/(parent)/library.tsx
 msgid "Newest"
 msgstr "الأحدث"
