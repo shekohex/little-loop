@@ -37,7 +37,7 @@ LittleLoop مكتبة فيديوهات خاصة لطفلك. اختار الفي�
 ### ملاحظات الإصدار
 
 ```text
-ضيف فيديوهات كتير مرة واحدة، أو شاركهم من أي تطبيق تاني. الأطفال بقى عندهم معرض يختاروا منه أي فيديو، والفيديو اللي بعده بيشتغل لوحده، أو بيتعاد لو اخترت كده من الإعدادات. ولما الطفل يسحب، صوت الفيديو القديم بيقف على طول. ووضع الطفل بقى أصعب في الخروج منه: التطبيق بينبّهك لو سحبة واحدة ممكن تفك التثبيت، وممكن يبقى هو الشاشة الرئيسية في وضع الطفل. قولنا رأيك من الإعدادات.
+الفيديوهات اللي طفلك اتفرج عليها بقت بتتحفظ على الموبايل وتشتغل من غير نت، وتقدر تقفل ده من الإعدادات. التطبيق بيقولك لو الفيديو موجود قبل كده في مكتبتك. على الآيفون فيه نصيحة توفّر عليك وقت تجهيز الفيديوهات. والأهل بيوصلهم تنبيه لما يكون فيه تحديث جاهز. ومن غير فتح النسخة الكاملة، جهاز الطفل بيشغّل الحد المجاني بس: ١٠ فيديوهات وألبوم واحد.
 ```
 
 ### أفكار لنقط المزايا
@@ -79,7 +79,7 @@ Use LittleLoop in Egyptian Arabic or English.
 ### Release notes
 
 ```text
-Add many videos at once, or share several from another app. Kids get a gallery to jump to any video, and the next video now plays by itself, or repeats if you choose that in Settings. Swiping stops the old video's sound right away. Child mode is harder to leave: the app warns you when one swipe could unpin it, and it can be the Home screen in child mode. Tell us what you think from Settings.
+Videos your child watched now stay on the phone and play offline; you can turn this off in Settings. The app tells you when a video is already in your library. On iPhone, a tip shows how to skip the slow video conversion. Grown-ups get a prompt when an update is ready. Without the unlock, a child's device plays the free amount: 10 videos and one album.
 ```
 
 ### Feature bullet ideas
