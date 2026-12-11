@@ -224,6 +224,14 @@ const subscribe = (listener: () => void) => {
   return () => void listeners.delete(listener);
 };
 
+/** Some file is being read and sent from this app right now. */
+export const useSendingFile = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => [...transfers.values()].some((transfer) => transfer.state === "sending"),
+    () => false,
+  );
+
 const noop = () => () => {};
 
 export const useTransfer = (videoId: string | null | undefined) => {

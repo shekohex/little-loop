@@ -23,6 +23,7 @@ import { Screen } from "../../components/Screen.tsx";
 import { SettingRow, SettingsCard } from "../../components/Settings.tsx";
 import { Problem } from "../../components/Status.tsx";
 import { Txt } from "../../components/Txt.tsx";
+import { UpdateNotice } from "../../components/UpdateNotice.tsx";
 import { UnlockCard } from "../../entitlement/UnlockCard.tsx";
 import { captureThisScreen } from "../../feedback/attachments";
 import { holdLastScreen } from "../../feedback/lastScreen.ts";
@@ -242,6 +243,7 @@ export default function Settings() {
           <Image source={art("settings")} style={styles.picture} contentFit="contain" alt="" />
         </View>
 
+        <UpdateNotice />
         {member && capabilities.multiChild && <ChildrenCard />}
         <ViewingTimeCard />
         <PlaybackCard />

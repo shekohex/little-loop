@@ -532,7 +532,48 @@ The same from GitHub: **Actions → Android release → Run workflow → interna
 If a release goes wrong on Production, halt it in Console (**Production → Releases → Halt
 rollout**): the staged release can be halted there; nothing here un-publishes.
 
-## 5. When it fails
+## 5. In-app updates
+
+The Play build asks Play for a newer version when a grown-up is on the parent home or Settings
+screen, online, and at most once a day. It never asks in child mode or while the app is pinned.
+A normal release downloads in the background and then shows **Restart to update**; a release
+with update priority 4 or 5 gets Play's full-screen update instead. The full build and installs
+that are not from Play do nothing. The code is `apps/client/modules/app-updates` and
+`apps/client/src/update`.
+
+Priority is set only through the API, at rollout, and cannot be changed afterwards:
+
+```sh
+pnpm --filter @littleloop/play-release run release -- rollout production --percent 10 --priority 4 --apply
+```
+
+### Testing it on the internal track
+
+Play only answers an app it installed, so this needs two uploads: **N** (installed on the
+phone, already containing in-app updates) and **N+1** (the update).
+
+1. Release N to `internal` and install it on a phone from the tester opt-in link. In its Play
+   Store page, open ⋮ and turn **Enable auto update** off, or Play may install N+1 first.
+2. Release N+1 to `internal`. Wait until the phone's Play Store offers the update (it can take
+   hours; Play Store → Manage apps & device refreshes it).
+3. Open LittleLoop and go to the parent home. After a second or two Play asks. Accept, let it
+   download, then press **Restart to update**: the app comes back as N+1, with the library
+   unchanged.
+4. In child mode, force-stop and reopen: nothing may appear until the PIN is typed.
+5. It asks once a day. To be asked again the same day, move the phone's date forward a day.
+   Do not clear the app's data: that deletes a library kept on the device.
+6. For the full-screen flow, release N+2 with `--priority 4` and repeat.
+
+[Internal app sharing](https://support.google.com/googleplay/android-developer/answer/9844679)
+is quicker (install the N link, open the N+1 link without installing it, then open the app),
+but it always has priority 0.
+
+The in-app update library is Google's. Check its entry in Play's data-disclosure guidance
+against the Data safety form before the first release that contains it.
+
+---
+
+## 6. When it fails
 
 | You see                                                       | It means                                                                                          |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -547,7 +588,7 @@ rollout**): the staged release can be halted there; nothing here un-publishes.
 | "Track 'alpha' doesn't have any releases"                     | run `internal` first, or set `PLAY_CLOSED_TRACK` to your closed track's name                      |
 | `iap`: product not creatable                                  | no build with the Billing permission is uploaded yet                                              |
 
-## 6. What has and has not been proven
+## 7. What has and has not been proven
 
 Proven without a Play account (evidence in `docs/screenshots/release/`): the lanes list; the
 store AAB and full APK build with the version in the name; the listing files and their lengths;

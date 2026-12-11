@@ -301,6 +301,10 @@ msgstr "A LittleLoop server answered."
 msgid "A new session starts now."
 msgstr "A new session starts now."
 
+#: ../../apps/client/src/components/UpdateNotice.tsx
+msgid "A new version has been downloaded."
+msgstr "A new version has been downloaded."
+
 #: ../../apps/client/src/app/(settings)/lan-host.tsx
 msgid "A parent can add videos and change settings from their own phone, over your home Wi-Fi. Nothing leaves your network."
 msgstr "A parent can add videos and change settings from their own phone, over your home Wi-Fi. Nothing leaves your network."
@@ -2963,6 +2967,10 @@ msgstr "Reset parent PIN"
 msgid "Reset to default"
 msgstr "Reset to default"
 
+#: ../../apps/client/src/components/UpdateNotice.tsx
+msgid "Restart to update"
+msgstr "Restart to update"
+
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Retried an import"
 msgstr "Retried an import"
@@ -4458,6 +4466,10 @@ msgstr "Wrong PIN"
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "You can also drag videos onto this page."
 msgstr "You can also drag videos onto this page."
+
+#: ../../apps/client/src/components/UpdateNotice.tsx
+msgid "You can do this once your videos are sent."
+msgstr "You can do this once your videos are sent."
 
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 msgid "You can leave this screen. The server carries on."

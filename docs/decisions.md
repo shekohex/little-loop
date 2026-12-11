@@ -2342,3 +2342,12 @@ Owner request: importing one video at a time is not good enough.
 - **Not covered:** videos added before this (no fingerprint), videos from link
   import, library copy and zip import, and a plain-HTTP web page, which cannot
   hash.
+
+## Update prompts (2026-12-11)
+
+- **Android, Play build:** our own module over Play's `app-update` library
+  (`modules/app-updates`), like the other native pieces, instead of a third-party
+  package. The hook lives only on the grown-up's home and Settings screens, which
+  is what keeps it out of child mode; it also waits while the app is pinned.
+  Flexible by default, immediate from priority 4, never while something is being
+  sent. Steps to test it are in [release.md](release.md).

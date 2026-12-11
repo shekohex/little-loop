@@ -7,9 +7,11 @@
  *                                                       copy <from>'s newest release to <to>, with notes
  *   node src/release.ts upload <track> <file.aab> [--apply]
  *                                                       upload a build as a draft release, never live
- *   node src/release.ts rollout <track> [--percent N] [--apply]
+ *   node src/release.ts rollout <track> [--percent N] [--priority 0-5] [--apply]
  *                                                       release that track's draft to its testers or
- *                                                       users; --percent stages it (production)
+ *                                                       users; --percent stages it (production);
+ *                                                       --priority 4 or 5 makes the app insist on the
+ *                                                       update (it cannot be changed afterwards)
  *
  * Tracks: internal, alpha (closed testing), beta (open testing), production.
  * Notes come from fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt, else
@@ -105,6 +107,8 @@ const main = async () => {
         versionCodes: newest.versionCodes,
         status: flags.has("draft") ? "draft" : "completed",
         releaseNotes: releaseNotes(newest.versionCodes.at(-1) as string),
+        // Same build, same urgency.
+        inAppUpdatePriority: newest.inAppUpdatePriority,
       };
       console.log(
         `${from} -> ${to}: ${release.name} [${release.versionCodes.join(",")}] ${release.status}`,
@@ -157,13 +161,20 @@ const main = async () => {
       const at = process.argv.indexOf("--percent");
       const percent = at >= 0 ? Number(process.argv[at + 1]) : 100;
       if (!(percent > 0 && percent <= 100)) throw new Error("--percent is 1 to 100");
+      const rank = process.argv.indexOf("--priority");
+      const priority = rank >= 0 ? Number(process.argv[rank + 1]) : draft.inAppUpdatePriority;
+      if (priority != null && !(Number.isInteger(priority) && priority >= 0 && priority <= 5))
+        throw new Error("--priority is 0 to 5");
       // The rolled-out release replaces what was live on the track; its notes stay as drafted.
-      const release =
-        percent === 100
-          ? { ...draft, status: "completed" }
-          : { ...draft, status: "inProgress", userFraction: percent / 100 };
+      const release = {
+        ...draft,
+        inAppUpdatePriority: priority,
+        ...(percent === 100
+          ? { status: "completed" }
+          : { status: "inProgress", userFraction: percent / 100 }),
+      };
       console.log(
-        `${name}: ${draft.name} [${draft.versionCodes.join(",")}] -> ${release.status} ${percent}%`,
+        `${name}: ${draft.name} [${draft.versionCodes.join(",")}] -> ${release.status} ${percent}%, update priority ${priority ?? 0}`,
       );
       for (const n of draft.releaseNotes) console.log(`  ${n.language}: ${n.text}`);
       if (!flags.apply) return console.log("DRY RUN: add --apply to send.");

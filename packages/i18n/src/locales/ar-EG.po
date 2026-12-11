@@ -301,6 +301,10 @@ msgstr "سيرفر LittleLoop رد."
 msgid "A new session starts now."
 msgstr "جلسة جديدة بتبدأ دلوقتي."
 
+#: ../../apps/client/src/components/UpdateNotice.tsx
+msgid "A new version has been downloaded."
+msgstr "الإصدار الجديد اتنزّل."
+
 #: ../../apps/client/src/app/(settings)/lan-host.tsx
 msgid "A parent can add videos and change settings from their own phone, over your home Wi-Fi. Nothing leaves your network."
 msgstr "الأب أو الأم يقدروا يضيفوا فيديوهات ويغيّروا الإعدادات من تليفونهم، على الواي فاي بتاع البيت. مفيش حاجة بتطلع برّه شبكتكم."
@@ -2963,6 +2967,10 @@ msgstr "رقم سري جديد للأهل"
 msgid "Reset to default"
 msgstr "ارجع للأساسي"
 
+#: ../../apps/client/src/components/UpdateNotice.tsx
+msgid "Restart to update"
+msgstr "شغّله من جديد عشان يتحدّث"
+
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Retried an import"
 msgstr "أعاد محاولة استيراد"
@@ -4458,6 +4466,10 @@ msgstr "رقم سري غلط"
 #: ../../apps/client/src/app/(parent)/add-video.tsx
 msgid "You can also drag videos onto this page."
 msgstr "تقدر كمان تسحب الفيديوهات على الصفحة دي."
+
+#: ../../apps/client/src/components/UpdateNotice.tsx
+msgid "You can do this once your videos are sent."
+msgstr "تقدر تعمل كده بعد ما الفيديوهات تتبعت."
 
 #: ../../apps/client/src/app/(parent)/imports/[id].tsx
 msgid "You can leave this screen. The server carries on."
