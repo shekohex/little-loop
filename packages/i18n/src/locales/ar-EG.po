@@ -1501,6 +1501,10 @@ msgstr "إيميل حساب جوجل"
 msgid "Google Play isn't available right now. Check your connection, or try on a device with Google Play."
 msgstr "جوجل بلاي مش متاح دلوقتي. اتأكد من الاتصال، أو جرّب على جهاز عليه جوجل بلاي."
 
+#: ../../apps/client/src/components/PickerTip.tsx
+msgid "Got it"
+msgstr "تمام، فهمت"
+
 #: ../../apps/client/src/components/admin/sprite-words.ts
 msgid "Grown-up's job done"
 msgstr "الكبير خلّص مهمته"
@@ -1935,6 +1939,10 @@ msgstr "خلّي LittleLoop هو الشاشة الرئيسية في وضع ال�
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "Make server admin"
 msgstr "خليه مدير للسيرفر"
+
+#: ../../apps/client/src/components/PickerTip.tsx
+msgid "Make your videos arrive at once"
+msgstr "خلّي الفيديوهات توصل على طول"
 
 #. placeholder {0}: user.email
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
@@ -3184,6 +3192,10 @@ msgstr "داخل بحساب {email}"
 #: ../../apps/client/src/app/setup/child.tsx
 msgid "Skip for now"
 msgstr "تخطّي دلوقتي"
+
+#: ../../apps/client/src/components/PickerTip.tsx
+msgid "Slow after you choose?"
+msgstr "بتستنى كتير بعد ما تختار؟"
 
 #: ../../apps/client/src/components/admin/sprite-words.ts
 #: ../../apps/client/src/importing/words.ts
@@ -4469,6 +4481,10 @@ msgstr "طفلك مش هيشوفه غير لما تراجعه وتنشره في 
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Your curated learning space"
 msgstr "مساحة التعلّم اللي إنت مختارها"
+
+#: ../../apps/client/src/components/PickerTip.tsx
+msgid "Your device converts every video before the picker closes, which can take minutes. Change that once: in the picker tap ⋯, then Options, and under Format choose Current. Your originals arrive right away, and the choice is remembered."
+msgstr "الجهاز بيحوّل كل فيديو قبل ما شاشة الاختيار تتقفل، وده ممكن ياخد دقايق. غيّرها مرة واحدة: في شاشة الاختيار دوس على ⋯ وبعدين «الخيارات»، ومن «التنسيق» اختار «الحالي». الفيديوهات الأصلية هتوصل على طول، واختيارك هيفضل محفوظ."
 
 #: ../../apps/client/src/entitlement/UnlockEverything.tsx
 msgid "Your earlier purchase was taken back. Nothing you added was removed, but the free limits apply to new things."

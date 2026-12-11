@@ -18,6 +18,7 @@ import { Button } from "../../components/Button.tsx";
 import { Field } from "../../components/Field.tsx";
 import { Icon } from "../../components/Icon.tsx";
 import { Page } from "../../components/Page.tsx";
+import { PickerTip } from "../../components/PickerTip.tsx";
 import { Select } from "../../components/Select.tsx";
 import { Problem } from "../../components/Status.tsx";
 import { Txt } from "../../components/Txt.tsx";
@@ -400,6 +401,7 @@ export default function AddVideo() {
           </View>
           <Icon name="chevronRight" />
         </Pressable>
+        <PickerTip />
         {canDropFiles && (
           <Txt size="supporting">
             {dropping ? (

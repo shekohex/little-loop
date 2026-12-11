@@ -1501,6 +1501,10 @@ msgstr "Google account email"
 msgid "Google Play isn't available right now. Check your connection, or try on a device with Google Play."
 msgstr "Google Play isn't available right now. Check your connection, or try on a device with Google Play."
 
+#: ../../apps/client/src/components/PickerTip.tsx
+msgid "Got it"
+msgstr "Got it"
+
 #: ../../apps/client/src/components/admin/sprite-words.ts
 msgid "Grown-up's job done"
 msgstr "Grown-up's job done"
@@ -1935,6 +1939,10 @@ msgstr "Make LittleLoop the Home screen in child mode"
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
 msgid "Make server admin"
 msgstr "Make server admin"
+
+#: ../../apps/client/src/components/PickerTip.tsx
+msgid "Make your videos arrive at once"
+msgstr "Make your videos arrive at once"
 
 #. placeholder {0}: user.email
 #: ../../apps/client/src/app/(admin)/admin/users.tsx
@@ -3184,6 +3192,10 @@ msgstr "Signed in as {email}"
 #: ../../apps/client/src/app/setup/child.tsx
 msgid "Skip for now"
 msgstr "Skip for now"
+
+#: ../../apps/client/src/components/PickerTip.tsx
+msgid "Slow after you choose?"
+msgstr "Slow after you choose?"
 
 #: ../../apps/client/src/components/admin/sprite-words.ts
 #: ../../apps/client/src/importing/words.ts
@@ -4469,6 +4481,10 @@ msgstr "Your child sees it only after you review it and publish it to an album."
 #: ../../apps/client/src/app/(parent)/parent.tsx
 msgid "Your curated learning space"
 msgstr "Your curated learning space"
+
+#: ../../apps/client/src/components/PickerTip.tsx
+msgid "Your device converts every video before the picker closes, which can take minutes. Change that once: in the picker tap ⋯, then Options, and under Format choose Current. Your originals arrive right away, and the choice is remembered."
+msgstr "Your device converts every video before the picker closes, which can take minutes. Change that once: in the picker tap ⋯, then Options, and under Format choose Current. Your originals arrive right away, and the choice is remembered."
 
 #: ../../apps/client/src/entitlement/UnlockEverything.tsx
 msgid "Your earlier purchase was taken back. Nothing you added was removed, but the free limits apply to new things."
