@@ -468,5 +468,6 @@ export const childFeed = Effect.fn("videos.childFeed")(function* (childId: strin
       });
       return inAlbum.length > 0 ? [{ key, labels, artwork, videos: inAlbum }] : [];
     }),
+    albumKeys: albums.map((album) => album.key),
   } satisfies ChildFeed;
 });

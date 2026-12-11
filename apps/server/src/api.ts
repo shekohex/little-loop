@@ -5,6 +5,7 @@ import {
   Conflict,
   CurrentDevice,
   CurrentMember,
+  CurrentUnlocker,
   type Device,
   DeviceAuthentication,
   type DeviceSession,
@@ -19,6 +20,7 @@ import {
   serverName,
   serverVersion,
   Unauthorized,
+  UnlockAuthentication,
 } from "@littleloop/shared";
 import { defaultLocale, type Locale } from "@littleloop/shared/locale";
 import * as Effect from "effect/Effect";
@@ -101,6 +103,18 @@ export const apiLayer = (backend: ApiBackend) => {
     }),
   );
 
+  const unlockAuthentication = Layer.succeed(UnlockAuthentication)((httpEffect) =>
+    Effect.gen(function* () {
+      const member = yield* backend.member;
+      const device = member ? null : yield* backend.device;
+      const unlocker = member
+        ? { householdId: member.householdId, mark: member.userId }
+        : device && { householdId: device.householdId, mark: `device:${device.deviceId}` };
+      if (!unlocker) return yield* new Unauthorized();
+      return yield* Effect.provideService(httpEffect, CurrentUnlocker, unlocker);
+    }),
+  );
+
   const adminAuthentication = Layer.succeed(AdminAuthentication)((httpEffect) =>
     Effect.gen(function* () {
       const member = yield* backend.member;
@@ -129,6 +143,28 @@ export const apiLayer = (backend: ApiBackend) => {
       .handle("saveLocale", ({ payload }) =>
         Effect.flatMap(CurrentMember, (member) =>
           Effect.asVoid(backend.saveLocale(member.email, payload.locale)),
+        ),
+      ),
+  );
+
+  /** The household named, if it is the caller's own. */
+  const unlocker = (householdId: string) =>
+    Effect.gen(function* () {
+      const found = yield* CurrentUnlocker;
+      if (found.householdId !== householdId) return yield* new NotFound();
+      return { mark: found.mark, library: backend.library(householdId) };
+    });
+
+  const unlock = HttpApiBuilder.group(LittleLoopApi, "unlock", (handlers) =>
+    handlers
+      .handle("entitlement", ({ params }) =>
+        Effect.flatMap(unlocker(params.householdId), ({ mark, library }) =>
+          library.entitlement(mark),
+        ),
+      )
+      .handle("saveEntitlement", ({ params, payload }) =>
+        Effect.flatMap(unlocker(params.householdId), ({ mark, library }) =>
+          library.saveEntitlement(mark, payload.unlocked),
         ),
       ),
   );
@@ -195,20 +231,6 @@ export const apiLayer = (backend: ApiBackend) => {
           Effect.flatMap((id) => backend.library(id).removeChild(params.childId)),
           Effect.flatMap((removed) => (removed ? Effect.void : Effect.fail(new NotFound()))),
         ),
-      )
-      .handle("entitlement", ({ params }) =>
-        Effect.gen(function* () {
-          const id = yield* ownHousehold(params.householdId);
-          const { userId } = yield* CurrentMember;
-          return yield* backend.library(id).entitlement(userId);
-        }),
-      )
-      .handle("saveEntitlement", ({ params, payload }) =>
-        Effect.gen(function* () {
-          const id = yield* ownHousehold(params.householdId);
-          const { userId } = yield* CurrentMember;
-          return yield* backend.library(id).saveEntitlement(userId, payload.unlocked);
-        }),
       )
       .handle("overview", ({ params }) =>
         Effect.flatMap(ownHousehold(params.householdId), (id) => backend.library(id).overview()),
@@ -408,6 +430,7 @@ export const apiLayer = (backend: ApiBackend) => {
       system,
       session,
       household,
+      unlock,
       videos,
       uploads,
       imports,
@@ -416,7 +439,12 @@ export const apiLayer = (backend: ApiBackend) => {
       devices,
       adminGroup(backend.admin),
     ]),
-    Layer.provide([authentication, deviceAuthentication, adminAuthentication]),
+    Layer.provide([
+      authentication,
+      deviceAuthentication,
+      adminAuthentication,
+      unlockAuthentication,
+    ]),
     Layer.provide(HttpServer.layerServices),
   );
 };

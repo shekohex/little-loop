@@ -217,6 +217,11 @@ export const ChildFeed = Schema.Struct({
   allVideos: Schema.Array(ChildVideo),
   /** Only albums with something published in them, videos in album order. */
   albums: Schema.Array(Schema.Struct({ ...Album.fields, videos: Schema.Array(ChildVideo) })),
+  /**
+   * Every album's key, empty ones too, in the order they were made: which of the
+   * parent's albums came first. Absent from a server that predates it.
+   */
+  albumKeys: Schema.optional(Schema.Array(Schema.String)),
 });
 export type ChildFeed = typeof ChildFeed.Type;
 

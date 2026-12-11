@@ -84,6 +84,23 @@ export class DeviceAuthentication extends HttpApiMiddleware.Service<
   error: Unauthorized,
 }) {}
 
+/**
+ * Who is saying the household is unlocked: a signed-in parent, or a paired child
+ * device, where an iPhone-only family buys.
+ */
+export class CurrentUnlocker extends Context.Service<
+  CurrentUnlocker,
+  { readonly householdId: string | null; readonly mark: string }
+>()("littleloop/CurrentUnlocker") {}
+
+/** A parent's session, or else a device credential. Only for {@link UnlockGroup}. */
+export class UnlockAuthentication extends HttpApiMiddleware.Service<
+  UnlockAuthentication,
+  { provides: CurrentUnlocker }
+>()("littleloop/UnlockAuthentication", {
+  error: Unauthorized,
+}) {}
+
 /** Public. Neither says anything about anyone. */
 export class SystemGroup extends HttpApiGroup.make("system").add(
   HttpApiEndpoint.get("health", "/health", { success: Health }),
@@ -140,19 +157,6 @@ export class HouseholdGroup extends HttpApiGroup.make("household")
     }),
     HttpApiEndpoint.delete("removeChild", "/api/households/:householdId/children/:childId", {
       params: childParams,
-      error: NotFound,
-    }),
-    // The store build's unlock, as a yes or a no the household's other parents read.
-    HttpApiEndpoint.get("entitlement", "/api/households/:householdId/entitlement", {
-      params: householdParams,
-      success: HouseholdEntitlement,
-      error: NotFound,
-    }),
-    // Marks or clears this parent's own word that the household is unlocked.
-    HttpApiEndpoint.put("saveEntitlement", "/api/households/:householdId/entitlement", {
-      params: householdParams,
-      payload: Schema.Struct({ unlocked: Schema.Boolean }),
-      success: HouseholdEntitlement,
       error: NotFound,
     }),
     HttpApiEndpoint.get("overview", "/api/households/:householdId/overview", {
@@ -385,6 +389,24 @@ export class ChildGroup extends HttpApiGroup.make("child")
   )
   .middleware(DeviceAuthentication) {}
 
+/** The store build's unlock, as a yes or a no the household's other devices read. */
+export class UnlockGroup extends HttpApiGroup.make("unlock")
+  .add(
+    HttpApiEndpoint.get("entitlement", "/api/households/:householdId/entitlement", {
+      params: householdParams,
+      success: HouseholdEntitlement,
+      error: NotFound,
+    }),
+    // Marks or clears the caller's own word that the household is unlocked.
+    HttpApiEndpoint.put("saveEntitlement", "/api/households/:householdId/entitlement", {
+      params: householdParams,
+      payload: Schema.Struct({ unlocked: Schema.Boolean }),
+      success: HouseholdEntitlement,
+      error: NotFound,
+    }),
+  )
+  .middleware(UnlockAuthentication) {}
+
 const deviceParams = { householdId: Schema.String, deviceId: Schema.String };
 const device = "/api/households/:householdId/devices/:deviceId" as const;
 
@@ -607,6 +629,7 @@ export class LittleLoopApi extends HttpApi.make("littleloop")
   .add(SystemGroup)
   .add(SessionGroup)
   .add(HouseholdGroup)
+  .add(UnlockGroup)
   .add(VideoGroup)
   .add(UploadGroup)
   .add(ImportGroup)
