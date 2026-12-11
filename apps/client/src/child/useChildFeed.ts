@@ -73,6 +73,7 @@ export const useChildFeed = () => {
 
   const saved = !online || failed ? downloads.offlineFeed(householdId, childId) : null;
   return {
+    householdId,
     feed: saved ?? feed,
     /** Only downloaded videos are being offered. */
     downloadedOnly: saved !== null,

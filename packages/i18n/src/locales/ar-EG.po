@@ -560,6 +560,10 @@ msgstr "اسمح لتليفون الأهل يدير الجهاز ده"
 msgid "Already added to your child's device"
 msgstr "اتضاف خلاص على جهاز طفلك"
 
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "Also removes videos kept after watching. What you downloaded stays."
+msgstr "وكمان بيمسح الفيديوهات اللي اتحفظت بعد المشاهدة. اللي إنت نزّلته بيفضل."
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Android only"
 msgstr "أندرويد بس"
@@ -936,6 +940,10 @@ msgstr "مسح كوكيز الاستيراد"
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Cleared the importer proxy"
 msgstr "مسح بروكسي الاستيراد"
+
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "Cleared. What you downloaded is still here."
+msgstr "اتمسحت. اللي إنت نزّلته لسه موجود."
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
@@ -1443,10 +1451,6 @@ msgstr "مجاني"
 msgid "Freed {freed}."
 msgstr "اتفضّى {freed}."
 
-#: ../../apps/client/src/components/DownloadsManager.tsx
-msgid "Frees space without removing downloads."
-msgstr "بيفضّي مساحة من غير ما يمسح التنزيلات."
-
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "From a Docker secret. A value saved here replaces it."
 msgstr "جاية من Docker secret. القيمة اللي تتحفظ هنا بتحل محلها."
@@ -1781,6 +1785,10 @@ msgstr "سيب الفيديو"
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "Keep this page open until it finishes."
 msgstr "سيب الصفحة مفتوحة لحد ما يخلص."
+
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "Keep videos after watching"
+msgstr "احتفظ بالفيديوهات بعد المشاهدة"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Kept out of your child's videos until you publish it again."
@@ -3331,10 +3339,6 @@ msgstr "بنزامن مع {0}…"
 msgid "Taken from the video automatically"
 msgstr "اتاخدت من الفيديو تلقائي"
 
-#: ../../apps/client/src/components/DownloadsManager.tsx
-msgid "Temporary files cleared. Downloads are still here."
-msgstr "الملفات المؤقتة اتمسحت. التنزيلات لسه موجودة."
-
 #: ../../apps/client/src/entitlement/UnlockEverything.tsx
 msgid "Thank you. There are no limits on videos, albums, children or devices now, for your whole household."
 msgstr "شكراً ليك. مفيش حدود دلوقتي على الفيديوهات ولا الألبومات ولا الأطفال ولا الأجهزة، لبيتك كله."
@@ -4338,6 +4342,10 @@ msgstr "نتفرّج على إيه؟"
 #: ../../apps/client/src/app/(admin)/admin/sprites.tsx
 msgid "What the app shows now"
 msgstr "اللي التطبيق بيعرضه دلوقتي"
+
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "What your child watches stays on this device, to play without internet. When space runs low, what was watched longest ago is removed first."
+msgstr "اللي طفلك بيتفرج عليه بيفضل على الجهاز ده، عشان يشتغل من غير إنترنت. لما المساحة تقل، بنمسح الأقدم مشاهدة الأول."
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/(settings)/video-end.tsx

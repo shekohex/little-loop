@@ -14,8 +14,9 @@
  * to a server (links, admin, pairing, another address) reject with a
  * `NotImplementedError`, so one that was left visible fails loudly.
  */
+import { noDownloads } from "../downloads.ts";
 import { NotImplementedError } from "../errors.ts";
-import type { Backend, BackendCapabilities, DownloadState, MediaApi } from "../types.ts";
+import type { Backend, BackendCapabilities, MediaApi } from "../types.ts";
 import { todo } from "../unimplemented.ts";
 import { household, session, settings } from "./household.ts";
 import { library } from "./library.ts";
@@ -115,27 +116,10 @@ export const createLocalBackend = (): Backend => {
       use: not("server.use"),
     },
     // Every video is already on the device.
-    downloads: {
-      supported: false,
-      subscribe: () => () => {},
-      state: () => emptyState,
-      add: () => {},
-      remove: () => {},
-      removeAll: () => {},
-      reconcile: () => {},
-      offlineFeed: () => null,
-      freeBytes: () => 0,
-      clearCache: async () => {},
-    },
+    downloads: noDownloads,
     admin: adminUnavailable(),
     lan: null,
   };
-};
-
-const emptyState: DownloadState = {
-  files: new Map(),
-  waiting: new Set(),
-  failed: new Set(),
 };
 
 /** Administration is a server's. A proxy keeps this file from listing 37 rejections. */

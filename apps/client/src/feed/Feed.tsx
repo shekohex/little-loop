@@ -31,6 +31,9 @@ import { Pager, type PagerHandle } from "./Pager.tsx";
 import { useStage } from "./stage";
 import type { Stage } from "./types.ts";
 
+/** This long on screen counts as watched, and the video is kept for next time. */
+const watchedMs = 3000;
+
 /** True once `value` has held for a moment, so quick loads show no spinner. */
 const useLingering = (value: boolean, milliseconds = 500) => {
   const [lingering, setLingering] = useState(false);
@@ -119,7 +122,7 @@ export function Feed({
   onUnavailable: () => void;
 }) {
   const { t } = useLingui();
-  const { media } = useBackend();
+  const { media, downloads } = useBackend();
   const router = useRouter();
   const { locale, isRtl } = useLocale();
   const insets = useSafeAreaInsets();
@@ -172,6 +175,26 @@ export function Feed({
   useEffect(() => {
     if (clipId && status === "failed" && online) onUnavailable();
   }, [clipId, status, online, onUnavailable]);
+
+  const watched = useRef<ChildVideo | null>(null);
+  const seen =
+    clip !== null &&
+    (status === "ended" ||
+      (status === "playing" &&
+        stage.progress * clip.durationMs >= Math.min(watchedMs, clip.durationMs * 0.8)));
+  useEffect(() => {
+    if (seen) watched.current = clip;
+  }, [seen, clip]);
+  // Fetched once the child has moved on or stopped, so as not to slow what is playing.
+  const keep = useCallback(() => {
+    if (watched.current) downloads.keepWatched(watched.current);
+    watched.current = null;
+  }, [downloads]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each video's turn ends with `keep`
+  useEffect(() => keep, [clipId, keep]);
+  useEffect(() => {
+    if (!active || status === "ended") keep();
+  }, [active, status, keep]);
 
   const leave = useCallback(() => router.dismissTo("/albums"), [router]);
 

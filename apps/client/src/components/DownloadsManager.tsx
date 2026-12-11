@@ -14,6 +14,7 @@ import { useChildFeed } from "../child/useChildFeed.ts";
 import { useLocale } from "../locale/LocaleProvider.tsx";
 import { albumArt, art } from "../media/artwork.ts";
 import { albumLabel, bytes, videoTitle } from "../media/format.ts";
+import { Toggle } from "./admin/parts.tsx";
 import { Button } from "./Button.tsx";
 import { Dialog } from "./Dialog.tsx";
 import { Icon, type IconName } from "./Icon.tsx";
@@ -133,7 +134,7 @@ export function DownloadsManager({ onBack }: { onBack: () => void }) {
   const { downloads } = useBackend();
   const { t } = useLingui();
   const { locale } = useLocale();
-  const { feed, online, refresh } = useChildFeed();
+  const { feed, online, refresh, householdId } = useChildFeed();
   const state = useSyncExternalStore(downloads.subscribe, downloads.state);
   const [confirming, setConfirming] = useState(false);
   const [cleared, setCleared] = useState(false);
@@ -142,6 +143,13 @@ export function DownloadsManager({ onBack }: { onBack: () => void }) {
   const usedText = bytes(used);
   const freeText = bytes(free);
   const count = state.files.size;
+  // One list of everything here: a copy can be of a video this child's own feed has not got.
+  const listed = new Set(feed?.allVideos.map((video) => video.id));
+  const others = downloads.offlineFeed(householdId)?.allVideos ?? [];
+  const everything = [
+    ...(feed?.allVideos ?? []),
+    ...others.filter((video) => !listed.has(video.id)),
+  ];
 
   return (
     <Page title={<Trans>Offline downloads</Trans>} onBack={onBack}>
@@ -164,6 +172,25 @@ export function DownloadsManager({ onBack }: { onBack: () => void }) {
         </View>
       </View>
 
+      <View style={styles.row}>
+        <View style={styles.grow}>
+          <Txt weight="label">
+            <Trans>Keep videos after watching</Trans>
+          </Txt>
+          <Txt size="supporting">
+            <Trans>
+              What your child watches stays on this device, to play without internet. When space
+              runs low, what was watched longest ago is removed first.
+            </Trans>
+          </Txt>
+        </View>
+        <Toggle
+          label={t`Keep videos after watching`}
+          value={state.keeping}
+          onChange={downloads.setKeeping}
+        />
+      </View>
+
       {!online && (
         <Problem>
           <Trans>No connection. Downloading needs the internet.</Trans>
@@ -171,7 +198,7 @@ export function DownloadsManager({ onBack }: { onBack: () => void }) {
       )}
       {!feed ? (
         <Button look="outline" label={<Trans>Try again</Trans>} onPress={refresh} />
-      ) : feed.allVideos.length === 0 ? (
+      ) : everything.length === 0 ? (
         <Txt style={styles.centred}>
           <Trans>There are no published videos to download yet.</Trans>
         </Txt>
@@ -180,7 +207,7 @@ export function DownloadsManager({ onBack }: { onBack: () => void }) {
           <Group
             title={t`All Videos`}
             picture={art("awake-elephant")}
-            videos={feed.allVideos}
+            videos={everything}
             state={state}
           />
           {feed.albums.map((album) => (
@@ -202,9 +229,9 @@ export function DownloadsManager({ onBack }: { onBack: () => void }) {
       />
       <Txt size="supporting" style={styles.centred} role="status">
         {cleared ? (
-          <Trans>Temporary files cleared. Downloads are still here.</Trans>
+          <Trans>Cleared. What you downloaded is still here.</Trans>
         ) : (
-          <Trans>Frees space without removing downloads.</Trans>
+          <Trans>Also removes videos kept after watching. What you downloaded stays.</Trans>
         )}
       </Txt>
       {count > 0 && (

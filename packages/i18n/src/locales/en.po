@@ -560,6 +560,10 @@ msgstr "Allow the parent's phone to manage this device"
 msgid "Already added to your child's device"
 msgstr "Already added to your child's device"
 
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "Also removes videos kept after watching. What you downloaded stays."
+msgstr "Also removes videos kept after watching. What you downloaded stays."
+
 #: ../../apps/client/src/app/(settings)/settings.tsx
 msgid "Android only"
 msgstr "Android only"
@@ -936,6 +940,10 @@ msgstr "Cleared importer cookies"
 #: ../../apps/client/src/components/admin/words.ts
 msgid "Cleared the importer proxy"
 msgstr "Cleared the importer proxy"
+
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "Cleared. What you downloaded is still here."
+msgstr "Cleared. What you downloaded is still here."
 
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 #: ../../apps/client/src/app/(admin)/admin/libraries.tsx
@@ -1443,10 +1451,6 @@ msgstr "Free"
 msgid "Freed {freed}."
 msgstr "Freed {freed}."
 
-#: ../../apps/client/src/components/DownloadsManager.tsx
-msgid "Frees space without removing downloads."
-msgstr "Frees space without removing downloads."
-
 #: ../../apps/client/src/app/(admin)/admin/imports.tsx
 msgid "From a Docker secret. A value saved here replaces it."
 msgstr "From a Docker secret. A value saved here replaces it."
@@ -1781,6 +1785,10 @@ msgstr "Keep the video"
 #: ../../apps/client/src/components/Arriving.tsx
 msgid "Keep this page open until it finishes."
 msgstr "Keep this page open until it finishes."
+
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "Keep videos after watching"
+msgstr "Keep videos after watching"
 
 #: ../../apps/client/src/app/(parent)/videos/[id]/index.tsx
 msgid "Kept out of your child's videos until you publish it again."
@@ -3331,10 +3339,6 @@ msgstr "Syncing with {0}…"
 msgid "Taken from the video automatically"
 msgstr "Taken from the video automatically"
 
-#: ../../apps/client/src/components/DownloadsManager.tsx
-msgid "Temporary files cleared. Downloads are still here."
-msgstr "Temporary files cleared. Downloads are still here."
-
 #: ../../apps/client/src/entitlement/UnlockEverything.tsx
 msgid "Thank you. There are no limits on videos, albums, children or devices now, for your whole household."
 msgstr "Thank you. There are no limits on videos, albums, children or devices now, for your whole household."
@@ -4338,6 +4342,10 @@ msgstr "What shall we watch?"
 #: ../../apps/client/src/app/(admin)/admin/sprites.tsx
 msgid "What the app shows now"
 msgstr "What the app shows now"
+
+#: ../../apps/client/src/components/DownloadsManager.tsx
+msgid "What your child watches stays on this device, to play without internet. When space runs low, what was watched longest ago is removed first."
+msgstr "What your child watches stays on this device, to play without internet. When space runs low, what was watched longest ago is removed first."
 
 #: ../../apps/client/src/app/(settings)/settings.tsx
 #: ../../apps/client/src/app/(settings)/video-end.tsx

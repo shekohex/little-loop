@@ -1,4 +1,8 @@
-/** Videos kept on this device. Android only; the web says so instead. */
+/**
+ * Videos kept on this device: the ones a parent downloads, and the ones a child has
+ * watched, which make way when space runs low. A parent sees them as one list.
+ * Android only; the web says so instead.
+ */
 import type { ChildFeed, ChildVideo } from "@littleloop/shared";
 
 export interface DownloadState {
@@ -6,6 +10,8 @@ export interface DownloadState {
   readonly files: ReadonlyMap<string, number>;
   readonly waiting: ReadonlySet<string>;
   readonly failed: ReadonlySet<string>;
+  /** Whether what a child watches is kept. On unless a parent turned it off. */
+  readonly keeping: boolean;
 }
 
 export interface Downloads {
@@ -13,7 +19,15 @@ export interface Downloads {
   readonly subscribe: (listener: () => void) => () => void;
   /** The same object until something changes. */
   readonly state: () => DownloadState;
+  /** A parent's choice: these stay until a parent removes them. */
   readonly add: (videos: ReadonlyArray<ChildVideo>) => void;
+  /**
+   * The child watched this one: keep it for next time. The least recently watched
+   * copies are deleted to leave the device its free space.
+   */
+  readonly keepWatched: (video: ChildVideo) => void;
+  /** Turning it off keeps nothing new; what is kept already stays. */
+  readonly setKeeping: (keeping: boolean) => void;
   /** Deletes this device's copies only. The server keeps the video. */
   readonly remove: (ids: ReadonlyArray<string>) => void;
   readonly removeAll: () => void;
@@ -31,6 +45,29 @@ export interface Downloads {
   /** What can be watched with no connection, or `null` if nothing can. */
   readonly offlineFeed: (householdId: string, childId?: string | null) => ChildFeed | null;
   readonly freeBytes: () => number;
-  /** Temporary files only: downloads stay. */
+  /** Temporary files and watched copies: what a parent downloaded stays. */
   readonly clearCache: () => Promise<void>;
 }
+
+const nothing: DownloadState = {
+  files: new Map(),
+  waiting: new Set(),
+  failed: new Set(),
+  keeping: false,
+};
+
+/** For a backend that keeps no copies of its own. */
+export const noDownloads: Downloads = {
+  supported: false,
+  subscribe: () => () => {},
+  state: () => nothing,
+  add: () => {},
+  keepWatched: () => {},
+  setKeeping: () => {},
+  remove: () => {},
+  removeAll: () => {},
+  reconcile: () => {},
+  offlineFeed: () => null,
+  freeBytes: () => 0,
+  clearCache: async () => {},
+};

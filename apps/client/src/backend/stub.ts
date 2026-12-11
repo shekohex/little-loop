@@ -4,6 +4,7 @@
  * that cannot run here: `cloud` (reserved) everywhere, and `local` on the web,
  * where the page belongs to its server. The real on-device one is `local/`.
  */
+import { noDownloads } from "./downloads.ts";
 import { NotImplementedError } from "./errors.ts";
 import type { Backend, BackendCapabilities, BackendMode } from "./types.ts";
 import { todo } from "./unimplemented.ts";
@@ -129,18 +130,7 @@ export const createStubBackend = (mode: BackendMode): Backend => ({
     release: not("server.release"),
     use: not("server.use"),
   },
-  downloads: {
-    supported: false,
-    subscribe: () => () => {},
-    state: () => ({ files: new Map(), waiting: new Set(), failed: new Set() }),
-    add: () => {},
-    remove: () => {},
-    removeAll: () => {},
-    reconcile: () => {},
-    offlineFeed: () => null,
-    freeBytes: () => 0,
-    clearCache: async () => {},
-  },
+  downloads: noDownloads,
   lan: null,
   admin: {
     overview: not("admin.overview"),

@@ -16,6 +16,7 @@ import { useAccount } from "../account/AccountProvider.tsx";
 import { useBackend } from "../backend/BackendProvider.tsx";
 import type { ChildEntry } from "../backend/types.ts";
 import { deviceStore } from "../device/store";
+import { keepChildren, keptChildren } from "./kept.ts";
 
 const managedKey = "littleloop.managed-child";
 
@@ -73,10 +74,15 @@ export function ChildrenProvider({ children: screens }: { children: ReactNode })
       setLoaded(account.status !== "loading");
       return;
     }
+    const offline = backend.downloads.supported;
     try {
-      setList(await backend.household.children(householdId, account.status === "paired"));
+      const next = await backend.household.children(householdId, account.status === "paired");
+      setList(next);
+      if (offline) void keepChildren(householdId, next);
     } catch {
-      // Out of reach: keep what was last known.
+      // Out of reach: what was last known, from an earlier run too.
+      const kept = offline ? await keptChildren(householdId) : null;
+      if (kept) setList(kept);
     }
     setLoaded(true);
   }, [backend, householdId, account.status]);

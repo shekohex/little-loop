@@ -615,8 +615,8 @@ child's device (no library, devices or account there). It differs from the
 mockup in two ways:
 
 - "Session limit", not "Daily limit": the limit has no daily reset.
-- No "Download for offline" switch. Nothing is downloaded without being asked, so
-  the row opens the download screen instead.
+- No "Download for offline" switch. Videos are kept once watched, and others are
+  downloaded when asked, so the row opens the download screen instead.
 
 ## Downloads: Android only
 
@@ -624,6 +624,19 @@ The web app and iPhone play online only and say so.
 
 - A grown-up picks all videos, an album or one video. Videos published later are
   not downloaded by themselves.
+- A video the child has watched for a few seconds is downloaded into the same
+  store once they move on, so it plays from the device next time. The player's own
+  disk cache (`useCaching`) was not used: it sits in `cacheDir`, which Android may
+  empty, it cannot say which videos are whole, and it knows nothing of the reserve.
+  The price is that a first watch fetches the video twice.
+- When space runs low, watched copies are deleted, least recently watched first.
+  What a grown-up downloaded is never deleted to make room. "Clear temporary
+  cache" removes the watched copies too.
+- A grown-up sees both kinds as one list and removes either the same way. Keeping
+  watched videos is on by default; "Keep videos after watching" on that screen
+  turns it off without deleting what is already there.
+- Such a device also remembers its list of children, so that opened with no
+  connection it still asks who is watching and offers each only their own.
 - A file is downloaded under another name, checked against the server's length,
   then renamed. Anything the index does not list is swept at start, so a half
   file is never played. One download runs at a time, and 200 MB is left free.

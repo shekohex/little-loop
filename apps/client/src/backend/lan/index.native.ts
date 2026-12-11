@@ -24,12 +24,12 @@ import { Directory, File, Paths } from "expo-file-system";
 import { lanLink } from "../../lan/link.native.ts";
 import type { Allowance } from "../../viewing/allowance.ts";
 import type { VideoEnd } from "../../viewing/videoEnd.ts";
+import { noDownloads } from "../downloads.ts";
 import { ApiError, deviceOutdated, NotImplementedError } from "../errors.ts";
 import type {
   Backend,
   BackendCapabilities,
   ChildEntry,
-  DownloadState,
   LanApi,
   MediaApi,
   PairingFailure,
@@ -381,8 +381,6 @@ const lan: LanApi = {
   watch,
 };
 
-const emptyDownloads: DownloadState = { files: new Map(), waiting: new Set(), failed: new Set() };
-
 export const createLanBackend = (): Backend => {
   // Private copies of videos on their way live here; make sure the folder is there.
   new Directory(Paths.document, "lan").create({ intermediates: true, idempotent: true });
@@ -425,18 +423,7 @@ export const createLanBackend = (): Backend => {
       release: async () => {},
       use: not("server.use"),
     },
-    downloads: {
-      supported: false,
-      subscribe: () => () => {},
-      state: () => emptyDownloads,
-      add: () => {},
-      remove: () => {},
-      removeAll: () => {},
-      reconcile: () => {},
-      offlineFeed: () => null,
-      freeBytes: () => 0,
-      clearCache: async () => {},
-    },
+    downloads: noDownloads,
     admin: new Proxy({} as Backend["admin"], {
       get: (_target, feature) =>
         feature === "reviewPaths"
